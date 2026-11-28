@@ -112,7 +112,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
         message = 'الطلب جاهز للاستلام.';
       } else if (rawStatus === 'out_for_delivery') {
         stage = 'out_for_delivery';
-        label = 'قيد التجهيز';
+        label = 'خرج للتوصيل';
         message = 'المندوب في طريقه لتسليم طلبك.';
       } else if (rawStatus === 'completed' || rawStatus === 'delivered') {
         stage = 'completed';
@@ -199,7 +199,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'confirmed') {
     return {
       stage: 'confirmed',
-      label: 'تم تأكيد الطلب',
+      label: 'تم التأكيد',
       primaryAction: null,
       showBanner: false,
       countdown: 0,
@@ -213,7 +213,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'ready' || rawStatus === 'ready_for_pickup') {
     return {
       stage: 'ready',
-      label: 'جاهز للاستلام أو التوصيل',
+      label: 'جاهز للاستلام',
       primaryAction: null,
       showBanner: false,
       countdown: 0,
@@ -241,7 +241,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'completed' || rawStatus === 'delivered') {
     return {
       stage: 'completed',
-      label: 'مكتمل',
+      label: 'تم التسليم',
       primaryAction: null,
       showBanner: false,
       countdown: 0,
@@ -310,7 +310,7 @@ export const ORDER_STATUS_LABELS = {
   payment_review: 'قيد المراجعة',
   confirmed: 'تم التأكيد',
   ready_for_pickup: 'جاهز للاستلام',
-  out_for_delivery: 'قيد التجهيز',
+  out_for_delivery: 'خرج للتوصيل',
   completed: 'تم التسليم',
   cancelled: 'ملغي',
   expired: 'منتهي الصلاحية',

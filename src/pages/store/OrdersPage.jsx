@@ -22,7 +22,7 @@ const ORDER_TABS = [
   { id: 'all', label: 'الكل' },
   { id: 'pending', label: 'في انتظار التحويل البنكي' },
   { id: 'active', label: 'قيد التجهيز' },
-  { id: 'completed', label: 'المكتملة' },
+  { id: 'completed', label: 'تم التسليم' },
 ];
 
 export default function OrdersPage({

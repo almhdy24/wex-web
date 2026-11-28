@@ -151,7 +151,7 @@ export function getOrderStatusInfo(status) {
     case 'ready_for_pickup':
       return { label: 'جاهز للاستلام', variant: 'info' };
     case 'out_for_delivery':
-      return { label: 'قيد التجهيز', variant: 'info' };
+      return { label: 'خرج للتوصيل', variant: 'info' };
     case 'completed':
       return { label: 'تم التسليم', variant: 'success' };
     case 'cancelled':

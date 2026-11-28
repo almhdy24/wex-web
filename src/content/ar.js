@@ -337,7 +337,7 @@ export const ar = {
     payment_review: 'قيد المراجعة',
     confirmed: 'تم التأكيد',
     ready_for_pickup: 'جاهز للاستلام',
-    out_for_delivery: 'قيد التجهيز',
+    out_for_delivery: 'خرج للتوصيل',
     completed: 'تم التسليم',
     expired: 'منتهي الصلاحية',
     cancelled: 'ملغي',
