@@ -165,7 +165,7 @@ export default function CheckoutPage({
     } else if (!isValidSudanPhone(cleanPhone)) {
       setErrors((prev) => ({
         ...prev,
-        contactPhone: 'يرجى إدخال رقم هاتف سوداني صحيح يبدأ بـ 09 أو 01 أو 012',
+        contactPhone: 'أدخل رقم هاتف سوداني صحيح من 10 أرقام يبدأ بالرقم 09 أو 01',
       }));
     } else {
       setErrors((prev) => {
@@ -189,7 +189,7 @@ export default function CheckoutPage({
     if (!contactPhone.trim()) {
       errs.contactPhone = 'يرجى إدخال رقم الهاتف';
     } else if (!isValidSudanPhone(cleanPhone)) {
-      errs.contactPhone = 'يرجى إدخال رقم هاتف سوداني صحيح يبدأ بـ 09 أو 01 أو 012';
+      errs.contactPhone = 'أدخل رقم هاتف سوداني صحيح من 10 أرقام يبدأ بالرقم 09 أو 01';
     }
 
     if (orderType === 'delivery') {
@@ -290,7 +290,7 @@ export default function CheckoutPage({
       {/* Banner if orders are disabled */}
       {shopInfo?.orders_enabled === false && (
         <div className={styles.disabledOrdersNotice} role="alert">
-          <p>{shopInfo?.orders_disabled_message || 'استقبال الطلبات متوقف مؤقتاً في الوقت الحالي، نعتذر عن الإزعاج.'}</p>
+          <p>{shopInfo?.orders_disabled_message || 'استقبال الطلبات متوقف مؤقتًا، نعتذر عن ذلك.'}</p>
         </div>
       )}
 
@@ -358,7 +358,7 @@ export default function CheckoutPage({
             </div>
             <div className={styles.pickupInfoRow}>
               <strong>ساعات العمل:</strong>
-              <span>{shopInfo?.business_hours || 'السبت - الخميس: 9:00 ص - 9:00 م، الجمعة: مغلق'}</span>
+              <span>{shopInfo?.business_hours || 'السبت إلى الخميس: 9:00 ص إلى 9:00 م، الجمعة: مغلق'}</span>
             </div>
           </div>
         )}
@@ -404,7 +404,7 @@ export default function CheckoutPage({
                 rows={2}
                 value={deliveryAddress}
                 onChange={(e) => setDeliveryAddress(e.target.value)}
-                placeholder="اسم الشارع، رقم المنزل، أو أقرب معلم بارز"
+                placeholder="المدينة، الحي، الشارع أو معلم بارز"
                 className={styles.textarea}
               />
               {errors.deliveryAddress && (

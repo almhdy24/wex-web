@@ -119,7 +119,7 @@ export default function AdminPushSection() {
             disabled={sendingTest}
           >
             <Send size={15} />
-            <span>{sendingTest ? 'جاري الإرسال...' : 'إشعار تجريبي'}</span>
+            <span>{sendingTest ? 'جارٍ الإرسال...' : 'إشعار تجريبي'}</span>
           </button>
           <button
             type="button"
@@ -212,7 +212,7 @@ export default function AdminPushSection() {
 
         <button type="submit" className={styles.submitBtn} disabled={broadcasting}>
           <Send size={15} />
-          <span>{broadcasting ? 'جاري الإرسال...' : 'إرسال الآن'}</span>
+          <span>{broadcasting ? 'جارٍ الإرسال...' : 'إرسال الآن'}</span>
         </button>
       </form>
 

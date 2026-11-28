@@ -141,7 +141,7 @@ export default function AuthSheet({ isOpen, onClose, onSuccess }) {
       if (err.data?.requires_name) {
         setNeedsName(true);
       } else {
-        setErrorMessage(err.message || 'رمز التحقق غير صحيح أو منتهي');
+        setErrorMessage(err.message || 'رمز التحقق غير صحيح أو انتهت صلاحيته');
       }
     } finally {
       setLoading(false);

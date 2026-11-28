@@ -41,6 +41,7 @@ import { normalizeShopInfo, buildWhatsAppLink } from '../../utils/shopSettings';
 import { ar } from '../../content/ar';
 import styles from './AccountPage.module.css';
 import { formatHoursAr } from '../../utils/arabicDuration';
+import { pluralAr } from '../../utils/pluralAr';
 
 const DRAFT_STORAGE_KEY = 'wex_checkout_draft';
 const SAVED_PHONE_KEY = 'wex_saved_contact_phone';
@@ -455,7 +456,7 @@ export default function AccountPage() {
                 <h3 className={styles.quickCardTitle}>قائمة الأجهزة المفضلة</h3>
                 <p className={styles.quickCardDesc}>
                   {favorites.length > 0
-                    ? `لديك ${favorites.length} أجهزة محفوظة للشراء`
+                    ? `لديك ${pluralAr(favorites.length, { one: 'جهاز واحد', two: 'جهازان', few: 'أجهزة', many: 'جهازًا' })} في المفضلة`
                     : 'احفظ الأجهزة لمتابعة الأسعار ونقلها للسلة بضغطة واحدة'}
                 </p>
               </div>
@@ -470,7 +471,7 @@ export default function AccountPage() {
                 <h3 className={styles.quickCardTitle}>مركز التنبيهات والتحديثات</h3>
                 <p className={styles.quickCardDesc}>
                   {unreadNotifCount > 0
-                    ? `لديك ${unreadNotifCount} إشعار جديد بحاجة لمراجعتك`
+                    ? `لديك ${pluralAr(unreadNotifCount, { one: 'تنبيه جديد', two: 'تنبيهان جديدان', few: 'تنبيهات جديدة', many: 'تنبيهًا جديدًا' })}`
                     : 'تحديثات تثبيت الأسعار، واعتماد التحويل، وتأكيد التوصيل'}
                 </p>
               </div>

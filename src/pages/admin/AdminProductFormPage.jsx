@@ -722,7 +722,7 @@ export default function AdminProductFormPage() {
             required
             error={errors.price_aed}
             label={<span>السعر الأساسي بالدرهم <span className={styles.adminBadge}>للإدارة فقط</span></span>}
-            help={liveSdg ? `= ${formatSdg(liveSdg)} بسعر صرف اليوم` : 'يُحسب السعر بـ ج.س تلقائياً من سعر الصرف'}
+            help={liveSdg ? `= ${formatSdg(liveSdg)} بسعر صرف اليوم` : 'يُحسب السعر (ج.س) تلقائياً من سعر الصرف'}
           >
             <input
               id={domId('price_aed')}

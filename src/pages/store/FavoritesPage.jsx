@@ -13,6 +13,7 @@ import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { formatSdg, getProductImageUrl, getConditionLabel } from '../../utils/formatters';
 import { getProductUrl } from '../../utils/productUrl';
+import { pluralAr } from '../../utils/pluralAr';
 import { ProductImage } from '../../components/common';
 import LatinText from '../../components/common/LatinText';
 import SpecValue from '../../utils/formatSpecValue';
@@ -46,7 +47,7 @@ export default function FavoritesPage() {
     });
 
     success({
-      title: `تم نقل ${inStockItems.length} أجهزة إلى سلة المشتريات`,
+      title: `تم نقل ${pluralAr(inStockItems.length, { one: 'جهاز واحد', two: 'جهازان', few: 'أجهزة', many: 'جهازًا' })} إلى السلة`,
       action: {
         label: 'عرض السلة',
         onClick: () => navigate('/cart'),
@@ -83,7 +84,7 @@ export default function FavoritesPage() {
           </div>
           <p className={styles.subtitle}>
             {favorites.length > 0
-              ? `لديك ${favorites.length} جهاز محفوظ للمتابعة والشراء`
+              ? `لديك ${pluralAr(favorites.length, { one: 'جهاز واحد', two: 'جهازان', few: 'أجهزة', many: 'جهازًا' })} في المفضلة`
               : ar.wishlist.subtitle}
           </p>
         </div>
@@ -267,7 +268,7 @@ export default function FavoritesPage() {
                   {/* Price & Actions Row */}
                   <div className={styles.footerRow}>
                     <div className={styles.priceBlock}>
-                      <span className={styles.priceLabel}>السعر المثبت:</span>
+                      <span className={styles.priceLabel}>السعر:</span>
                       <span className={styles.priceValue}>
                         {formatSdg(product.price_sdg)}
                       </span>

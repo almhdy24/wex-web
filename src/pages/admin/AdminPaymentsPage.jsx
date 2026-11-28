@@ -333,7 +333,7 @@ export default function AdminPaymentsPage() {
             {lockExpiresAt && (
               <span className={styles.lockBadge}>
                 <Clock size={12} />
-                <span>ينتهي الحجز: {formatRelativeTime(lockExpiresAt)}</span>
+                <span>ينتهي تثبيت السعر: {formatRelativeTime(lockExpiresAt)}</span>
               </span>
             )}
           </div>
@@ -486,13 +486,13 @@ export default function AdminPaymentsPage() {
                 <div style={{ padding: '16px', background: '#FEF3C7', border: '1px solid #F59E0B', borderRadius: 'var(--radius-md)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#92400E', fontWeight: 'bold' }}>
                     <AlertTriangle size={18} />
-                    <span>طلب يتيم بدون إشعار دفع قيد المراجعة</span>
+                    <span>طلب قيد المراجعة بلا إشعار تحويل</span>
                   </div>
                   <p style={{ fontSize: '13px', color: '#78350F', margin: 0 }}>
-                    هذا الطلب بحالة مراجعة الدفع بدون وجود سجل إشعار دفع معلق. يمكنك إعادة الطلب لمرحلة بانتظار التحويل لفك التعليق.
+                    هذا الطلب قيد المراجعة ولا يوجد له إشعار تحويل. أعده إلى حالة في انتظار التحويل البنكي.
                   </p>
                   <Button variant="outline" size="sm" onClick={handleResetOrphan} loading={loadingProof}>
-                    إعادة الطلب إلى بانتظار التحويل
+                    إعادة الطلب إلى حالة في انتظار التحويل البنكي
                   </Button>
                 </div>
               )}

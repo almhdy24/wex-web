@@ -89,7 +89,7 @@ export default function ComparePage() {
       return item.screen_size || item.screen || findInSpecs(item, ['screen', 'شاشة', 'screen_size']) || '—';
     }
     if (specId === 'battery') {
-      return item.battery || findInSpecs(item, ['battery', 'بطارية']) || 'حالة ممتازة (مطابقة للمواصفات)';
+      return item.battery || findInSpecs(item, ['battery', 'بطارية']) || 'غير محدد';
     }
     return item[specId] || findInSpecs(item, [specId]) || '—';
   };

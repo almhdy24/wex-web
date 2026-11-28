@@ -25,7 +25,7 @@ describe('Formatters & Business Logic Unit Tests', () => {
   it('maps stock status keys to semantic Arabic labels and badges', () => {
     expect(getStockStatusInfo('in_stock')).toEqual({ label: 'متوفر', variant: 'success' });
     expect(getStockStatusInfo('low_stock')).toEqual({ label: 'كمية محدودة', variant: 'warning' });
-    expect(getStockStatusInfo('out_of_stock')).toEqual({ label: 'نفد من المخزن', variant: 'danger' });
+    expect(getStockStatusInfo('out_of_stock')).toEqual({ label: 'غير متوفر', variant: 'danger' });
   });
 
   it('maps condition keys to Arabic labels', () => {

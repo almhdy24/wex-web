@@ -47,7 +47,7 @@ export default function AdminPromotionsPage() {
     <Page className={styles.page}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>العروض والإعلانات</h1>
+          <h1 className={styles.title}>العروض والبنرات</h1>
           <p className={styles.sub}>بنرات الصفحة الرئيسية والمتجر والسلة: جدولة، معاينة، وإحصاءات النقرات.</p>
         </div>
         <Link to="/admin/promotions/new" className={`${styles.btn} ${styles.btnPrimary}`}>إضافة عرض</Link>

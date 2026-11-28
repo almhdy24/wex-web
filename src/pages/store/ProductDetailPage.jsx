@@ -222,7 +222,7 @@ export default function ProductDetailPage({
           <Package className={styles.notFoundIcon} size={48} />
           <h1 className={styles.notFoundTitle}>المنتج غير متوفر</h1>
           <p className={styles.notFoundDesc}>
-            الجهاز أو المنتج الذي تبحث عنه قد تم بيعه أو نقله أو الرابط غير صحيح.
+            لم نجد هذا الجهاز. ربما بيع أو أن الرابط غير صحيح.
           </p>
           <Button variant="primary" onClick={() => navigate('/products')}>
             تصفّح الأجهزة
@@ -296,7 +296,7 @@ export default function ProductDetailPage({
     addItem(product, quantity);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 700);
-    success('تمت إضافة الجهاز إلى السلة');
+    success('أُضيف إلى السلة');
   };
 
   const handleOrderNow = () => {
@@ -308,10 +308,10 @@ export default function ProductDetailPage({
   const handleToggleCompare = () => {
     if (inComp) {
       removeFromCompare(product.id);
-      success('تمت إزالة الجهاز من المقارنة');
+      success('أُزيل من المقارنة');
     } else {
       addToCompare(product);
-      success('تمت إضافة الجهاز إلى المقارنة');
+      success('أُضيف إلى المقارنة');
     }
   };
 
@@ -369,7 +369,7 @@ export default function ProductDetailPage({
             type="button"
             className={`${styles.glassFavBtn} ${isFav ? styles.glassFavBtnActive : ''}`}
             onClick={() => toggleFavorite(product)}
-            aria-label={isFav ? 'إزالة من المحفوظات' : 'حفظ'}
+            aria-label={isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
           >
             <Heart
               size={20}
@@ -602,7 +602,7 @@ export default function ProductDetailPage({
                 <strong>التوصيل</strong>
               </div>
               <p className={styles.deliveryText}>
-                التوصيل متاح إلى: {zonesText}. تُحتسب الرسوم حسب المنطقة عند تأكيد الطلب.
+                التوصيل متاح إلى {zonesText}. تُحتسب الرسوم حسب المنطقة.
               </p>
             </div>
           </div>
@@ -690,7 +690,7 @@ export default function ProductDetailPage({
               {isOutOfStock
                 ? 'غير متوفر حاليًا'
                 : isOrdersDisabled
-                ? 'استقبال الطلبات متوقف مؤقتاً'
+                ? 'الطلب متوقف'
                 : 'اطلب الآن'}
             </button>
           </div>

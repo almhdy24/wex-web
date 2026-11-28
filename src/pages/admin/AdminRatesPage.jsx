@@ -261,7 +261,7 @@ export default function AdminRatesPage() {
       {sparklinePoints && (
         <div className={styles.sparklineCard}>
           <div className={styles.sparklineHeader}>
-            <h2 className={styles.cardTitle}>مخطط حركة سعر الصرف (آخر 30 تحديث)</h2>
+            <h2 className={styles.cardTitle}>حركة سعر الصرف (آخر 30 تحديثاً)</h2>
             <span style={{ fontSize: '11px', color: 'var(--color-slate-500)' }}>رسم بياني خفيف</span>
           </div>
           <svg className={styles.sparklineSvg} viewBox="0 0 500 70" preserveAspectRatio="none">
@@ -348,7 +348,7 @@ export default function AdminRatesPage() {
         onClose={() => setConfirmOpen(false)}
         onConfirm={handleConfirmSubmit}
         title={adminAr.rates.confirmRateTitle}
-        message={`هل أنت متأكد من تحديث سعر الصرف إلى (1 AED = ${newRateNum.toLocaleString('en-US')} SDG)؟ ${adminAr.rates.confirmRateDesc}`}
+        message={`تحديث سعر الصرف إلى 1 درهم = ${newRateNum.toLocaleString('en-US')} ج.س؟ ${adminAr.rates.confirmRateDesc}`}
         confirmText="تأكيد تحديث السعر"
         variant="primary"
         loading={submitting}

@@ -50,7 +50,7 @@ export default function PaymentAccountsDisplay({
             bank_name: bankDetails.bank_name || 'حساب التحويل البنكي',
             account_name: bankDetails.account_name || 'متجر ويكس تكنولوجي',
             account_number: bankDetails.account_number,
-            branch: bankDetails.branch_name || 'الفرع الرئيسي',
+            branch: bankDetails.branch_name || '',
             notes: bankDetails.notes || '',
           },
         ]

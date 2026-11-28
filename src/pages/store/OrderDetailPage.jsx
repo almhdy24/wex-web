@@ -348,7 +348,7 @@ export default function OrderDetailPage({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setUploadError('يرجى اختيار ملف صورة صالح (JPG, PNG)');
+      setUploadError('اختر صورة صالحة بصيغة JPG أو PNG أو WebP');
       return;
     }
 
@@ -578,7 +578,7 @@ export default function OrderDetailPage({
             <AlertCircle size={20} className={styles.warningIcon} aria-hidden="true" />
             <div className={styles.expiredInfo}>
               <p className={styles.expiredTitle}>انتهت مهلة تثبيت السعر.</p>
-              <p className={styles.expiredSubtitle}>انقضت فترة حجز هذا الطلب وتغيرت أسعار الأجهزة.</p>
+              <p className={styles.expiredSubtitle}>انتهت مهلة تثبيت السعر. يمكنك إعادة الطلب بالسعر الحالي.</p>
               <Button
                 variant="secondary"
                 onClick={handleReorder}
@@ -642,10 +642,10 @@ export default function OrderDetailPage({
             ) : (
               <div className={styles.accountCard}>
                 <div className={styles.accountHeader}>
-                  <strong className={styles.bankName}>بنك الخرطوم (بنكك)</strong>
+                  <strong className={styles.bankName}>حساب التحويل البنكي</strong>
                 </div>
                 <p className={styles.accountNotes}>
-                  يرجى التواصل مع خدمة العملاء للحصول على حساب التحويل المباشر.
+                  اتصل بالمحل للحصول على حساب التحويل البنكي.
                 </p>
               </div>
             )}
@@ -655,14 +655,14 @@ export default function OrderDetailPage({
 
         {/* 3. Card Payment Review vs Upload Proof (Receipt Card) */}
         {isReview ? (
-          <section className={styles.receiptCard} aria-label="حالة إشعار الدفع">
+          <section className={styles.receiptCard} aria-label="حالة إشعار التحويل">
             <h2 className={styles.sectionTitle}>إشعار التحويل</h2>
             <div className={styles.proofUploadedStatus}>
               <span className={styles.successPill}>
-                تم استلام الإشعار. بانتظار مراجعة المحل.
+                أُرسل الإشعار. في انتظار مراجعة المحل.
               </span>
               <p className={styles.receiptSecondaryText}>
-                جاري مراجعة إشعار التحويل من قبل إدارة المتجر.
+                جارٍ مراجعة إشعار التحويل.
               </p>
               {(uploadedProofThumbnail || uiState.latestProof) && (
                 <PaymentProofViewer
@@ -675,7 +675,7 @@ export default function OrderDetailPage({
             </div>
           </section>
         ) : isConfirmed || isCompleted ? (
-          <section className={styles.receiptCard} aria-label="حالة إشعار الدفع">
+          <section className={styles.receiptCard} aria-label="حالة إشعار التحويل">
             <h2 className={styles.sectionTitle}>حالة الدفع</h2>
             <div className={styles.proofUploadedStatus}>
               <span className={styles.successPill}>
@@ -830,10 +830,10 @@ export default function OrderDetailPage({
                 <span className={styles.stepTitle}>إشعار التحويل</span>
                 <span className={styles.stepNote}>
                   {isConfirmed || isCompleted
-                    ? 'تم التحقق من الدفع'
+                    ? 'تم التأكيد'
                     : isReview
-                    ? 'بانتظار مراجعة المحل'
-                    : 'بانتظار التحويل'}
+                    ? 'قيد المراجعة'
+                    : 'في انتظار التحويل البنكي'}
                 </span>
               </div>
             </div>
@@ -863,7 +863,7 @@ export default function OrderDetailPage({
                     ? 'تم الاستلام'
                     : isConfirmed
                     ? 'جاهز للاستلام أو التوصيل'
-                    : 'في الانتظار'}
+                    : 'قيد التجهيز'}
                 </span>
               </div>
             </div>

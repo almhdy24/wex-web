@@ -7,7 +7,7 @@ export const DEFAULT_SHOP_SETTINGS = {
   shop_whatsapp: '',
   working_hours: '',
   orders_enabled: true,
-  orders_disabled_message: 'نعتذر، استقبال الطلبات متوقف مؤقتاً وسنعود لاستقبال طلباتكم قريباً.',
+  orders_disabled_message: 'استقبال الطلبات متوقف مؤقتًا، نعتذر عن ذلك.',
   ticker_enabled: true,
   lock_hours: 4,
   app_discount_percent: 3,

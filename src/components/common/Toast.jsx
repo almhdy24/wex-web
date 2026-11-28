@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 import styles from './Toast.module.css';
+import { pluralAr } from '../../utils/pluralAr';
 
 const ICONS = {
   success: CheckCircle2,
@@ -133,7 +134,7 @@ export default function Toast({ toast, onDismiss }) {
         <div className={styles.titleRow}>
           <span className={styles.title}>{toast.title || toast.message}</span>
           {toast.count > 1 && (
-            <span className={styles.countBadge} aria-label={`تكرر ${toast.count} مرات`}>
+            <span className={styles.countBadge} aria-label={`تكرر ${pluralAr(toast.count, { one: 'مرة واحدة', two: 'مرتين', few: 'مرات', many: 'مرة' })}`}>
               ×{toast.count}
             </span>
           )}

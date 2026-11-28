@@ -34,7 +34,7 @@ const CONDITION_OPTIONS = [
 const PRICE_OPTIONS = [
   { id: 'all', label: 'الكل' },
   { id: 'under-400k', label: 'أقل من 400,000 ج.س' },
-  { id: '400k-800k', label: '400,000 - 800,000 ج.س' },
+  { id: '400k-800k', label: 'من 400,000 إلى 800,000 ج.س' },
   { id: 'over-800k', label: 'أكثر من 800,000 ج.س' },
 ];
 

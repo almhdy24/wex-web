@@ -131,7 +131,7 @@ export function getStockStatusInfo(status) {
     case 'low_stock':
       return { label: 'كمية محدودة', variant: 'warning' };
     case 'out_of_stock':
-      return { label: 'نفد من المخزن', variant: 'danger' };
+      return { label: 'غير متوفر', variant: 'danger' };
     default:
       return { label: 'غير محدد', variant: 'neutral' };
   }
@@ -143,21 +143,21 @@ export function getStockStatusInfo(status) {
 export function getOrderStatusInfo(status) {
   switch (status) {
     case 'pending_payment':
-      return { label: 'بانتظار الدفع', variant: 'warning' };
+      return { label: 'في انتظار التحويل البنكي', variant: 'warning' };
     case 'payment_review':
-      return { label: 'مراجعة إشعار الدفع', variant: 'info' };
+      return { label: 'قيد المراجعة', variant: 'info' };
     case 'confirmed':
-      return { label: 'تم تأكيد الطلب', variant: 'success' };
+      return { label: 'تم التأكيد', variant: 'success' };
     case 'ready_for_pickup':
-      return { label: 'جاهز للاستلام بالمحل', variant: 'info' };
+      return { label: 'جاهز للاستلام', variant: 'info' };
     case 'out_for_delivery':
-      return { label: 'جاري التوصيل مع المندوب', variant: 'info' };
+      return { label: 'قيد التجهيز', variant: 'info' };
     case 'completed':
-      return { label: 'مكتمل ومستلم', variant: 'success' };
+      return { label: 'تم التسليم', variant: 'success' };
     case 'cancelled':
       return { label: 'ملغي', variant: 'danger' };
     case 'expired':
-      return { label: 'انتهت فترة الحجز', variant: 'danger' };
+      return { label: 'منتهي الصلاحية', variant: 'danger' };
     default:
       return { label: status || 'غير معروف', variant: 'neutral' };
   }
@@ -171,9 +171,9 @@ export function getProofStatusInfo(status) {
     case 'pending':
       return { label: 'قيد المراجعة', variant: 'warning' };
     case 'approved':
-      return { label: 'مقبول', variant: 'success' };
+      return { label: 'تم التأكيد', variant: 'success' };
     case 'rejected':
-      return { label: 'مرفوض', variant: 'danger' };
+      return { label: 'الإشعار مرفوض', variant: 'danger' };
     default:
       return { label: status || 'قيد المراجعة', variant: 'neutral' };
   }
@@ -188,7 +188,7 @@ export function getConditionLabel(condition) {
     case 'new':
       return 'جديد';
     case 'open_box':
-      return 'كرتونة مفتوحة';
+      return 'علبة مفتوحة';
     case 'refurbished':
       return 'مجدد';
     case 'used_imported':

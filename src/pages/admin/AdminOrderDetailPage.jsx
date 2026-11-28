@@ -208,7 +208,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     setResettingOrphan(true);
     try {
       const res = await adminApi.resetOrphanOrder(orderNumber);
-      success(res.message || 'تمت معالجة الطلب وإعادته لحالة بانتظار التحويل');
+      success(res.message || 'أُعيد الطلب إلى حالة في انتظار التحويل البنكي');
       loadOrder(false);
     } catch (err) {
       toastError(err.message || 'فشلت معالجة الطلب');
@@ -396,7 +396,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
 
   if (order.status === 'payment_review' || order.status === 'pending_payment') {
     if (canReviewPayment && proofs.length > 0) {
-      nextStepAction = 'مراجعة الإشعار';
+      nextStepAction = 'مراجعة إشعار التحويل';
       nextStepHint = 'التحقق من إشعار التحويل البنكي وتأكيد استلام المبلغ';
       NextStepIcon = Eye;
     } else if (order.status === 'payment_review' && proofs.length === 0) {
@@ -469,7 +469,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
           </tbody>
         </table>
         <div className={styles.printTotal}>
-          <strong>المبلغ الإجمالي المدفوع: {formatSdg(order.total_sdg)}</strong>
+          <strong>الإجمالي: {formatSdg(order.total_sdg)}</strong>
         </div>
       </div>
 
@@ -679,13 +679,13 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
                   <div className={styles.orphanNoticeCard}>
                     <div className={styles.orphanHeader}>
                       <AlertTriangle size={18} />
-                      <strong>طلب يتيم بدون إشعار دفع قيد المراجعة</strong>
+                      <strong>طلب قيد المراجعة بلا إشعار تحويل</strong>
                     </div>
                     <p className={styles.orphanDesc}>
-                      هذا الطلب وصل لحالة مراجعة الدفع بدون وجود سجل إشعار دفع معلق. يمكنك إعادة الطلب لمرحلة بانتظار التحويل لفك التعليق.
+                      هذا الطلب قيد المراجعة ولا يوجد له إشعار تحويل. أعده إلى حالة في انتظار التحويل البنكي.
                     </p>
                     <Button variant="outline" size="sm" onClick={handleResetOrphan} loading={resettingOrphan}>
-                      إعادة الطلب إلى بانتظار التحويل
+                      إعادة الطلب إلى حالة في انتظار التحويل البنكي
                     </Button>
                   </div>
                 )}

@@ -71,7 +71,7 @@ export default function NotificationsPage() {
       await notificationsApi.markAllRead();
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
       push?.refreshUnreadCount();
-      success('تم تحديد جميع الإشعارات كمقروءة');
+      success('تم تحديد جميع التنبيهات كمقروءة');
     } catch (err) {
       toastError(err.message || 'تعذر تحديث الإشعارات');
     } finally {

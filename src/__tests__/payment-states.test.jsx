@@ -237,7 +237,7 @@ describe('Phase 4: Payment States & Consistency Tests', () => {
 
       const html = renderCustomerOrder(order);
       expect(html).toContain('قيد المراجعة');
-      expect(html).toContain('تم استلام الإشعار. بانتظار مراجعة المحل.');
+      expect(html).toContain('أُرسل الإشعار. في انتظار مراجعة المحل.');
       expect(html).not.toContain('id="upload-proof-card"');
       expect(html).not.toContain('التقاط صورة');
     });
@@ -363,7 +363,7 @@ describe('Phase 4: Payment States & Consistency Tests', () => {
 
       const html = renderAdminOrder(order);
       // Primary button text and hint text must be distinct
-      expect(html).toContain('مراجعة الإشعار');
+      expect(html).toContain('مراجعة إشعار التحويل');
       expect(html).toContain('التحقق من إشعار التحويل البنكي وتأكيد استلام المبلغ');
     });
 
@@ -385,8 +385,8 @@ describe('Phase 4: Payment States & Consistency Tests', () => {
       };
 
       const html = renderAdminOrder(orphanOrder);
-      expect(html).toContain('طلب يتيم بدون إشعار دفع قيد المراجعة');
-      expect(html).toContain('إعادة الطلب إلى بانتظار التحويل');
+      expect(html).toContain('طلب قيد المراجعة بلا إشعار تحويل');
+      expect(html).toContain('إعادة الطلب إلى حالة في انتظار التحويل البنكي');
     });
   });
 });

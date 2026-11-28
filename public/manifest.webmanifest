@@ -56,7 +56,7 @@
     {
       "name": "طلباتي",
       "short_name": "الطلبات",
-      "description": "متابعة وتتبع الطلبات",
+      "description": "متابعة طلباتك",
       "url": "/orders",
       "icons": [
         {

@@ -80,7 +80,7 @@ export default function AdminRecentPurchasesPage() {
         <div>
           <h1 className={styles.title}>النشاط الأخير ومشتريات العملاء</h1>
           <p className={styles.subtitle}>
-            التحكم في شريط المشتريات الأخيرة المكتملة وإخفاء عناصر محددة (بيانات حقيقية ومشفرة فقط)
+            التحكم في شريط المشتريات الأخيرة وإخفاء طلبات محددة منه
           </p>
         </div>
       </div>
@@ -94,7 +94,7 @@ export default function AdminRecentPurchasesPage() {
           <div>
             <h3 className={styles.toggleTitle}>تفعيل شريط المشتريات الأخيرة في واجهة المتجر</h3>
             <p className={styles.toggleDesc}>
-              يعرض إشعاراً منبثقاً دورياً بآخر الأجهزة التي تم شراؤها واكتمال دفعها خلال الـ 30 يوماً الماضية، بدون أي أسماء أو أرقام هواتف لحماية خصوصية العملاء.
+              يعرض إشعاراً منبثقاً دورياً بآخر الأجهزة التي تم شراؤها واكتمال دفعها خلال آخر 30 يوماً، دون إظهار أسماء أو أرقام هواتف.
             </p>
           </div>
         </div>
@@ -146,7 +146,7 @@ export default function AdminRecentPurchasesPage() {
         ) : orders.length === 0 ? (
           <div className={styles.emptyCard}>
             <CheckCircle2 size={36} className={styles.emptyIcon} />
-            <h3 className={styles.emptyTitle}>لا توجد طلبات مكتملة خلال الـ 30 يوماً الماضية</h3>
+            <h3 className={styles.emptyTitle}>لا توجد طلبات مكتملة خلال آخر 30 يوماً</h3>
             <p className={styles.emptyDesc}>
               بمجرد اكتمال تسليم واعتماد أي طلبات جديدة ستظهر تلقائياً في هذه القائمة مع إمكانية التحكم بظهورها.
             </p>

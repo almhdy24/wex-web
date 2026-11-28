@@ -27,7 +27,7 @@ export default function AdminSettingsPage() {
     shop_address: '',
     shop_phone: '',
     shop_whatsapp: '',
-    working_hours: 'السبت - الخميس: 9:00 ص - 9:00 م',
+    working_hours: '',
     shop_map_link: '',
     social_facebook: '',
     social_instagram: '',
@@ -36,20 +36,20 @@ export default function AdminSettingsPage() {
 
     // Orders control
     orders_enabled: true,
-    orders_disabled_message: 'نعتذر، استقبال الطلبات متوقف مؤقتاً وسنعود لاستقبال طلباتكم قريباً.',
+    orders_disabled_message: 'استقبال الطلبات متوقف مؤقتاً. حاول لاحقاً أو اتصل بالمحل.',
 
     // Store policies (Inspection, Hand-off & Warranty clarification)
     policy_inspection_title: 'المعاينة والاستلام',
     policy_inspection: 'أجهزة مستوردة؛ يعاين العميل الجهاز بنفسه عند الاستلام في المتجر.',
     policy_pickup: 'يمكنك استلام الجهاز من المحل بعد تأكيد الطلب.',
-    policy_return: 'نظراً لطبيعة الأجهزة المستوردة، يتم الاستلام بعد المعاينة المباشرة.',
+    policy_return: '',
     inspection_note: '',
     returns_note: '',
     extra_delivery_note: '',
 
     // Bank account
     bank_name: 'بنك الخرطوم (تطبيق بنكك)',
-    bank_account_name: 'ويكس للتكنولوجيا والتجارة',
+    bank_account_name: '',
     bank_account_number: '1234567',
 
     // Ops & pricing
@@ -305,7 +305,7 @@ export default function AdminSettingsPage() {
                   rows={3}
                   value={formData.orders_disabled_message}
                   onChange={handleChange}
-                  placeholder="نعتذر، استقبال الطلبات متوقف مؤقتاً وسنعود لاستقبال طلباتكم قريباً."
+                  placeholder="استقبال الطلبات متوقف مؤقتاً. حاول لاحقاً أو اتصل بالمحل."
                   required
                 />
               </div>
@@ -354,7 +354,7 @@ export default function AdminSettingsPage() {
                 name="working_hours"
                 value={formData.working_hours}
                 onChange={handleChange}
-                placeholder="مثال: السبت - الخميس: 9:00 ص - 9:00 م"
+                placeholder="مثال: من السبت إلى الخميس، من 9:00 ص إلى 9:00 م"
                 required
               />
             </div>
@@ -429,7 +429,7 @@ export default function AdminSettingsPage() {
                 rows={2}
                 value={formData.delivery_notes || ''}
                 onChange={handleChange}
-                placeholder="توصيل سريع لكافة ولايات ومناطق السودان المتاحة."
+                placeholder="مثال: التوصيل متاح إلى المناطق المفعّلة في مناطق التوصيل."
               />
             </div>
 
@@ -444,7 +444,7 @@ export default function AdminSettingsPage() {
                 rows={2}
                 value={formData.footer_text || ''}
                 onChange={handleChange}
-                placeholder="ويكس تكنولوجي - وجهتكم الموثوقة لأجهزة اللابتوب والتقنية في السودان."
+                placeholder="مثال: ويكس تكنولوجي، حواسيب وهواتف وملحقات."
               />
             </div>
           </div>
@@ -480,7 +480,7 @@ export default function AdminSettingsPage() {
           <div className={styles.cardBody}>
             <div className={styles.textareaField}>
               <label className={styles.fieldLabel} htmlFor="extra_delivery_note">
-                ملاحظة إضافية للشحن والتوصيل (اختياري - تظهر في صفحة المنتج والطلب)
+                ملاحظة التوصيل (اختياري، تظهر في صفحة المنتج والطلب)
               </label>
               <textarea
                 id="extra_delivery_note"

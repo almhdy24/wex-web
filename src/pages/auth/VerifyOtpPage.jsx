@@ -238,7 +238,7 @@ export default function VerifyOtpPage() {
               }}
             />
           </div>
-          <h1 className={styles.cardTitle}>تأكيد رمز الدخول</h1>
+          <h1 className={styles.cardTitle}>أدخل رمز التحقق</h1>
           <p className={styles.cardSubtitle}>
             أدخل الرمز المكون من 6 أرقام المرسل إلى: <br />
             <strong dir="ltr">{emailParam}</strong>
@@ -324,7 +324,7 @@ export default function VerifyOtpPage() {
             className={styles.submitBtn}
           >
             <CheckCircle2 size={18} />
-            <span>{loading ? 'جاري التحقق...' : 'تأكيد ودخول'}</span>
+            <span>{loading ? 'جارٍ التحقق...' : 'تأكيد ودخول'}</span>
           </button>
         </form>
 
