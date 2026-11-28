@@ -348,7 +348,7 @@
   font-weight: 700;
   border-radius: var(--radius-full, 9999px);
   background-color: #E8F5EE;
-  color: #12805C;
+  color: #17703D;
   border: 1px solid #E8F5EE;
   margin-bottom: 10px;
 }
@@ -402,7 +402,7 @@
 .diffTag {
   font-size: var(--text-xs);
   font-weight: 700;
-  color: #B45309;
+  color: #7A4B00;
   background: #FEF3E2;
   padding: 2px 6px;
   border-radius: var(--radius-xs, 4px);

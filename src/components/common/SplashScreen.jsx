@@ -94,19 +94,14 @@ export default function SplashScreen({
         {/* The real WEX "X" mark as a sub-1 KB vector: instant on slow mobile data. */}
         <svg
           className={styles.brandMark}
-          viewBox="220 340 590 345"
+          viewBox="0 0 64 64"
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
           data-testid="wex-x-mark"
         >
-          <defs>
-            <linearGradient id="wexSplashBlue" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="var(--wex-royal)" />
-              <stop offset="100%" stopColor="#1E8BFF" />
-            </linearGradient>
-          </defs>
-          <path className={styles.markNavy} d="M328 390 H445 L706 648 H575 Z" fill="#111833" />
-          <path className={styles.markBlue} d="M230 675 C300 668 352 664 372 660 C470 590 560 520 640 452 C690 410 740 378 795 350 C740 352 690 354 662 356 C610 372 560 412 520 444 C420 524 320 600 230 675 Z" fill="url(#wexSplashBlue)" />
+          <rect className={styles.markNavy} width="64" height="64" rx="18" fill="var(--wex-royal)" />
+          <polyline className={styles.markBlue} points="13,19 23,45 32,27 41,45 51,19" fill="none" stroke="var(--wex-white)" strokeWidth="6.4" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="51" cy="19" r="5.4" fill="#F0A530" />
         </svg>
 
         <h1 className={styles.brandTitle}>{ar.splash.title}</h1>

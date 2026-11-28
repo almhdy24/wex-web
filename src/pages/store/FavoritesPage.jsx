@@ -178,7 +178,7 @@ export default function FavoritesPage() {
                   aria-label={ar.wishlist.removeFromWishlist}
                   title={ar.wishlist.removeFromWishlist}
                 >
-                  <Heart size={16} fill="#B42318" color="#B42318" />
+                  <Heart size={16} fill="#B83232" color="#B83232" />
                 </button>
 
                 {/* Product Image Link */}

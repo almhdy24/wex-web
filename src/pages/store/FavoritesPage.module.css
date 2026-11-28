@@ -130,7 +130,7 @@
 
 .clearBtn:hover {
   background: #FEE8E7;
-  color: #B42318;
+  color: #B83232;
   border-color: #FEE8E7;
 }
 
@@ -311,19 +311,19 @@
 
 .stockIn {
   background: #E8F5EE;
-  color: #12805C;
+  color: #17703D;
   border: 1px solid #E8F5EE;
 }
 
 .stockLow {
   background: #FEF3E2;
-  color: #B45309;
+  color: #7A4B00;
   border: 1px solid #FEF3E2;
 }
 
 .stockOut {
   background: #FEE8E7;
-  color: #B42318;
+  color: #B83232;
   border: 1px solid #FEE8E7;
 }
 
@@ -447,7 +447,7 @@
 
 .removeIconBtn:hover {
   background: #FEE8E7;
-  color: #B42318;
+  color: #B83232;
   border-color: #FEE8E7;
 }
 
@@ -476,12 +476,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #B42318;
+  color: #B83232;
   margin-bottom: 4px;
 }
 
 .emptyIcon {
-  color: #B42318;
+  color: #B83232;
 }
 
 .emptyTitle {
@@ -602,7 +602,7 @@
   height: 40px;
   border-radius: 50%;
   background: #FEE8E7;
-  color: #B42318;
+  color: #B83232;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -647,7 +647,7 @@
 }
 
 .confirmDangerBtn {
-  background: #B42318;
+  background: #B83232;
   border: none;
   color: var(--wex-white);
   font-family: var(--font-arabic);

@@ -3,61 +3,62 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-    <title>Wex Technology | متجر ويكس تكنولوجي</title>
+    <title>ويكس تكنولوجي | متجر الحواسيب والهواتف</title>
     <meta name="description" content="متجر أجهزة لابتوب وهواتف محمولة وملحقات. تثبيت السعر عند الطلب واستلام من المحل أو توصيل." />
-    <meta name="theme-color" content="#111833" />
+    <meta name="theme-color" content="#17356F" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Wex" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" href="/assets/icon-x.png" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ويكس" />
+    <meta property="og:site_name" content="ويكس تكنولوجي" />
+    <meta property="og:image" content="/og-share-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=navy1" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=navy1" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=navy1" />
+    <link rel="manifest" id="wex-manifest" href="/manifest.webmanifest?v=navy1" />
+    <!-- iOS startup images (paper background + symbol) -->
+    <link rel="apple-touch-startup-image" href="/splash/ios-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" />
+    <link rel="apple-touch-startup-image" href="/splash/ios-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" />
+    <link rel="apple-touch-startup-image" href="/splash/ios-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" />
+    <link rel="apple-touch-startup-image" href="/splash/ios-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" />
 
-    <!-- Self-hosted Tajawal Font Preload -->
-    <link rel="preload" href="/fonts/tajawal-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/tajawal-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Logo Preload for fast LCP -->
+    <!-- Self-hosted IBM Plex Sans Arabic: Regular + SemiBold preloaded -->
+    <link rel="preload" href="/fonts/IBMPlexSansArabic-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/IBMPlexSansArabic-SemiBold.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="/assets/logo.png" as="image" />
 
-    <!-- Zero-flicker instant brand boot styling -->
+    <script>
+      // The admin area is its own installable PWA (iPhone): swap manifest, icons and theme color.
+      if (location.pathname === '/admin' || location.pathname.indexOf('/admin/') === 0) {
+        document.getElementById('wex-manifest').href = '/admin-manifest.webmanifest?v=navy1';
+        document.querySelector('meta[name="theme-color"]').content = '#0A1A33';
+        document.querySelector('link[rel="apple-touch-icon"]').href = '/admin/icons/admin-apple-touch-180.png?v=navy1';
+        document.querySelector('meta[name="apple-mobile-web-app-title"]').content = 'إدارة ويكس';
+      }
+    </script>
+
+    <!-- Zero-flicker boot styling -->
     <style>
-      :root {
-        --wex-navy: #111833;
-      }
-      html, body {
-        margin: 0;
-        padding: 0;
-        background-color: #F6F7FB;
-        color: #111833;
-        font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-      #root {
-        min-height: 100vh;
-        min-height: 100dvh;
-      }
+      html, body { margin: 0; padding: 0; background-color: #F5F6F9; color: #0A1A33; font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+      #root { min-height: 100vh; min-height: 100dvh; }
     </style>
-    <link rel="preload" href="/fonts/IBMPlexSansArabic-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="/fonts/IBMPlexSansArabic-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-</head>
+  </head>
   <body>
     <a href="#main-content" class="skip-link">انتقل إلى المحتوى الأساسي</a>
     <div id="root">
-      <!-- Pre-hydration splash: same look as the React SplashScreen (no jump on hydrate) -->
-      <div id="wex-preboot" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 80% at 50% 35%,#FFFFFF 0%,#F6F7FB 60%,#EFF0FA 100%);color:#111833;z-index:9999;user-select:none;text-align:center;">
+      <!-- Pre-hydration splash: the W symbol on paper (no jump on hydrate) -->
+      <div id="wex-preboot" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#F5F6F9;color:#0A1A33;z-index:9999;user-select:none;text-align:center;">
         <div style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:360px;">
-          <svg viewBox="220 340 590 345" width="132" style="display:block;height:auto;margin-bottom:20px;" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs><linearGradient id="preBlue" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3340D4"/><stop offset="100%" stop-color="#6A5CF0"/></linearGradient></defs>
-            <path d="M328 390 H445 L706 648 H575 Z" fill="#111833"/>
-            <path d="M230 675 C300 668 352 664 372 660 C470 590 560 520 640 452 C690 410 740 378 795 350 C740 352 690 354 662 356 C610 372 560 412 520 444 C420 524 320 600 230 675 Z" fill="url(#preBlue)"/>
+          <svg viewBox="0 0 64 64" width="88" height="88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;margin-bottom:16px;">
+            <rect width="64" height="64" rx="18" fill="#17356F"/>
+            <polyline points="13,19 23,45 32,27 41,45 51,19" fill="none" stroke="#FFFFFF" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="51" cy="19" r="5.4" fill="#F0A530"/>
           </svg>
-          <h1 style="font-family:'Tajawal',system-ui,sans-serif;font-size:26px;font-weight:800;line-height:1.25;margin:0;color:#111833;">ويكس تكنولوجي</h1>
-          <span style="margin-top:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;color:#1E6BFF;">WEX TECHNOLOGY</span>
-          <p style="margin:12px 0 0;font-family:'Tajawal',system-ui,sans-serif;font-size:15px;font-weight:500;line-height:1.5;color:#475569;">أجهزة الحواسيب المحمولة والإلكترونيات</p>
-          <div style="margin-top:32px;width:140px;height:3px;border-radius:3px;background:rgba(11,63,191,0.12);overflow:hidden;position:relative;">
-            <div style="position:absolute;top:0;bottom:0;inset-inline-start:30%;width:40%;border-radius:3px;background:linear-gradient(90deg,#3340D4,#6A5CF0);"></div>
-          </div>
+          <h1 style="font-size:22px;font-weight:700;line-height:1.35;margin:0;color:#0A1A33;">ويكس تكنولوجي</h1>
+          <p style="margin:8px 0 0;font-size:14px;font-weight:400;line-height:1.5;color:#55627A;">أجهزة مستوردة بأسعار واضحة</p>
         </div>
       </div>
     </div>

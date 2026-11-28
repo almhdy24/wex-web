@@ -16,7 +16,7 @@ export const LAYOUTS = [
 ];
 export const THEMES = [
   { value: 'ink', label: 'داكن' },
-  { value: 'teal', label: 'أخضر مزرق' },
+  { value: 'navy', label: 'كحلي' },
   { value: 'sun', label: 'ذهبي' },
   { value: 'paper', label: 'فاتح' },
 ];

@@ -36,7 +36,7 @@
   cursor: pointer;
 }
 .cornerStar { inset-inline-start: 6px; }
-.cornerDelete { inset-inline-end: 6px; color: var(--wex-danger, #b42318); }
+.cornerDelete { inset-inline-end: 6px; color: var(--wex-danger, #B83232); }
 .cornerOn { background: var(--color-royal-blue); color: #fff; }
 
 .coverBadge {
@@ -92,7 +92,7 @@
   font-size: var(--text-xs);
   font-weight: 700;
 }
-.overlayError { color: var(--wex-danger, #b42318); }
+.overlayError { color: var(--wex-danger, #B83232); }
 .retryBtn {
   display: inline-flex;
   align-items: center;

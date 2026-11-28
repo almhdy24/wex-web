@@ -86,7 +86,7 @@
 
 .statLabel {
   font-size: var(--text-xs);
-  color: #64748b;
+  color: #55627A;
 }
 
 .statValue {
@@ -96,7 +96,7 @@
 
 .statSub {
   font-size: var(--text-xs);
-  color: #64748b;
+  color: #55627A;
 }
 
 .broadcastForm {
@@ -156,7 +156,7 @@
 
 .previewTag {
   font-size: var(--text-xs);
-  color: #114adb;
+  color: #17356F;
   font-weight: 700;
   margin-bottom: 4px;
 }
@@ -182,7 +182,7 @@
   padding: 0 16px;
   border-radius: 10px;
   border: none;
-  background: #114adb;
+  background: #17356F;
   color: var(--wex-white);
   font-size: var(--text-s);
   font-weight: 700;
@@ -203,7 +203,7 @@
 .emptyLog {
   margin: 0;
   font-size: var(--text-xs);
-  color: #64748b;
+  color: #55627A;
 }
 
 .logList {
