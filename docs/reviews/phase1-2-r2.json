@@ -1,0 +1,66 @@
+[
+ {
+  "id": "R2-01",
+  "file": "app/Services/ProductService.php",
+  "line": 855,
+  "severity": "medium",
+  "issue": "revalidateStoredSpecs lacks $existing: hidden-field stored values and legacy keys fail 422 on publish and on any PATCH carrying condition/type",
+  "fix": "Pass stored data as $existing; tolerate unknown keys/unchanged required-missing already in $existing; full revalidate only when publishing or type/subcategory really changes; tests: hide field then publish draft 200; legacy product with connection + price-only PATCH 200"
+ },
+ {
+  "id": "R2-02",
+  "file": "app/Services/ProductService.php",
+  "line": 811,
+  "severity": "medium",
+  "issue": "is_draft taken only from incoming data: draft autosave PATCH validated as publish; legacy drafts with empty spec_data unpublishable",
+  "fix": "Default is_draft to stored value; skip/clear message for legacy empty spec_data"
+ },
+ {
+  "id": "R2-03",
+  "file": "migrations/2026-11-30-000004_AddSpecFieldScopeUnique.php",
+  "line": 26,
+  "severity": "medium",
+  "issue": "MySQL unique index creation fails on existing duplicate/empty sku or spec_fields duplicates; half-applied",
+  "fix": "Normalize '' sku to NULL; pre-check duplicates and throw RuntimeException listing them"
+ },
+ {
+  "id": "R2-04",
+  "file": "app/Services/SpecCatalogService.php",
+  "line": 212,
+  "severity": "medium",
+  "issue": "Synchronous per-product reindex (~4 queries each) can time out; label/option changes do not reindex",
+  "fix": "Chunked/batched or set search_text NULL + cron rebuild; cap per request; trigger on option/field label changes"
+ },
+ {
+  "id": "R2-05",
+  "file": "app/Services/SpecCatalogService.php",
+  "line": 148,
+  "severity": "low",
+  "issue": "Unique race mapping only with DBDebug=true; sku unique race -> 500; type_scope before migration",
+  "fix": "Falsy insert id -> 409; catch dup key around product insert -> sku 422; document migrate-first"
+ },
+ {
+  "id": "R2-06",
+  "file": "app/Libraries/SpecValidator.php",
+  "line": 244,
+  "severity": "low",
+  "issue": "numberOk $ allows trailing newline",
+  "fix": "\\A..\\z/D + unit case"
+ },
+ {
+  "id": "R2-07",
+  "file": "app/Services/SpecOptionService.php",
+  "line": 160,
+  "severity": "low",
+  "issue": "sanitize merges words on newline; strips ZWNJ/ZWJ",
+  "fix": "Replace whitespace controls with space first; keep U+200C/D"
+ },
+ {
+  "id": "R2-08",
+  "file": "tests/feature/SpecEngineTest.php",
+  "line": 269,
+  "severity": "low",
+  "issue": "Test gaps (hidden/legacy publish, draft PATCH w/o is_draft, migration dupes, staff paths, order leak); post() helper shadows trait",
+  "fix": "Add tests; rename helper postJson"
+ }
+]
