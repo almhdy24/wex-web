@@ -42,6 +42,7 @@ import { useIdleTimer } from '../../hooks/useIdleTimer';
 import Sheet from '../common/Sheet';
 import ConfirmDialog from './ConfirmDialog';
 import OrderNumber from '../common/OrderNumber';
+import AdminBell from './AdminBell';
 import styles from './AdminShell.module.css';
 
 const ICON_MAP = {
@@ -600,6 +601,8 @@ export default function AdminShell({ children }) {
                 <span className={styles.adminOnlyBadge}>{adminAr.brand.forAdminOnly}</span>
               </div>
             )}
+
+            <AdminBell onNew={playChime} />
 
             {/* Sound Toggle */}
             <button

@@ -6,6 +6,11 @@ export const adminApi = {
     return api.get('/admin/dashboard');
   },
 
+  // Staff bell feed: pass the cursor from the previous response as `since`
+  getActivity(since = 0, limit = 20) {
+    return api.get(`/admin/activity?since=${since}&limit=${limit}`);
+  },
+
   // Orders Management
   getOrders(params = {}) {
     const query = new URLSearchParams();
