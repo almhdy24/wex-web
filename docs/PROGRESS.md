@@ -15,3 +15,4 @@ Reality notes: web+admin = Vite/React (not Next); API = CodeIgniter 4 (~/project
 ## Log
 - Setup done. Next: Phase 0 recon agents.
 - Legacy baseline done (docs/legacy-report.json, 16 findings): old teal/indigo = 0; remaining royal blue #0B3FBF #061A55 #EAF3FF #D5E2F7 #4B5B85 in vite.config.js manifest (overrides Navy manifest), offline.html, maintenance.html, token names royal/vivid (173 refs), admin Tailwind blues, scripts; runtime SW caches unversioned. Pending: API-INVENTORY/DATA-MAP agent, admin-error agent.
+- Admin-error root cause done (docs/reviews/phase0-admin-error.md): masked 500 in ApiExceptionHandler (no request_id); likely prod DB behind migrations (2026-11-28 columns), unconfirmed; connection spec is single-choice (schema gap); isVisible array->string latent 500; toast z-index 600 covers save bar (350). Fix in Ph1/Ph3. Pending: API-INVENTORY/DATA-MAP agent.
