@@ -1,0 +1,16 @@
+# WEX release-v1 progress (hub for web, api, app; branch feat/release-v1 in all three repos)
+
+Resume: read this file, continue from the first unchecked item. Append what was done and what is next after every step.
+Reality notes: web+admin = Vite/React (not Next); API = CodeIgniter 4 (~/projects/wex-api); app = Flutter (~/projects/wex-app). Builds/UI proof = CI only.
+
+- [x] Setup: branches feat/release-v1 in 3 repos; 14 agents in .claude/agents; COPY-GUIDE + glossary copied from wex-app/docs
+- [ ] Phase 0 recon: API-INVENTORY.md, DATA-MAP.md, OWNER-INPUT.md, legacy-report.json, reviews/phase0-admin-error.md
+- [ ] Phase 1 API (1.1 error contract, 1.2 spec engine v2, 1.3 catalog, 1.4 store features, 1.5 deletion, 1.6 perf/safety, 1.7 docs/tests)
+- [ ] Phase 2 Web store
+- [ ] Phase 3 Admin
+- [ ] Phase 4 Flutter app
+- [ ] Phase 5 Release and policies
+- [ ] Phase 6 Final verification (verify_all.sh, meta-verification, QA-RELEASE.md, versions, CI green)
+
+## Log
+- Setup done. Next: Phase 0 recon agents.
