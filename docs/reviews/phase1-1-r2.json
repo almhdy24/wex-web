@@ -1,0 +1,50 @@
+[
+ {
+  "id": "R2-01",
+  "file": "app/Controllers/Api/V1/BaseApiController.php",
+  "line": 32,
+  "severity": "medium",
+  "issue": "_remap path skips status clamp and 5xx masking and logging; body differs from handler path",
+  "fix": "Remove catch in _remap or move clamp/mask into ErrorResponder::make; test identical 500 bodies"
+ },
+ {
+  "id": "R2-02",
+  "file": "app/Filters/ThrottleFilter.php",
+  "line": 34,
+  "severity": "low",
+  "issue": "Throttle runs before auth so uid always anon; 429 untested (testing bypass)",
+  "fix": "Key on hash of bearer token/JWT sub; injectable bypass for a 429 test"
+ },
+ {
+  "id": "R2-03",
+  "file": "tests/feature/ErrorContractTest.php",
+  "line": 98,
+  "severity": "medium",
+  "issue": "Prod no-leak test is a source grep; missing 403 admin route w/ customer token, 422, 429+Retry-After, drift hidden/shown, ACCOUNT_INACTIVE, 5xx masking, redactor corpus, CLI",
+  "fix": "Behavioural tests via ApiExceptionHandler::handle with ENVIRONMENT override"
+ },
+ {
+  "id": "R2-04",
+  "file": "app/Libraries/LogRedactor.php",
+  "line": 12,
+  "severity": "low",
+  "issue": "Misses Postgres =(value), short Bearer/JWT",
+  "fix": "Add rules and tests"
+ },
+ {
+  "id": "R2-05",
+  "file": "app/Libraries/ApiExceptionHandler.php",
+  "line": 72,
+  "severity": "low",
+  "issue": "Admin gate reads service('request') not passed $request",
+  "fix": "Use $request->auth_user ?? service fallback; test"
+ },
+ {
+  "id": "R2-06",
+  "file": "app/Filters/AuthFilter.php",
+  "line": 49,
+  "severity": "low",
+  "issue": "ACCOUNT_INACTIVE stays 401; clients must treat as terminal (no refresh loop)",
+  "fix": "Verify web/app interceptors; document in openapi"
+ }
+]
