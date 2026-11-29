@@ -208,7 +208,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     setResettingOrphan(true);
     try {
       const res = await adminApi.resetOrphanOrder(orderNumber);
-      success(res.message || 'أُعيد الطلب إلى حالة في انتظار التحويل البنكي');
+      success(res.message || 'أُعيد الطلب إلى «في انتظار التحويل البنكي»');
       loadOrder(false);
     } catch (err) {
       toastError(err.message || 'فشلت معالجة الطلب');
@@ -682,10 +682,10 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
                       <strong>طلب قيد المراجعة بلا إشعار تحويل</strong>
                     </div>
                     <p className={styles.orphanDesc}>
-                      هذا الطلب قيد المراجعة ولا يوجد له إشعار تحويل. أعده إلى حالة في انتظار التحويل البنكي.
+                      هذا الطلب قيد المراجعة ولا يوجد له إشعار تحويل. أعده إلى «في انتظار التحويل البنكي».
                     </p>
                     <Button variant="outline" size="sm" onClick={handleResetOrphan} loading={resettingOrphan}>
-                      إعادة الطلب إلى حالة في انتظار التحويل البنكي
+                      إعادة الطلب إلى «في انتظار التحويل البنكي»
                     </Button>
                   </div>
                 )}

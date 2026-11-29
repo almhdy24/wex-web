@@ -489,10 +489,10 @@ export default function AdminPaymentsPage() {
                     <span>طلب قيد المراجعة بلا إشعار تحويل</span>
                   </div>
                   <p style={{ fontSize: '13px', color: '#78350F', margin: 0 }}>
-                    هذا الطلب قيد المراجعة ولا يوجد له إشعار تحويل. أعده إلى حالة في انتظار التحويل البنكي.
+                    هذا الطلب قيد المراجعة ولا يوجد له إشعار تحويل. أعده إلى «في انتظار التحويل البنكي».
                   </p>
                   <Button variant="outline" size="sm" onClick={handleResetOrphan} loading={loadingProof}>
-                    إعادة الطلب إلى حالة في انتظار التحويل البنكي
+                    إعادة الطلب إلى «في انتظار التحويل البنكي»
                   </Button>
                 </div>
               )}

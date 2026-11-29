@@ -308,7 +308,7 @@ export default function AdminDashboardPage() {
               <Package size={18} />
             </div>
             <div className={styles.flowBadgeContent}>
-              <span className={styles.flowBadgeLabel}>قيد التجهيز</span>
+              <span className={styles.flowBadgeLabel}>تم التأكيد</span>
               <span className={styles.flowBadgeValue}>{formatCount(toPrepareCount)}</span>
             </div>
             <ChevronLeft size={16} className={styles.flowBadgeArrow} />
