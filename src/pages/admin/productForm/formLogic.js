@@ -199,7 +199,7 @@ export function typoWarning(name) {
     if (SERIES_CASE[low] || BRAND_CASE[low]) continue;
     for (const known of KNOWN_WORDS) {
       if (known.length >= 5 && editDistance(low, known.toLowerCase()) <= 2) {
-        return `تنبيه: هل تقصد «${known}» بدل «${w}»؟`;
+        return `هل تقصد «${known}» بدلاً من «${w}»؟`;
       }
     }
   }
@@ -216,7 +216,7 @@ export function duplicateWarning(name, existingNames, ignoreName = '') {
     const o = norm(x);
     return o === n || (Math.abs(o.length - n.length) <= 2 && editDistance(o, n) <= 1);
   });
-  return hit ? `يوجد منتج بنفس الاسم تقريباً: «${hit}». هل هذا نسخة مكررة؟` : null;
+  return hit ? `يوجد منتج باسم مشابه: «${hit}». هل هذه نسخة مكررة؟` : null;
 }
 
 // ---- Completeness meter --------------------------------------------------------
@@ -255,7 +255,7 @@ export function sectionSummary(id, f, ctx) {
     case 'specs':
       return ctx.specLine || 'لم تُحدد مواصفات بعد';
     case 'pricing':
-      return f.price_aed ? `${Number(f.price_aed).toLocaleString('en-US')} · المخزون ${f.stock_quantity}` : 'لم يُدخل السعر بعد';
+      return f.price_aed ? `${Number(f.price_aed).toLocaleString('en-US')} درهم · المخزون ${f.stock_quantity}` : 'لم يُدخل السعر بعد';
     default:
       return `اكتمال البيانات ${ctx.percent}%`;
   }

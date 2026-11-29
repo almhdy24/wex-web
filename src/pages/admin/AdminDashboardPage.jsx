@@ -211,8 +211,8 @@ export default function AdminDashboardPage() {
             variant="outline"
             size="sm"
             onClick={toggleSound}
-            aria-label={soundMuted ? 'تفعيل صوت التنبيهات' : 'كتم صوت التنبيهات'}
-            title={soundMuted ? 'تفعيل صوت التنبيهات' : 'كتم صوت التنبيهات'}
+            aria-label={soundMuted ? 'تفعيل صوت الإشعارات' : 'كتم صوت الإشعارات'}
+            title={soundMuted ? 'تفعيل صوت الإشعارات' : 'كتم صوت الإشعارات'}
           >
             {soundMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
             <span>{soundMuted ? 'الصوت: صامت' : 'الصوت: مفعّل'}</span>
@@ -308,7 +308,7 @@ export default function AdminDashboardPage() {
               <Package size={18} />
             </div>
             <div className={styles.flowBadgeContent}>
-              <span className={styles.flowBadgeLabel}>بانتظار التجهيز</span>
+              <span className={styles.flowBadgeLabel}>تم التأكيد</span>
               <span className={styles.flowBadgeValue}>{formatCount(toPrepareCount)}</span>
             </div>
             <ChevronLeft size={16} className={styles.flowBadgeArrow} />
@@ -319,7 +319,7 @@ export default function AdminDashboardPage() {
               <Store size={18} />
             </div>
             <div className={styles.flowBadgeContent}>
-              <span className={styles.flowBadgeLabel}>جاهز للاستلام بالمحل</span>
+              <span className={styles.flowBadgeLabel}>جاهز للاستلام</span>
               <span className={styles.flowBadgeValue}>{formatCount(readyPickupCount)}</span>
             </div>
             <ChevronLeft size={16} className={styles.flowBadgeArrow} />
@@ -330,7 +330,7 @@ export default function AdminDashboardPage() {
               <Truck size={18} />
             </div>
             <div className={styles.flowBadgeContent}>
-              <span className={styles.flowBadgeLabel}>مع مندوب التوصيل</span>
+              <span className={styles.flowBadgeLabel}>خرج للتوصيل</span>
               <span className={styles.flowBadgeValue}>{formatCount(outDeliveryCount)}</span>
             </div>
             <ChevronLeft size={16} className={styles.flowBadgeArrow} />
@@ -347,7 +347,7 @@ export default function AdminDashboardPage() {
         <aside className={styles.lowStockBanner} aria-label="تنبيه انخفاض المخزون">
           <AlertTriangle size={18} className={styles.lowStockBannerIcon} />
           <div className={styles.lowStockBannerContent}>
-            <strong>{formatCount(low_stock_products.length)} أجهزة قارب مخزونها على النفاد.</strong>
+            <strong>مخزون {formatCount(low_stock_products.length)} من المنتجات على وشك النفاد.</strong>
             <span> يرجى مراجعة المخزون وتحديث الكميات المتوفرة.</span>
           </div>
           <Link to="/admin/products" className={styles.lowStockBannerLink}>
@@ -378,7 +378,7 @@ export default function AdminDashboardPage() {
           </div>
           <div className={styles.metricValue}>{formatCount(pending_reviews_count)}</div>
           <span className={styles.metricSub}>
-            {pending_reviews_count > 0 ? 'تتطلب قرار فوري' : 'تم التدقيق بالكامل'}
+            {pending_reviews_count > 0 ? 'تتطلب قراراً فورياً' : 'تم التدقيق بالكامل'}
           </span>
         </div>
 
@@ -389,7 +389,7 @@ export default function AdminDashboardPage() {
             <TrendingUp size={18} className={styles.metricIcon} />
           </div>
           <div className={styles.metricValue}>
-            {formatCount(exchange_rate.rate_sdg || 650)} ج.س
+            {exchange_rate.rate_sdg ? `${formatCount(exchange_rate.rate_sdg)} ج.س` : 'غير محدد'}
           </div>
           <div className={styles.rateCardFooter}>
             <span className={styles.adminOnlyTag}>{adminAr.brand.forAdminOnly}</span>
@@ -423,7 +423,7 @@ export default function AdminDashboardPage() {
             <Clock size={18} className={styles.metricIcon} />
           </div>
           <div className={styles.metricValue}>{formatHoursAr(price_lock_hours)}</div>
-          <span className={styles.metricSub}>مهلة التحويل المتاحة للعميل</span>
+          <span className={styles.metricSub}>مدة تثبيت السعر المتاحة للعميل</span>
         </div>
       </section>
 

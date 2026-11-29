@@ -16,7 +16,7 @@ export const LAYOUTS = [
 ];
 export const THEMES = [
   { value: 'ink', label: 'داكن' },
-  { value: 'teal', label: 'أخضر مزرق' },
+  { value: 'navy', label: 'كحلي' },
   { value: 'sun', label: 'ذهبي' },
   { value: 'paper', label: 'فاتح' },
 ];
@@ -77,7 +77,7 @@ export function validatePromo(f, { hasImage = false } = {}) {
     if (!(f.cta_label || '').trim()) e.cta_label = 'اكتب نص الزر عند اختيار إجراء';
     const v = (f.action_value || '').trim();
     if (!v) e.action_value = 'قيمة الإجراء مطلوبة';
-    else if (f.action_type === 'url' && !/^https:\/\/\S+$/i.test(v)) e.action_value = 'أدخل رابطاً صحيحاً يبدأ بـ https://';
+    else if (f.action_type === 'url' && !/^https:\/\/\S+$/i.test(v)) e.action_value = 'أدخل رابطاً صحيحاً يبدأ بالرابط https://';
   }
   if (f.starts_at && f.ends_at && new Date(localInputToIso(f.ends_at)) <= new Date(localInputToIso(f.starts_at))) {
     e.ends_at = 'تاريخ الانتهاء يجب أن يكون بعد تاريخ البداية';

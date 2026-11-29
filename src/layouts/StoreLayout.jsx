@@ -16,6 +16,7 @@ import {
   StoreFooter,
 } from '../components/store';
 import { normalizeShopInfo } from '../utils/shopSettings';
+import { organizationLd, setJsonLd } from '../utils/seo';
 import { ordersApi } from '../api/orders';
 import { productsApi } from '../api/products';
 import { api } from '../api/client';
@@ -69,10 +70,10 @@ export default function StoreLayout() {
     if (typeof window === 'undefined') return;
 
     const handleOnline = () => {
-      toastSuccess('عادت شبكة الإنترنت');
+      toastSuccess('عاد الاتصال بالإنترنت');
     };
     const handleOffline = () => {
-      toastInfo('الاتصال بالإنترنت منقطع حالياً');
+      toastInfo('انقطع الاتصال بالإنترنت');
     };
 
     window.addEventListener('online', handleOnline);
@@ -113,7 +114,7 @@ export default function StoreLayout() {
     if (pathname === '/') return { isHome: true, title: ar.common.appName, titleText: 'الرئيسية' };
     if (pathname === '/products') return { title: ar.catalog.title, titleText: 'المتجر', showBack: true, backTo: '/' };
     if (pathname.startsWith('/products/')) return { title: ar.product.specifications, titleText: 'تفاصيل الجهاز', showBack: true, backTo: '/products' };
-    if (pathname === '/cart') return { title: ar.cart.title, titleText: 'سلة المشتريات', showBack: true, backTo: '/products' };
+    if (pathname === '/cart') return { title: ar.cart.title, titleText: 'السلة', showBack: true, backTo: '/products' };
     if (pathname === '/checkout') return { title: ar.checkout.title, titleText: 'إتمام الطلب', showBack: true, backTo: '/cart' };
     if (pathname === '/orders') return { title: ar.ordersList.title, titleText: 'طلباتي', showBack: false };
     if (pathname.startsWith('/orders/')) return { title: ar.orderDetail.priceLockedNotice, titleText: 'تفاصيل الطلب', showBack: true, backTo: '/orders' };
@@ -124,7 +125,7 @@ export default function StoreLayout() {
     if (pathname === '/faq') return { title: ar.desktop.footer.faq, titleText: 'الأسئلة الشائعة', showBack: true, backTo: '/' };
     if (pathname === '/login') return { title: ar.auth.loginTitle, titleText: 'تسجيل الدخول', showBack: true, backTo: '/' };
     if (pathname === '/auth/verify') return { title: ar.auth.verifyTitle, titleText: 'رمز التحقق', showBack: true, backTo: '/login' };
-    return { title: ar.common.appName, titleText: 'المتجر الإلكتروني', showBack: true, backTo: '/' };
+    return { title: ar.common.appName, titleText: 'المتجر', showBack: true, backTo: '/' };
   };
 
   const routeInfo = getRouteInfo(location.pathname);
@@ -203,6 +204,8 @@ export default function StoreLayout() {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => setJsonLd('ld-store', organizationLd(shopInfo)), [shopInfo]);
 
   const isAppReady = !authLoading && !shopLoading;
 

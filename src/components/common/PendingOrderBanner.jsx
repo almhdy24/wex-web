@@ -104,7 +104,7 @@ export default function PendingOrderBanner() {
   return (
     <div
       role="region"
-      aria-label="تنبيه طلب بانتظار السداد"
+      aria-label="طلب في انتظار التحويل البنكي"
       className={`${styles.banner} ${isUrgent ? styles.urgent : ''}`}
     >
       <div className={styles.innerContainer}>
@@ -126,7 +126,7 @@ export default function PendingOrderBanner() {
 
         <div className={styles.actionsWrap}>
           <Link to={`/orders/${activeOrder.order_number}`} className={styles.actionBtn}>
-            <span>{uiState.primaryAction || 'ادفع الآن'}</span>
+            <span>{uiState.primaryAction || 'ارفع إشعار التحويل'}</span>
             <ArrowLeft size={14} />
           </Link>
           <button

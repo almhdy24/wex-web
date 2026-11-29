@@ -84,7 +84,7 @@ export default function CartPage() {
         />
         <Page className={styles.container}>
           <EmptyState
-            title="السلة فارغة حاليًا."
+            title="السلة فارغة"
             action={
               <Button variant="primary" onClick={() => navigate('/products')}>
                 تصفّح الأجهزة

@@ -267,7 +267,7 @@ export default function AdminPaymentAccountsPage() {
             onClick={handleSaveGeneralNotes}
             disabled={savingNotes}
           >
-            {savingNotes ? 'جاري الحفظ...' : adminAr.paymentAccounts.saveGeneralNotes}
+            {savingNotes ? 'جارٍ الحفظ...' : adminAr.paymentAccounts.saveGeneralNotes}
           </Button>
         </div>
       </section>
@@ -280,7 +280,7 @@ export default function AdminPaymentAccountsPage() {
           </h2>
           <span className={styles.securityTag}>
             <ShieldAlert size={14} />
-            <span>مشفرة وخاضعة لسجل التدقيق</span>
+            <span>تخضع لسجل العمليات</span>
           </span>
         </div>
 

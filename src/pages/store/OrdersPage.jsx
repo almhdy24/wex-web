@@ -15,13 +15,14 @@ import EmptyState from '../../components/common/EmptyState';
 import ErrorState from '../../components/common/ErrorState';
 import Skeleton from '../../components/common/Skeleton';
 import { swrCache } from '../../utils/swrCache';
+import { pluralAr } from '../../utils/pluralAr';
 import styles from './OrdersPage.module.css';
 
 const ORDER_TABS = [
   { id: 'all', label: 'الكل' },
-  { id: 'pending', label: 'بانتظار الدفع' },
-  { id: 'active', label: 'قيد المعالجة' },
-  { id: 'completed', label: 'المكتملة' },
+  { id: 'pending', label: 'في انتظار التحويل البنكي' },
+  { id: 'active', label: 'قيد التجهيز' },
+  { id: 'completed', label: 'تم التسليم' },
 ];
 
 export default function OrdersPage({
@@ -113,7 +114,7 @@ export default function OrdersPage({
           </div>
         ) : orders.length === 0 ? (
           <EmptyState
-            title="لا توجد طلبات سابقة."
+            title="لا توجد طلبات"
             action={
               <Button variant="primary" onClick={() => navigate('/products')}>
                 تصفّح الأجهزة
@@ -184,7 +185,7 @@ export default function OrdersPage({
                           </span>
                           {order.items.length > 1 && (
                             <span className={styles.moreItemsBadge}>
-                              +{order.items.length - 1} أجهزة أخرى
+                              +{pluralAr(order.items.length - 1, { one: 'جهاز آخر', two: 'جهازان آخران', few: 'أجهزة أخرى', many: 'جهازًا آخر' })}
                             </span>
                           )}
                         </div>

@@ -388,7 +388,7 @@ export default function HomePage({
             <BrandRibbons variant="header" />
             <div className={styles.storeTopBandContent}>
               <h2 className={styles.storeName}>{shopInfo?.name || 'ويكس تكنولوجي'}</h2>
-              <p className={styles.storeTagline}>فريق ويكس في خدمتكم في المتجر</p>
+              <p className={styles.storeTagline}>نخدمك في المحل خلال ساعات العمل.</p>
             </div>
           </div>
 

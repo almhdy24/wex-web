@@ -1,5 +1,5 @@
 /* Promotion banner. One component for the store and the admin live preview.
-   Themes: ink | teal | sun | paper. Layouts: text | image | split. Logical properties only. */
+   Themes: ink | navy | sun | paper. Layouts: text | image | split. Logical properties only. */
 .banner {
   position: relative;
   display: flex;
@@ -19,7 +19,7 @@
 .lg { min-block-size: 360px; padding: 40px; }
 
 .ink { background: var(--hero-gradient); color: var(--v2-surface); }
-.teal { background: var(--v2-teal700); color: var(--v2-surface); }
+.navy { background: var(--v2-navy700); color: var(--v2-surface); }
 .sun { background: var(--v2-sun500); color: var(--v2-ink900); }
 .paper { background: var(--v2-sunken); color: var(--v2-ink900); border: 1px solid var(--v2-line); }
 
@@ -61,8 +61,8 @@
   overflow: hidden;
 }
 .lg .subtitle { font-size: 16px; line-height: 26px; }
-.ink .subtitle, .teal .subtitle { color: rgba(255, 255, 255, 0.8); }
-.sun .subtitle, .paper .subtitle { color: rgba(11, 31, 42, 0.7); }
+.ink .subtitle, .navy .subtitle { color: rgba(255, 255, 255, 0.8); }
+.sun .subtitle, .paper .subtitle { color: rgba(10, 26, 51, 0.7); }
 
 .footer { margin-block-start: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
@@ -77,16 +77,16 @@
   font-weight: 600;
 }
 .ink .cta { background: var(--v2-sun500); color: var(--v2-ink900); }
-.teal .cta { background: var(--v2-surface); color: var(--v2-ink900); }
+.navy .cta { background: var(--v2-surface); color: var(--v2-ink900); }
 .sun .cta { background: var(--v2-ink900); color: var(--v2-surface); }
-.paper .cta { background: var(--v2-teal600); color: var(--v2-surface); }
+.paper .cta { background: var(--v2-navy600); color: var(--v2-surface); }
 
 .countdown { font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; direction: ltr; }
-.ink .countdown, .teal .countdown { color: rgba(255, 255, 255, 0.8); }
-.sun .countdown, .paper .countdown { color: rgba(11, 31, 42, 0.7); }
+.ink .countdown, .navy .countdown { color: rgba(255, 255, 255, 0.8); }
+.sun .countdown, .paper .countdown { color: rgba(10, 26, 51, 0.7); }
 
 .bgImage { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
-.scrim { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 65%; background: rgba(11, 31, 42, 0.4); }
+.scrim { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 65%; background: rgba(10, 26, 51, 0.4); }
 .sideImage {
   position: absolute;
   inset-block: 12px;

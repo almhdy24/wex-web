@@ -367,7 +367,7 @@ export default function AdminProductsPage() {
     try {
       setBulkProcessing(true);
       await Promise.all(selectedIds.map((id) => adminApi.deleteProduct(id)));
-      showUndo(selectedIds, `${selectedIds.length} منتجات`);
+      showUndo(selectedIds, `المنتجات المحددة (${selectedIds.length})`);
       setSelectedIds([]);
       setBulkDeleteDialog(false);
       fetchProducts();
@@ -1009,8 +1009,8 @@ export default function AdminProductsPage() {
         isOpen={bulkDeleteDialog}
         onClose={() => setBulkDeleteDialog(false)}
         onConfirm={handleBulkDeleteConfirm}
-        title="تأكيد حذف الأجهزة المحددة"
-        message={`هل أنت متأكد من حذف ${selectedIds.length} جهاز محدد نهائياً من المتجر؟ لا يمكن التراجع عن هذا الإجراء.`}
+        title="تأكيد حذف المنتجات المحددة"
+        message={`حذف المنتجات المحددة (${selectedIds.length}) من المتجر؟ لا يمكن التراجع عن هذا الإجراء.`}
         confirmText="تأكيد الحذف الجماعي"
         variant="danger"
         loading={bulkProcessing}

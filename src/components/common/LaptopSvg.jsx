@@ -23,7 +23,7 @@ export default function LaptopSvg({
     >
       <defs>
         <linearGradient id={gradId} x1="20" y1="10" x2="180" y2="95" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#111833" />
+          <stop offset="0%" stopColor="#0A1A33" />
           <stop offset="60%" stopColor="var(--wex-royal)" />
           <stop offset="100%" stopColor={accentColor} />
         </linearGradient>
@@ -32,8 +32,8 @@ export default function LaptopSvg({
           <stop offset="100%" stopColor="#BACEE8" />
         </linearGradient>
         <linearGradient id="keyboardGrad" x1="30" y1="96" x2="170" y2="108" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#111833" stopOpacity="0.2" />
-          <stop offset="100%" stopColor="#111833" stopOpacity="0.35" />
+          <stop offset="0%" stopColor="#0A1A33" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#0A1A33" stopOpacity="0.35" />
         </linearGradient>
       </defs>
 

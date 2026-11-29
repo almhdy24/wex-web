@@ -134,7 +134,7 @@ describe('Phase 5: Payment Screen, Orders List & Flow Tests', () => {
 
       expect(html).toContain('طلباتي');
       expect(html).toContain('#WEX-261121-ABCD1');
-      expect(html).toContain('بانتظار التحويل');
+      expect(html).toContain('في انتظار التحويل البنكي');
       expect(html).toContain('487,500 ج.س');
       expect(html).toContain('ارفع إشعار التحويل');
     });
@@ -142,7 +142,7 @@ describe('Phase 5: Payment Screen, Orders List & Flow Tests', () => {
     it('renders empty orders state when customer has no orders', () => {
       const html = renderOrders([]);
 
-      expect(html).toContain('لا توجد طلبات سابقة.');
+      expect(html).toContain('لا توجد طلبات');
       expect(html).toContain('تصفّح الأجهزة');
     });
   });

@@ -283,7 +283,7 @@ export default function AdminBrandsPage() {
               }))
             }
             dir="ltr"
-            hint="يترك فارغاً للتوليد التلقائي"
+            hint="اتركه فارغاً ليُنشأ تلقائياً"
           />
 
           <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', cursor: 'pointer', fontSize: 'var(--text-sm)', marginTop: 4 }}>

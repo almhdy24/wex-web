@@ -33,7 +33,7 @@ export const buttons = {
   share: 'مشاركة',
   refresh: 'تحديث',
   checkout: 'متابعة الشراء',
-  addToCart: 'أضف للسلة',
+  addToCart: 'أضف إلى السلة',
   buyNow: 'اطلب الآن',
   continueShopping: 'متابعة التسوق',
   login: 'تسجيل الدخول',

@@ -1,0 +1,65 @@
+.root { position: relative; }
+.btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-slate-600);
+  cursor: pointer;
+}
+.btn:hover { background-color: var(--color-slate-100); color: var(--color-navy); }
+.dot {
+  position: absolute;
+  inset-block-start: 9px;
+  inset-inline-end: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-danger, #C93B3B);
+  border: 1.5px solid var(--color-white, #fff);
+}
+.panel {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  width: min(360px, calc(100vw - 32px));
+  max-height: 70vh;
+  overflow-y: auto;
+  background: var(--color-white, #fff);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  z-index: var(--z-sidebar);
+}
+.head { padding: 12px 16px; font-weight: 800; color: var(--color-navy); border-bottom: 1px solid var(--color-border); }
+.empty { padding: 20px 16px; margin: 0; color: var(--color-slate-600); }
+.list { list-style: none; margin: 0; padding: 0; }
+.item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid var(--color-border);
+  min-height: 44px;
+}
+.item:hover { background: var(--color-slate-100); }
+.icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--color-slate-100);
+  color: var(--color-royal-blue);
+}
+.text { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: var(--text-xs, 12px); }
+.text strong { font-size: var(--text-s, 14px); color: var(--color-navy); }
+.text time { color: var(--color-slate-600); }
+.foot { display: block; padding: 12px 16px; text-align: center; font-weight: 700; color: var(--color-royal-blue); text-decoration: none; min-height: 44px; }

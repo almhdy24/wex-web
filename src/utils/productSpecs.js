@@ -91,7 +91,7 @@ export function buildSpecRows(product) {
   });
 
   if (clean(product.warranty_text)) {
-    rows.push({ key: 'warranty', label: 'الاستلام والتسليم', value: clean(product.warranty_text) });
+    rows.push({ key: 'warranty', label: 'الاستلام والتوصيل', value: clean(product.warranty_text) });
   }
 
   const extraKeys = new Set();

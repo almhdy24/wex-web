@@ -57,7 +57,7 @@ export default function PromoBanner({ promo, size = 'sm', variant = 'banner', as
       ) : null}
       <span className={styles.body}>
         {badge && variant === 'banner' ? <span className={styles.badge}>{badge}</span> : null}
-        <span className={styles.title}>{title || 'عنوان العرض'}</span>
+        {title ? <span className={styles.title}>{title}</span> : null}
         {subtitle && variant !== 'strip' ? <span className={styles.subtitle}>{subtitle}</span> : null}
         {variant === 'banner' && (cta || countdown) ? (
           <span className={styles.footer}>

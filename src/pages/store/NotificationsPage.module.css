@@ -251,3 +251,144 @@
   overflow: hidden;
   overflow-wrap: anywhere;
 }
+
+/* Notification center v3: filters, day groups, icon + text row, delete, undo */
+.filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filters::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-full, 9999px);
+  border: 1px solid var(--wex-border);
+  background: var(--wex-white);
+  color: var(--wex-navy);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+.chipActive {
+  background: var(--wex-royal);
+  border-color: var(--wex-royal);
+  color: var(--wex-white);
+}
+
+.groupHeader {
+  margin: 8px 0 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--wex-text-secondary);
+}
+
+.card {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 4px;
+  padding: 0;
+  cursor: default;
+  box-shadow: none;
+  border: 1px solid var(--wex-border);
+}
+.card:hover { transform: none; }
+
+.cardMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  color: inherit;
+}
+
+.typeIcon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--wex-ice);
+  border: 1px solid var(--wex-border);
+  color: var(--wex-royal);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cardText .cardHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.unreadDot { flex-shrink: 0; width: 8px; height: 8px; background: var(--wex-royal); }
+
+.deleteBtn {
+  flex-shrink: 0;
+  width: 44px;
+  background: none;
+  border: 0;
+  color: var(--wex-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.deleteBtn:hover { color: var(--wex-danger, #C93B3B); }
+
+.loadMore {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-full, 9999px);
+  border: 1px solid var(--wex-border);
+  background: var(--wex-white);
+  color: var(--wex-royal);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.undoBar {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: calc(var(--tabbar-clearance-v2, 80px) + 8px);
+  max-width: 480px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--wex-navy);
+  color: var(--wex-white);
+  font-size: var(--text-s);
+  z-index: var(--z-sticky-action);
+}
+.undoBar button {
+  background: none;
+  border: 0;
+  color: var(--wex-cyan);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 44px;
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }

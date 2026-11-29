@@ -35,8 +35,8 @@ describe('Phase 3: Orders List & Order Detail Systems Unit Tests', () => {
 
     expect(html).toContain('إدارة طلبات الشراء');
     expect(html).toContain('الكل');
-    expect(html).toContain('بانتظار التحويل');
-    expect(html).toContain('مراجعة الإشعار');
+    expect(html).toContain('في انتظار التحويل البنكي');
+    expect(html).toContain('قيد المراجعة');
     expect(html).toContain('تم التأكيد');
   });
 

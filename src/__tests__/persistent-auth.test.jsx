@@ -109,7 +109,7 @@ describe('30-Day Persistent Login, Single-Flight & Session Tests', () => {
     // Simulate network error / offline
     global.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
 
-    await expect(performTokenRefresh()).rejects.toThrow('تعذر الاتصال بالخادم');
+    await expect(performTokenRefresh()).rejects.toThrow('تعذّر الاتصال');
 
     // Crucial: Network error MUST NOT trigger logout callback
     expect(logoutTriggered).toBe(false);

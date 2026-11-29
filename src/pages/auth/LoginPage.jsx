@@ -159,7 +159,7 @@ export default function LoginPage() {
       const res = await authApi.googleSignIn(response.credential);
       const { user, access_token, refresh_token } = res.data;
       loginWithSession(user, access_token, refresh_token);
-      success(`أهلاً بك يا ${user.name}`);
+      success(`مرحبًا، ${user.name}`);
       const customerTarget =
         from && !from.startsWith('/login') && !from.startsWith('/auth') ? from : '/';
       const target =
@@ -170,7 +170,7 @@ export default function LoginPage() {
           : customerTarget;
       navigate(target, { replace: true });
     } catch (err) {
-      const message = err.message || 'فشل تسجيل الدخول عبر حساب جوجل';
+      const message = err.message || 'تعذر تسجيل الدخول عبر حساب Google';
       setErrorMsg(message);
       toastError(message);
     } finally {
@@ -250,14 +250,14 @@ export default function LoginPage() {
           </div>
           <h1 className={styles.cardTitle}>تسجيل الدخول إلى ويكس</h1>
           <p className={styles.cardSubtitle}>
-            سجل دخولك بدون كلمة مرور للوصول لطلباتك والتمتع بمزايا التطبيق
+            سجّل الدخول دون كلمة مرور لمتابعة طلباتك.
           </p>
 
           {/* Value proposition badges */}
           <div className={styles.perksRow}>
             <div className={styles.perkChip}>
               <Sparkles size={13} className={styles.perkIcon} />
-              <span>خصم التطبيق المباشر</span>
+              <span>خصم التطبيق</span>
             </div>
             <div className={styles.perkChip}>
               <ShieldCheck size={13} className={styles.perkIcon} />
@@ -423,7 +423,7 @@ export default function LoginPage() {
             <span>تسجيل الدخول بدون كلمة مرور</span>
           </div>
           <p className={styles.termsText}>
-            بالتسجيل، أنت توافق على شروط متجر ويكس تكنولوجي وسياسة الخصوصية.
+            بالمتابعة، توافق على شروط الاستخدام وسياسة الخصوصية.
           </p>
         </div>
       </div>

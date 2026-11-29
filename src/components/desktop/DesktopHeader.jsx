@@ -289,6 +289,14 @@ export default function DesktopHeader({ onOpenCart, shopInfo = null }) {
               {ar.navigation.accessories}
             </NavLink>
             <NavLink
+              to="/offers"
+              className={({ isActive }) =>
+                `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
+              }
+            >
+              عروض مميزة
+            </NavLink>
+            <NavLink
               to="/orders"
               onMouseEnter={() => prefetchRoute('/orders')}
               onFocus={() => prefetchRoute('/orders')}
@@ -424,7 +432,7 @@ export default function DesktopHeader({ onOpenCart, shopInfo = null }) {
                 <div className={styles.notificationsList}>
                   {!isAuthenticated ? (
                     <div className={styles.popoverEmpty}>
-                      <p>سجّل الدخول للاطلاع على تنبيهات طلباتك.</p>
+                      <p>سجّل الدخول للاطلاع على إشعارات طلباتك.</p>
                       <Link
                         to="/login"
                         className={styles.popoverLoginBtn}

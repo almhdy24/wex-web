@@ -2,29 +2,29 @@
   /* =========================================================================
      1. Wex Technology Brand Palette (Brand Identity v1.0 - 2026)
      ========================================================================= */
-  --wex-navy: #0B1F2A;             /* Dark navy: text, dark cards, footer */
-  --wex-royal: #0A7B83;            /* Royal blue: primary buttons, links, active */
-  --wex-vivid: #14A0A8;            /* Vivid blue: focus rings, interaction, middle gradient */
-  --wex-cyan: #14A0A8;             /* Cyan: accents, rate pulse, ring end, badge accent (never text on white) */
-  --wex-ice: #F7F6F2;              /* Ice blue: page background, subtle pills */
-  --wex-ice-light: #EFEDE6;        /* Ice light: secondary surfaces, inner card containers */
+  --wex-navy: #0A1A33;             /* Dark navy: text, dark cards, footer */
+  --wex-royal: #17356F;            /* Royal blue: primary buttons, links, active */
+  --wex-vivid: #17356F;            /* Vivid blue: focus rings, interaction, middle gradient */
+  --wex-cyan: #7EA0E6;             /* Cyan: accents, rate pulse, ring end, badge accent (never text on white) */
+  --wex-ice: #F5F6F9;              /* Ice blue: page background, subtle pills */
+  --wex-ice-light: #ECEEF3;        /* Ice light: secondary surfaces, inner card containers */
   --wex-white: #FFFFFF;            /* Pure white: primary cards, sheets */
 
   /* Neutrals derived from navy */
-  --wex-text-secondary: #5B6670;   /* Secondary text (Contrast >= 5.9:1 on ice, 6.7:1 on white) */
-  --wex-border: #E6E3DA;           /* Card & input borders */
-  --wex-disabled: #A7AEB4;         /* Disabled elements */
+  --wex-text-secondary: #55627A;   /* Secondary text (Contrast >= 5.9:1 on ice, 6.7:1 on white) */
+  --wex-border: #E1E5EC;           /* Card & input borders */
+  --wex-disabled: #A5ADBB;         /* Disabled elements */
 
   /* Dark Card Tokens (For Price Lock Card & Dark Surfaces) */
   --on-dark: #FFFFFF;              /* Pure white text on dark cards */
-  --on-dark-muted: #B9C8CF;        /* Soft ice text on dark cards (Contrast >= 11:1) */
+  --on-dark-muted: #C9D6EE;        /* Soft ice text on dark cards (Contrast >= 11:1) */
 
   /* Status Colors (WCAG AA Compliant on White Background) */
   --wex-success: #17703D;
-  --wex-warning: #9A5B00;
+  --wex-warning: #7A4B00;
   --wex-danger: #B83232;
   --wex-success-bg: #E6F5EC;
-  --wex-warning-bg: #FFF3DB;
+  --wex-warning-bg: #FDF1DA;
   --wex-danger-bg: #FCEBEA;
 
   /* =========================================================================
@@ -177,7 +177,7 @@
   --shadow-sm: none;
   --shadow-md: none;
   --shadow-lg: none;
-  --shadow-floating: 0 -1px 0 var(--wex-border), 0 -8px 24px rgba(11, 31, 42, 0.06);
+  --shadow-floating: 0 -1px 0 var(--wex-border), 0 -8px 24px rgba(10, 26, 51, 0.06);
   --shadow-float: var(--shadow-floating);
   --shadow-toast: none;
   --shadow-sheet: var(--shadow-floating);
@@ -305,7 +305,7 @@
 
   --shadow-card-v2: 0 2px 8px rgba(17, 24, 51, 0.05);
   --shadow-tile-v2: 0 1px 4px rgba(17, 24, 51, 0.05);
-  --shadow-cta-v2: 0 2px 6px rgba(10, 123, 131, 0.22);
+  --shadow-cta-v2: 0 2px 6px rgba(23, 53, 111, 0.22);
   --shadow-search-v2: 0 4px 16px rgba(17, 24, 51, 0.08);
   --shadow-float-v2: 0 4px 16px rgba(17, 24, 51, 0.08);
   --shadow-dark-card-v2: 0 4px 16px rgba(17, 24, 51, 0.12);

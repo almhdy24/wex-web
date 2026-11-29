@@ -7,6 +7,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import { api } from '../../api/client';
+import { formatDate } from '../../utils/formatters';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
@@ -207,9 +208,9 @@ export default function AdminAnnouncementsPage() {
                 <div className={styles.datesRow}>
                   <Calendar size={14} />
                   <span>
-                    {item.starts_at ? new Date(item.starts_at).toLocaleDateString('ar-SD') : 'مباشرة'}
+                    {item.starts_at ? formatDate(item.starts_at) : 'مباشرة'}
                     {' إلى '}
-                    {item.ends_at ? new Date(item.ends_at).toLocaleDateString('ar-SD') : 'مفتوح'}
+                    {item.ends_at ? formatDate(item.ends_at) : 'مفتوح'}
                   </span>
                 </div>
               )}

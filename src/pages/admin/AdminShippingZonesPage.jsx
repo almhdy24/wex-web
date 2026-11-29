@@ -119,7 +119,7 @@ export default function AdminShippingZonesPage() {
         success('تم تحديث منطقة التوصيل بنجاح');
       } else {
         await adminApi.createShippingZone(payload);
-        success('تم إضافة منطقة التوصيل بنجاح');
+        success('تمت إضافة منطقة التوصيل');
       }
       setEditModal((prev) => ({ ...prev, open: false, submitting: false }));
       fetchZones();

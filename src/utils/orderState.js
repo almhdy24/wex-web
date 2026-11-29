@@ -44,7 +44,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
     ) {
       return {
         stage: 'expired',
-        label: rawStatus === 'cancelled' ? 'تم إلغاء الطلب' : 'ملغي لانتهاء المهلة',
+        label: rawStatus === 'cancelled' ? 'ملغي' : 'منتهي الصلاحية',
         primaryAction: null,
         showBanner: false,
         countdown: 0,
@@ -72,7 +72,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
     if (pState === 'rejected') {
       return {
         stage: 'rejected',
-        label: 'تم رفض الإشعار',
+        label: 'الإشعار مرفوض',
         primaryAction: 'ارفع إشعارًا جديدًا',
         showBanner: true,
         countdown,
@@ -86,7 +86,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
     if (pState === 'awaiting_proof') {
       return {
         stage: 'pending_payment',
-        label: 'بانتظار التحويل',
+        label: 'في انتظار التحويل البنكي',
         primaryAction: 'ارفع إشعار التحويل',
         showBanner: true,
         countdown,
@@ -99,24 +99,24 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
 
     if (pState === 'approved') {
       let stage = 'confirmed';
-      let label = 'تم تأكيد الطلب';
+      let label = 'تم التأكيد';
       let message = 'تم تأكيد استلام المبلغ وجارٍ تجهيز الطلب.';
 
       if (rawStatus === 'processing') {
         stage = 'processing';
-        label = 'جاري التجهيز';
+        label = 'قيد التجهيز';
         message = 'جاري تجهيز عناصر الطلب بالمحل.';
       } else if (rawStatus === 'ready' || rawStatus === 'ready_for_pickup') {
         stage = 'ready';
-        label = 'جاهز للاستلام أو التوصيل';
-        message = 'الطلب جاهز للاستلام أو في انتظار شركة التوصيل.';
+        label = 'جاهز للاستلام';
+        message = 'الطلب جاهز للاستلام.';
       } else if (rawStatus === 'out_for_delivery') {
         stage = 'out_for_delivery';
         label = 'خرج للتوصيل';
         message = 'المندوب في طريقه لتسليم طلبك.';
       } else if (rawStatus === 'completed' || rawStatus === 'delivered') {
         stage = 'completed';
-        label = 'مكتمل';
+        label = 'تم التسليم';
         message = 'تم تسليم الطلب بنجاح. شكراً لتسوقك معنا.';
       }
 
@@ -138,7 +138,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'cancelled' || rawStatus === 'expired' || (rawStatus === 'pending_payment' && isLockExpired)) {
     return {
       stage: 'expired',
-      label: rawStatus === 'cancelled' ? 'تم إلغاء الطلب' : 'ملغي لانتهاء المهلة',
+      label: rawStatus === 'cancelled' ? 'ملغي' : 'منتهي الصلاحية',
       primaryAction: null,
       showBanner: false,
       countdown: 0,
@@ -171,7 +171,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'payment_rejected' || (latestProof && latestProof.status === 'rejected')) {
     return {
       stage: 'rejected',
-      label: 'تم رفض الإشعار',
+      label: 'الإشعار مرفوض',
       primaryAction: 'ارفع إشعارًا جديدًا',
       showBanner: true,
       countdown,
@@ -185,7 +185,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'pending_payment') {
     return {
       stage: 'pending_payment',
-      label: 'بانتظار التحويل',
+      label: 'في انتظار التحويل البنكي',
       primaryAction: 'ارفع إشعار التحويل',
       showBanner: true,
       countdown,
@@ -199,7 +199,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'confirmed') {
     return {
       stage: 'confirmed',
-      label: 'تم تأكيد الطلب',
+      label: 'تم التأكيد',
       primaryAction: null,
       showBanner: false,
       countdown: 0,
@@ -213,7 +213,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'ready' || rawStatus === 'ready_for_pickup') {
     return {
       stage: 'ready',
-      label: 'جاهز للاستلام أو التوصيل',
+      label: 'جاهز للاستلام',
       primaryAction: null,
       showBanner: false,
       countdown: 0,
@@ -241,7 +241,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'completed' || rawStatus === 'delivered') {
     return {
       stage: 'completed',
-      label: 'مكتمل',
+      label: 'تم التسليم',
       primaryAction: null,
       showBanner: false,
       countdown: 0,
@@ -306,12 +306,12 @@ export const ALLOWED_TRANSITIONS = {
  * Arabic status labels for UI and error messages.
  */
 export const ORDER_STATUS_LABELS = {
-  pending_payment: 'بانتظار التحويل',
-  payment_review: 'مراجعة الإشعار',
-  confirmed: 'تم التأكيد وجاري التجهيز',
-  ready_for_pickup: 'جاهز للاستلام بالمحل',
-  out_for_delivery: 'خرج مع المندوب للتوصيل',
-  completed: 'مكتمل ومستلم',
+  pending_payment: 'في انتظار التحويل البنكي',
+  payment_review: 'قيد المراجعة',
+  confirmed: 'تم التأكيد',
+  ready_for_pickup: 'جاهز للاستلام',
+  out_for_delivery: 'خرج للتوصيل',
+  completed: 'تم التسليم',
   cancelled: 'ملغي',
   expired: 'منتهي الصلاحية',
 };

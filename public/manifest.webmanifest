@@ -1,29 +1,31 @@
 {
-  "name": "Wex Technology | ويكس تكنولوجي",
-  "short_name": "Wex",
+  "name": "ويكس تكنولوجي",
+  "short_name": "ويكس",
   "description": "متجر أجهزة لابتوب وهواتف محمولة وإلكترونيات",
-  "theme_color": "#111833",
-  "background_color": "#F6F7FB",
+  "theme_color": "#17356F",
+  "background_color": "#F5F6F9",
   "display": "standalone",
   "orientation": "portrait-primary",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/icons/icon-192.png?v=navy1",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "/icons/icon-512.png",
+      "src": "/icons/icon-512.png?v=navy1",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png?v=navy1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
@@ -32,21 +34,38 @@
       "short_name": "المتجر",
       "description": "تصفح جميع الأجهزة",
       "url": "/products",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png?v=navy1",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "سلة المشتريات",
       "short_name": "السلة",
       "description": "عرض السلة وإتمام الطلب",
       "url": "/cart",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png?v=navy1",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "طلباتي",
       "short_name": "الطلبات",
-      "description": "متابعة وتتبع الطلبات",
+      "description": "متابعة طلباتك",
       "url": "/orders",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192.png?v=navy1",
+          "sizes": "192x192"
+        }
+      ]
     }
-  ]
+  ],
+  "start_url": "/",
+  "scope": "/"
 }

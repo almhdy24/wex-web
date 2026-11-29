@@ -16,14 +16,14 @@ import styles from './AdminOrdersPage.module.css';
 
 const STATUS_FILTERS = [
   { key: '', label: 'الكل' },
-  { key: 'pending_payment', label: 'بانتظار التحويل' },
-  { key: 'payment_review', label: 'مراجعة الإشعار' },
+  { key: 'pending_payment', label: 'في انتظار التحويل البنكي' },
+  { key: 'payment_review', label: 'قيد المراجعة' },
   { key: 'confirmed', label: 'تم التأكيد' },
   { key: 'ready_for_pickup', label: 'جاهز للاستلام' },
-  { key: 'out_for_delivery', label: 'مع المندوب' },
-  { key: 'completed', label: 'مكتمل ومستلم' },
+  { key: 'out_for_delivery', label: 'خرج للتوصيل' },
+  { key: 'completed', label: 'تم التسليم' },
   { key: 'cancelled', label: 'ملغي' },
-  { key: 'expired', label: 'منتهي' },
+  { key: 'expired', label: 'منتهي الصلاحية' },
 ];
 
 export default function AdminOrdersPage() {

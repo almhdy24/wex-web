@@ -36,7 +36,7 @@ describe('Price and Currency Formatting (Western Digits & Tabular Numerals)', ()
     expect(formatCondition('used')).toBe('مستعمل مستورد');
     expect(formatCondition('used_imported')).toBe('مستعمل مستورد');
     expect(formatCondition('refurbished')).toBe('مجدد');
-    expect(formatCondition('open_box')).toBe('كرتونة مفتوحة');
+    expect(formatCondition('open_box')).toBe('علبة مفتوحة');
     // Ensure forbidden marketing words are not returned
     expect(formatCondition('used')).not.toContain('وارد دبي');
     expect(formatCondition('used')).not.toContain('أصلي');

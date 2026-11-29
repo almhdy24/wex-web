@@ -158,7 +158,7 @@ export async function performTokenRefresh(optionalRefreshToken = null) {
           });
         } catch {
           // Network failure or offline: keep user signed in, do NOT clear session!
-          throw new ApiError('تعذر الاتصال بالخادم، يرجى التحقق من اتصالك بالإنترنت', 0);
+          throw new ApiError('تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.', 0);
         }
 
         const envelope = await response.json().catch(() => null);
@@ -330,7 +330,7 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
       throw error;
     }
     // Network failure / Offline
-    throw new ApiError('تعذر الاتصال بالخادم، يرجى التحقق من اتصالك بالإنترنت', 0);
+    throw new ApiError('تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.', 0);
   }
 }
 

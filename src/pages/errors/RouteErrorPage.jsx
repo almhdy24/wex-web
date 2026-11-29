@@ -23,7 +23,7 @@ export default function RouteErrorPage({ homePath = '/' }) {
       }}
       role="alert"
     >
-      <h1 style={{ margin: 0, fontSize: '20px', color: '#111833' }}>
+      <h1 style={{ margin: 0, fontSize: '20px', color: '#0A1A33' }}>
         حدث خطأ غير متوقع أثناء تحميل الصفحة
       </h1>
       <p style={{ margin: 0, fontSize: '14px', color: '#475569', maxWidth: '420px' }}>
@@ -38,7 +38,7 @@ export default function RouteErrorPage({ homePath = '/' }) {
             padding: '0 18px',
             borderRadius: '10px',
             border: 'none',
-            background: '#114adb',
+            background: '#17356F',
             color: '#ffffff',
             fontWeight: 700,
             cursor: 'pointer',
@@ -54,7 +54,7 @@ export default function RouteErrorPage({ homePath = '/' }) {
             borderRadius: '10px',
             border: '1px solid rgba(15, 23, 42, 0.16)',
             background: '#ffffff',
-            color: '#111833',
+            color: '#0A1A33',
             fontWeight: 700,
             display: 'inline-flex',
             alignItems: 'center',

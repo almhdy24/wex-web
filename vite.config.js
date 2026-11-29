@@ -61,7 +61,7 @@ export default defineConfig({
           {
             name: 'طلباتي',
             short_name: 'الطلبات',
-            description: 'متابعة وتتبع الطلبات',
+            description: 'متابعة طلباتك',
             url: '/orders',
             icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }]
           }

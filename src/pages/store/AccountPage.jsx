@@ -41,6 +41,7 @@ import { normalizeShopInfo, buildWhatsAppLink } from '../../utils/shopSettings';
 import { ar } from '../../content/ar';
 import styles from './AccountPage.module.css';
 import { formatHoursAr } from '../../utils/arabicDuration';
+import { pluralAr } from '../../utils/pluralAr';
 
 const DRAFT_STORAGE_KEY = 'wex_checkout_draft';
 const SAVED_PHONE_KEY = 'wex_saved_contact_phone';
@@ -402,7 +403,7 @@ export default function AccountPage() {
 
           <Link to="/notifications" className={styles.statItem}>
             <span className={styles.statNumber}>{unreadNotifCount}</span>
-            <span className={styles.statLabel}>التنبيهات</span>
+            <span className={styles.statLabel}>الإشعارات</span>
             {unreadNotifCount > 0 && (
               <span className={styles.statBadgeAlert}>{unreadNotifCount} جديد</span>
             )}
@@ -455,7 +456,7 @@ export default function AccountPage() {
                 <h3 className={styles.quickCardTitle}>قائمة الأجهزة المفضلة</h3>
                 <p className={styles.quickCardDesc}>
                   {favorites.length > 0
-                    ? `لديك ${favorites.length} أجهزة محفوظة للشراء`
+                    ? `لديك ${pluralAr(favorites.length, { one: 'جهاز واحد', two: 'جهازان', few: 'أجهزة', many: 'جهازًا' })} في المفضلة`
                     : 'احفظ الأجهزة لمتابعة الأسعار ونقلها للسلة بضغطة واحدة'}
                 </p>
               </div>
@@ -467,10 +468,10 @@ export default function AccountPage() {
                 <Bell size={22} />
               </div>
               <div className={styles.quickCardContent}>
-                <h3 className={styles.quickCardTitle}>مركز التنبيهات والتحديثات</h3>
+                <h3 className={styles.quickCardTitle}>مركز الإشعارات</h3>
                 <p className={styles.quickCardDesc}>
                   {unreadNotifCount > 0
-                    ? `لديك ${unreadNotifCount} إشعار جديد بحاجة لمراجعتك`
+                    ? `لديك ${pluralAr(unreadNotifCount, { one: 'إشعار جديد', two: 'إشعاران جديدان', few: 'إشعارات جديدة', many: 'إشعارًا جديدًا' })}`
                     : 'تحديثات تثبيت الأسعار، واعتماد التحويل، وتأكيد التوصيل'}
                 </p>
               </div>
@@ -549,7 +550,7 @@ export default function AccountPage() {
                   placeholder="09XXXXXXXX"
                 />
                 <span className={styles.fieldHint}>
-                  يستخدم لتأكيد حجز السعر وتنسيق تسليم الأجهزة.
+                  يستخدم لتأكيد تثبيت السعر وتنسيق تسليم الأجهزة.
                 </span>
                 {profileErrors.phone && (
                   <span className={styles.errorText}>{profileErrors.phone}</span>

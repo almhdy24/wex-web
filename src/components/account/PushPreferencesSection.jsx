@@ -7,8 +7,8 @@ import styles from './PushPreferencesSection.module.css';
 
 const CUSTOMER_CATEGORIES = [
   { key: 'order_updates', label: 'تحديثات حالة الطلب', desc: 'تأكيد الطلب، التجهيز، الجاهزية للاستلام والتوصيل' },
-  { key: 'payment_updates', label: 'تحديثات الدفع والتحويل', desc: 'استلام إشعار التحويل، الاعتماد أو طلب المراجعة' },
-  { key: 'price_alerts', label: 'تنبيهات حجز السعر', desc: 'تذكير قبل انتهاء مهلة حجز السعر' },
+  { key: 'payment_updates', label: 'تحديثات الدفع والتحويل', desc: 'استلام إشعار التحويل أو اعتماده أو طلب مراجعته' },
+  { key: 'price_alerts', label: 'تذكير تثبيت السعر', desc: 'تذكير قبل انتهاء مهلة تثبيت السعر' },
   { key: 'announcements', label: 'الإعلانات والعروض', desc: 'إعلانات المتجر والتحديثات العامة' },
 ];
 
@@ -134,7 +134,7 @@ export default function PushPreferencesSection() {
 
       {pushState === 'unsupported' && (
         <div className={styles.noticeInfo}>
-          <span>هذا المتصفح لا يدعم الإشعارات الفورية، ستستمر الإشعارات بالظهور داخل التطبيق.</span>
+          <span>لا يدعم هذا المتصفح الإشعارات الفورية؛ ستظل الإشعارات تظهر داخل المتجر.</span>
         </div>
       )}
 

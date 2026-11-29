@@ -240,7 +240,7 @@ describe('WEX Wishlist & Customer Account Experience Tests', () => {
       );
 
       // Verify Email OTP is shown as primary method
-      expect(html).toContain('البريد الإلكتروني (رمز OTP)');
+      expect(html).toContain('البريد الإلكتروني (رمز التحقق)');
       expect(html).toContain('طريقة الدخول برمز التحقق عبر البريد الإلكتروني');
 
       // Verify Google OAuth status

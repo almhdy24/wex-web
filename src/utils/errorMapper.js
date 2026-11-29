@@ -9,7 +9,7 @@ const ERROR_DEFINITIONS = {
     title: 'تعذر الاتصال بالخادم',
     message: 'تعذر الاتصال بالخادم، يرجى التحقق من اتصالك بالإنترنت',
     retryable: true,
-    retryHint: 'تحقق من اتصال الإنترنت وحاول ثانية',
+    retryHint: 'تحقق من اتصال الإنترنت وحاول مرة أخرى',
   },
   400: {
     code: 'BAD_REQUEST',
@@ -51,14 +51,14 @@ const ERROR_DEFINITIONS = {
     title: 'تعارض في البيانات',
     message: 'تعارضت العملية مع بيانات مسجلة مسبقاً',
     retryable: false,
-    retryHint: 'حدث الصفحة أو راجع البيانات ثم حاول ثانية',
+    retryHint: 'أعد تحميل الصفحة أو راجع البيانات ثم حاول مرة أخرى',
   },
   413: {
     code: 'PAYLOAD_TOO_LARGE',
     title: 'حجم الملف كبير جداً',
     message: 'حجم الملف المرفوع يتجاوز الحد المسموح به',
     retryable: false,
-    retryHint: 'اختر صورة أو ملفاً بحجم أصغر (أقل من 800 كيلوبايت)',
+    retryHint: 'اختر صورة بحجم أصغر وحاول مرة أخرى',
   },
   422: {
     code: 'UNPROCESSABLE_ENTITY',
@@ -83,7 +83,7 @@ const ERROR_DEFINITIONS = {
   },
   502: {
     code: 'BAD_GATEWAY',
-    title: 'بوابة غير متوفرة',
+    title: 'الخدمة غير متاحة مؤقتًا',
     message: 'الخادم غير قادر على الاستجابة مؤقتاً',
     retryable: true,
     retryHint: 'يرجى إعادة المحاولة بعد لحظات',
@@ -109,7 +109,7 @@ const DEFAULT_ERROR = {
   title: 'حدث خطأ غير متوقع',
   message: 'حدث خطأ غير متوقع، يرجى المحاولة لاحقاً',
   retryable: true,
-  retryHint: 'أعد المحاولة لاحقاً أو تواصل مع الدعم الفني',
+  retryHint: 'أعد المحاولة لاحقًا أو اتصل بالمحل',
 };
 
 /**
@@ -168,7 +168,7 @@ export function errorMapper(error) {
     return {
       status: 500,
       code: 'UNEXPECTED_ERROR',
-      title: 'حصل خطأ غير متوقع',
+      title: 'حدث خطأ غير متوقع',
       message: 'حدث خطأ غير متوقع، يرجى المحاولة لاحقاً',
       retryable: true,
       retryHint: 'أعد المحاولة لاحقاً أو أعد تحميل الصفحة',

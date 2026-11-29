@@ -52,7 +52,7 @@ export default function Countdown({
 
   // Milestone text for screen readers (only on state boundaries)
   const accessibleAnnouncement = timeLeft.expired
-    ? 'انتهت فترة تثبيت السعر'
+    ? 'انتهت مهلة تثبيت السعر'
     : isUnder30Min
     ? 'تنبيه: متبقي أقل من نصف ساعة لتثبيت السعر'
     : undefined;
@@ -74,7 +74,7 @@ export default function Countdown({
           )}
           <span>
             {timeLeft.expired
-              ? 'انتهت مدة تثبيت السعر لهذا الطلب'
+              ? 'انتهت مهلة تثبيت السعر'
               : isUnder30Min
               ? 'سارع بالتحويل: متبقي أقل من 30 دقيقة على انتهاء تثبيت السعر'
               : 'السعر مثبت لك لإتمام التحويل'}

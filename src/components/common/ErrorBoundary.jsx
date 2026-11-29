@@ -35,7 +35,7 @@ export default class ErrorBoundary extends Component {
           <div className={styles.iconBox} aria-hidden="true">
             <AlertCircle size={32} strokeWidth={1.75} />
           </div>
-          <h2 className={styles.title}>حصل خطأ غير متوقع</h2>
+          <h2 className={styles.title}>حدث خطأ غير متوقع</h2>
           <p className={styles.message}>
             نعتذر عن المشكلة. يمكنك إعادة تحميل الصفحة أو المحاولة مرة أخرى.
           </p>

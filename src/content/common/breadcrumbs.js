@@ -16,7 +16,7 @@ export const breadcrumbs = {
   account: 'حسابي',
   compare: 'مقارنة الأجهزة',
   favorites: 'المفضلة',
-  notifications: 'التنبيهات',
+  notifications: 'الإشعارات',
   faq: 'الأسئلة الشائعة',
   admin: 'لوحة التحكم',
   adminDashboard: 'الرئيسية',

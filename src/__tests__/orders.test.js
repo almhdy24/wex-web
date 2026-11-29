@@ -4,14 +4,14 @@ import { getOrderStatusInfo, getProofStatusInfo } from '../utils/formatters';
 describe('Customer Orders Unit Tests', () => {
   it('correctly maps all backend order statuses to Arabic labels and semantic variants', () => {
     const statuses = [
-      { key: 'pending_payment', label: 'بانتظار الدفع', variant: 'warning' },
-      { key: 'payment_review', label: 'مراجعة إشعار الدفع', variant: 'info' },
-      { key: 'confirmed', label: 'تم تأكيد الطلب', variant: 'success' },
-      { key: 'ready_for_pickup', label: 'جاهز للاستلام بالمحل', variant: 'info' },
-      { key: 'out_for_delivery', label: 'جاري التوصيل مع المندوب', variant: 'info' },
-      { key: 'completed', label: 'مكتمل ومستلم', variant: 'success' },
+      { key: 'pending_payment', label: 'في انتظار التحويل البنكي', variant: 'warning' },
+      { key: 'payment_review', label: 'قيد المراجعة', variant: 'info' },
+      { key: 'confirmed', label: 'تم التأكيد', variant: 'success' },
+      { key: 'ready_for_pickup', label: 'جاهز للاستلام', variant: 'info' },
+      { key: 'out_for_delivery', label: 'خرج للتوصيل', variant: 'info' },
+      { key: 'completed', label: 'تم التسليم', variant: 'success' },
       { key: 'cancelled', label: 'ملغي', variant: 'danger' },
-      { key: 'expired', label: 'انتهت فترة الحجز', variant: 'danger' },
+      { key: 'expired', label: 'منتهي الصلاحية', variant: 'danger' },
     ];
 
     statuses.forEach(({ key, label, variant }) => {

@@ -125,7 +125,7 @@ export async function compressProofImage(file, maxDimension = 1600, quality = 0.
       }
       return file;
     }
-    throw new Error('حجم الصورة كبير جداً، يرجى اختيار صورة أصغر من 4 ميغابايت');
+    throw new Error('حجم الصورة كبير، اختر صورة أصغر.');
   }
 }
 

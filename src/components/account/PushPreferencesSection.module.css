@@ -32,16 +32,16 @@
   min-height: 38px;
   padding: 0 14px;
   border-radius: 10px;
-  border: 1px solid #114adb;
+  border: 1px solid #17356F;
   background: var(--wex-white);
-  color: #114adb;
+  color: #17356F;
   font-size: var(--text-s);
   font-weight: 700;
   cursor: pointer;
 }
 
 .masterBtnActive {
-  background: #114adb;
+  background: #17356F;
   color: var(--wex-white);
 }
 
@@ -105,13 +105,13 @@
 
 .prefDesc {
   font-size: var(--text-xs);
-  color: #64748b;
+  color: #55627A;
 }
 
 .toggleInput {
   width: 20px;
   height: 20px;
-  accent-color: #114adb;
+  accent-color: #17356F;
   flex-shrink: 0;
 }
 
@@ -157,7 +157,7 @@
 .emptyDevices {
   margin: 0;
   font-size: var(--text-xs);
-  color: #64748b;
+  color: #55627A;
 }
 
 .deviceList {
@@ -195,7 +195,7 @@
 
 .deviceMeta {
   font-size: var(--text-xs);
-  color: #64748b;
+  color: #55627A;
   display: flex;
   align-items: center;
   gap: 6px;

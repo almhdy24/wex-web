@@ -87,13 +87,13 @@ describe('Admin Primitives Unit Tests', () => {
 
   it('StatusChip renders icon and text for order statuses', () => {
     const htmlPending = renderToStaticMarkup(<StatusChip status="pending_payment" />);
-    expect(htmlPending).toContain('بانتظار التحويل');
+    expect(htmlPending).toContain('في انتظار التحويل البنكي');
 
     const htmlConfirmed = renderToStaticMarkup(<StatusChip status="confirmed" />);
-    expect(htmlConfirmed).toContain('تم تأكيد الدفع');
+    expect(htmlConfirmed).toContain('تم التأكيد');
 
     const htmlDelivered = renderToStaticMarkup(<StatusChip status="delivered" />);
-    expect(htmlDelivered).toContain('تم التسليم بنجاح');
+    expect(htmlDelivered).toContain('تم التسليم');
   });
 
   it('StatusChip renders role status correctly', () => {

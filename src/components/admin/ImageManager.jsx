@@ -123,7 +123,7 @@ export default function ImageManager({
         const { okCount, failed } = await processUploadQueue(incoming);
         if (okCount > 0) {
           await refreshImages();
-          success(failed ? `تم رفع ${okCount} صور، وفشل رفع ${failed}` : 'تم رفع الصور وضغطها بنجاح');
+          success(failed ? `تم رفع ${okCount} من الصور، وتعذر رفع ${failed}` : 'تم رفع الصور وضغطها بنجاح');
         } else if (failed) {
           toastError('فشل رفع الصور، اضغط إعادة المحاولة على الصورة');
         }

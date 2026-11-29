@@ -184,6 +184,26 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     };
   }, [proofImageBlobUrl]);
 
+  // Staff-only note (never shown to the customer)
+  const [noteText, setNoteText] = useState('');
+  const [savingNote, setSavingNote] = useState(false);
+  const handleAddNote = async (e) => {
+    e.preventDefault();
+    const text = noteText.trim();
+    if (!text) return;
+    setSavingNote(true);
+    try {
+      await adminApi.addOrderNote(orderNumber, text);
+      setNoteText('');
+      success('تمت إضافة الملاحظة');
+      loadOrder(false);
+    } catch (err) {
+      toastError(err.message || 'تعذر حفظ الملاحظة');
+    } finally {
+      setSavingNote(false);
+    }
+  };
+
   // Update order status directly
   const handleStatusUpdate = async (nextStatus, payload = {}) => {
     setUpdating(true);
@@ -208,7 +228,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     setResettingOrphan(true);
     try {
       const res = await adminApi.resetOrphanOrder(orderNumber);
-      success(res.message || 'تمت معالجة الطلب وإعادته لحالة بانتظار التحويل');
+      success(res.message || 'أُعيد الطلب إلى «في انتظار التحويل البنكي»');
       loadOrder(false);
     } catch (err) {
       toastError(err.message || 'فشلت معالجة الطلب');
@@ -272,11 +292,11 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     setExtendingLock(true);
     try {
       await adminApi.extendLock(orderNumber, lockHours);
-      success(`تم تمديد مهلة السعر بمقدار ${formatHoursAr(lockHours)}`);
+      success(`تم تمديد مهلة تثبيت السعر بمقدار ${formatHoursAr(lockHours)}`);
       setLockModalOpen(false);
       loadOrder(false);
     } catch (err) {
-      toastError(err.message || 'فشل تمديد مهلة السعر');
+      toastError(err.message || 'تعذر تمديد مهلة تثبيت السعر');
     } finally {
       setExtendingLock(false);
     }
@@ -396,7 +416,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
 
   if (order.status === 'payment_review' || order.status === 'pending_payment') {
     if (canReviewPayment && proofs.length > 0) {
-      nextStepAction = 'مراجعة الإشعار';
+      nextStepAction = 'مراجعة إشعار التحويل';
       nextStepHint = 'التحقق من إشعار التحويل البنكي وتأكيد استلام المبلغ';
       NextStepIcon = Eye;
     } else if (order.status === 'payment_review' && proofs.length === 0) {
@@ -469,7 +489,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
           </tbody>
         </table>
         <div className={styles.printTotal}>
-          <strong>المبلغ الإجمالي المدفوع: {formatSdg(order.total_sdg)}</strong>
+          <strong>الإجمالي: {formatSdg(order.total_sdg)}</strong>
         </div>
       </div>
 
@@ -679,13 +699,13 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
                   <div className={styles.orphanNoticeCard}>
                     <div className={styles.orphanHeader}>
                       <AlertTriangle size={18} />
-                      <strong>طلب يتيم بدون إشعار دفع قيد المراجعة</strong>
+                      <strong>طلب قيد المراجعة بلا إشعار تحويل</strong>
                     </div>
                     <p className={styles.orphanDesc}>
-                      هذا الطلب وصل لحالة مراجعة الدفع بدون وجود سجل إشعار دفع معلق. يمكنك إعادة الطلب لمرحلة بانتظار التحويل لفك التعليق.
+                      هذا الطلب قيد المراجعة ولا يوجد له إشعار تحويل. أعده إلى «في انتظار التحويل البنكي».
                     </p>
                     <Button variant="outline" size="sm" onClick={handleResetOrphan} loading={resettingOrphan}>
-                      إعادة الطلب إلى بانتظار التحويل
+                      إعادة الطلب إلى «في انتظار التحويل البنكي»
                     </Button>
                   </div>
                 )}
@@ -710,6 +730,25 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
 
           {/* Side Column: Audit Timeline */}
           <div className={styles.sideCol}>
+            <section className={styles.card} aria-label="ملاحظة داخلية">
+              <div className={styles.cardHeader}>
+                <h2 className={styles.cardTitle}>ملاحظة داخلية</h2>
+              </div>
+              <form className={styles.cardBody} onSubmit={handleAddNote}>
+                <textarea
+                  value={noteText}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  placeholder="لا تظهر للعميل"
+                  aria-label="نص الملاحظة"
+                  style={{ width: '100%', font: 'inherit', padding: 12, borderRadius: 12, border: '1px solid var(--color-border)' }}
+                />
+                <Button type="submit" variant="outline" size="sm" disabled={savingNote || !noteText.trim()}>
+                  حفظ الملاحظة
+                </Button>
+              </form>
+            </section>
             <section className={styles.card} aria-label={adminAr.orders.timelineTitle}>
               <div className={styles.cardHeader}>
                 <h2 className={styles.cardTitle}>{adminAr.orders.timelineTitle}</h2>
@@ -724,7 +763,11 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
                         <div className={styles.timelineDot} />
                         <div className={styles.timelineContent}>
                           <div className={styles.timelineHeader}>
-                            <StatusChip status={step.status} size="sm" />
+                            {step.event_type === 'internal_note' || step.type === 'internal_note' ? (
+                              <span className={styles.timelineUser}>ملاحظة داخلية</span>
+                            ) : (
+                              <StatusChip status={step.status} size="sm" />
+                            )}
                             <span className={styles.timelineDate}>{formatRelativeTime(step.created_at)}</span>
                           </div>
                           {step.note && <p className={styles.timelineNote}>{step.note}</p>}

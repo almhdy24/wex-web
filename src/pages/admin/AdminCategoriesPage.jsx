@@ -269,7 +269,7 @@ export default function AdminCategoriesPage() {
         <form onSubmit={handleFormSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <Input
             label="اسم الفئة بالعربية"
-            placeholder="مثال: لابتوبات، موبايلات..."
+            placeholder="مثال: حواسيب محمولة، هواتف"
             value={editModal.formData.name_ar}
             onChange={(e) =>
               setEditModal((prev) => ({
@@ -304,7 +304,7 @@ export default function AdminCategoriesPage() {
               }))
             }
             dir="ltr"
-            hint="يترك فارغاً للتوليد التلقائي"
+            hint="اتركه فارغاً ليُنشأ تلقائياً"
           />
 
           <Input

@@ -13,6 +13,20 @@ import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
 import styles from './AdminAuditLogsPage.module.css';
 
+const STATUS_AR = {
+  pending_payment: 'في انتظار التحويل البنكي',
+  payment_review: 'قيد المراجعة',
+  confirmed: 'تم التأكيد',
+  processing: 'قيد التجهيز',
+  ready_for_pickup: 'جاهز للاستلام',
+  out_for_delivery: 'خرج للتوصيل',
+  delivered: 'تم التسليم',
+  completed: 'تم التسليم',
+  cancelled: 'ملغي',
+  expired: 'منتهي الصلاحية',
+};
+const ROLE_AR = { admin: 'مدير النظام', staff: 'طاقم العمل', customer: 'عميل' };
+
 /**
  * Human-readable Arabic sentence generator for audit entries.
  */
@@ -51,8 +65,8 @@ function formatAuditSentence(log) {
   }
 
   if (action === 'update_status' || action.includes('status')) {
-    const oldStatus = details.old_status ? `من "${details.old_status}" ` : '';
-    const newStatus = details.new_status ? `إلى "${details.new_status}"` : '';
+    const oldStatus = details.old_status ? `من «${STATUS_AR[details.old_status] || details.old_status}» ` : '';
+    const newStatus = details.new_status ? `إلى «${STATUS_AR[details.new_status] || details.new_status}»` : '';
     return `قام ${actor} بتعديل مسار الطلب #${details.order_number || log.entity_id || ''} ${oldStatus}${newStatus}`.trim();
   }
 
@@ -69,7 +83,7 @@ function formatAuditSentence(log) {
   }
 
   if (action.includes('role')) {
-    return `قام ${actor} بتعديل صلاحيات المستخدم #${log.entity_id} إلى دور "${details.role || details.new_role || ''}"`;
+    return `قام ${actor} بتعديل صلاحيات المستخدم #${log.entity_id} إلى صلاحية «${ROLE_AR[details.role || details.new_role] || details.role || details.new_role || ''}»`;
   }
 
   return `قام ${actor} بإجراء ${action} على ${entity} #${log.entity_id || ''}`;
