@@ -184,6 +184,26 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     };
   }, [proofImageBlobUrl]);
 
+  // Staff-only note (never shown to the customer)
+  const [noteText, setNoteText] = useState('');
+  const [savingNote, setSavingNote] = useState(false);
+  const handleAddNote = async (e) => {
+    e.preventDefault();
+    const text = noteText.trim();
+    if (!text) return;
+    setSavingNote(true);
+    try {
+      await adminApi.addOrderNote(orderNumber, text);
+      setNoteText('');
+      success('تمت إضافة الملاحظة');
+      loadOrder(false);
+    } catch (err) {
+      toastError(err.message || 'تعذر حفظ الملاحظة');
+    } finally {
+      setSavingNote(false);
+    }
+  };
+
   // Update order status directly
   const handleStatusUpdate = async (nextStatus, payload = {}) => {
     setUpdating(true);
@@ -710,6 +730,25 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
 
           {/* Side Column: Audit Timeline */}
           <div className={styles.sideCol}>
+            <section className={styles.card} aria-label="ملاحظة داخلية">
+              <div className={styles.cardHeader}>
+                <h2 className={styles.cardTitle}>ملاحظة داخلية</h2>
+              </div>
+              <form className={styles.cardBody} onSubmit={handleAddNote}>
+                <textarea
+                  value={noteText}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  placeholder="لا تظهر للعميل"
+                  aria-label="نص الملاحظة"
+                  style={{ width: '100%', font: 'inherit', padding: 12, borderRadius: 12, border: '1px solid var(--color-border)' }}
+                />
+                <Button type="submit" variant="outline" size="sm" disabled={savingNote || !noteText.trim()}>
+                  حفظ الملاحظة
+                </Button>
+              </form>
+            </section>
             <section className={styles.card} aria-label={adminAr.orders.timelineTitle}>
               <div className={styles.cardHeader}>
                 <h2 className={styles.cardTitle}>{adminAr.orders.timelineTitle}</h2>
@@ -724,7 +763,11 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
                         <div className={styles.timelineDot} />
                         <div className={styles.timelineContent}>
                           <div className={styles.timelineHeader}>
-                            <StatusChip status={step.status} size="sm" />
+                            {step.event_type === 'internal_note' || step.type === 'internal_note' ? (
+                              <span className={styles.timelineUser}>ملاحظة داخلية</span>
+                            ) : (
+                              <StatusChip status={step.status} size="sm" />
+                            )}
                             <span className={styles.timelineDate}>{formatRelativeTime(step.created_at)}</span>
                           </div>
                           {step.note && <p className={styles.timelineNote}>{step.note}</p>}

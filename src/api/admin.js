@@ -27,6 +27,10 @@ export const adminApi = {
     return api.get(`/admin/orders/${encodeURIComponent(orderNumber)}`);
   },
 
+  addOrderNote(orderNumber, note) {
+    return api.post(`/admin/orders/${encodeURIComponent(orderNumber)}/notes`, { note });
+  },
+
   updateOrderStatus(orderNumber, { status, note, courier_name, courier_phone }) {
     const payload = { status };
     if (note) payload.note = note;
