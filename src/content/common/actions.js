@@ -22,7 +22,7 @@ export const actions = {
   bulkActivate: 'تفعيل المحدد',
   bulkDeactivate: 'تعطيل المحدد',
   bulkDelete: 'حذف المحدد',
-  extendLock: 'تمديد فترة حجز السعر',
+  extendLock: 'تمديد فترة تثبيت السعر',
   approveProof: 'اعتماد إشعار التحويل',
   rejectProof: 'رفض إشعار التحويل',
   dispatchOrder: 'تسليم للمندوب',

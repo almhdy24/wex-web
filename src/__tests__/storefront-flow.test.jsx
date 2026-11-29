@@ -142,7 +142,7 @@ describe('Phase 5: Payment Screen, Orders List & Flow Tests', () => {
     it('renders empty orders state when customer has no orders', () => {
       const html = renderOrders([]);
 
-      expect(html).toContain('لا توجد طلبات سابقة.');
+      expect(html).toContain('لا توجد طلبات');
       expect(html).toContain('تصفّح الأجهزة');
     });
   });

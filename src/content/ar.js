@@ -61,7 +61,7 @@ export const ar = {
     cart: 'السلة',
     favorites: 'المفضلة',
     wishlist: 'المفضلة',
-    notifications: 'التنبيهات',
+    notifications: 'الإشعارات',
     adminDashboard: 'لوحة التحكم',
     backToHome: 'العودة للرئيسية',
     backToCatalog: 'العودة للمتجر',
@@ -75,9 +75,9 @@ export const ar = {
     locationShort: '',
     whatsapp: 'تواصل عبر واتساب',
     searchPlaceholder: 'ابحث عن جهاز أو ماركة',
-    notificationsTitle: 'التنبيهات',
-    noNotifications: 'لا توجد تنبيهات جديدة',
-    viewAllNotifications: 'عرض جميع التنبيهات',
+    notificationsTitle: 'الإشعارات',
+    noNotifications: 'لا توجد إشعارات جديدة',
+    viewAllNotifications: 'عرض جميع الإشعارات',
     cartDrawerTitle: 'السلة',
     cartEmpty: 'السلة فارغة حاليًا',
     cartSubtotal: 'المجموع',
@@ -368,15 +368,15 @@ export const ar = {
   },
 
   notifications: {
-    title: 'التنبيهات',
+    title: 'الإشعارات',
     subtitle: '',
     markAllRead: 'تحديد الكل كمقروء',
-    noNotificationsTitle: 'لا توجد تنبيهات',
+    noNotificationsTitle: 'لا توجد إشعارات',
     noNotificationsDesc: 'تصلك هنا تحديثات طلباتك.',
     typeOrders: 'الطلبات',
     typePayment: 'التحويل البنكي',
     typePriceUpdate: 'تحديث الأسعار',
-    typeGeneral: 'تنبيه',
+    typeGeneral: 'إشعار',
   },
 
   announcements: {
@@ -434,7 +434,7 @@ export const ar = {
     guestNotice: 'سجّل دخولك لمتابعة طلباتك وتثبيت الأسعار.',
     loginAction: 'تسجيل الدخول',
     menuOrders: 'طلباتي',
-    menuNotifications: 'التنبيهات',
+    menuNotifications: 'الإشعارات',
     menuPriceLockGuide: 'تثبيت السعر',
     menuMotionMode: 'تفضيلات الحركة والرسوم',
     motionFull: 'كاملة',
@@ -494,7 +494,7 @@ export const ar = {
     logoutAllSuccess: 'تم تسجيل الخروج بنجاح',
     kpiOrders: 'طلباتي',
     kpiWishlist: 'المفضلة',
-    kpiNotifications: 'التنبيهات',
+    kpiNotifications: 'الإشعارات',
   },
 
   wishlist: {

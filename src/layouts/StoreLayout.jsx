@@ -119,7 +119,7 @@ export default function StoreLayout() {
     if (pathname.startsWith('/orders/')) return { title: ar.orderDetail.priceLockedNotice, titleText: 'تفاصيل الطلب', showBack: true, backTo: '/orders' };
     if (pathname === '/compare') return { title: ar.compare?.title || 'مقارنة الأجهزة', titleText: 'مقارنة الأجهزة', showBack: true, backTo: '/products' };
     if (pathname === '/favorites' || pathname === '/wishlist') return { title: ar.wishlist?.title || 'المفضلة', titleText: ar.wishlist?.title || 'المفضلة', showBack: true, backTo: '/' };
-    if (pathname === '/notifications') return { title: ar.notifications.title, titleText: 'التنبيهات', showBack: true, backTo: '/' };
+    if (pathname === '/notifications') return { title: ar.notifications.title, titleText: 'الإشعارات', showBack: true, backTo: '/' };
     if (pathname === '/account') return { title: ar.account.title, titleText: 'حسابي', showBack: false };
     if (pathname === '/faq') return { title: ar.desktop.footer.faq, titleText: 'الأسئلة الشائعة', showBack: true, backTo: '/' };
     if (pathname === '/login') return { title: ar.auth.loginTitle, titleText: 'تسجيل الدخول', showBack: true, backTo: '/' };

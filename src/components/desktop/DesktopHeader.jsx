@@ -424,7 +424,7 @@ export default function DesktopHeader({ onOpenCart, shopInfo = null }) {
                 <div className={styles.notificationsList}>
                   {!isAuthenticated ? (
                     <div className={styles.popoverEmpty}>
-                      <p>سجّل الدخول للاطلاع على تنبيهات طلباتك.</p>
+                      <p>سجّل الدخول للاطلاع على إشعارات طلباتك.</p>
                       <Link
                         to="/login"
                         className={styles.popoverLoginBtn}

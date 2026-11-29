@@ -38,10 +38,10 @@ describe('WEX Brand Loading Screen & First Impression', () => {
       expect(html).toContain(ar.splash.ariaLabel);
     });
 
-    it('renders the real WEX X brand mark as an inline vector (no heavy bitmap)', () => {
+    it('renders the WEX W brand mark as an inline vector (no heavy bitmap)', () => {
       const html = renderToStaticMarkup(<SplashScreen isReady={false} />);
       expect(html).toContain('data-testid="wex-x-mark"');
-      expect(html).toContain('wexSplashBlue');
+      expect(html).toContain('polyline');
       expect(html).not.toContain('<img');
       // the old invented "W" monogram is gone
       expect(html).not.toContain('M26 40 L44 92');

@@ -35,4 +35,21 @@ export const notificationsApi = {
   markAllRead() {
     return api.post('/notifications/mark-all-read', {});
   },
+
+  /**
+   * Delete one notification
+   */
+  remove(id) {
+    return api.delete(`/notifications/${id}`);
+  },
+
+  /**
+   * Notification preferences: { order_updates, price_lock, promos }
+   */
+  getPrefs() {
+    return api.get('/notifications/prefs');
+  },
+  updatePrefs(changes) {
+    return api.put('/notifications/prefs', changes);
+  },
 };

@@ -56,7 +56,7 @@ export default function PushPermissionSheet({
         <div className={styles.content}>
           <h3 className={styles.title}>إشعارات الطلبات على iPhone</h3>
           <p className={styles.desc}>
-            لتصلك تنبيهات تأكيد الدفع وحالة الطلب على iPhone، أضف المتجر أولاً إلى الشاشة الرئيسية عبر زر المشاركة ثم اختر «إضافة إلى الشاشة الرئيسية»، وبعدها فعّل الإشعارات من داخل التطبيق المثبّت.
+            لتصلك إشعارات تأكيد الدفع وحالة الطلب على iPhone، أضف المتجر أولاً إلى الشاشة الرئيسية عبر زر المشاركة ثم اختر «إضافة إلى الشاشة الرئيسية»، وبعدها فعّل الإشعارات من داخل التطبيق المثبّت.
           </p>
         </div>
         <button type="button" className={styles.closeBtn} onClick={handleDismiss} aria-label="إغلاق">
@@ -96,7 +96,7 @@ export default function PushPermissionSheet({
       </div>
       <div className={styles.content}>
         <h3 className={styles.title}>
-          {variant === 'admin' ? 'تفعيل تنبيهات الإدارة الفورية' : 'فعّل إشعارات الطلب'}
+          {variant === 'admin' ? 'تفعيل إشعارات الإدارة الفورية' : 'فعّل إشعارات الطلب'}
         </h3>
         <p className={styles.desc}>
           {variant === 'admin'

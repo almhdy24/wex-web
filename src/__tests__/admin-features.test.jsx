@@ -102,7 +102,7 @@ describe('Admin New Features Component Tests', () => {
     );
 
     expect(html).toContain('النشاط الأخير ومشتريات العملاء');
-    expect(html).toContain('بيانات حقيقية');
+    expect(html).toContain('شريط المشتريات');
   });
 
   it('AdminHeroSlidesPage renders title and add button', () => {

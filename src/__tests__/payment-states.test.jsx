@@ -386,7 +386,7 @@ describe('Phase 4: Payment States & Consistency Tests', () => {
 
       const html = renderAdminOrder(orphanOrder);
       expect(html).toContain('طلب قيد المراجعة بلا إشعار تحويل');
-      expect(html).toContain('إعادة الطلب إلى حالة في انتظار التحويل البنكي');
+      expect(html).toContain('إعادة الطلب إلى «في انتظار التحويل البنكي»');
     });
   });
 });

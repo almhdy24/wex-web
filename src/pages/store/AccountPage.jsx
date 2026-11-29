@@ -403,7 +403,7 @@ export default function AccountPage() {
 
           <Link to="/notifications" className={styles.statItem}>
             <span className={styles.statNumber}>{unreadNotifCount}</span>
-            <span className={styles.statLabel}>التنبيهات</span>
+            <span className={styles.statLabel}>الإشعارات</span>
             {unreadNotifCount > 0 && (
               <span className={styles.statBadgeAlert}>{unreadNotifCount} جديد</span>
             )}
@@ -468,10 +468,10 @@ export default function AccountPage() {
                 <Bell size={22} />
               </div>
               <div className={styles.quickCardContent}>
-                <h3 className={styles.quickCardTitle}>مركز التنبيهات والتحديثات</h3>
+                <h3 className={styles.quickCardTitle}>مركز الإشعارات</h3>
                 <p className={styles.quickCardDesc}>
                   {unreadNotifCount > 0
-                    ? `لديك ${pluralAr(unreadNotifCount, { one: 'تنبيه جديد', two: 'تنبيهان جديدان', few: 'تنبيهات جديدة', many: 'تنبيهًا جديدًا' })}`
+                    ? `لديك ${pluralAr(unreadNotifCount, { one: 'إشعار جديد', two: 'إشعاران جديدان', few: 'إشعارات جديدة', many: 'إشعارًا جديدًا' })}`
                     : 'تحديثات تثبيت الأسعار، واعتماد التحويل، وتأكيد التوصيل'}
                 </p>
               </div>
@@ -550,7 +550,7 @@ export default function AccountPage() {
                   placeholder="09XXXXXXXX"
                 />
                 <span className={styles.fieldHint}>
-                  يستخدم لتأكيد حجز السعر وتنسيق تسليم الأجهزة.
+                  يستخدم لتأكيد تثبيت السعر وتنسيق تسليم الأجهزة.
                 </span>
                 {profileErrors.phone && (
                   <span className={styles.errorText}>{profileErrors.phone}</span>

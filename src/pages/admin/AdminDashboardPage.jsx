@@ -211,8 +211,8 @@ export default function AdminDashboardPage() {
             variant="outline"
             size="sm"
             onClick={toggleSound}
-            aria-label={soundMuted ? 'تفعيل صوت التنبيهات' : 'كتم صوت التنبيهات'}
-            title={soundMuted ? 'تفعيل صوت التنبيهات' : 'كتم صوت التنبيهات'}
+            aria-label={soundMuted ? 'تفعيل صوت الإشعارات' : 'كتم صوت الإشعارات'}
+            title={soundMuted ? 'تفعيل صوت الإشعارات' : 'كتم صوت الإشعارات'}
           >
             {soundMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
             <span>{soundMuted ? 'الصوت: صامت' : 'الصوت: مفعّل'}</span>

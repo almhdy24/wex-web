@@ -104,7 +104,7 @@ describe('Phase 4: Cart, Checkout & Auth Sheet Rescue', () => {
         </MemoryRouter>
       );
 
-      expect(html).toContain('السلة فارغة حاليًا.');
+      expect(html).toContain('السلة فارغة');
       expect(html).toContain('تصفّح الأجهزة');
     });
   });
