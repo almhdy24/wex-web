@@ -14,3 +14,4 @@ Reality notes: web+admin = Vite/React (not Next); API = CodeIgniter 4 (~/project
 
 ## Log
 - Setup done. Next: Phase 0 recon agents.
+- Legacy baseline done (docs/legacy-report.json, 16 findings): old teal/indigo = 0; remaining royal blue #0B3FBF #061A55 #EAF3FF #D5E2F7 #4B5B85 in vite.config.js manifest (overrides Navy manifest), offline.html, maintenance.html, token names royal/vivid (173 refs), admin Tailwind blues, scripts; runtime SW caches unversioned. Pending: API-INVENTORY/DATA-MAP agent, admin-error agent.
