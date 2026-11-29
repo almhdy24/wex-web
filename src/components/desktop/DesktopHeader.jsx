@@ -289,6 +289,14 @@ export default function DesktopHeader({ onOpenCart, shopInfo = null }) {
               {ar.navigation.accessories}
             </NavLink>
             <NavLink
+              to="/offers"
+              className={({ isActive }) =>
+                `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
+              }
+            >
+              عروض مميزة
+            </NavLink>
+            <NavLink
               to="/orders"
               onMouseEnter={() => prefetchRoute('/orders')}
               onFocus={() => prefetchRoute('/orders')}

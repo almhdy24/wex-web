@@ -16,6 +16,7 @@ import {
   StoreFooter,
 } from '../components/store';
 import { normalizeShopInfo } from '../utils/shopSettings';
+import { organizationLd, setJsonLd } from '../utils/seo';
 import { ordersApi } from '../api/orders';
 import { productsApi } from '../api/products';
 import { api } from '../api/client';
@@ -203,6 +204,8 @@ export default function StoreLayout() {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => setJsonLd('ld-store', organizationLd(shopInfo)), [shopInfo]);
 
   const isAppReady = !authLoading && !shopLoading;
 

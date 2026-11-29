@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { productLd, setJsonLd } from '../../utils/seo';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ShoppingCart,
@@ -124,6 +125,13 @@ export default function ProductDetailPage({
       });
     return () => controller.abort();
   }, [productId, categoryKey, initialRelated]);
+
+  // SEO: Product JSON-LD from real fields only.
+  useEffect(() => {
+    if (!product) return undefined;
+    const img = product.primary_image || product.thumb_url || product.image_path;
+    return setJsonLd('ld-product', productLd(product, img ? getProductImageUrl(img) : null));
+  }, [product]);
 
   // Images
   const galleryImages = useMemo(() => {

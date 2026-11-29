@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 // Layouts
 import StoreLayout from '../layouts/StoreLayout';
@@ -40,6 +40,7 @@ const AccountPage = lazy(() => import('../pages/store/AccountPage'));
 const NotificationsPage = lazy(() => import('../pages/store/NotificationsPage'));
 const ComparePage = lazy(() => import('../pages/store/ComparePage'));
 const FavoritesPage = lazy(() => import('../pages/store/FavoritesPage'));
+const OffersPage = lazy(() => import('../pages/store/OffersPage'));
 const FaqPage = lazy(() => import('../pages/store/FaqPage'));
 const ContentPage = lazy(() => import('../pages/store/ContentPage'));
 
@@ -83,6 +84,8 @@ export const router = createBrowserRouter([
       { path: 'catalog', element: load(CatalogPage) },
       { path: 'products/:slug', element: load(ProductDetailPage) },
       { path: 'compare', element: load(ComparePage) },
+      { path: 'offers', element: load(OffersPage) },
+      { path: 'store', element: <Navigate to="/products" replace /> },
       { path: 'favorites', element: load(FavoritesPage) },
       { path: 'wishlist', element: load(FavoritesPage) },
       { path: 'faq', element: load(FaqPage) },
