@@ -1,0 +1,130 @@
+[
+ {
+  "id": "P11-01",
+  "file": "app/Libraries/ErrorResponder.php",
+  "line": 24,
+  "severity": "high",
+  "issue": "Filter-returned errors (401/403/429) skip after-filters: no CORS/security headers, cross-origin clients see opaque failure",
+  "fix": "Extract shared decorate($request,$response) applying CORS+security headers; call from ErrorResponder and handler; test 401 with Origin has ACAO"
+ },
+ {
+  "id": "P11-02",
+  "file": "app/Filters/CorsFilter.php",
+  "line": 40,
+  "severity": "medium",
+  "issue": "OPTIONS preflight 204 has no X-Request-Id; untested",
+  "fix": "Set X-Request-Id from RequestId::current(); test OPTIONS"
+ },
+ {
+  "id": "P11-03",
+  "file": "app/Libraries/RequestId.php",
+  "line": 18,
+  "severity": "medium",
+  "issue": "Regex lacks \\A..\\z; trailing newline id accepted",
+  "fix": "Use /\\A[A-Za-z0-9._-]{8,64}\\z/; add tests for \\n and \\r\\n"
+ },
+ {
+  "id": "P11-04",
+  "file": "app/Libraries/ApiExceptionHandler.php",
+  "line": 67,
+  "severity": "medium",
+  "issue": "Debug meta emitted whenever ENVIRONMENT!=='production' (staging leak)",
+  "fix": "Gate on development/testing only; test production body has no exception/file/SQL"
+ },
+ {
+  "id": "P11-05",
+  "file": "app/Libraries/ApiExceptionHandler.php",
+  "line": 79,
+  "severity": "medium",
+  "issue": "Logs raw exception messages incl. SQL with bound values (PII/tokens); SchemaDrift log same",
+  "fix": "Log class+file:line and redacted message (emails, phones, long hex/base64, quoted values); drift log column name only"
+ },
+ {
+  "id": "P11-06",
+  "file": "app/Libraries/ApiExceptionHandler.php",
+  "line": 36,
+  "severity": "medium",
+  "issue": "ApiException 5xx message trusted verbatim; status outside 100-599 double-faults",
+  "fix": "Generic message for >=500 in prod; clamp status 400-599; try/catch with static JSON fallback carrying request_id"
+ },
+ {
+  "id": "P11-07",
+  "file": "app/Controllers/Api/V1/BaseApiController.php",
+  "line": 32,
+  "severity": "medium",
+  "issue": "_remap respondError drops ApiException error code; two paths give different bodies",
+  "fix": "Pass getErrorCode(); test identical bodies"
+ },
+ {
+  "id": "P11-08",
+  "file": "app/Controllers/Api/V1/BaseApiController.php",
+  "line": 119,
+  "severity": "low",
+  "issue": "413 uses validation_failed message; hardcoded Arabic",
+  "fix": "Use Api.payload_too_large; move strings to lang"
+ },
+ {
+  "id": "P11-09",
+  "file": "app/Filters/RoleFilter.php",
+  "line": 26,
+  "severity": "medium",
+  "issue": "Fails open when no role args",
+  "fix": "Deny 403 when no roles; test all /admin routes reject customer token"
+ },
+ {
+  "id": "P11-10",
+  "file": "app/Filters/AuthFilter.php",
+  "line": 33,
+  "severity": "low",
+  "issue": "catch Throwable hides config/DB failures as 401; inactive account indistinguishable",
+  "fix": "Catch JWT exceptions only; add ACCOUNT_INACTIVE code"
+ },
+ {
+  "id": "P11-11",
+  "file": "app/Filters/ThrottleFilter.php",
+  "line": 34,
+  "severity": "low",
+  "issue": "IP-only bucket (CGNAT); 429 untested",
+  "fix": "Key by user id+IP; check proxyIPs; injectable test"
+ },
+ {
+  "id": "P11-12",
+  "file": "app/Enums/ErrorCode.php",
+  "line": 24,
+  "severity": "low",
+  "issue": "fromStatus maps 405/415/etc to BAD_REQUEST; SCHEMA_OUTDATED public info disclosure",
+  "fix": "Add codes or document; public SERVER_ERROR, keep SCHEMA_OUTDATED for logs/admin"
+ },
+ {
+  "id": "P11-13",
+  "file": "app/Libraries/SchemaDrift.php",
+  "line": 19,
+  "severity": "low",
+  "issue": "Regex on message only; may mask app bugs",
+  "fix": "Restrict to DB exception types"
+ },
+ {
+  "id": "P11-14",
+  "file": "tests/feature/ErrorContractTest.php",
+  "line": 51,
+  "severity": "medium",
+  "issue": "Tests too thin (hostile id not hostile, no 403/422/429/500, prod no-leak, preflight, CORS on filter errors, legacy keys, log redaction)",
+  "fix": "Add the listed tests"
+ },
+ {
+  "id": "P11-15",
+  "file": "app/Language/ar/Api.php",
+  "line": 6,
+  "severity": "low",
+  "issue": "Messages lack next step per COPY-GUIDE; schema_outdated meaningless to shopper",
+  "fix": "Rewrite per guide; generic for non-admin; run lint_copy.py"
+ },
+ {
+  "id": "P11-16",
+  "file": "app/Libraries/ApiExceptionHandler.php",
+  "line": 108,
+  "severity": "low",
+  "issue": "Always JSON+exit even in CLI; no fallback if helpers fail",
+  "fix": "is_cli guard; static JSON fallback; test TypeError"
+ }
+]
