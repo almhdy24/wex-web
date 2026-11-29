@@ -51,7 +51,7 @@ test.describe('04: Settings & Storefront Synchronization (FEAT-018 - FEAT-025)',
     await page.waitForURL(/\/products\/.+/);
 
     // On PDP, verify order button shows orders disabled
-    const orderBtn = page.locator('button:has-text("استقبال الطلبات متوقف حاليًا")');
+    const orderBtn = page.locator('button:has-text("الطلب متوقف")');
     await expect(orderBtn).toBeVisible({ timeout: 10000 });
     await expect(orderBtn).toBeDisabled();
 
