@@ -1,5 +1,5 @@
 /* Promotion banner. One component for the store and the admin live preview.
-   Themes: ink | teal | sun | paper. Layouts: text | image | split. Logical properties only. */
+   Themes: ink | navy | sun | paper. Layouts: text | image | split. Logical properties only. */
 .banner {
   position: relative;
   display: flex;
