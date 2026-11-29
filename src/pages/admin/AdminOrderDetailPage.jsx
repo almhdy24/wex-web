@@ -292,11 +292,11 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     setExtendingLock(true);
     try {
       await adminApi.extendLock(orderNumber, lockHours);
-      success(`تم تمديد مهلة السعر بمقدار ${formatHoursAr(lockHours)}`);
+      success(`تم تمديد مهلة تثبيت السعر بمقدار ${formatHoursAr(lockHours)}`);
       setLockModalOpen(false);
       loadOrder(false);
     } catch (err) {
-      toastError(err.message || 'فشل تمديد مهلة السعر');
+      toastError(err.message || 'تعذر تمديد مهلة تثبيت السعر');
     } finally {
       setExtendingLock(false);
     }

@@ -69,7 +69,7 @@ export default function AdminBell({ onNew }) {
         type="button"
         className={styles.btn}
         onClick={toggle}
-        aria-label={unread > 0 ? `الإشعارات، ${unread} جديد` : 'الإشعارات'}
+        aria-label={unread > 0 ? 'يوجد نشاط جديد' : 'الإشعارات'}
         aria-expanded={open}
       >
         <Bell size={18} />

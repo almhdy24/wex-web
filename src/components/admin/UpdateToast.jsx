@@ -42,7 +42,7 @@ export default function UpdateToast() {
     <div className={styles.bar} role="status">
       <span>يتوفر إصدار جديد من لوحة الإدارة.</span>
       <button type="button" onClick={() => waiting.postMessage({ type: 'SKIP_WAITING' })}>
-        تحديث
+        حدّث الآن
       </button>
     </div>
   );
