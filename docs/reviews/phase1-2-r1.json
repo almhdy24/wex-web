@@ -1,0 +1,130 @@
+[
+ {
+  "id": "P12-01",
+  "file": "app/Services/ProductService.php",
+  "line": 596,
+  "severity": "high",
+  "issue": "Publishing a draft (PATCH is_draft:false/status:published) skips schema validation of stored spec_data",
+  "fix": "Validate stored spec_data on draft->published transition; test expects 422"
+ },
+ {
+  "id": "P12-02",
+  "file": "app/Services/SpecSchemaService.php",
+  "line": 285,
+  "severity": "high",
+  "issue": "products.specs is a save-time snapshot; later is_private flips or client-supplied specs leak private values publicly; search_text indexes stale specs",
+  "fix": "Rebuild public specs at read time from spec_data via labelMap (skips private/inactive) or regenerate on field change; ignore client specs when engine active; test flip-private then absent from /products and /products/{slug}"
+ },
+ {
+  "id": "P12-03",
+  "file": "migrations/2026-11-30-000001_CreateSpecEngineTables.php",
+  "line": 62,
+  "severity": "medium",
+  "issue": "No uniqueness on spec_fields (category,type,key) with NULL type; check-then-insert race; no FKs",
+  "fix": "type_scope generated col or row lock; FKs or documented why not; map duplicate DB error to 409"
+ },
+ {
+  "id": "P12-04",
+  "file": "app/Services/SpecCatalogService.php",
+  "line": 66,
+  "severity": "medium",
+  "issue": "deleteType in-use check ignores legacy subcategory aliases and soft-deleted products",
+  "fix": "whereIn key+aliases with withDeleted()"
+ },
+ {
+  "id": "P12-05",
+  "file": "app/Services/SpecOptionService.php",
+  "line": 51,
+  "severity": "medium",
+  "issue": "Inline option abuse: exact-match dup, no cap/throttle, silently unhides, rename to existing label, raw label unsanitized",
+  "fix": "Normalize label (trim, collapse, Arabic normalization, strip control/zero-width/tags), reject dup in update, per-field cap 200, throttle route, 409 for hidden dup"
+ },
+ {
+  "id": "P12-06",
+  "file": "app/Libraries/SpecValidator.php",
+  "line": 151,
+  "severity": "medium",
+  "issue": "normalizeText applied to every free text incl. private/textarea/_other; length checked before normalization",
+  "fix": "Apply normalizer only to flagged groups; never private/textarea; recheck length"
+ },
+ {
+  "id": "P12-07",
+  "file": "app/Libraries/SpecValidator.php",
+  "line": 41,
+  "severity": "medium",
+  "issue": "Gaps: inactive fields accepted; child visible_when vs hidden parent; visible_when ref/cycle unchecked; number accepts ' 5','1e3'; PATCH bounds; range exposed as number; multiselect other+dup",
+  "fix": "Fix each with unit cases"
+ },
+ {
+  "id": "P12-08",
+  "file": "app/Services/ProductService.php",
+  "line": 797,
+  "severity": "low",
+  "issue": "subcategory accepted for non-accessory; type/subcategory change doesn't revalidate spec_data",
+  "fix": "Null unless accessory; revalidate on change"
+ },
+ {
+  "id": "P12-09",
+  "file": "app/Services/SpecSchemaService.php",
+  "line": 225,
+  "severity": "low",
+  "issue": "compose() with no subtype keeps first duplicate key (wrong options); public schema response grows",
+  "fix": "Validate category-wide fields only when no subtype; lazy per-type schema"
+ },
+ {
+  "id": "P12-10",
+  "file": "app/Controllers/Api/V1/SpecSchemaController.php",
+  "line": 14,
+  "severity": "low",
+  "issue": "No throttle; 304 drops CORS/request id; hidden type still served",
+  "fix": "throttle, 404 for inactive type, keep headers on 304"
+ },
+ {
+  "id": "P12-11",
+  "file": "app/Services/SpecSchemaService.php",
+  "line": 88,
+  "severity": "low",
+  "issue": "Cache not flushed on category change; inactive result cached 10 min; reorder not audited",
+  "fix": "flush on category writes; short TTL for inactive; audit reorders"
+ },
+ {
+  "id": "P12-12",
+  "file": "app/Services/ProductService.php",
+  "line": 342,
+  "severity": "low",
+  "issue": "N+1 accessory images; SKU unique race/soft-deleted; LIKE scans",
+  "fix": "primaryImagesFor; UNIQUE(sku) nullable; withDeleted in in-use checks"
+ },
+ {
+  "id": "P12-13",
+  "file": "app/Validation/Spec/SpecRequest.php",
+  "line": 62,
+  "severity": "low",
+  "issue": "Arabic copy: English tokens, wrong number msg, jargon, hardcoded messages",
+  "fix": "Move to Language/ar/Catalog.php per COPY-GUIDE"
+ },
+ {
+  "id": "P12-14",
+  "file": "tests/feature/SpecEngineTest.php",
+  "line": 143,
+  "severity": "medium",
+  "issue": "Tests too weak: leak matrix (search, SEO HTML/JSON-LD, sitemap, cart/quote, orders), staff 403 role matrix, draft publish, flip private, cache invalidation, option cap; spec_engine_check.php not run in CI; legacy-fallback test unsafe",
+  "fix": "Add tests; convert check script to PHPUnit unit; transaction rollback"
+ },
+ {
+  "id": "P12-15",
+  "file": "app/Models/SpecFieldModel.php",
+  "line": 18,
+  "severity": "low",
+  "issue": "Timestamps UTC vs app timezone mix; no zone marker in API",
+  "fix": "Verify appTimezone UTC or gmdate; ISO-8601 Z"
+ },
+ {
+  "id": "P12-16",
+  "file": "(coverage)",
+  "line": 1,
+  "severity": "medium",
+  "issue": "UNVERIFIED: private-field leakage via cart, orders, recent purchases, admin responses, SEO controller; migrations 2/3 down()",
+  "fix": "rg spec_data/serial_number/private_notes/sku/cost across app/ and confirm none in public serialization; fix leaks; test"
+ }
+]
