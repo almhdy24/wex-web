@@ -1,0 +1,230 @@
+# WEX API inventory (Phase 0 recon)
+
+Source: `wex-api/app/Config/Routes.php` (branch feat/release-v1). Clients searched: `wex-web/src` (store = **web**, admin SPA = **admin**) and `wex-app/lib` (**app**). Read-only recon, derived from code; request fields come from controllers/services/models (`allowedFields`), so treat optional fields as "seen in code" not a formal schema.
+
+Conventions
+- Base: `/api/v1`. Envelope for every JSON response: `{success, message, data, errors, meta}`; lists use `meta` pagination (`page, per_page, total...`) via `respondPaginated`. Errors: `{success:false, message, errors:{field:msg}}` (422 validation, 401/403/404/429).
+- Auth column: `public`; `auth` = Bearer JWT (AuthFilter); `admin+staff` = `auth` + `role:admin,staff`; `admin` = `auth` + `role:admin`.
+- `throttle:N,S` = rate limit N per S seconds per IP.
+- Client column: `-` = no client in the three repos calls it.
+- Admin routes inherit group filter `auth, role:admin,staff`; those marked admin add `role:admin`.
+
+## 1. Ops / infra (not for end clients)
+
+| Method | Path | Auth | Request | Response | Clients |
+|---|---|---|---|---|---|
+| GET, POST | `/api/install` (outside v1) | token `INSTALL_TOKEN` (404 if unset), throttle 20/600 | form/token | HTML installer | - (ops) |
+| GET | `/ping` | public | - | `{status}` health | - (web has no call; ops only) |
+| GET, POST | `/internal/cron` | `CRON_TOKEN` query `token`, throttle 12/60 | token | `{status, ran, skipped, seconds}` | - (hosting cron) |
+| POST | `/internal/install` | `INSTALL_TOKEN`, throttle 5/600 | token | install result | - |
+| POST | `/internal/upgrade` | `INSTALL_TOKEN`, throttle 5/600 | token | upgrade result | - |
+
+## 2. Auth (public unless noted)
+
+| Method | Path | Auth | Request | Response data | Clients |
+|---|---|---|---|---|---|
+| POST | `/auth/google` | public, throttle 30/60 | `id_token` | `{access_token, refresh_token?, expires_in, user}` + HttpOnly refresh cookie (refresh_token body only for non-cookie clients) | web, app |
+| POST | `/auth/email/request` | public, throttle 10/3600 | `email` | `null` (always generic success) | web, app |
+| POST | `/auth/email/verify` | public, throttle 10/600 | `email, code, name?` | same as google | web, app |
+| POST | `/auth/testing-login` | non-production only | `email` | tokens | - (e2e/CI helpers in wex-web `e2e/`, scripts) |
+| POST | `/auth/refresh` | refresh cookie or body token | `refresh_token?` | same as google | web, app |
+| POST | `/auth/logout` | refresh cookie/body | `refresh_token?` | `null` | web, app |
+| POST | `/auth/logout-all` | auth | - | `null` | web only |
+
+## 3. Me (auth)
+
+| Method | Path | Request | Response data | Clients |
+|---|---|---|---|---|
+| GET | `/me` | - | user `{id,name,email,phone,avatar_url,role,email_notifications,price_lock...}` | web, app |
+| PATCH | `/me` | `name?` (min 2), `phone?` (normalised, nullable) | user | web, app |
+| PATCH | `/me/preferences` | `email_notifications` (bool, required) | user | web, app |
+| POST | `/me/link-google` | `id_token` | user | web only |
+| POST | `/me/unlink-google` | - | user | web only |
+| DELETE | `/me` | - | `null`; anonymises account (see DATA-MAP) | web only. **App has NO call (no in-app account deletion)** |
+
+## 4. Customer orders (auth)
+
+| Method | Path | Request | Response data | Clients |
+|---|---|---|---|---|
+| GET | `/orders` | `page, per_page` | paginated customer order list | web, app |
+| POST | `/orders` (throttle 10/60) | `order_type` (pickup/delivery), `items[{product_id,quantity}]`, `contact_phone`, `shipping_zone_id` + `delivery_address` (delivery), `customer_notes?` (<=500), header `Idempotency-Key` | created order (201) | web, app |
+| GET | `/orders/{orderNumber}` | - | order detail with items, proofs, events | web, app |
+| POST | `/orders/{n}/cancel` (10/60) | - | order | web, app |
+| POST | `/orders/{n}/reorder` (10/60) | - | cart-ready items / result | web, app |
+| POST | `/orders/{n}/payment-proof` (10/300) | multipart `proof_image` (file), `sender_name`, `reference_number` | proof record | web, app |
+| GET | `/orders/{n}/payment-proof/{id}/image` | - | image bytes (owner or staff) | web (img fetch) ; app: no direct call found |
+
+## 5. Notifications centre (auth)
+
+| Method | Path | Request | Response data | Clients |
+|---|---|---|---|---|
+| GET | `/notifications` | `cursor?, type?` | list + cursor | web, app |
+| GET | `/notifications/unread-count` | - | `{unread_count}` | web, app |
+| PATCH | `/notifications/{id}/read` | - | notification | web, app |
+| POST | `/notifications/{id}/read` | - | alias of PATCH | - |
+| POST | `/notifications/mark-all-read` | - | `{updated}` | web, app |
+| POST | `/notifications/read-all` | - | alias | - |
+| GET | `/notifications/prefs` | - | `{order_updates, price_lock, promos}` | web, app |
+| PUT | `/notifications/prefs` | `order_updates?, price_lock?, promos?` (bool) | prefs | web, app |
+| DELETE | `/notifications/{id}` | - | `null` | web, app |
+
+## 6. Push (auth, throttle 60/60)
+
+| Method | Path | Request | Response data | Clients |
+|---|---|---|---|---|
+| GET | `/push/config` | - | `{vapid_public_key, enabled...}` | web only |
+| GET | `/push/subscriptions` | - | device list | web only |
+| POST | `/push/subscriptions` | `platform` (web/android), `provider` (webpush/fcm), `subscription{endpoint,keys}` or `token`/`endpoint_or_token`, `device_label?, locale?, app_version?, topics?` | saved sub | web, app |
+| DELETE | `/push/subscriptions` | `endpoint_or_token` (or `endpoint`/`token`) | `{deleted}` | web, app |
+| DELETE | `/push/subscriptions/{id}` | - | `{deleted:true}` | web only |
+| GET | `/push/preferences` | - | prefs flags | web, app |
+| PUT | `/push/preferences` | bool flags (`order_updates, payment_updates, price_lock, announcements, price_alerts...`) | prefs | web, app |
+| POST | `/push/test` (10/60) | any | `{notification_id}` | web, app |
+
+## 7. Public catalog and content
+
+| Method | Path | Request | Response data | Clients |
+|---|---|---|---|---|
+| GET | `/shop` | - | shop settings (name, contact, rates, flags) | web, app |
+| GET | `/categories` | - | list | web, app |
+| GET | `/brands` | - | list | web, app |
+| GET | `/spec-schema` | - | spec field schema | admin only (product form) |
+| POST | `/cart/quote` (60/60) | `items[{product_id,quantity}], delivery_type?, shipping_zone_id?` | quote totals | app only (web computes in CartContext, no call) |
+| GET | `/promotions` | `placement, platform` | list | web, app |
+| POST | `/promotions/{id}/events` (60/60) | `type` (view/click) | `null` | web, app |
+| GET | `/products` | filters via query (`category, brand, q, type, condition, sort, page, per_page...`) | paginated products | web, app |
+| GET | `/products/{slug}` | - | product detail | web, app |
+| GET | `/shipping-zones` | - | zones | web, app |
+| GET | `/announcements` | - | active announcements | web only |
+| GET | `/recent-purchases` | - | anonymised ticker (`product_name, thumbnail, purchased_at`) | web only |
+| GET | `/hero-slides` | - | slides | app only (web uses `/content/` alias) |
+| GET | `/home-sections` | - | sections | app only |
+| GET | `/faq` | - | faq items | app only |
+| GET | `/pages` | - | page list | - |
+| GET | `/pages/{slug}` | - | page | app |
+| GET | `/content/hero-slides` | - | alias | web |
+| GET | `/content/home-sections` | - | alias | web |
+| GET | `/content/faq` | - | alias | web |
+| GET | `/content/pages` | - | alias list | web |
+| GET | `/content/pages/{slug}` | - | alias | web |
+
+## 8. Admin and staff (`/admin/...`, admin+staff). Client: admin SPA (web repo) unless stated
+
+| Method | Path | Role | Request | Response | Client |
+|---|---|---|---|---|---|
+| GET | `/admin/dashboard` | admin+staff | - | KPI counters, queues, low stock | admin |
+| GET | `/admin/activity` | admin+staff | `since, limit<=50` | feed + cursor (bell polling 30s) | admin |
+| GET | `/admin/orders` | admin+staff | `status, delivery_type, q, page` | paginated orders (includes customer name/phone/address) | admin |
+| GET | `/admin/orders/{n}` | admin+staff | - | full order, items, proofs, events | admin |
+| PATCH | `/admin/orders/{n}/status` | admin+staff | `status, note?` | order | admin |
+| POST | `/admin/orders/{n}/notes` (30/60) | admin+staff | `note` | event | admin |
+| POST | `/admin/orders/{n}/lock` | admin+staff | `hours` | order | admin |
+| POST | `/admin/orders/{n}/reset-orphan` | admin+staff | - | order | admin |
+| POST | `/admin/orders/{n}/proofs/{id}/review` | admin+staff | `action` (approve/reject), `note?` | proof | admin |
+| GET | `/admin/payment-accounts` | admin | - | list | admin |
+| POST | `/admin/payment-accounts` | admin | `bank_name, account_name, account_number, branch?, notes?, is_active?, sort_order?` | account | admin |
+| GET | `/admin/payment-accounts/{id}` | admin | - | account | - |
+| PATCH | `/admin/payment-accounts/{id}` | admin | same fields | account | admin |
+| DELETE | `/admin/payment-accounts/{id}` | admin | - | null | admin |
+| PATCH | `/admin/payment-accounts/{id}/toggle` | admin | - | account | admin |
+| POST | `/admin/payment-accounts/reorder` | admin | ordered ids | null | admin |
+| GET | `/admin/announcements` | admin+staff | - | list | admin |
+| POST | `/admin/announcements` | admin+staff | `kind,title,body,link_label,link_url,placement,starts_at,ends_at,is_active,is_dismissible,sort_order` | item | admin |
+| GET | `/admin/announcements/{id}` | admin+staff | - | item | - |
+| PATCH | `/admin/announcements/{id}` | admin+staff | same | item | admin |
+| DELETE | `/admin/announcements/{id}` | admin+staff | - | null | admin |
+| PATCH | `/admin/announcements/{id}/toggle` | admin+staff | - | item | admin |
+| GET | `/admin/recent-purchases` | admin+staff | - | eligible orders (with order number) + `ticker_enabled` | admin |
+| PATCH | `/admin/recent-purchases/{id}/toggle-hide` | admin+staff | - | item | admin |
+| PATCH | `/admin/recent-purchases/settings` | admin+staff | `ticker_enabled` | settings | admin |
+| GET | `/admin/hero-slides` | admin+staff | - | list | admin |
+| POST | `/admin/hero-slides` | admin+staff | `title,subtitle,image,button_label,link,sort_order,is_active` | item | admin |
+| GET | `/admin/hero-slides/{id}` | admin+staff | - | item | - |
+| PATCH | `/admin/hero-slides/{id}` | admin+staff | same | item | admin |
+| DELETE | `/admin/hero-slides/{id}` | admin+staff | - | null | admin |
+| PATCH | `/admin/hero-slides/{id}/toggle` | admin+staff | - | item | admin |
+| POST | `/admin/hero-slides/reorder` | admin+staff | ordered ids | null | admin |
+| GET | `/admin/home-sections` | admin+staff | - | list | admin |
+| POST | `/admin/home-sections` | admin+staff | `key,title,source,source_value,limit,sort_order,is_active` | item | admin |
+| GET | `/admin/home-sections/{id}` | admin+staff | - | item | - |
+| PATCH | `/admin/home-sections/{id}` | admin+staff | same | item | admin |
+| DELETE | `/admin/home-sections/{id}` | admin+staff | - | null | admin |
+| PATCH | `/admin/home-sections/{id}/toggle` | admin+staff | - | item | admin |
+| POST | `/admin/home-sections/reorder` | admin+staff | ordered ids | null | admin |
+| GET | `/admin/faq` | admin+staff | - | list | admin |
+| POST | `/admin/faq` | admin+staff | `question,answer,sort_order,is_active` | item | admin |
+| GET | `/admin/faq/{id}` | admin+staff | - | item | - |
+| PATCH | `/admin/faq/{id}` | admin+staff | same | item | admin |
+| DELETE | `/admin/faq/{id}` | admin+staff | - | null | admin |
+| PATCH | `/admin/faq/{id}/toggle` | admin+staff | - | item | admin |
+| POST | `/admin/faq/reorder` | admin+staff | ordered ids | null | admin |
+| GET | `/admin/pages` | admin+staff | - | list | admin |
+| POST | `/admin/pages` | admin+staff | `slug,title,body,is_active` | item | admin |
+| GET | `/admin/pages/{id}` | admin+staff | - | item | - |
+| PATCH | `/admin/pages/{id}` | admin+staff | same | item | admin |
+| DELETE | `/admin/pages/{id}` | admin+staff | - | null | admin |
+| PATCH | `/admin/pages/{id}/toggle` | admin+staff | - | item | admin |
+| GET | `/admin/promotions` | admin | - | list (with views/clicks) | admin |
+| POST | `/admin/promotions` | admin | `placement,title,subtitle,badge_text,cta_label,action_type,action_value,layout,theme,image_alt,show_countdown,platform,priority,is_active,starts_at,ends_at` | item | admin |
+| GET | `/admin/promotions/{id}` | admin | - | item | admin |
+| PATCH | `/admin/promotions/{id}` | admin | same | item | admin |
+| DELETE | `/admin/promotions/{id}` | admin | - | null | admin |
+| PATCH | `/admin/promotions/{id}/toggle` | admin | - | item | admin |
+| POST | `/admin/promotions/{id}/duplicate` | admin | - | item | admin |
+| POST | `/admin/promotions/{id}/image` | admin | multipart `image` | item | admin |
+| GET | `/admin/products` | admin | filters (`q,type,category,is_active,is_draft,needs_review,page`) | paginated | admin |
+| POST | `/admin/products/{id}/restore` | admin | - | product | admin |
+| GET | `/admin/products/counts` | admin | - | counts per state | admin |
+| POST | `/admin/products` | admin | `type,category_id,brand_id,name,slug,short_description,description,condition,price_aed,compare_at_price,specs/spec_data,subcategory,warranty_text,stock_quantity,is_active,is_featured,is_draft` | product | admin |
+| GET | `/admin/products/{id}` | admin | - | product | admin |
+| PATCH | `/admin/products/{id}` | admin | same | product | admin |
+| DELETE | `/admin/products/{id}` | admin | - | null (soft) | admin |
+| PATCH | `/admin/products/{id}/stock` | admin | `stock_quantity` | product | admin |
+| POST | `/admin/products/{id}/accessories` | admin | `accessory_id` | links | admin |
+| DELETE | `/admin/products/{id}/accessories/{accId}` | admin | - | null | admin |
+| POST | `/admin/products/{id}/images` | admin | multipart `images[]`, `alt?` | images | admin |
+| PUT | `/admin/products/{id}/images/order` | admin | `order[]` | images | admin |
+| PATCH | `/admin/products/{id}/images/{imgId}` | admin | `alt, is_primary` | image | admin |
+| DELETE | `/admin/products/{id}/images/{imgId}` | admin | - | null | admin |
+| GET | `/admin/categories` | admin | - | list | admin |
+| POST | `/admin/categories` | admin | `name_ar,name_en,slug,sort_order,is_active` | item | admin |
+| GET | `/admin/categories/{id}` | admin | - | item | admin |
+| PATCH | `/admin/categories/{id}` | admin | same | item | admin |
+| DELETE | `/admin/categories/{id}` | admin | - | null | admin |
+| GET | `/admin/brands` | admin | - | list | admin |
+| POST | `/admin/brands` | admin | `name,slug,is_active` | item | admin |
+| GET | `/admin/brands/{id}` | admin | - | item | admin |
+| PATCH | `/admin/brands/{id}` | admin | same | item | admin |
+| DELETE | `/admin/brands/{id}` | admin | - | null | admin |
+| GET | `/admin/settings` | admin | - | key/value settings | admin |
+| PATCH | `/admin/settings` | admin | settings map | settings | admin |
+| GET | `/admin/setup-status` | admin | - | setup checklist | admin |
+| POST | `/admin/push/broadcast` | admin | `title, body, link?, segment, scheduled_at?` | result | admin |
+| GET | `/admin/push/stats` | admin | - | stats | admin |
+| GET | `/admin/push/log` | admin | paging | log | admin |
+| PUT | `/admin/push/settings` | admin | `push_enabled` | settings | admin |
+| GET, DELETE | `/admin/push/fake-log` | admin, non-production only | - | fake provider log | - (e2e/CI only) |
+| GET | `/admin/rates` | admin | `page, per_page` | rate history | admin |
+| POST | `/admin/rates` | admin | `rate_sdg` | rate | admin |
+| GET | `/admin/shipping-zones` | admin | - | list | admin |
+| POST | `/admin/shipping-zones` | admin | `state_name_ar, fee_sdg, is_active` | item | admin |
+| PATCH | `/admin/shipping-zones/{id}` | admin | same | item | admin |
+| DELETE | `/admin/shipping-zones/{id}` | admin | - | null | admin |
+| GET | `/admin/users` | admin | `role, is_active, q, page` | paginated users (name/email/phone) | admin |
+| GET | `/admin/users/{id}` | admin | - | user | admin |
+| PATCH | `/admin/users/{id}/role` | admin | `role` | user | admin |
+| PATCH | `/admin/users/{id}/status` | admin | `is_active` | user | admin |
+| GET | `/admin/audit-logs` | admin | `action, user_id, entity, page` | paginated logs (includes ip) | admin |
+
+## 9. Server-rendered (non-JSON, outside `/api/v1`)
+
+`GET /`, `/catalog`, `/faq`, `/products/{slug}`, `/pages/{slug}` (SEO meta HTML for crawlers/WhatsApp previews), `/sitemap.xml`, `/robots.txt`. Used by crawlers/browsers, not by API clients.
+
+## Summary
+
+- Route registrations in Routes.php: **175** (1 installer + 5 ops/ping + 7 auth (1 non-prod) + 6 me + 7 orders + 9 notifications + 8 push + 21 public catalog/content + admin block incl. 2 non-prod fake-log + 7 SEO + 404 override).
+- Routes with **no client** (excluding ops and SEO): `POST /auth/testing-login` (CI/e2e only), `GET/DELETE /admin/push/fake-log` (e2e only), `POST /notifications/{id}/read` and `POST /notifications/read-all` (aliases), `GET /pages` (alias; web uses `/content/pages`), and admin GET-by-id for announcements, hero-slides, home-sections, faq, pages, payment-accounts (6 routes; admin SPA lists then edits from list data). Ops-only: `/api/install`, `/ping`, `/internal/cron|install|upgrade`.
+- Web-only: logout-all, link/unlink google, DELETE /me, push config/subscriptions list/delete-by-id, announcements, recent-purchases, `/content/*` aliases, all `/admin/*`, `/spec-schema`.
+- App-only: `/cart/quote`, `/hero-slides`, `/home-sections`, `/faq`, `/pages/{slug}` (non-content aliases).
+- **Gap: app has no account deletion call** although API `DELETE /me` exists (Google Play policy requires in-app deletion path for apps with account creation).
+- Alias pairs exist for content (`/x` and `/content/x`) and for notification read-all; web and app each use a different alias, so neither alias can be removed without changing a client.
