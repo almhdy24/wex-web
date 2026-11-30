@@ -8,7 +8,7 @@ Status: agents (subagents) blocked by weekly limit until 2026-12-05 10:00 UTC: d
 - [x] S8 (wex-app e73c164): LucideIcons.receipt (contains an S/dollar mark) replaced by package in nav, orders empty state, account list; web orders tab is a shopping bag, admin has none; verify_ui rule 'currency-icon' added and mutation-proven
 - [ ] S5/5.1 PriceService::finalSdg + rounding step + leak test (characterization tests first)
 - [ ] S4/4.1 MoneyText (never truncated)  - [ ] S2/S3/4.7 product screen layout + CTA bar  - [ ] S6/S9/S10/S11/4.3 home  - [ ] S7/4.6 AppBanner
-- [ ] 3.x copy pipeline: docs/copy/strings.ar.json + tools/gen_strings.py + plural helper + banned phrases lint
+- [x] 3.x copy pipeline (web, fix/round-c): docs/copy/strings.ar.json (62 keys) + tools/gen_strings.py (--app/--api explicit paths, --check) + plural_ar.py/plural.js + plural_table.json + tools/lint_round_c.py (banned phrases, orphan period, toast<=70, strings integrity, money ellipsis, currency icons) wired in verify_all (copy-round-c, copy-strings); all checks mutation-proven. Web parity done: MoneyText nowrap, card 4.2, toasts+details dialog, AppBanner, TrustPoints, home/PDP order; admin: inline banned-phrase errors, trust_points form, price_rounding_step, lock presets +1/+2/+4, final price preview. OPEN: wex-app/wex-api still contain banned phrases (lint lists them); extend-lock route not yet in API (contract-check ERROR until it lands; web falls back to /lock); owner 4.7 text not available, PDP bar kept (qty + add + order now).
 - [ ] 4.4 search synonyms  - [ ] 4.5 error/toast contract  - [ ] 4.9 offline/SWR/pending order resume  - [ ] 5.2-5.6 API items
 - [ ] 7.x verification + meta-verification, QA-ROUND-C.md (40 checks), OWNER-INPUT.md updates, final Arabic report
 
