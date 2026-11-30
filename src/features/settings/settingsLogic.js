@@ -124,3 +124,44 @@ export function limitsPayload(values = {}) {
   });
   return out;
 }
+
+// ---- Trust points (setting trust_points): at most 3, title up to 18, sub up to 30 characters ----
+export const TRUST_LIMITS = { max: 3, title: 18, sub: 30 };
+export const TRUST_ICONS = [
+  { value: 'shield-check', label: 'درع' },
+  { value: 'landmark', label: 'مصرف' },
+  { value: 'map-pin', label: 'موقع' },
+  { value: 'truck', label: 'توصيل' },
+  { value: 'clock', label: 'ساعة' },
+  { value: 'package', label: 'طرد' },
+];
+
+/** Rows for the form from the API list; keeps unknown icon names so a saved list is never altered silently. */
+export function parseTrustPoints(list) {
+  if (!Array.isArray(list)) return [];
+  return list.slice(0, TRUST_LIMITS.max).map((p) => ({
+    icon: String(p?.icon || 'shield-check'),
+    title: String(p?.title ?? ''),
+    sub: String(p?.sub ?? ''),
+    active: p?.active !== false,
+  }));
+}
+
+/** { rowIndex: {title?, sub?}, list?: message } for the rows, empty when valid. {duration} and {address} tokens are allowed in sub. */
+export function validateTrustPoints(rows) {
+  const e = {};
+  if (rows.length > TRUST_LIMITS.max) e.list = `الحد الأقصى ${TRUST_LIMITS.max} نقاط.`;
+  rows.forEach((r, i) => {
+    const row = {};
+    if (!r.title.trim()) row.title = 'أدخل العنوان.';
+    else if (r.title.trim().length > TRUST_LIMITS.title) row.title = `العنوان حتى ${TRUST_LIMITS.title} حرفًا.`;
+    if (r.sub.trim().length > TRUST_LIMITS.sub) row.sub = `النص حتى ${TRUST_LIMITS.sub} حرفًا.`;
+    if (Object.keys(row).length) e[i] = row;
+  });
+  return e;
+}
+
+/** Body for PATCH /admin/settings. */
+export function trustPointsPayload(rows) {
+  return { trust_points: rows.map((r) => ({ icon: r.icon, title: r.title.trim(), sub: r.sub.trim(), active: Boolean(r.active) })) };
+}

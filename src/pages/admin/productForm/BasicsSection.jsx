@@ -3,6 +3,7 @@ import { Minus, Plus } from 'lucide-react';
 import Combobox from '../../../components/admin/Combobox';
 import SegmentedControl from '../../../components/admin/SegmentedControl';
 import { formatSdg } from '../../../utils/formatters';
+import { customerFinalPrice } from '../../../features/products/finalPrice';
 import FormField from './FormField';
 import { CONDITIONS } from './payload';
 import { normalizeNumberInput } from './numberInput';
@@ -19,10 +20,10 @@ export function savingPreview(price, compare, rate) {
 }
 
 /** Section 2: brand, model, editable title, condition (+ grade explainer), price, compare-at, stock, SKU. */
-export default function BasicsSection({ form, errors, set, setSpec, brands, onAddBrand, hasModel, nameWarn, onNameEdit, rate, grades, quick }) {
+export default function BasicsSection({ form, errors, set, setSpec, brands, onAddBrand, hasModel, nameWarn, onNameEdit, rate, step, serverFinal, grades, quick }) {
   const brandOptions = brands.map((b) => ({ value: String(b.id), label: b.name }));
   const saving = savingPreview(form.price_aed, form.compare_at_price, rate);
-  const sdg = rate && num(form.price_aed) > 0 ? Math.round(num(form.price_aed) * rate) : null;
+  const sdg = customerFinalPrice({ aed: form.price_aed, rate, step, server: serverFinal });
   const grade = grades.find((g) => g.value === form.condition_grade);
   const stockStep = (d) => set('stock_quantity', Math.max(0, num(form.stock_quantity) + d));
 
@@ -54,7 +55,7 @@ export default function BasicsSection({ form, errors, set, setSpec, brands, onAd
         </FormField>
       </div>
 
-      <FormField name="price_aed" label="السعر بالدرهم" required error={errors.price_aed} help={sdg ? `يظهر للعميل نحو ${formatSdg(sdg)}` : 'رقم صحيح بدون كسور'}>
+      <FormField name="price_aed" label="السعر بالدرهم" required error={errors.price_aed} help={sdg ? `السعر النهائي للعميل: ${formatSdg(sdg)}` : 'رقم صحيح بدون كسور'}>
         <input id="f-price_aed" className={styles.input} autoComplete="off" enterKeyHint="next" inputMode="decimal" dir="ltr" value={form.price_aed} onChange={(e) => set('price_aed', normalizeNumberInput(e.target.value))} />
       </FormField>
 

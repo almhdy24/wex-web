@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Clock, Archive, ShieldCheck, Copy } from 'lucide-react';
+import { Clock, Archive, ShieldCheck, Copy, Plus, Trash2 } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import { describeApiError, fieldErrors } from '../../api/errorMapper';
 import { copyText } from '../../utils/apiToast';
@@ -8,6 +8,7 @@ import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import {
   HOURS_DAYS, parseHours, validateHours, hoursPayload, RETENTION_LIMITS, validateRetention, retentionPayload,
   generateReviewerCode, validateReviewer, reviewerPayload,
+  TRUST_LIMITS, TRUST_ICONS, parseTrustPoints, validateTrustPoints, trustPointsPayload,
 } from './settingsLogic';
 import hc from '../hosting/hosting.module.css';
 import styles from './settings.module.css';
@@ -254,6 +255,76 @@ export function ReviewerCard({ settings, onSaved }) {
         variant="warning"
         loading={saving}
       />
+    </form>
+  );
+}
+
+/** Trust points (trust_points): up to 3 short points shown under the price. Without any, the storefront shows none. */
+export function TrustPointsCard({ settings, onSaved }) {
+  const [rows, setRows] = useState(() => parseTrustPoints(settings?.trust_points));
+  const [errors, setErrors] = useState({});
+  useEffect(() => { setRows(parseTrustPoints(settings?.trust_points)); }, [settings?.trust_points]);
+  const { run, saving, err } = useSavePatch(settings, onSaved, 'تم حفظ نقاط الثقة.');
+  const set = (i, patch) => { setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x))); setErrors({}); };
+  // 422 from the API (for example a banned marketing phrase) is shown under the list.
+  const serverMsg = err?.fields?.trust_points || null;
+
+  const save = async (e) => {
+    e.preventDefault();
+    const v = validateTrustPoints(rows);
+    setErrors(v);
+    if (Object.keys(v).length) return;
+    await run(trustPointsPayload(rows), { trust_points: settings?.trust_points ?? [] });
+  };
+
+  return (
+    <form id="settings-trust" className={hc.card} onSubmit={save} noValidate>
+      <div className={hc.head}>
+        <div className={hc.titleWrap}><ShieldCheck size={18} aria-hidden="true" /><h2 className={hc.title}>نقاط الثقة</h2></div>
+      </div>
+      <div className={hc.body}>
+        <p className={hc.note}>حتى {TRUST_LIMITS.max} نقاط قصيرة. العنوان حتى {TRUST_LIMITS.title} حرفًا والنص حتى {TRUST_LIMITS.sub}. بدونها لا يعرض المتجر شيئًا.</p>
+        {rows.map((r, i) => (
+          <div key={i} className={styles.dayRow}>
+            <div className={styles.dayInputs} role="group" aria-label={`النقطة ${i + 1}`}>
+              <label className={styles.field}>
+                <span className={styles.help}>الأيقونة</span>
+                <select className={styles.input} value={r.icon} onChange={(e) => set(i, { icon: e.target.value })}>
+                  {TRUST_ICONS.some((x) => x.value === r.icon) ? null : <option value={r.icon}>{r.icon}</option>}
+                  {TRUST_ICONS.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
+                </select>
+              </label>
+              <label className={styles.field}>
+                <span className={styles.help}>العنوان ({r.title.length}/{TRUST_LIMITS.title})</span>
+                <input className={`${styles.input} ${errors[i]?.title ? styles.bad : ''}`} value={r.title} maxLength={TRUST_LIMITS.title + 12} onChange={(e) => set(i, { title: e.target.value })} aria-invalid={Boolean(errors[i]?.title)} />
+              </label>
+              <label className={styles.field}>
+                <span className={styles.help}>النص ({r.sub.length}/{TRUST_LIMITS.sub})</span>
+                <input className={`${styles.input} ${errors[i]?.sub ? styles.bad : ''}`} value={r.sub} maxLength={TRUST_LIMITS.sub + 12} onChange={(e) => set(i, { sub: e.target.value })} aria-invalid={Boolean(errors[i]?.sub)} />
+              </label>
+              <label className={styles.check}>
+                <input type="checkbox" checked={r.active} onChange={(e) => set(i, { active: e.target.checked })} />
+                <span>ظاهرة</span>
+              </label>
+              <button type="button" className={`${hc.btn}`} onClick={() => { setRows((x) => x.filter((_, j) => j !== i)); setErrors({}); }} aria-label={`حذف النقطة ${i + 1}`}>
+                <Trash2 size={16} aria-hidden="true" />
+              </button>
+              {errors[i]?.title ? <p className={styles.err} role="alert">{errors[i].title}</p> : null}
+              {errors[i]?.sub ? <p className={styles.err} role="alert">{errors[i].sub}</p> : null}
+            </div>
+          </div>
+        ))}
+        {rows.length < TRUST_LIMITS.max ? (
+          <button type="button" className={hc.btn} onClick={() => setRows((x) => [...x, { icon: 'shield-check', title: '', sub: '', active: true }])}>
+            <Plus size={16} aria-hidden="true" /> <span>إضافة نقطة</span>
+          </button>
+        ) : null}
+        {serverMsg ? <p className={styles.err} role="alert" data-testid="trust-server-error">{String(serverMsg)}</p> : null}
+        <SaveError err={serverMsg ? null : err} />
+      </div>
+      <div className={hc.foot}>
+        <button type="submit" className={`${hc.btn} ${hc.btnPrimary}`} disabled={saving}>{saving ? 'جارٍ الحفظ...' : 'حفظ نقاط الثقة'}</button>
+      </div>
     </form>
   );
 }

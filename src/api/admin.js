@@ -48,8 +48,16 @@ export const adminApi = {
     return api.patch(`/admin/orders/${encodeURIComponent(orderNumber)}/status`, payload);
   },
 
-  extendLock(orderNumber, hours = 4) {
-    return api.post(`/admin/orders/${encodeURIComponent(orderNumber)}/lock`, { hours: Number(hours) });
+  async extendLock(orderNumber, hours = 4) {
+    // POST /admin/orders/{no}/extend-lock {hours}; servers that only know the older /lock route answer 404.
+    const base = `/admin/orders/${encodeURIComponent(orderNumber)}`;
+    const body = { hours: Number(hours) };
+    try {
+      return await api.post(`${base}/extend-lock`, body);
+    } catch (err) {
+      if (err?.status === 404 && err?.code !== 'ORDER_NOT_FOUND') return api.post(`${base}/lock`, body);
+      throw err;
+    }
   },
 
   resetOrphanOrder(orderNumber) {

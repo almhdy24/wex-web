@@ -7,7 +7,7 @@ export const TEXT_KEYS = [
   'footer_text', 'delivery_notes', 'orders_disabled_message', 'policy_inspection_title', 'policy_inspection', 'policy_pickup',
   'policy_return', 'inspection_note', 'returns_note', 'extra_delivery_note', 'bank_name', 'bank_account_name', 'bank_account_number',
 ];
-export const NUMBER_KEYS = ['lock_hours', 'app_discount_percent', 'rounding_step_sdg', 'low_stock_threshold'];
+export const NUMBER_KEYS = ['lock_hours', 'app_discount_percent', 'price_rounding_step', 'low_stock_threshold'];
 
 /** Editable since API 1.11: review SLA (hours) and the cap of open orders per customer. */
 export const LIMIT_KEYS = ['review_sla_hours', 'max_open_orders'];
@@ -23,6 +23,10 @@ export const EMPTY_FORM = {
 export function mergeApiSettings(prev, data) {
   const next = { ...prev };
   TEXT_KEYS.forEach((k) => { if (data && data[k] !== undefined && data[k] !== null) next[k] = String(data[k]); });
+  // rounding_step_sdg is the retired name of price_rounding_step (the API accepts both and stores one value)
+  if (data && (data.price_rounding_step === undefined || data.price_rounding_step === null) && data.rounding_step_sdg) {
+    data = { ...data, price_rounding_step: data.rounding_step_sdg };
+  }
   NUMBER_KEYS.forEach((k) => { if (data && data[k] !== undefined && data[k] !== null && data[k] !== '') next[k] = Number(data[k]); });
   LIMIT_KEYS.forEach((k) => { if (data && data[k] !== undefined && data[k] !== null && data[k] !== '') next[k] = Number(data[k]); });
   if (data && data.orders_enabled !== undefined && data.orders_enabled !== null) {

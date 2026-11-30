@@ -22,6 +22,6 @@ describe('settings form never invents values (A36)', () => {
   });
   it('ops cannot be saved from unloaded numbers', () => {
     expect(Object.keys(validateOps(EMPTY_FORM))).toHaveLength(4);
-    expect(validateOps({ lock_hours: 4, app_discount_percent: 0, rounding_step_sdg: 500, low_stock_threshold: 2 })).toEqual({});
+    expect(validateOps({ lock_hours: 4, app_discount_percent: 0, price_rounding_step: 5000, low_stock_threshold: 2 })).toEqual({});
   });
 });

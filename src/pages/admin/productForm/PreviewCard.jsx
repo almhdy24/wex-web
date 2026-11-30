@@ -3,13 +3,14 @@ import { formatSdg } from '../../../utils/formatters';
 import ProductImage from '../../../components/common/ProductImage';
 import { previewRows } from './specModel';
 import { savingPreview } from './BasicsSection';
+import { customerFinalPrice } from '../../../features/products/finalPrice';
 import styles from './ProductForm.module.css';
 
 const COND = { new: 'جديد', used_imported: 'مستعمل مستورد', refurbished: 'مجدد' };
 
 /** Live "كما سيظهر للعميل" card: name, condition, SDG price, saving, card chips and public spec rows. */
-export default function PreviewCard({ form, fields, rate, cover, grades }) {
-  const sdg = rate && Number(form.price_aed) > 0 ? Math.round(Number(form.price_aed) * rate) : null;
+export default function PreviewCard({ form, fields, rate, step, serverFinal, cover, grades }) {
+  const sdg = customerFinalPrice({ aed: form.price_aed, rate, step, server: serverFinal });
   const saving = savingPreview(form.price_aed, form.compare_at_price, rate);
   const rows = previewRows(fields, form.specs);
   const chips = rows.filter((r) => r.card).slice(0, 3);

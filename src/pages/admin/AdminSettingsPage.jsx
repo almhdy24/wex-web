@@ -9,7 +9,7 @@ import HostingCard from '../../features/hosting/HostingCard';
 import { EMPTY_FORM, mergeApiSettings, validateBank, validateOps } from '../../features/settings/formDefaults';
 import { validateLimits, limitsPayload, LIMIT_RULES } from '../../features/settings/settingsLogic';
 import { fieldErrors } from '../../api/errorMapper';
-import { StoreHoursCard, RetentionCard, ReviewerCard } from '../../features/settings/SettingsExtraCards';
+import { StoreHoursCard, RetentionCard, ReviewerCard, TrustPointsCard } from '../../features/settings/SettingsExtraCards';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
@@ -197,7 +197,7 @@ export default function AdminSettingsPage() {
       await adminApi.updateSettings({
         lock_hours: Number(formData.lock_hours),
         app_discount_percent: Number(formData.app_discount_percent),
-        rounding_step_sdg: Number(formData.rounding_step_sdg),
+        price_rounding_step: Number(formData.price_rounding_step),
         low_stock_threshold: Number(formData.low_stock_threshold),
         ...limitsPayload(formData),
       });
@@ -660,14 +660,17 @@ export default function AdminSettingsPage() {
             <div className={styles.grid2}>
               <Input
                 label={adminAr.settings.roundingStep}
-                name="rounding_step_sdg"
+                name="price_rounding_step"
                 type="number"
-                value={formData.rounding_step_sdg}
+                inputMode="numeric"
+                value={formData.price_rounding_step}
                 onChange={handleChange}
                 dir="ltr"
                 min="1"
-                step="100"
-                helperText="تقريب المبالغ لأقرب مضاعف (مثلاً: 500 ج.س)"
+                max="100000"
+                step="1"
+                error={validationErrors.price_rounding_step}
+                helperText={`يُقرَّب السعر النهائي للعميل إلى أقرب ${Number(formData.price_rounding_step) > 0 ? Number(formData.price_rounding_step).toLocaleString('en-US') : '5,000'} ج.س`}
               />
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -739,6 +742,7 @@ export default function AdminSettingsPage() {
       </div>
 
       <div className={styles.anchorTarget}>
+        <TrustPointsCard settings={rawSettings} onSaved={(patch) => setRawSettings((p) => ({ ...p, ...patch }))} />
         <StoreHoursCard settings={rawSettings} onSaved={(patch) => setRawSettings((p) => ({ ...p, ...patch }))} />
       </div>
 

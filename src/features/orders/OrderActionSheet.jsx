@@ -5,7 +5,11 @@ import Button from '../../components/common/Button';
 import { describeApiError } from '../../api/errorMapper';
 import { copyText } from '../../utils/apiToast';
 import { validateActionInput, REJECT_REASONS, CANCEL_REASONS } from './orderLogic';
+import { formatHoursAr } from '../../utils/arabicDuration';
 import styles from './orders.module.css';
+
+/** Quick lock extensions the staff use most (hours). */
+export const LOCK_PRESETS = [1, 2, 4];
 
 /**
  * Confirm sheet for one order action. Collects the inputs the action needs (reason with ready-made
@@ -97,6 +101,14 @@ export default function OrderActionSheet({ action, onClose, onSubmit }) {
 
         {needs.includes('hours') ? (
           <div className={styles.field}>
+            <span className={styles.label} id={`${idp}-hp`}>تمديد التثبيت بالساعات</span>
+            <div className={styles.chips} role="group" aria-labelledby={`${idp}-hp`}>
+              {LOCK_PRESETS.map((h) => (
+                <button key={h} type="button" className={styles.chip} aria-pressed={Number(input.hours) === h} aria-label={`تمديد ${formatHoursAr(h)}`} onClick={() => set('hours', h)}>
+                  <bdi dir="ltr">+{h}</bdi>
+                </button>
+              ))}
+            </div>
             <label className={styles.label} htmlFor={`${idp}-h`}>عدد ساعات التمديد (من 1 إلى 72)</label>
             <input id={`${idp}-h`} className={`${styles.input} ${errors.hours ? styles.invalid : ''}`} type="number" inputMode="numeric" min="1" max="72" step="1" value={input.hours} onChange={(e) => set('hours', e.target.value)} aria-invalid={Boolean(errors.hours)} />
             {errors.hours ? <p className={styles.fieldErr} role="alert">{errors.hours}</p> : null}

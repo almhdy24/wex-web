@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { adminApi } from '../../../api/admin';
 import { FALLBACK_GRADES } from './payload';
+import { roundingStepFrom } from '../../../features/products/finalPrice';
 
 const unwrap = (r) => (r && r.data !== undefined ? r.data : r);
 
 /** Loads the lookups of the product form; each lookup keeps its own error so the UI can offer a retry. */
 export default function useProductData() {
-  const [state, setState] = useState({ categories: [], brands: [], rate: null, schemas: {}, grades: FALLBACK_GRADES, schemaReady: false, schemaError: null, lookupErrors: {} });
+  const [state, setState] = useState({ categories: [], brands: [], rate: null, step: null, schemas: {}, grades: FALLBACK_GRADES, schemaReady: false, schemaError: null, lookupErrors: {} });
   const fail = (k, e) => setState((p) => ({ ...p, lookupErrors: { ...p.lookupErrors, [k]: e } }));
   const ok = (k) => setState((p) => (p.lookupErrors[k] ? { ...p, lookupErrors: { ...p.lookupErrors, [k]: null } } : p));
 
@@ -30,6 +31,8 @@ export default function useProductData() {
       setState((p) => ({ ...p, rate: x ? Number(x.rate_sdg || x.rate) || null : null }));
       ok('rate');
     }).catch((e) => fail('rate', e));
+    // Rounding step for the final-price preview. Secondary: without it the preview shows the unrounded value.
+    adminApi.getSettings().then((r) => setState((p) => ({ ...p, step: roundingStepFrom(unwrap(r)) }))).catch(() => {});
   }, []);
 
   useEffect(() => { loadLookups(); loadSchema(); }, [loadLookups, loadSchema]);

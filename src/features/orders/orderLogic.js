@@ -58,7 +58,7 @@ export function getOrderActions(order) {
   }
 
   if (s === 'pending_payment') {
-    out.secondary.push({ id: 'lock', kind: 'lock', label: 'تمديد تثبيت السعر', needs: ['hours'] });
+    out.secondary.push({ id: 'lock', kind: 'lock', label: 'تمديد التثبيت', needs: ['hours'] });
   }
   const cancel = status('cancelled', 'إلغاء الطلب', { needs: ['reason'], tone: 'danger', confirm: 'يعود المخزون وتُحرَّر القسيمة. لا يمكن التراجع.' });
   if (cancel) out.danger = cancel;

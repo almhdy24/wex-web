@@ -49,6 +49,8 @@ export default function AdminProductFormPage() {
   const { apiError, info } = useToast();
 
   const data = useProductData();
+  // Stored final customer price of the loaded product (shown while its AED price is unchanged).
+  const [serverFinal, setServerFinal] = useState(null);
   const imgs = useImageList();
   const [form, setForm] = useState(() => ({ ...EMPTY_FORM, type: ['laptop', 'phone', 'accessory'].includes(presetType) ? presetType : '' }));
   const [pid, setPid] = useState(id || null);
@@ -84,6 +86,7 @@ export default function AdminProductFormPage() {
       if (!live) return;
       const p = res.data || {};
       setForm(productToForm(p, { duplicate: !id }));
+      setServerFinal(id && Number(p.final_price_sdg) > 0 ? { aed: Number(p.price_aed), final: Number(p.final_price_sdg) } : null);
       if (id) { serverStatus.current = productToForm(p).status; imgs.load(p.images || []); }
       setDirty(false); // copies only count as edited after the first change (no autosave of an untouched copy)
     }).catch((e) => { if (live) setLoadError(describeApiError(e, 'تعذر تحميل بيانات الجهاز')); }).finally(() => live && setLoading(false));
@@ -241,11 +244,11 @@ export default function AdminProductFormPage() {
       <div className={styles.layout}>
         <div className={styles.rail}>
           <SectionNav className={styles.navWrap} sections={navSections} activeId={active} onSelect={goTo} progress={progress} />
-          <PreviewCard form={form} fields={fields} rate={data.rate} cover={imgs.cover} grades={data.grades} />
+          <PreviewCard form={form} fields={fields} rate={data.rate} step={data.step} serverFinal={serverFinal} cover={imgs.cover} grades={data.grades} />
         </div>
         <div className={styles.main}>
           {sec('type', <TypeSection form={form} errors={errors} typeDefs={typeDefs} isAdmin={isAdmin} onType={onType} onSubtype={onSubtype} onCreateType={createType} quick={quick} onQuick={setQuick} />)}
-          {sec('basics', <BasicsSection form={form} errors={errors} set={set} setSpec={setSpec} brands={data.brands} onAddBrand={data.addBrand} hasModel={fields.some((f) => f.key === 'model')} nameWarn={nameWarn} onNameEdit={onNameEdit} rate={data.rate} grades={data.grades} quick={quick} />)}
+          {sec('basics', <BasicsSection form={form} errors={errors} set={set} setSpec={setSpec} brands={data.brands} onAddBrand={data.addBrand} hasModel={fields.some((f) => f.key === 'model')} nameWarn={nameWarn} onNameEdit={onNameEdit} rate={data.rate} step={data.step} serverFinal={serverFinal} grades={data.grades} quick={quick} />)}
           {sec('photos', <PhotosSection images={imgs.images} actions={photoActions} error={errors.images} onWarn={info} onFilesAdded={() => clearErr('images')} />)}
           {sec('specs', <SpecsSection form={form} fields={fields} errors={errors} setSpec={setSpec} setOther={setOther} setSpecs={setSpecs} onAddOption={addOption} quick={quick} schemaError={data.schemaError} schemaReady={data.schemaReady} unknownKeys={unknownSpecKeys(fields, form.specs)} onRetry={data.reloadSchema} onError={(e) => apiError(e, 'تعذر تحميل الجهاز')} />)}
           {quick ? null : sec('extras', <ExtrasSection form={form} fields={fields} errors={errors} set={set} setSpec={setSpec} setOther={setOther} onAddOption={addOption} />)}
