@@ -33,7 +33,8 @@ describe('SpecFieldRenderer', () => {
     const num = { key: 'dpi', label: 'الدقة', type: 'number', unit: 'DPI', min: 200, max: 32000 };
     const html = render({ field: num, specs: { dpi: 800 } });
     expect(html).toContain('DPI');
-    expect(html).toContain('type="number"');
+    expect(html).toContain('inputMode="decimal"');
+    expect(html).toContain('value="800"');
   });
   it('shows the normalizer hint only when the schema exposes it', () => {
     const f = { key: 'ram_note', label: 'الرام', type: 'text' };

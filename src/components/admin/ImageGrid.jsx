@@ -15,6 +15,7 @@ export default function ImageGrid({ items = [], selectedKey, onMove, onCover, on
       {items.map((it, idx) => {
         const liveIdx = live.findIndex((x) => x.key === it.key);
         const cover = liveIdx === 0;
+        const nm = `الصورة ${(liveIdx === -1 ? idx : liveIdx) + 1} من ${live.length}`;
         return (
           <li
             key={it.key}
@@ -25,7 +26,7 @@ export default function ImageGrid({ items = [], selectedKey, onMove, onCover, on
             onDrop={() => { if (drag !== null) onMove?.(drag, idx); setDrag(null); }}
             onDragEnd={() => setDrag(null)}
           >
-            <button type="button" className={styles.thumbBtn} onClick={() => !it.deleted && onSelect?.(it.key)} aria-label="اختيار الصورة للمعاينة">
+            <button type="button" className={styles.thumbBtn} onClick={() => !it.deleted && onSelect?.(it.key)} aria-label={`${nm}: اختيار لضبط التركيز`}>
               <img src={it.url} alt="" className={styles.thumb} style={{ objectPosition: focalToPosition(it.focal_x, it.focal_y) }} />
             </button>
             {cover && !it.deleted ? <span className={styles.badge}><Star size={12} aria-hidden="true" /> الغلاف</span> : null}
@@ -45,11 +46,11 @@ export default function ImageGrid({ items = [], selectedKey, onMove, onCover, on
               </div>
             ) : (
               <div className={styles.tools}>
-                <button type="button" className={styles.tool} aria-label="تقديم" disabled={liveIdx <= 0} onClick={() => onMove?.(idx, items.indexOf(live[liveIdx - 1]))}><ArrowUp size={16} aria-hidden="true" /></button>
-                <button type="button" className={styles.tool} aria-label="تأخير" disabled={liveIdx >= live.length - 1} onClick={() => onMove?.(idx, items.indexOf(live[liveIdx + 1]))}><ArrowDown size={16} aria-hidden="true" /></button>
-                <button type="button" className={styles.tool} aria-label="تعيين كغلاف" disabled={cover} onClick={() => onCover?.(it.key)}><Star size={16} aria-hidden="true" /></button>
-                <button type="button" className={styles.tool} aria-label="ضبط نقطة التركيز" onClick={() => onSelect?.(it.key)}><Crosshair size={16} aria-hidden="true" /></button>
-                <button type="button" className={`${styles.tool} ${styles.danger}`} aria-label="حذف الصورة" onClick={() => onDelete?.(it.key)}><Trash2 size={16} aria-hidden="true" /></button>
+                <button type="button" className={styles.tool} aria-label={`${nm}: تقديم`} disabled={liveIdx <= 0} onClick={() => onMove?.(idx, items.indexOf(live[liveIdx - 1]))}><ArrowUp size={16} aria-hidden="true" /></button>
+                <button type="button" className={styles.tool} aria-label={`${nm}: تأخير`} disabled={liveIdx >= live.length - 1} onClick={() => onMove?.(idx, items.indexOf(live[liveIdx + 1]))}><ArrowDown size={16} aria-hidden="true" /></button>
+                <button type="button" className={styles.tool} aria-label={`${nm}: تعيين كغلاف`} disabled={cover} onClick={() => onCover?.(it.key)}><Star size={16} aria-hidden="true" /></button>
+                <button type="button" className={styles.tool} aria-label={`${nm}: ضبط نقطة التركيز`} onClick={() => onSelect?.(it.key)}><Crosshair size={16} aria-hidden="true" /></button>
+                <button type="button" className={`${styles.tool} ${styles.danger}`} aria-label={`${nm}: حذف`} onClick={() => onDelete?.(it.key)}><Trash2 size={16} aria-hidden="true" /></button>
               </div>
             )}
           </li>

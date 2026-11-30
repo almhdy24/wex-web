@@ -82,7 +82,9 @@
   border-radius: var(--radius-control);
   background: var(--wex-white);
   color: var(--wex-primary);
-  font-size: var(--text-xl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 

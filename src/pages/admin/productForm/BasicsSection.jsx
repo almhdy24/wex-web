@@ -1,4 +1,5 @@
 import React from 'react';
+import { Minus, Plus } from 'lucide-react';
 import Combobox from '../../../components/admin/Combobox';
 import SegmentedControl from '../../../components/admin/SegmentedControl';
 import { formatSdg } from '../../../utils/formatters';
@@ -49,32 +50,32 @@ export default function BasicsSection({ form, errors, set, setSpec, brands, onAd
 
       <div className={styles.span2}>
         <FormField name="name" label="اسم الجهاز كما سيظهر" required error={errors.name} warn={nameWarn} help="يُبنى من الماركة والموديل ويمكنك تعديله">
-          <input id="f-name" className={styles.input} maxLength={191} value={form.name} onChange={(e) => onNameEdit(e.target.value)} />
+          <input id="f-name" className={styles.input} autoComplete="off" enterKeyHint="next" maxLength={191} value={form.name} onChange={(e) => onNameEdit(e.target.value)} />
         </FormField>
       </div>
 
       <FormField name="price_aed" label="السعر بالدرهم" required error={errors.price_aed} help={sdg ? `يظهر للعميل نحو ${formatSdg(sdg)}` : 'رقم صحيح بدون كسور'}>
-        <input id="f-price_aed" className={styles.input} inputMode="decimal" dir="ltr" value={form.price_aed} onChange={(e) => set('price_aed', normalizeNumberInput(e.target.value))} />
+        <input id="f-price_aed" className={styles.input} autoComplete="off" enterKeyHint="next" inputMode="decimal" dir="ltr" value={form.price_aed} onChange={(e) => set('price_aed', normalizeNumberInput(e.target.value))} />
       </FormField>
 
       {!quick ? (
         <FormField name="compare_at_price" label="السعر قبل الخصم" error={errors.compare_at_price} help={saving ? `خصم ${saving.percent}%${saving.saveSdg ? ` · توفير نحو ${formatSdg(saving.saveSdg)}` : ''}` : 'اتركه فارغاً إن لم يوجد خصم'}>
-          <input id="f-compare_at_price" className={styles.input} inputMode="decimal" dir="ltr" value={form.compare_at_price} onChange={(e) => set('compare_at_price', normalizeNumberInput(e.target.value))} />
+          <input id="f-compare_at_price" className={styles.input} autoComplete="off" enterKeyHint="next" inputMode="decimal" dir="ltr" value={form.compare_at_price} onChange={(e) => set('compare_at_price', normalizeNumberInput(e.target.value))} />
         </FormField>
       ) : null}
 
       <FormField name="stock_quantity" label="الكمية في المخزون" required error={errors.stock_quantity}>
         <div className={styles.stepRow}>
-          <button type="button" className={styles.stepBtn} aria-label="إنقاص الكمية" onClick={() => stockStep(-1)}>−</button>
+          <button type="button" className={styles.stepBtn} aria-label="إنقاص الكمية" onClick={() => stockStep(-1)}><Minus size={18} aria-hidden="true" /></button>
           <input id="f-stock_quantity" className={`${styles.input} ${styles.center}`} inputMode="numeric" dir="ltr" value={form.stock_quantity} onChange={(e) => set('stock_quantity', normalizeNumberInput(e.target.value))} />
-          <button type="button" className={styles.stepBtn} aria-label="زيادة الكمية" onClick={() => stockStep(1)}>+</button>
+          <button type="button" className={styles.stepBtn} aria-label="زيادة الكمية" onClick={() => stockStep(1)}><Plus size={18} aria-hidden="true" /></button>
         </div>
       </FormField>
 
       {!quick ? (
         <>
           <FormField name="sku" label="رمز المنتج (SKU)" error={errors.sku} help="اختياري ويجب ألا يتكرر">
-            <input id="f-sku" className={styles.input} dir="ltr" maxLength={64} value={form.sku} onChange={(e) => set('sku', e.target.value)} />
+            <input id="f-sku" className={styles.input} dir="ltr" autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="next" maxLength={64} value={form.sku} onChange={(e) => set('sku', e.target.value)} />
           </FormField>
           <div className={styles.span2}>
             <FormField name="condition" label="الحالة" required error={errors.condition}>

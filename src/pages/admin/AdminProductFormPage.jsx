@@ -242,7 +242,7 @@ export default function AdminProductFormPage() {
         <div className={styles.main}>
           {sec('type', <TypeSection form={form} errors={errors} typeDefs={typeDefs} isAdmin={isAdmin} onType={onType} onSubtype={onSubtype} onCreateType={createType} quick={quick} onQuick={setQuick} />)}
           {sec('basics', <BasicsSection form={form} errors={errors} set={set} setSpec={setSpec} brands={data.brands} onAddBrand={data.addBrand} hasModel={fields.some((f) => f.key === 'model')} nameWarn={nameWarn} onNameEdit={onNameEdit} rate={data.rate} grades={data.grades} quick={quick} />)}
-          {sec('photos', <PhotosSection images={imgs.images} api={imageApi} error={errors.images} onWarn={info} />)}
+          {sec('photos', <PhotosSection images={imgs.images} api={imageApi} error={errors.images} onWarn={info} onFilesAdded={() => clearErr('images')} />)}
           {sec('specs', <SpecsSection form={form} fields={fields} errors={errors} setSpec={setSpec} setOther={setOther} setSpecs={setSpecs} onAddOption={addOption} quick={quick} schemaError={data.schemaError} schemaReady={data.schemaReady} unknownKeys={unknownSpecKeys(fields, form.specs)} onRetry={data.reloadSchema} onError={(e) => apiError(e, 'تعذر تحميل الجهاز')} />)}
           {quick ? null : sec('extras', <ExtrasSection form={form} fields={fields} errors={errors} set={set} setSpec={setSpec} setOther={setOther} onAddOption={addOption} />)}
         </div>

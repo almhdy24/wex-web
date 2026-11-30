@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ImagePlus } from 'lucide-react';
 import ImageGrid from '../../../components/admin/ImageGrid';
 import FocalCropPreview from '../../../components/admin/FocalCropPreview';
@@ -10,7 +10,7 @@ import styles from './ProductForm.module.css';
  * Section 3: compact dropzone + sortable grid. Files are compressed locally and queued; they upload on save
  * (one request per file, so each tile shows its own state/error). Delete is soft with Undo until save.
  */
-export default function PhotosSection({ images, api, error, onWarn }) {
+export default function PhotosSection({ images, api, error, onWarn, onFilesAdded }) {
   const input = useRef(null);
   const [over, setOver] = useState(false);
   const [selected, setSelected] = useState(null);
@@ -25,8 +25,15 @@ export default function PhotosSection({ images, api, error, onWarn }) {
       try { return await compressImage(f, 1600, 0.82); } catch { return f; }
     }));
     api.addFiles(prepared);
+    onFilesAdded?.();
   };
   const sel = images.find((i) => i.key === selected && !i.deleted) || null;
+  const previewRef = useRef(null);
+  useEffect(() => {
+    if (!selected) return;
+    previewRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    previewRef.current?.focus?.({ preventScroll: true });
+  }, [selected]);
 
   return (
     <div className={styles.photos}>
@@ -48,7 +55,7 @@ export default function PhotosSection({ images, api, error, onWarn }) {
       {images.length > 0 ? (
         <ImageGrid items={images} selectedKey={selected} onMove={api.move} onCover={api.cover} onDelete={api.remove} onUndo={api.undo} onRetry={api.retry} onSelect={setSelected} />
       ) : null}
-      {sel ? <FocalCropPreview item={sel} onChange={(c) => api.patch(sel.key, c)} /> : null}
+      {sel ? <div ref={previewRef} tabIndex={-1}><FocalCropPreview item={sel} onChange={(c) => api.patch(sel.key, c)} /></div> : null}
     </div>
   );
 }

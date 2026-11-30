@@ -4,6 +4,7 @@ import SegmentedControl from '../../../components/admin/SegmentedControl';
 import ChipMultiSelect from '../../../components/admin/ChipMultiSelect';
 import Combobox from '../../../components/admin/Combobox';
 import InlineAddOption from '../../../components/admin/InlineAddOption';
+import { normalizeNumberInput } from './numberInput';
 import { OTHER, OTHER_SUFFIX, selectableOptions, selectsOther, normalizerHint } from './specModel';
 import styles from './SpecFields.module.css';
 
@@ -24,16 +25,17 @@ function NumberInput({ field, value, onChange, id, invalid, required, describedB
       <button type="button" className={styles.step} aria-label="إنقاص" onClick={() => step(-1)}><Minus size={16} aria-hidden="true" /></button>
       <input
         id={id}
-        type="number"
+        type="text"
         inputMode="decimal"
+        autoComplete="off"
+        enterKeyHint="next"
+        dir="ltr"
         className={styles.input}
         value={value ?? ''}
-        min={field.min ?? undefined}
-        max={field.max ?? undefined}
         aria-invalid={invalid || undefined}
         aria-required={required || undefined}
         aria-describedby={describedBy}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => onChange(normalizeNumberInput(e.target.value))}
       />
       <button type="button" className={styles.step} aria-label="زيادة" onClick={() => step(1)}><Plus size={16} aria-hidden="true" /></button>
       {field.unit ? <span className={styles.unit}>{field.unit}</span> : null}
@@ -111,12 +113,14 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
             <label key={k} className={styles.rangeCell}>
               <span>{k === 'min' ? 'من' : 'إلى'}</span>
               <input
-                type="number"
+                type="text"
                 inputMode="decimal"
+                dir="ltr"
+                autoComplete="off"
                 className={styles.input}
                 value={value?.[k] ?? ''}
                 aria-invalid={invalid || undefined}
-                onChange={(e) => set({ ...(value || {}), [k]: e.target.value })}
+                onChange={(e) => set({ ...(value || {}), [k]: normalizeNumberInput(e.target.value) })}
               />
             </label>
           ))}
@@ -128,7 +132,7 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
       control = <textarea id={id} className={styles.input} rows={3} maxLength={field.max_length || 2000} value={value ?? ''} aria-invalid={invalid || undefined} aria-required={field.required || undefined} aria-describedby={note ? noteId : undefined} onChange={(e) => set(e.target.value)} />;
       break;
     default:
-      control = <input id={id} className={styles.input} maxLength={field.max_length || 120} value={value ?? ''} aria-invalid={invalid || undefined} aria-required={field.required || undefined} aria-describedby={note ? noteId : undefined} onChange={(e) => set(e.target.value)} />;
+      control = <input id={id} className={styles.input} autoComplete="off" enterKeyHint="next" maxLength={field.max_length || 120} value={value ?? ''} aria-invalid={invalid || undefined} aria-required={field.required || undefined} aria-describedby={note ? noteId : undefined} onChange={(e) => set(e.target.value)} />;
   }
 
   const otherErr = error && String(error).startsWith('اكتب');
