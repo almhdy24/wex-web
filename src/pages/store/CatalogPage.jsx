@@ -33,7 +33,7 @@ const SORT_LABELS = {
   newest: 'الأحدث',
   price_asc: 'الأقل سعرًا',
   price_desc: 'الأعلى سعرًا',
-  featured: 'المميّز أولًا',
+  featured: 'الأبرز أولًا',
 };
 
 const POPULAR_BRANDS = ['Dell', 'Lenovo', 'HP', 'Apple', 'Acer', 'Asus'];

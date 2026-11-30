@@ -1,0 +1,35 @@
+# kind|term|why / what to write instead     (kind: phrase = substring, word = whole word, Arabic prefixes و ف ب ل ك ال tolerated)
+# Matching ignores diacritics and tatweel. Owner list, Round C. Exceptions only through tools/round_c_allowlist.txt (with a reason).
+phrase|أجهزة بأسعار واضحة|slogan: state the price itself
+phrase|أفضل الأسعار|hype: no superlatives about price
+phrase|أسعار منافسة|hype
+phrase|جودة عالية|vague claim: state the condition grade
+phrase|جودة مضمونة|vague claim plus warranty promise
+phrase|أصلية 100%|unverifiable claim
+phrase|تجربة تسوق|marketing filler
+phrase|عالم من|marketing filler
+word|اكتشف|marketing verb: use «تصفّح»
+word|استمتع|marketing verb
+phrase|تسوق الآن|hype CTA: use «تصفّح المتجر»
+phrase|لا تفوّت|pressure copy
+phrase|عروض لا تقاوم|hype
+word|مميز|hype: say what is different
+word|مميزة|hype: say what is different
+word|مفحوص|claims a test we do not promise
+word|مختبر|claims a test we do not promise
+word|مضمون|promise: state the actual condition
+word|ضمان|allowed only in the sale note and the policy files (tools/round_c_allowlist.txt)
+word|عايز|dialect: use «تريد»
+word|عاوز|dialect: use «تريد»
+word|شنو|dialect: use «ما»
+word|هسه|dialect: use «الآن»
+word|زي|dialect: use «مثل»
+word|دا|dialect: use «هذا»
+word|دي|dialect: use «هذه»
+word|كدا|dialect: use «هكذا»
+word|شوية|dialect: use «قليل»
+word|بتاع|dialect: use «الخاص بـ» or «لـ»
+word|ياخي|dialect: remove
+phrase|أجهزة مستوردة|trust-strip slogan: trust points come from /app-config trust_points, else hidden
+phrase|استلام أو توصيل|trust-strip slogan: trust points come from /app-config trust_points, else hidden
+phrase|تثبيت السعر 4 ساعات|trust-strip slogan with a hard-coded duration: use the lock_hours setting

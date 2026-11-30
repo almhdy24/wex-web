@@ -199,7 +199,7 @@ export default function DesktopHeader({ onOpenCart, shopInfo = null }) {
                 `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
               }
             >
-              عروض مميزة
+              العروض الحالية
             </NavLink>
             <NavLink
               to="/orders"

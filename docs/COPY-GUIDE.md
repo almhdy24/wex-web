@@ -24,3 +24,10 @@
 ## الأدوات
 - `tools/lint_copy.py` يفحص القواعد الآلية والقاموس `docs/copy-glossary.json` (الفشل يوقف البناء، والتحذير سياقي).
 - الوكلاء: `.claude/agents/arabic-copy-reviewer.md` ثم `arabic-copy-fixer.md` ثم `copy-verifier.md` (سياق نظيف).
+
+## خط النصوص المشترك (الجولة C)
+- المصدر الوحيد للنصوص المشتركة: `docs/copy/strings.ar.json` (مفتاح ← نص مع `{placeholders}`). التوليد: `python3 tools/gen_strings.py` (الويب)، و`--app` / `--api` بمسار صريح للتطبيق وAPI. `--check` يفشل إذا كان الناتج قديمًا.
+- العدّ العربي (جهاز واحد، جهازان، 3 أجهزة، 12 جهازًا): `tools/plural_ar.py` و`src/utils/plural.js` والجدول المشترك `docs/copy/plural_table.json`.
+- العبارات الممنوعة: `docs/copy/banned_phrases.txt`؛ الفحص `tools/lint_round_c.py` (خطوة `copy-round-c` في verify_all). الاستثناءات في `tools/round_c_allowlist.txt` بسبب مكتوب.
+- كلمة «ضمان» مسموحة فقط في ملاحظة البيع وملفات السياسات. نقاط الثقة تأتي من `/app-config` (`trust_points`) وتُخفى إن لم تُوجد.
+- الإشعار المنبثق جملة واحدة قصيرة (70 حرفًا كحد أقصى) بلا رقم الطلب؛ الرقم داخل نافذة «التفاصيل» فقط.

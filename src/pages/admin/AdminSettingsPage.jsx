@@ -190,7 +190,7 @@ export default function AdminSettingsPage() {
     const ve = validateOps(formData);
     const limitErrors = validateLimits(formData);
     setValidationErrors({ ...ve, ...limitErrors });
-    if (Object.keys(limitErrors).length && !Object.keys(ve).length) { toastError('راجع حدود التشغيل المميزة بالأحمر.'); return; }
+    if (Object.keys(limitErrors).length && !Object.keys(ve).length) { toastError('راجع حدود التشغيل الظاهرة بالأحمر.'); return; }
     if (Object.keys(ve).length) { toastError('لم تُحمَّل القيم الحالية. حدّث الصفحة ثم أعد المحاولة.'); return; }
     try {
       setSavingSection((prev) => ({ ...prev, ops: true }));
@@ -498,7 +498,7 @@ export default function AdminSettingsPage() {
                 rows={2}
                 value={formData.inspection_note || ''}
                 onChange={handleChange}
-                placeholder="مثال: أجهزة مستوردة؛ يعاين العميل الجهاز بنفسه عند الاستلام في المتجر..."
+                placeholder="مثال: يعاين العميل الجهاز بنفسه عند الاستلام في المتجر..."
               />
             </div>
 

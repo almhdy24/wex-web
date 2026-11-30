@@ -11,7 +11,7 @@ import AppBar from '../../components/common/AppBar';
 import { useOutletContext } from 'react-router-dom';
 import styles from './OffersPage.module.css';
 
-/** عروض مميزة: promo carousel plus every product whose old price is higher than its price (API ?deal=1). */
+/** العروض الحالية: promo carousel plus every product whose old price is higher than its price (API ?deal=1). */
 export default function OffersPage() {
   const navigate = useNavigate();
   const ctx = useOutletContext() || {};
@@ -35,9 +35,9 @@ export default function OffersPage() {
 
   return (
     <div>
-      <AppBar tone="navy" title="عروض مميزة" showBack backTo="/" showCart />
+      <AppBar tone="navy" title="العروض الحالية" showBack backTo="/" showCart />
       <Page className={styles.container}>
-        <h1 className={styles.title}>عروض مميزة</h1>
+        <h1 className={styles.title}>العروض الحالية</h1>
         <PromoCarousel placement="web_hero" whatsapp={ctx.shopInfo?.whatsapp} />
         {error ? (
           <ErrorState message={error} onRetry={load} />

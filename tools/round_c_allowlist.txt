@@ -1,0 +1,6 @@
+# path-substring|rule|reason|text-needle      (rule = banned:<term> | toast-length | orphan-period | * )
+docs/copy/strings.ar.json|banned:ضمان|the sale note states that there is NO warranty unless the device data says so (owner text)|لا يوجد ضمان إلا
+src/strings.g.js|banned:ضمان|generated copy of the sale note (see docs/copy/strings.ar.json)|لا يوجد ضمان إلا
+lib/core/utils/spec_normalizer.dart|banned:دي|search synonym table: transliterations of SSD and DDR typed by customers, never shown as UI text|
+app/Libraries/ArabicSearch.php|banned:دي|search synonym table (SSD/DDR transliterations), not UI text|
+app/Libraries/SpecSchema.php|banned:دي|search synonym table (SSD/DDR/HDMI transliterations), not UI text|

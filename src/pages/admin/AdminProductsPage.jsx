@@ -758,7 +758,7 @@ export default function AdminProductsPage() {
               checked={isFeatured}
               onChange={() => handleToggleFeatured(p)}
             />
-            <span className={styles.toggleLabelText}>معروض بالواجهة الرئيسية (مميز)</span>
+            <span className={styles.toggleLabelText}>معروض في الصفحة الرئيسية</span>
           </label>
         </div>
 

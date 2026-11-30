@@ -220,7 +220,7 @@ export function activeFilterChips(state, facets = [], fmt = {}) {
     chips.push({ id: 'price', label, next: { ...state, minPrice: null, maxPrice: null } });
   }
   if (state.inStock) chips.push({ id: 'in_stock', label: 'المتوفر فقط', next: { ...state, inStock: false } });
-  if (state.featured) chips.push({ id: 'featured', label: 'مميّز', next: { ...state, featured: false } });
+  if (state.featured) chips.push({ id: 'featured', label: 'الأبرز', next: { ...state, featured: false } });
   for (const key of Object.keys(state.spec).sort()) {
     const f = state.spec[key];
     const facet = facets.find((x) => x.key === key);

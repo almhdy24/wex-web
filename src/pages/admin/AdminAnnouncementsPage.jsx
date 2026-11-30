@@ -321,7 +321,7 @@ export default function AdminAnnouncementsPage() {
                 type="text"
                 value={formData.link_label}
                 onChange={(e) => setFormData({ ...formData, link_label: e.target.value })}
-                placeholder="مثال: تسوق الآن"
+                placeholder="مثال: تصفّح المتجر"
                 className={styles.formInput}
               />
             </div>
