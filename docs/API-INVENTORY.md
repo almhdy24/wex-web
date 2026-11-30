@@ -93,7 +93,7 @@ Conventions
 | GET | `/promotions` | `placement, platform` | list | web, app |
 | POST | `/promotions/{id}/events` (60/60) | `type` (view/click) | `null` | web, app |
 | GET | `/products` | filters via query (`category, brand, q, type, condition, sort, page, per_page...`) | paginated products | web, app |
-| GET | `/products/{slug}` | - | product detail | web, app |
+| GET | `/products/{slug}` | - | product detail; Round C: `price_sdg` is the final rounded integer (PriceService::finalSdg), `condition_grade` + `condition_grade_label` (جديد / حالة ممتازة / حالة جيدة جدًا / حالة جيدة) + `condition_grade_explain`, `condition_notes`, `included_items` | web, app |
 | GET | `/shipping-zones` | - | zones | web, app |
 | GET | `/announcements` | - | active announcements | web only |
 | GET | `/recent-purchases` | - | anonymised ticker (`product_name, thumbnail, purchased_at`) | web only |
@@ -121,6 +121,7 @@ Conventions
 | PATCH | `/admin/orders/{n}/status` | admin+staff | `status, note?` | order | admin |
 | POST | `/admin/orders/{n}/notes` (30/60) | admin+staff | `note` | event | admin |
 | POST | `/admin/orders/{n}/lock` | admin+staff | `hours` | order | admin |
+| POST | `/admin/orders/{n}/extend-lock` | admin+staff, throttle 30/60 | `hours` 1, 2 or 4 (else 422 `fields.hours`); only pending_payment / payment_review (409 otherwise); audited; customer notified `notify.lockExtended` 'تم تمديد مدة تثبيت السعر حتى {time}.' | order | admin (Round C 5.4) |
 | POST | `/admin/orders/{n}/reset-orphan` | admin+staff | - | order | admin |
 | POST | `/admin/orders/{n}/proofs/{id}/review` | admin+staff | `action` (approve/reject), `note?` | proof | admin |
 | GET | `/admin/payment-accounts` | admin | - | list | admin |
@@ -199,7 +200,7 @@ Conventions
 | PATCH | `/admin/brands/{id}` | admin | same | item | admin |
 | DELETE | `/admin/brands/{id}` | admin | - | null | admin |
 | GET | `/admin/settings` | admin | - | key/value settings | admin |
-| PATCH | `/admin/settings` | admin | settings map (email: email_enabled bool, email_templates_enabled {template:bool} merged, email_daily_limit, email_hourly_limit; hosting: disk_budget_mb, cron_time_budget_seconds, media_max_upload_files, media_max_assets; orders: review_sla_hours 1-720 default 72, max_open_orders 1-50 default 10) | settings | admin |
+| PATCH | `/admin/settings` | admin | settings map (email: email_enabled bool, email_templates_enabled {template:bool} merged, email_daily_limit, email_hourly_limit; hosting: disk_budget_mb, cron_time_budget_seconds, media_max_upload_files, media_max_assets; orders: review_sla_hours 1-720 default 72, max_open_orders 1-50 default 10; Round C: `price_rounding_step` 1-100000 default 5000 (retired alias `rounding_step_sdg`), `trust_points` max 3 {icon,title<=18,sub<=30,active}; banned phrases rejected 422) | settings | admin |
 | GET | `/admin/setup-status` | admin | - | setup checklist (adds non-required `disk_warning` at 80% disk) | admin |
 | GET | `/admin/hosting/status` | admin | - | hosting budget status | - |
 | GET | `/admin/media` | admin+staff | query: limit,cursor,q,tag,usage,sort,trash | items + meta.next_cursor | - |
@@ -236,7 +237,7 @@ Client column = who calls it today (wex-web `src`, wex-app `lib`) or the phase t
 | Method | Path | Auth | Request | Response data | Clients |
 |---|---|---|---|---|---|
 | GET | `/health` | public, throttle 60/60 | - | liveness + schema status | - (ops/uptime; app Phase 4) |
-| GET | `/app-config` | public, throttle 120/60 | - | min app version, maintenance, flags, `store_url` (empty = hide update button), `policy_urls` (privacy, terms, returns, delivery, delete_account, contact; default web pages, settings `policy_url_*` override) | - (web Phase 2, app Phase 4) |
+| GET | `/app-config` | public, throttle 120/60 | - | min app version, maintenance, flags, `store_url` (empty = hide update button), `policy_urls` (privacy, terms, returns, delivery, delete_account, contact; default web pages, settings `policy_url_*` override); Round C: `trust_points` (<=3 active, each `{icon,title<=18,sub<=30,active}`), `store_address`, `price_lock_hours`; never the rounding step or rate | - (web Phase 2, app Phase 4) |
 | POST | `/account/deletion-request` | public, throttle 5/3600 | `email` | generic success (emails a code) | - (web /delete-account Phase 2) |
 | POST | `/account/deletion-request/confirm` | public, throttle 10/600 | `email, code` | deletion scheduled | - (web Phase 2) |
 | POST | `/account/deletion-code` | auth, throttle 5/3600 | - | emails a re-auth code | - (web Phase 2, app Phase 4) |
@@ -253,6 +254,7 @@ Client column = who calls it today (wex-web `src`, wex-app `lib`) or the phase t
 | GET | `/products/facets` | public, throttle 120/60 | catalog filters | facet counts | - (Phase 2) |
 | GET | `/products/compare` | public, throttle 120/60 | `ids` | spec comparison | - (Phase 2) |
 | GET | `/products/{slug}/related` | public | - | related products | - (Phase 2) |
+| GET | `/products/{id}/user-state` | public, optional Bearer, throttle 120/60 | - | `{wishlisted, alert}`; guests/unknown product: 200 with both false; `Cache-Control: private, no-store` | app (Round C 5.6) |
 | GET | `/search/suggestions` | public, throttle 60/60 | `q` | suggestions | - (Phase 2/4) |
 | GET | `/admin/coupons` | admin | paging | coupons | - (admin Phase 3) |
 | POST | `/admin/coupons` | admin | coupon fields | coupon | - (admin Phase 3) |
