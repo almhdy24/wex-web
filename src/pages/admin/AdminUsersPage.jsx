@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { ShieldCheck, UserCheck, UserX } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ShieldCheck, UserCheck, UserX, Package } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import { useAuth } from '../../context/AuthContext';
 import { formatDate } from '../../utils/formatters';
@@ -288,6 +288,17 @@ export default function AdminUsersPage() {
 
         return (
           <div className={styles.actionsCell}>
+            {u.phone ? (
+              <Link
+                to={`/admin/orders?q=${encodeURIComponent(u.phone)}`}
+                className={styles.actionBtn}
+                aria-label={`طلبات ${u.name || u.phone}`}
+                title="عرض طلبات هذا العميل"
+              >
+                <Package size={16} />
+                <span className={styles.mobileActionLabel}>الطلبات</span>
+              </Link>
+            ) : null}
             <button
               type="button"
               className={`${styles.actionBtn} ${roleDisabled ? styles.actionBtnDisabled : ''}`}
