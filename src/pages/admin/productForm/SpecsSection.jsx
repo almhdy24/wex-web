@@ -5,7 +5,8 @@ import { splitFields, isFieldVisible } from './specModel';
 import styles from './ProductForm.module.css';
 
 /** Section 4: schema fields grouped (basic, cpu, memory, ...). Quick mode keeps required fields only. */
-export default function SpecsSection({ form, fields, errors, setSpec, setOther, setSpecs, onAddOption, quick, schemaError, onRetry, onError }) {
+export default function SpecsSection({ form, fields, errors, setSpec, setOther, setSpecs, onAddOption, quick, schemaError, schemaReady = true, unknownKeys = [], onRetry, onError }) {
+  if (!schemaReady) return <p className={styles.muted} role="status">جارٍ تحميل نموذج المواصفات...</p>;
   if (!form.type) return <p className={styles.muted}>اختر الفئة أولاً لتظهر مواصفاتها.</p>;
   if (form.type === 'accessory' && !form.subcategory) return <p className={styles.muted}>اختر نوع الملحق لتظهر مواصفاته.</p>;
   if (schemaError) {
@@ -17,6 +18,7 @@ export default function SpecsSection({ form, fields, errors, setSpec, setOther, 
   if (!shown.length) return <p className={styles.muted}>لا توجد مواصفات لهذا النوع.</p>;
   return (
     <>
+      {unknownKeys.length ? <p className={styles.muted} role="status">تحتوي هذه البيانات على قيم قديمة لن تُحفظ لأن النموذج الحالي لا يعرفها: {unknownKeys.join('، ')}</p> : null}
       {shown.map((g) => (
         <fieldset key={g.key} className={styles.group}>
           <legend className={styles.legend}>{g.label}</legend>

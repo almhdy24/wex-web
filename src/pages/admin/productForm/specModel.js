@@ -199,3 +199,23 @@ export function previewRows(fields = [], specs = {}) {
   });
   return rows;
 }
+
+const baseOf = (k) => (k.endsWith(OTHER_SUFFIX) ? k.slice(0, -OTHER_SUFFIX.length) : k);
+
+/** Keeps the spec values whose key exists in the new field list; reports the labelled keys that would be lost. */
+export function carrySpecs(specs = {}, newFields = [], oldFields = []) {
+  const allowed = new Set(newFields.map((f) => f.key));
+  const kept = {};
+  const dropped = [];
+  Object.entries(specs).forEach(([k, v]) => {
+    if (allowed.has(baseOf(k))) kept[k] = v;
+    else if (!isEmptyValue(v) && !k.endsWith(OTHER_SUFFIX)) dropped.push(oldFields.find((f) => f.key === k)?.label || k);
+  });
+  return { kept, dropped };
+}
+
+/** Stored spec keys that the current schema no longer knows (legacy data); the API would reject them. */
+export function unknownSpecKeys(fields = [], specs = {}) {
+  const known = new Set(fields.map((f) => f.key));
+  return Object.keys(specs).filter((k) => !known.has(baseOf(k)) && !isEmptyValue(specs[k]));
+}

@@ -66,6 +66,7 @@ export default function useImageList() {
     retry: (key) => setImages((l) => patchItem(l, key, { status: 'queued', error: null })),
     patch: (key, c) => setImages((l) => patchItem(l, key, c)),
   };
-  const dirty = images.some((i) => i.deleted || i.status === 'queued' || i.status === 'error' || i.focalDirty);
+  // actionable changes only: a deleted never-uploaded file is nothing to save
+  const dirty = images.some((i) => (i.deleted ? Boolean(i.id) : i.status === 'queued' || i.status === 'error') || i.focalDirty);
   return { images, api, load, sync, dirty, cover: liveItems(images)[0] || null };
 }

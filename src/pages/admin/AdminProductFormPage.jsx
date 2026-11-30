@@ -20,14 +20,14 @@ import ExtrasSection from './productForm/ExtrasSection';
 import PreviewCard from './productForm/PreviewCard';
 import SaveBar from './productForm/SaveBar';
 import LeaveGuard from './productForm/LeaveGuard';
-import useProductData, { useTypeSchema } from './productForm/useProductData';
+import useProductData, { useTypeSchema, useSimilarNames } from './productForm/useProductData';
 import useImageList from './productForm/useImageList';
 import useKeyboardOpen from './productForm/useKeyboardOpen';
-import useLocalDraft from './productForm/useLocalDraft';
+import useLocalDraft, { clearDraftKey, publicSnapshot } from './productForm/useLocalDraft';
 import useProductSave from './productForm/useProductSave';
 import { EMPTY_FORM, TYPE_SLUG, SECTION_IDS, SECTION_LABELS, productToForm, sectionsWithErrors, sectionOfField } from './productForm/payload';
 import { buildProductName, typoWarning, duplicateWarning } from './productForm/formLogic';
-import { isEmptyValue, isFieldVisible, OTHER_SUFFIX } from './productForm/specModel';
+import { isEmptyValue, isFieldVisible, carrySpecs, unknownSpecKeys, OTHER_SUFFIX } from './productForm/specModel';
 import { liveItems } from './productForm/imageState';
 import { fieldDomId } from './productForm/SpecFieldRenderer';
 import styles from './productForm/ProductForm.module.css';
@@ -59,6 +59,7 @@ export default function AdminProductFormPage() {
   const [loadError, setLoadError] = useState(null);
   const [reloadTick, setReloadTick] = useState(0);
   const [confirmHide, setConfirmHide] = useState(false);
+  const [pendingChange, setPendingChange] = useState(null);
   const createdRef = useRef(null);
   const serverStatus = useRef(null);
   const editing = Boolean(pid);
@@ -82,13 +83,15 @@ export default function AdminProductFormPage() {
       const p = res.data || {};
       setForm(productToForm(p, { duplicate: !id }));
       if (id) { serverStatus.current = productToForm(p).status; imgs.load(p.images || []); }
-      setDirty(!id);
+      setDirty(false); // copies only count as edited after the first change (no autosave of an untouched copy)
     }).catch((e) => { if (live) setLoadError(describeApiError(e, 'تعذر تحميل بيانات الجهاز')); }).finally(() => live && setLoading(false));
     return () => { live = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, copyId, reloadTick]);
 
-  const draft = useLocalDraft(id, { form, nameTouched }, dirty && !loading);
+  const snapshot = useMemo(() => ({ form: publicSnapshot(form, privateKeys), nameTouched }), [form, nameTouched, privateKeys]);
+  const draft = useLocalDraft(id, snapshot, dirty && !loading);
+  useEffect(() => { if (pid && !id) clearDraftKey(null); }, [pid, id]);
   const clearDraft = draft.clear;
   const markClean = useCallback(() => { setDirty(false); clearDraft(); }, [clearDraft]);
   const onDone = useCallback(({ id: savedId, stay }) => {
@@ -124,8 +127,18 @@ export default function AdminProductFormPage() {
   const setSpec = (key, value) => { setDirty(true); setForm((f) => ({ ...f, specs: { ...f.specs, [key]: value } })); clearErr(`spec_data.${key}`, `spec_data.${key}${OTHER_SUFFIX}`); };
   const setOther = (key, text) => setSpec(`${key}${OTHER_SUFFIX}`, text);
   const setSpecs = (more) => { setDirty(true); setForm((f) => ({ ...f, specs: { ...f.specs, ...more } })); };
-  const onType = (type) => { setDirty(true); setForm((f) => ({ ...f, type, subcategory: '', specs: {} })); clearErr('type', 'subcategory'); };
-  const onSubtype = (sub) => { setDirty(true); setForm((f) => ({ ...f, subcategory: sub, specs: {} })); clearErr('subcategory'); };
+  // Changing type keeps the spec values the new schema also has; asks first when some would be lost.
+  const applyChange = ({ type, subcategory }, specs) => { setDirty(true); setForm((f) => ({ ...f, type, subcategory, specs })); clearErr('type', 'subcategory'); };
+  const changeType = (next) => {
+    const nf = next.type === 'accessory' && next.subcategory
+      ? data.schemas.accessory?.types?.find((t) => t.key === next.subcategory)?.fields || []
+      : data.schemas[next.type]?.fields || [];
+    const { kept, dropped } = carrySpecs(form.specs, nf, fields);
+    if (dropped.length) setPendingChange({ next, kept, dropped });
+    else applyChange(next, kept);
+  };
+  const onType = (type) => { if (type !== form.type) changeType({ type, subcategory: '' }); };
+  const onSubtype = (sub) => { if (sub !== form.subcategory) changeType({ type: form.type, subcategory: sub }); };
   const onNameEdit = (v) => { setNameTouched(true); set('name', v); };
 
   const brandName = data.brands.find((b) => String(b.id) === String(form.brand_id))?.name || form.brand_text || '';
@@ -135,12 +148,14 @@ export default function AdminProductFormPage() {
     setForm((f) => (f.name === auto ? f : { ...f, name: auto }));
   }, [brandName, form.specs.model, nameTouched]);
 
-  const nameWarn = useMemo(() => typoWarning(form.name) || duplicateWarning(form.name, data.names, editing ? form.name : ''), [form.name, data.names, editing]);
+  const similar = useSimilarNames(form.name, nameTouched || editing);
+  const nameWarn = useMemo(() => typoWarning(form.name) || duplicateWarning(form.name, similar, editing ? form.name : ''), [form.name, similar, editing]);
 
   const addOption = async (field, label) => {
     const res = await adminApi.addFieldOption(field.id, label);
     const o = res.data || {};
-    data.reloadSchema();
+    if (o.value === undefined || o.value === null || o.value === '') throw new Error('تعذر قراءة الخيار الجديد، أعد المحاولة');
+    await data.reloadSchema();
     return { value: o.value, label: o.label_ar || o.label || label };
   };
   const createType = async (label) => {
@@ -203,9 +218,15 @@ export default function AdminProductFormPage() {
         <Link to="/admin/products" className={styles.back}><ArrowRight size={14} aria-hidden="true" /> العودة إلى المنتجات</Link>
         <h1 className={styles.title}>{editing && form.name ? `تعديل: ${form.name}` : 'إضافة جهاز جديد'}</h1>
       </div>
+      {data.lookupFailed ? (
+        <div className={styles.banner} role="alert">
+          <span>تعذر تحميل بعض القوائم (الفئات أو الماركات أو سعر الصرف).</span>
+          <Button size="sm" onClick={data.retryLookups}>أعد المحاولة</Button>
+        </div>
+      ) : null}
       {restore ? (
         <div className={styles.banner}>
-          <span>توجد مسودة غير محفوظة على هذا الجهاز.</span>
+          <span>توجد مسودة غير محفوظة على هذا الجهاز{draft.restorable.ts ? ` (${new Date(draft.restorable.ts).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' })})` : ''}.</span>
           <span style={{ display: 'flex', gap: 8 }}>
             <Button size="sm" onClick={() => { setForm({ ...EMPTY_FORM, ...draft.restorable.form }); setNameTouched(Boolean(draft.restorable.nameTouched)); setDirty(true); draft.dismiss(); }}>استعادة المسودة</Button>
             <Button size="sm" variant="ghost" onClick={draft.clear}>تجاهل</Button>
@@ -221,7 +242,7 @@ export default function AdminProductFormPage() {
           {sec('type', <TypeSection form={form} errors={errors} typeDefs={typeDefs} isAdmin={isAdmin} onType={onType} onSubtype={onSubtype} onCreateType={createType} quick={quick} onQuick={setQuick} />)}
           {sec('basics', <BasicsSection form={form} errors={errors} set={set} setSpec={setSpec} brands={data.brands} onAddBrand={data.addBrand} hasModel={fields.some((f) => f.key === 'model')} nameWarn={nameWarn} onNameEdit={onNameEdit} rate={data.rate} grades={data.grades} quick={quick} />)}
           {sec('photos', <PhotosSection images={imgs.images} api={imageApi} error={errors.images} onWarn={info} />)}
-          {sec('specs', <SpecsSection form={form} fields={fields} errors={errors} setSpec={setSpec} setOther={setOther} setSpecs={setSpecs} onAddOption={addOption} quick={quick} schemaError={data.schemaError} onRetry={data.reloadSchema} onError={(e) => apiError(e, 'تعذر تحميل الجهاز')} />)}
+          {sec('specs', <SpecsSection form={form} fields={fields} errors={errors} setSpec={setSpec} setOther={setOther} setSpecs={setSpecs} onAddOption={addOption} quick={quick} schemaError={data.schemaError} schemaReady={data.schemaReady} unknownKeys={unknownSpecKeys(fields, form.specs)} onRetry={data.reloadSchema} onError={(e) => apiError(e, 'تعذر تحميل الجهاز')} />)}
           {quick ? null : sec('extras', <ExtrasSection form={form} fields={fields} errors={errors} set={set} setSpec={setSpec} setOther={setOther} onAddOption={addOption} />)}
         </div>
       </div>
@@ -238,6 +259,15 @@ export default function AdminProductFormPage() {
         onPublish={() => S.save(hiddenMode ? 'archived' : 'published')}
         publishLabel={publishLabel}
         errorAction={S.saveError?.kind === 'schema_outdated' ? { label: 'إعادة تحميل المواصفات', onClick: data.reloadSchema } : null}
+      />
+      <ConfirmDialog
+        isOpen={Boolean(pendingChange)}
+        title="تغيير النوع"
+        description={pendingChange ? `ستُحذف قيم مواصفات لا يدعمها النوع الجديد: ${pendingChange.dropped.slice(0, 6).join('، ')}.` : ''}
+        confirmLabel="تغيير النوع"
+        variant="warning"
+        onConfirm={() => { const c = pendingChange; setPendingChange(null); applyChange(c.next, c.kept); }}
+        onClose={() => setPendingChange(null)}
       />
       <ConfirmDialog
         isOpen={confirmHide}

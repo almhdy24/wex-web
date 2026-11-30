@@ -4,9 +4,11 @@ import { FALLBACK_GRADES } from './payload';
 
 const unwrap = (r) => (r && r.data !== undefined ? r.data : r);
 
-/** Loads the lookups of the product form (categories, brands, rate, admin spec schema, names) once. */
+/** Loads the lookups of the product form; each lookup keeps its own error so the UI can offer a retry. */
 export default function useProductData() {
-  const [state, setState] = useState({ categories: [], brands: [], rate: null, schemas: {}, grades: FALLBACK_GRADES, names: [], ready: false, schemaError: null });
+  const [state, setState] = useState({ categories: [], brands: [], rate: null, schemas: {}, grades: FALLBACK_GRADES, schemaReady: false, schemaError: null, lookupErrors: {} });
+  const fail = (k, e) => setState((p) => ({ ...p, lookupErrors: { ...p.lookupErrors, [k]: e } }));
+  const ok = (k) => setState((p) => (p.lookupErrors[k] ? { ...p, lookupErrors: { ...p.lookupErrors, [k]: null } } : p));
 
   const loadSchema = useCallback(async () => {
     try {
@@ -14,35 +16,23 @@ export default function useProductData() {
       const map = {};
       (unwrap(res) || []).forEach((s) => { map[s.type] = s; });
       const grades = res?.meta?.condition_grades;
-      setState((p) => ({ ...p, schemas: map, grades: Array.isArray(grades) && grades.length ? grades : p.grades, schemaError: null }));
+      setState((p) => ({ ...p, schemas: map, schemaReady: true, grades: Array.isArray(grades) && grades.length ? grades : p.grades, schemaError: null }));
     } catch (e) {
-      setState((p) => ({ ...p, schemaError: e }));
+      setState((p) => ({ ...p, schemaReady: true, schemaError: e }));
     }
   }, []);
 
-  useEffect(() => {
-    let live = true;
-    (async () => {
-      const [cats, brands, rates, prods] = await Promise.all([
-        adminApi.getCategories().catch(() => ({ data: [] })),
-        adminApi.getBrands().catch(() => ({ data: [] })),
-        adminApi.getRates({ per_page: 1 }).catch(() => ({ data: [] })),
-        adminApi.getProducts({ per_page: 100 }).catch(() => ({ data: [] })),
-      ]);
-      if (!live) return;
-      const r = (rates.data || [])[0];
-      setState((p) => ({
-        ...p,
-        categories: cats.data || [],
-        brands: brands.data || [],
-        rate: r ? Number(r.rate_sdg || r.rate) || null : null,
-        names: (prods.data || []).map((x) => x.name),
-        ready: true,
-      }));
-      loadSchema();
-    })();
-    return () => { live = false; };
-  }, [loadSchema]);
+  const loadLookups = useCallback(() => {
+    adminApi.getCategories().then((r) => { setState((p) => ({ ...p, categories: r.data || [] })); ok('categories'); }).catch((e) => fail('categories', e));
+    adminApi.getBrands().then((r) => { setState((p) => ({ ...p, brands: r.data || [] })); ok('brands'); }).catch((e) => fail('brands', e));
+    adminApi.getRates({ per_page: 1 }).then((r) => {
+      const x = (r.data || [])[0];
+      setState((p) => ({ ...p, rate: x ? Number(x.rate_sdg || x.rate) || null : null }));
+      ok('rate');
+    }).catch((e) => fail('rate', e));
+  }, []);
+
+  useEffect(() => { loadLookups(); loadSchema(); }, [loadLookups, loadSchema]);
 
   const addBrand = useCallback(async (name) => {
     const res = await adminApi.createBrand({ name, is_active: true });
@@ -51,7 +41,23 @@ export default function useProductData() {
     return { value: String(b.id), label: b.name };
   }, []);
 
-  return { ...state, reloadSchema: loadSchema, addBrand };
+  const failed = Object.values(state.lookupErrors).some(Boolean);
+  return { ...state, reloadSchema: loadSchema, retryLookups: loadLookups, lookupFailed: failed, addBrand };
+}
+
+/** Lightweight duplicate-name check: debounced server search instead of preloading 100 products. */
+export function useSimilarNames(name, enabled = true) {
+  const [names, setNames] = useState([]);
+  useEffect(() => {
+    const q = String(name || '').trim();
+    if (!enabled || q.length < 5) { setNames([]); return undefined; }
+    let live = true;
+    const t = window.setTimeout(() => {
+      adminApi.getProducts({ q: q.slice(0, 30), per_page: 5 }).then((r) => live && setNames((r.data || []).map((p) => p.name))).catch(() => live && setNames([]));
+    }, 600);
+    return () => { live = false; window.clearTimeout(t); };
+  }, [name, enabled]);
+  return names;
 }
 
 /** Fields + type list for the chosen product type. */

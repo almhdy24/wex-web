@@ -47,3 +47,16 @@ describe('image state', () => {
     expect(nudgeFocal({ focal_x: 0.98, focal_y: 0.02 }, 0.05, -0.05)).toMatchObject({ focal_x: 1, focal_y: 0, focalDirty: true });
   });
 });
+
+import { carrySpecs, unknownSpecKeys } from '../pages/admin/productForm/specModel';
+describe('type change carry-over', () => {
+  const nf = [{ key: 'model' }, { key: 'color' }];
+  it('keeps shared keys and reports labelled losses', () => {
+    const r = carrySpecs({ model: 'X', color: 'black', dpi: 800, dpi_other: '' }, nf, [{ key: 'dpi', label: 'الدقة' }]);
+    expect(r.kept).toEqual({ model: 'X', color: 'black' });
+    expect(r.dropped).toEqual(['الدقة']);
+  });
+  it('lists legacy keys the schema does not know', () => {
+    expect(unknownSpecKeys(nf, { model: 'X', legacy: 'y', empty: '' })).toEqual(['legacy']);
+  });
+});
