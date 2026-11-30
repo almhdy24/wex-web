@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Clock, ArrowLeft, X, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ordersApi } from '../../api/orders';
 import { deriveOrderUiState, formatCountdownTime } from '../../utils/orderState';
 import { getServerTimeOffset } from '../../api/client';
+import useFocusRefresh from '../../hooks/useFocusRefresh';
 import OrderNumber from './OrderNumber';
 import styles from './PendingOrderBanner.module.css';
 
@@ -24,6 +25,12 @@ export default function PendingOrderBanner() {
     pathname === '/cart' ||
     pathname === '/orders' ||
     (pathname.startsWith('/products/') && pathname !== '/products');
+
+  const fetchRef = useRef(null);
+  // No polling: refresh when the tab regains focus, at most once a minute (docs/HOSTING-LIMITS.md)
+  const { markLoaded } = useFocusRefresh(() => fetchRef.current?.(), {
+    enabled: !authLoading && isAuthenticated,
+  });
 
   useEffect(() => {
     if (authLoading) return; // wait for the session token (see StoreLayout)
@@ -61,12 +68,14 @@ export default function PendingOrderBanner() {
       }
     };
 
+    fetchRef.current = fetchPending;
+    markLoaded();
     fetchPending();
-    const interval = setInterval(fetchPending, 30000);
     return () => {
       isMounted = false;
-      clearInterval(interval);
+      fetchRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- markLoaded is a fresh closure each render
   }, [isAuthenticated, authLoading, pathname]);
 
   // 1-second live tick
