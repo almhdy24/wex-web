@@ -1,0 +1,243 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Clock, Archive, ShieldCheck, Copy } from 'lucide-react';
+import { adminApi } from '../../api/admin';
+import { describeApiError, fieldErrors } from '../../api/errorMapper';
+import { copyText } from '../../utils/apiToast';
+import { useToast } from '../../context/ToastContext';
+import ConfirmDialog from '../../components/admin/ConfirmDialog';
+import {
+  HOURS_DAYS, parseHours, validateHours, hoursPayload, RETENTION_LIMITS, validateRetention, retentionPayload,
+  generateReviewerCode, validateReviewer, reviewerPayload,
+} from './settingsLogic';
+import hosting from '../hosting/hosting.module.css';
+import styles from './settings.module.css';
+
+function SaveError({ err }) {
+  if (!err) return null;
+  return (
+    <p className={hosting.alertBlocked} role="alert">
+      {err.message}
+      {err.requestId ? <> رقم المرجع: <bdi dir="ltr">{err.requestId}</bdi></> : null}
+    </p>
+  );
+}
+
+/** Undo toast + request: PATCH the new values; undo patches the previous ones. */
+function useSavePatch(settings, onSaved, okText) {
+  const { actionToast, success, apiError } = useToast();
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState(null);
+  const busy = useRef(false);
+  const run = async (patch, previous) => {
+    if (busy.current) return false;
+    busy.current = true;
+    setSaving(true);
+    setErr(null);
+    try {
+      await adminApi.updateSettings(patch);
+      onSaved?.(patch);
+      if (previous && actionToast) {
+        actionToast(okText, { label: 'تراجع', onClick: async () => { try { await adminApi.updateSettings(previous); onSaved?.(previous); success('تم التراجع.'); } catch (e) { apiError(e, 'تعذر التراجع.'); } } });
+      } else {
+        success(okText);
+      }
+      return true;
+    } catch (e) {
+      setErr({ ...describeApiError(e, 'تعذر الحفظ. حاول مجدداً.'), fields: fieldErrors(e) });
+      return false;
+    } finally {
+      busy.current = false;
+      setSaving(false);
+    }
+  };
+  return { run, saving, err };
+}
+
+/** Store hours (store_hours): per day open/close or closed. */
+export function StoreHoursCard({ settings, onSaved }) {
+  const [rows, setRows] = useState(() => parseHours(settings?.store_hours));
+  const [errors, setErrors] = useState({});
+  useEffect(() => { setRows(parseHours(settings?.store_hours)); }, [settings?.store_hours]);
+  const { run, saving, err } = useSavePatch(settings, onSaved, 'تم حفظ ساعات العمل.');
+  const set = (k, patch) => setRows((r) => ({ ...r, [k]: { ...r[k], unset: false, ...patch } }));
+
+  const save = async (e) => {
+    e.preventDefault();
+    const v = validateHours(rows);
+    setErrors(v);
+    if (Object.keys(v).length) return;
+    await run({ store_hours: hoursPayload(rows) }, { store_hours: settings?.store_hours ?? '' });
+  };
+
+  return (
+    <form id="settings-hours" className={hosting.card} onSubmit={save} noValidate>
+      <div className={hosting.head}>
+        <div className={hosting.titleWrap}><Clock size={18} aria-hidden="true" /><h2 className={hosting.title}>ساعات العمل</h2></div>
+      </div>
+      <div className={hosting.body}>
+        <p className={hosting.note}>تظهر في المتجر والتطبيق. الأيام التي لا تحددها لا تُعرض.</p>
+        {HOURS_DAYS.map(({ key, label }) => {
+          const r = rows[key];
+          return (
+            <div key={key} className={styles.dayRow}>
+              <span className={styles.dayName} id={`day-${key}`}>{label}</span>
+              <div className={styles.dayInputs} role="group" aria-labelledby={`day-${key}`}>
+                <label className={styles.check}>
+                  <input type="checkbox" checked={Boolean(r.closed)} onChange={(e) => set(key, { closed: e.target.checked })} />
+                  <span>مغلق</span>
+                </label>
+                {!r.closed ? (
+                  <>
+                    <label className={styles.field}>
+                      <span className={styles.help}>من</span>
+                      <input type="time" className={`${styles.input} ${styles.time} ${errors[key] ? styles.bad : ''}`} value={r.open} onChange={(e) => set(key, { open: e.target.value })} aria-invalid={Boolean(errors[key])} />
+                    </label>
+                    <label className={styles.field}>
+                      <span className={styles.help}>إلى</span>
+                      <input type="time" className={`${styles.input} ${styles.time} ${errors[key] ? styles.bad : ''}`} value={r.close} onChange={(e) => set(key, { close: e.target.value })} aria-invalid={Boolean(errors[key])} />
+                    </label>
+                  </>
+                ) : null}
+                {errors[key] ? <p className={styles.err} role="alert">{errors[key]}</p> : null}
+              </div>
+            </div>
+          );
+        })}
+        <SaveError err={err} />
+      </div>
+      <div className={hosting.foot}>
+        <button type="submit" className={`${hosting.btn} ${hosting.btnPrimary}`} disabled={saving}>{saving ? 'جارٍ الحفظ...' : 'حفظ ساعات العمل'}</button>
+      </div>
+    </form>
+  );
+}
+
+/** Data retention: order_retention_days and account_deletion_grace_days. */
+export function RetentionCard({ settings, onSaved }) {
+  const pick = (s) => ({ order_retention_days: s?.order_retention_days ?? 365, account_deletion_grace_days: s?.account_deletion_grace_days ?? 14 });
+  const [vals, setVals] = useState(pick(settings));
+  const [errors, setErrors] = useState({});
+  useEffect(() => { setVals(pick(settings)); }, [settings?.order_retention_days, settings?.account_deletion_grace_days]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { run, saving, err } = useSavePatch(settings, onSaved, 'تم حفظ مدد الاحتفاظ بالبيانات.');
+
+  const save = async (e) => {
+    e.preventDefault();
+    const v = validateRetention(vals);
+    setErrors(v);
+    if (Object.keys(v).length) return;
+    await run(retentionPayload(vals), retentionPayload(pick(settings)));
+  };
+
+  return (
+    <form id="settings-retention" className={hosting.card} onSubmit={save} noValidate>
+      <div className={hosting.head}>
+        <div className={hosting.titleWrap}><Archive size={18} aria-hidden="true" /><h2 className={hosting.title}>الاحتفاظ بالبيانات</h2></div>
+      </div>
+      <div className={hosting.body}>
+        <div className={styles.grid2}>
+          {Object.entries(RETENTION_LIMITS).map(([k, { min, max, label }]) => (
+            <div key={k} className={styles.field}>
+              <label className={styles.label} htmlFor={`ret-${k}`}>{label}</label>
+              <input id={`ret-${k}`} className={`${styles.input} ${errors[k] ? styles.bad : ''}`} inputMode="numeric" dir="ltr" value={vals[k]} onChange={(e) => setVals((p) => ({ ...p, [k]: e.target.value }))} aria-invalid={Boolean(errors[k])} aria-describedby={`ret-${k}-h`} />
+              <span id={`ret-${k}-h`} className={styles.help}>من {min} إلى {max}.</span>
+              {errors[k] ? <p className={styles.err} role="alert">{errors[k]}</p> : null}
+            </div>
+          ))}
+        </div>
+        <p className={hosting.note}>بعد مدة الاحتفاظ تُخفَّض بيانات الطلبات المنتهية. مهلة الحذف هي الوقت الذي يستطيع فيه العميل التراجع عن طلب حذف حسابه. الطلبات الجارية لا تُمسّ.</p>
+        <SaveError err={err} />
+      </div>
+      <div className={hosting.foot}>
+        <button type="submit" className={`${hosting.btn} ${hosting.btnPrimary}`} disabled={saving}>{saving ? 'جارٍ الحفظ...' : 'حفظ'}</button>
+      </div>
+    </form>
+  );
+}
+
+/** Reviewer account for store review. Off by default; the code is shown once and never again. */
+export function ReviewerCard({ settings, onSaved }) {
+  const stored = settings?.reviewer_account || {};
+  const [enabled, setEnabled] = useState(Boolean(stored.enabled));
+  const [email, setEmail] = useState(stored.email || '');
+  const [code, setCode] = useState('');
+  const [shownCode, setShownCode] = useState(''); // lives in memory only, cleared on dismiss/unmount
+  const [errors, setErrors] = useState({});
+  const [confirmOn, setConfirmOn] = useState(false);
+  const { run, saving, err } = useSavePatch(settings, onSaved, 'تم حفظ حساب المراجعة.');
+  useEffect(() => () => setShownCode(''), []);
+  useEffect(() => { setEnabled(Boolean(settings?.reviewer_account?.enabled)); setEmail(settings?.reviewer_account?.email || ''); }, [settings?.reviewer_account?.enabled, settings?.reviewer_account?.email]);
+
+  const codeSet = Boolean(stored.code_set);
+
+  const doSave = async () => {
+    const payload = reviewerPayload({ enabled, email, code });
+    const ok = await run(payload, null);
+    if (ok) {
+      if (code) setShownCode(code); // the only time the code is visible
+      setCode('');
+    }
+    setConfirmOn(false);
+  };
+
+  const submit = (e) => {
+    e.preventDefault();
+    const v = validateReviewer({ enabled, email, code }, { codeSet });
+    setErrors(v);
+    if (Object.keys(v).length) return;
+    if (enabled && !stored.enabled) setConfirmOn(true);
+    else doSave();
+  };
+
+  return (
+    <form id="settings-reviewer" className={hosting.card} onSubmit={submit} noValidate>
+      <div className={hosting.head}>
+        <div className={hosting.titleWrap}><ShieldCheck size={18} aria-hidden="true" /><h2 className={hosting.title}>حساب مراجعة المتجر</h2></div>
+        <span className={hosting.state}>{stored.enabled ? 'مفعّل' : 'متوقف'}</span>
+      </div>
+      <div className={hosting.body}>
+        <p className={hosting.alertWarning}>فعّل هذا الحساب فقط أثناء مراجعة المتجر لدى متاجر التطبيقات، وأوقفه بعد انتهائها. يدخل المراجع ببريده والرمز ويعمل كعميل عادي دون صلاحيات إدارية.</p>
+        <label className={styles.check}>
+          <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+          <span>تفعيل حساب المراجعة</span>
+        </label>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="rev-email">بريد حساب المراجعة</label>
+          <input id="rev-email" type="email" dir="ltr" className={`${styles.input} ${errors.email ? styles.bad : ''}`} value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={Boolean(errors.email)} autoComplete="off" />
+          {errors.email ? <p className={styles.err} role="alert">{errors.email}</p> : <span className={styles.help}>يجب أن يكون حساب عميل، لا مدير ولا موظف.</span>}
+        </div>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="rev-code">رمز الدخول</label>
+          <div className={styles.row}>
+            <input id="rev-code" className={`${styles.input} ${errors.code ? styles.bad : ''}`} style={{ flex: '1 1 200px' }} dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} placeholder={codeSet ? 'محفوظ. اكتب رمزاً جديداً لاستبداله' : ''} aria-invalid={Boolean(errors.code)} autoComplete="off" />
+            <button type="button" className={hosting.btn} onClick={() => setCode(generateReviewerCode())}>إنشاء رمز</button>
+          </div>
+          {errors.code ? <p className={styles.err} role="alert">{errors.code}</p> : <span className={styles.help}>{codeSet ? 'لا يمكن عرض الرمز المحفوظ. يُحفظ مشفّراً.' : 'يظهر الرمز مرة واحدة بعد الحفظ. انسخه وسلّمه للمراجع.'}</span>}
+        </div>
+        {shownCode ? (
+          <div className={styles.codeBox} role="status">
+            <strong>رمز الدخول (يظهر هذه المرة فقط)</strong>
+            <span className={styles.code}>{shownCode}</span>
+            <div className={styles.row}>
+              <button type="button" className={hosting.btn} onClick={() => copyText(shownCode)}><Copy size={16} aria-hidden="true" /> نسخ الرمز</button>
+              <button type="button" className={hosting.btn} onClick={() => setShownCode('')}>تم النسخ، إخفاء</button>
+            </div>
+          </div>
+        ) : null}
+        <SaveError err={err} />
+      </div>
+      <div className={hosting.foot}>
+        <button type="submit" className={`${hosting.btn} ${hosting.btnPrimary}`} disabled={saving}>{saving ? 'جارٍ الحفظ...' : 'حفظ'}</button>
+      </div>
+      <ConfirmDialog
+        isOpen={confirmOn}
+        onClose={() => setConfirmOn(false)}
+        onConfirm={doSave}
+        title="تفعيل حساب المراجعة"
+        message="سيتمكن حامل الرمز من الدخول إلى المتجر كعميل. أوقف الحساب بعد انتهاء المراجعة."
+        confirmText="تفعيل"
+        variant="warning"
+        loading={saving}
+      />
+    </form>
+  );
+}

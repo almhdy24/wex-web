@@ -1,0 +1,18 @@
+.field { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
+.label { font-size: var(--text-small); font-weight: 700; color: var(--wex-navy); }
+.help { font-size: var(--text-caption); color: var(--wex-text-secondary); line-height: var(--wex-lh-body); }
+.input { font: inherit; font-size: var(--text-small); min-block-size: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--wex-border); border-radius: var(--radius-control); background: var(--wex-white); color: var(--wex-navy); box-sizing: border-box; inline-size: 100%; }
+.input:focus-visible { outline: 2px solid var(--wex-primary); outline-offset: 1px; }
+.bad { border-color: var(--wex-danger); }
+.err { margin: 0; font-size: var(--text-caption); color: var(--wex-danger-text); }
+.dayRow { display: grid; grid-template-columns: 5.5rem 1fr; gap: var(--space-2) var(--space-3); align-items: center; padding-block: var(--space-2); border-block-end: 1px solid var(--wex-gray-100); }
+.dayName { font-size: var(--text-small); font-weight: 700; color: var(--wex-navy); }
+.dayInputs { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.time { inline-size: 7.5rem; direction: ltr; text-align: start; }
+.check { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; font-size: var(--text-small); color: var(--wex-navy); }
+.check input { inline-size: 20px; block-size: 20px; accent-color: var(--wex-primary); }
+.grid2 { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
+@media (min-width: 640px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+.codeBox { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border: 2px solid var(--wex-warning); border-radius: var(--radius-lg); background: var(--wex-warning-bg); }
+.code { direction: ltr; unicode-bidi: isolate; font-family: ui-monospace, monospace; font-size: var(--text-title); font-weight: 800; letter-spacing: 0.06em; overflow-wrap: anywhere; color: var(--wex-navy); user-select: all; }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }

@@ -6,6 +6,7 @@ import { adminAr } from '../../content/admin.ar';
 import AdminPushSection from '../../components/admin/AdminPushSection';
 import EmailCard from '../../features/email/EmailCard';
 import HostingCard from '../../features/hosting/HostingCard';
+import { StoreHoursCard, RetentionCard, ReviewerCard } from '../../features/settings/SettingsExtraCards';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
@@ -21,6 +22,7 @@ export default function AdminSettingsPage() {
   const { success, error: toastError } = useToast();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [rawSettings, setRawSettings] = useState(null);
 
   // Form Data
   const [formData, setFormData] = useState({
@@ -84,6 +86,7 @@ export default function AdminSettingsPage() {
       setError(null);
       const res = await adminApi.getSettings();
       if (res.data) {
+        setRawSettings(res.data);
         setFormData((prev) => ({
           ...prev,
           ...res.data,
@@ -262,6 +265,9 @@ export default function AdminSettingsPage() {
         <a href="#settings-policies">نصوص الاستلام</a>
         <a href="#settings-bank">الحساب البنكي</a>
         <a href="#settings-ops">التشغيل والتسعير</a>
+        <a href="#settings-hours">ساعات العمل</a>
+        <a href="#settings-retention">الاحتفاظ بالبيانات</a>
+        <a href="#settings-reviewer">حساب المراجعة</a>
         <a href="#settings-push">الإشعارات</a>
       </nav>
 
@@ -712,6 +718,27 @@ export default function AdminSettingsPage() {
             </Button>
           </div>
         </form>
+      </div>
+
+      <div className={styles.anchorTarget}>
+        <StoreHoursCard settings={rawSettings} onSaved={(patch) => setRawSettings((p) => ({ ...p, ...patch }))} />
+      </div>
+
+      <div className={styles.anchorTarget}>
+        <RetentionCard settings={rawSettings} onSaved={(patch) => setRawSettings((p) => ({ ...p, ...patch }))} />
+      </div>
+
+      <div className={styles.anchorTarget}>
+        <ReviewerCard
+          settings={rawSettings}
+          onSaved={(patch) => setRawSettings((p) => ({
+            ...p,
+            ...patch,
+            reviewer_account: patch.reviewer_account
+              ? { enabled: patch.reviewer_account.enabled, email: patch.reviewer_account.email, code_set: Boolean(patch.reviewer_account.code) || Boolean(p?.reviewer_account?.code_set) }
+              : p?.reviewer_account,
+          }))}
+        />
       </div>
 
       <div id="settings-push" className={styles.anchorTarget}>
