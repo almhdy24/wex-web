@@ -4,6 +4,7 @@ import { RefreshCw, Truck, Store, ExternalLink, Download } from 'lucide-react';
 import { describeApiError } from '../../api/errorMapper';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
 import ExportFlow from '../../features/export/ExportFlow';
+import { dashboardCache } from '../../features/dashboard/sharedDashboard';
 import { buildCsv, downloadCsv } from '../../utils/csv';
 import { ORDER_CSV_COLUMNS } from '../../features/orders/orderCsv';
 import { splitSearch, matchesName, dateRangeFor, inRange } from '../../features/orders/orderLogic';
@@ -61,7 +62,7 @@ export default function AdminOrdersPage() {
   const [statusCounts, setStatusCounts] = useState({});
 
   const loadCounts = useCallback(() => {
-    adminApi.getDashboard().then((res) => {
+    dashboardCache.get().then((res) => {
       if (res.data?.orders_by_status) {
         setStatusCounts(res.data.orders_by_status);
       }

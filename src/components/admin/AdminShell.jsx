@@ -1,3 +1,4 @@
+import { dashboardCache } from '../../features/dashboard/sharedDashboard';
 import { undoStore } from '../../features/undo/undoStore';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
@@ -194,7 +195,7 @@ export default function AdminShell({ children }) {
     const poll = async () => {
       if (typeof document !== 'undefined' && document.hidden) return;
       try {
-        const res = await adminApi.getDashboard();
+        const res = await dashboardCache.get();
         if (res.data) {
           const count = res.data.pending_reviews_count || 0;
           if (prevCountRef.current !== -1 && count > prevCountRef.current && soundEnabledRef.current) {

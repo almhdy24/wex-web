@@ -29,6 +29,7 @@ import { Skeleton } from '../../components/common/Skeleton';
 import StatusChip from '../../components/admin/StatusChip';
 import styles from './AdminDashboardPage.module.css';
 import { formatHoursAr } from '../../utils/arabicDuration';
+import { dashboardCache } from '../../features/dashboard/sharedDashboard';
 import ActionQueue from '../../features/dashboard/ActionQueue';
 import { buildActionQueue } from '../../features/dashboard/dashboardLogic';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
@@ -89,14 +90,14 @@ export default function AdminDashboardPage() {
     );
   };
 
-  const loadDashboard = async (silent = false) => {
+  const loadDashboard = async (silent = false, force = false) => {
     if (!silent) setLoading(true);
     setError(null);
     try {
       // 5 requests at most per load (docs/HOSTING-LIMITS.md); the two order pages are bounded.
       // Settings and payment accounts are admin-only (403 for staff), so staff do not request them.
       const [dashRes, setRes, payRes, unpaidRes, reviewRes] = await Promise.allSettled([
-        adminApi.getDashboard(),
+        dashboardCache.get({ force }),
         isAdmin ? adminApi.getSettings() : Promise.resolve(null),
         isAdmin ? api.get('/admin/payment-accounts') : Promise.resolve(null),
         adminApi.getOrders({ status: 'pending_payment', per_page: 50 }),
@@ -226,7 +227,7 @@ export default function AdminDashboardPage() {
             <span>{soundMuted ? 'الصوت: صامت' : 'الصوت: مفعّل'}</span>
           </Button>
 
-          <Button variant="outline" size="sm" onClick={() => loadDashboard()}>
+          <Button variant="outline" size="sm" onClick={() => loadDashboard(false, true)}>
             <RefreshCw size={14} />
             <span>{adminAr.common.refresh}</span>
           </Button>
