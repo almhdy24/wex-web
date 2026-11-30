@@ -13,7 +13,7 @@ import styles from './ProductSpecs.module.css';
  */
 export default function ProductSpecs({ groups, keyRows }) {
   if (groups.length === 0) {
-    return <p className={styles.empty}>لم تُضف مواصفات لهذا الجهاز بعد. للاستفسار عن التفاصيل اتصل بالمحل.</p>;
+    return <p className={styles.empty}>لم تُضف مواصفات لهذا المنتج بعد. للاستفسار عن التفاصيل اتصل بالمحل.</p>;
   }
   return (
     <div className={styles.wrap}>

@@ -35,7 +35,7 @@ import { buildSpecRows } from '../../utils/productSpecs';
 import { groupSpecs, keySpecs } from '../../utils/specGroups';
 import { imageSources } from '../../utils/imageVariants';
 import { addRecentlyViewed, getRecentlyViewed } from '../../utils/localList';
-import { formatHoursAr, formatDaysAr } from '../../utils/arabicDuration';
+import { formatDaysAr } from '../../utils/arabicDuration';
 import { isDataSaver } from '../../utils/dataSaver';
 import styles from './ProductDetailPage.module.css';
 
@@ -212,7 +212,6 @@ export default function ProductDetailPage({
   const supportDays = Number(product.warranty_days) > 0 ? Number(product.warranty_days) : 0;
   const keyRows = keySpecs(groups, 6);
 
-  const lockText = config.price_lock_hours ? `يُثبَّت السعر ${formatHoursAr(config.price_lock_hours)} بعد إنشاء الطلب.` : 'يُثبَّت السعر خلال مهلة الدفع بعد إنشاء الطلب.';
   const zonesText = shippingZones.length > 0 ? shippingZones.map((z) => z.zone_name || z.name).join('، ') : 'حسب مناطق التوصيل المتاحة عند إتمام الطلب';
   const pageUrl = typeof window !== 'undefined' ? `${window.location.origin}/products/${encodeURIComponent(product.slug)}` : '';
   const waNumber = config.whatsapp_number || shopInfo?.whatsapp || '';
@@ -347,7 +346,7 @@ export default function ProductDetailPage({
               <h2 id="pdp-how" className={styles.sectionTitle}>كيف يتم الطلب</h2>
               <ol className={styles.steps}>
                 <li>أضف الجهاز إلى السلة وأكمل الطلب.</li>
-                <li>{lockText}</li>
+                <li>أنشئ الطلب، وتظهر لك مهلة الدفع وتفاصيل التحويل في صفحة الطلب.</li>
                 <li>حوّل المبلغ عبر التحويل البنكي وارفع إشعار التحويل.</li>
                 <li>بعد التأكيد، استلم الجهاز من المحل أو اختر التوصيل.</li>
               </ol>

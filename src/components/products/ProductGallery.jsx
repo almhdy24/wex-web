@@ -49,7 +49,7 @@ export default function ProductGallery({ images, name, type = 'laptop', badge = 
           <>
             <div ref={scroller} className={styles.scroll} onScroll={onScroll}>
               {slides.map((s, i) => (
-                <button key={s.src} type="button" className={styles.slide} onClick={() => setZoom(true)} aria-label={`تكبير الصورة ${i + 1} من ${slides.length}`}>
+                <button key={`${i}-${s.src}`} type="button" className={styles.slide} onClick={() => setZoom(true)} aria-label={`تكبير الصورة ${i + 1} من ${slides.length}`}>
                   <img
                     src={s.src}
                     srcSet={s.srcSet}
@@ -78,7 +78,7 @@ export default function ProductGallery({ images, name, type = 'laptop', badge = 
       {hasPhotos && slides.length > 1 ? (
         <div className={styles.thumbs} role="group" aria-label="صور الجهاز">
           {slides.map((s, i) => (
-            <button key={s.src} type="button" className={`${styles.thumb} ${i === index ? styles.thumbActive : ''}`} onClick={() => go(i)}
+            <button key={`${i}-${s.src}`} type="button" className={`${styles.thumb} ${i === index ? styles.thumbActive : ''}`} onClick={() => go(i)}
               aria-label={`عرض الصورة ${i + 1}`} aria-current={i === index}>
               <img src={s.thumb} alt="" width="64" height="48" loading="lazy" decoding="async" className={styles.thumbImg} />
             </button>
