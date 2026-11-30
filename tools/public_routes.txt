@@ -1,0 +1,54 @@
+# Genuinely public routes: no auth filter by design. Format: METHOD path|reason
+# Source of truth for tools/php_rules.py [route-auth]. A route without an auth filter that is not listed here fails verification;
+# a listed route that gains an auth filter or disappears also fails (keep this list exact).
+
+GET api/install|browser installer: 404 unless INSTALL_TOKEN is configured
+POST api/install|browser installer: 404 unless INSTALL_TOKEN is configured
+GET api/v1/ping|liveness probe, no data
+GET api/v1/health|health probe, throttled, no private data
+GET api/v1/app-config|public app configuration (store url, policy urls, version gate), throttled
+GET api/v1/internal/cron|shared-hosting cron entrypoint: 404 unless CRON_TOKEN configured, token checked in controller
+POST api/v1/internal/cron|shared-hosting cron entrypoint: 404 unless CRON_TOKEN configured, token checked in controller
+POST api/v1/internal/install|shared-hosting installer: 404 unless INSTALL_TOKEN configured, token checked in controller
+POST api/v1/internal/upgrade|shared-hosting upgrader: 404 unless INSTALL_TOKEN configured, token checked in controller
+POST api/v1/auth/google|sign-in endpoint (Google id token), throttled
+POST api/v1/auth/email/request|sign-in endpoint (email OTP request), throttled; no account enumeration
+POST api/v1/auth/email/verify|sign-in endpoint (email OTP verify), throttled
+POST api/v1/auth/testing-login|test-only: registered only when ENVIRONMENT is not production
+POST api/v1/auth/refresh|refresh-token exchange: the refresh token in the body is the credential, throttled
+POST api/v1/auth/logout|logout: revokes the refresh token supplied in the body; nothing to authenticate
+POST api/v1/account/deletion-request|public account deletion request for users who cannot open the app; emails an OTP, throttled
+POST api/v1/account/deletion-request/confirm|public account deletion confirmation with the emailed code, throttled
+GET api/v1/shop|public storefront catalog/content read (no personal data)
+GET api/v1/categories|public storefront catalog/content read (no personal data)
+GET api/v1/brands|public storefront catalog/content read (no personal data)
+GET api/v1/spec-schema|public storefront catalog/content read (no personal data)
+POST api/v1/cart/quote|anonymous cart pricing quote, throttled
+GET api/v1/promotions|public storefront catalog/content read (no personal data)
+POST api/v1/promotions/(:num)/events|anonymous promotion impression/click counter, throttled
+GET api/v1/products|public storefront catalog/content read (no personal data)
+GET api/v1/products/facets|public storefront catalog/content read (no personal data)
+GET api/v1/products/compare|public storefront catalog/content read (no personal data)
+GET api/v1/products/(:segment)/related|public storefront catalog/content read (no personal data)
+GET api/v1/search/suggestions|public storefront catalog/content read (no personal data)
+GET api/v1/products/(:segment)|public storefront catalog/content read (no personal data)
+GET api/v1/shipping-zones|public storefront catalog/content read (no personal data)
+GET api/v1/announcements|public storefront catalog/content read (no personal data)
+GET api/v1/recent-purchases|public storefront catalog/content read (no personal data)
+GET api/v1/hero-slides|public storefront catalog/content read (no personal data)
+GET api/v1/home-sections|public storefront catalog/content read (no personal data)
+GET api/v1/faq|public storefront catalog/content read (no personal data)
+GET api/v1/pages|public storefront catalog/content read (no personal data)
+GET api/v1/pages/(:segment)|public storefront catalog/content read (no personal data)
+GET api/v1/content/hero-slides|public storefront catalog/content read (no personal data)
+GET api/v1/content/home-sections|public storefront catalog/content read (no personal data)
+GET api/v1/content/faq|public storefront catalog/content read (no personal data)
+GET api/v1/content/pages|public storefront catalog/content read (no personal data)
+GET api/v1/content/pages/(:segment)|public storefront catalog/content read (no personal data)
+GET /|public SEO page rendered server-side for crawlers and link previews
+GET catalog|public SEO page rendered server-side for crawlers and link previews
+GET faq|public SEO page rendered server-side for crawlers and link previews
+GET products/(:segment)|public SEO page rendered server-side for crawlers and link previews
+GET pages/(:segment)|public SEO page rendered server-side for crawlers and link previews
+GET sitemap.xml|public SEO page rendered server-side for crawlers and link previews
+GET robots.txt|public SEO page rendered server-side for crawlers and link previews

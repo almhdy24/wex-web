@@ -1,0 +1,1 @@
+# path-substring|rule|reason|line-needle  (rules: css-gradient css-backdrop css-shadow dialog console-log ts-any emoji)

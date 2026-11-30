@@ -1,0 +1,5 @@
+# path-substring|rule|reason|line-needle  (rules: debug-call raw-query)
+app/Models/SpecFieldModel.php|raw-query|table name goes through protectIdentifiers(), the id is a bound parameter (SELECT ... FOR UPDATE has no builder form)|protectIdentifiers
+app/Services/CatalogService.php|raw-query|ordering expression: value is escape()d or cast to int first, orderBy(..., false) cannot take bindings|escape($sub)
+app/Services/CatalogService.php|raw-query|ordering expression: $brand is an int cast two lines above|brand_id = '
+app/Services/CatalogService.php|raw-query|ordering expression: $price is an int cast two lines above|ABS(price_aed

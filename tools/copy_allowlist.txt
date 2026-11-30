@@ -1,0 +1,2 @@
+# path-substring|rule|reason|text-needle
+app/Libraries/SpecSchema.php|arabic-digits|search synonym table maps what a customer types (Arabic-Indic digits) to the canonical spec value; never shown as UI text|ام ٢

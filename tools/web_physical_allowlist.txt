@@ -1,0 +1,4 @@
+# path-substring|rule|reason|line-needle   (every entry needs a reason; keep this list short)
+src/components/common/Popover.module.css|css-physical|centred with left:50% + translateX(-50%): the result is direction independent (no logical equivalent for centring)|left: 50%
+src/components/common/Popover.module.css|css-physical|right:auto only cancels an inherited inset so the 50% centring above stays valid in RTL and LTR|right: auto
+src/components/compare/CompareTray.module.css|css-physical|centred with left:50% + translateX(-50%): the result is direction independent|left: 50%
