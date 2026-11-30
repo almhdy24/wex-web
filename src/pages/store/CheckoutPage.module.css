@@ -58,7 +58,7 @@
 }
 
 .stepDone {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .stepActive {
@@ -71,7 +71,7 @@
   height: 24px;
   border-radius: 50%;
   background-color: var(--wex-ice);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -81,7 +81,7 @@
 }
 
 .stepDone .stepNum {
-  background-color: var(--wex-royal);
+  background-color: var(--wex-primary);
   color: var(--wex-white);
 }
 
@@ -148,7 +148,7 @@
 
 @media (hover: hover) {
   .optionBtn:hover {
-    border-color: var(--wex-royal);
+    border-color: var(--wex-primary);
   }
 }
 
@@ -157,7 +157,7 @@
 }
 
 .optionBtnActive {
-  border: 2px solid var(--wex-royal);
+  border: 2px solid var(--wex-primary);
   background: var(--wex-ice);
   box-shadow: none;
 }
@@ -172,7 +172,7 @@
 }
 
 .optionBtnActive .optionHeader {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .optionTitle {
@@ -188,7 +188,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--wex-royal);
+  background: var(--wex-primary);
   color: var(--wex-white);
   flex-shrink: 0;
 }
@@ -272,8 +272,8 @@
 .input:focus,
 .textarea:focus {
   outline: none;
-  border-color: var(--wex-royal);
-  outline: 2px solid var(--wex-vivid);
+  border-color: var(--wex-primary);
+  outline: 2px solid var(--wex-primary);
   outline-offset: 2px;
   box-shadow: none;
 }
@@ -340,7 +340,7 @@
 }
 
 .totalValue {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-size: var(--text-xl);
   font-weight: 800;
   white-space: nowrap;
@@ -382,7 +382,7 @@
 }
 
 .infoIcon {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   flex-shrink: 0;
 }
 
@@ -444,7 +444,7 @@
 .itemsReviewSummary {
   font-weight: 700;
   font-size: var(--text-sm);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   cursor: pointer;
   outline: none;
 }
@@ -502,7 +502,7 @@
 }
 
 .optionBtnActive .optionTitle {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .optionTitle {

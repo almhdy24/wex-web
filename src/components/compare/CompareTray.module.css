@@ -45,7 +45,7 @@
   border: 1px solid var(--color-slate-200);
   border-radius: var(--radius-card, 16px);
   box-shadow: none;
-  border-inline-start: 4px solid var(--wex-vivid);
+  border-inline-start: 4px solid var(--wex-primary);
 }
 
 .itemsList {

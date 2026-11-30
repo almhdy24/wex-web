@@ -116,7 +116,7 @@
 
 .totalPrice {
   font-weight: 800;
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -164,7 +164,7 @@
 }
 
 .checkboxInput {
-  accent-color: var(--color-royal-blue);
+  accent-color: var(--color-primary);
 }
 
 .actionCell {

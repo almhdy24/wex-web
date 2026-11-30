@@ -40,7 +40,7 @@
 }
 
 .missingIcon {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 @media (min-width: 1024px) {

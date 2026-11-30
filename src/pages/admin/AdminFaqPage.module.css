@@ -73,7 +73,7 @@
 }
 
 .faqIcon {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   flex-shrink: 0;
 }
 
@@ -139,8 +139,8 @@
 }
 
 .iconBtn:hover:not(:disabled) {
-  border-color: var(--wex-royal);
-  color: var(--wex-royal);
+  border-color: var(--wex-primary);
+  color: var(--wex-primary);
 }
 
 .iconBtn:disabled {
@@ -182,8 +182,8 @@
 
 .formInput:focus, .formTextarea:focus {
   outline: none;
-  border-color: var(--wex-royal);
-  outline: 2px solid var(--wex-vivid);
+  border-color: var(--wex-primary);
+  outline: 2px solid var(--wex-primary);
   outline-offset: 2px;
   box-shadow: none;
 }

@@ -26,7 +26,7 @@
 .progressBar {
   height: 100%;
   width: 40%;
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-primary);
   border-radius: var(--radius-full);
   animation: progressPulse 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
@@ -127,7 +127,7 @@
 
 .cardTitleBtn:hover,
 .cardTitleBtn:focus-visible {
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
   text-decoration: underline;
 }
 

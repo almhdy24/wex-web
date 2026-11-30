@@ -9,7 +9,7 @@ import styles from './Price.module.css';
  *
  * @param {number|string} value - SDG price amount
  * @param {'xs'|'sm'|'md'|'lg'|'xl'|'hero'} size
- * @param {'navy'|'royal'|'vivid'|'success'|'onDark'|'inherit'} tone
+ * @param {'navy'|'primary'|'success'|'onDark'|'inherit'} tone
  * @param {boolean} strike - Strikethrough for original price
  * @param {boolean} showCurrency
  */

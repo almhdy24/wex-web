@@ -508,7 +508,7 @@ export default function CheckoutPage({
 
         <div className={styles.totalRow}>
           <span className={styles.totalLabel}>الإجمالي</span>
-          <span className={styles.totalValue}><Price value={total} size="lg" tone="royal" /></span>
+          <span className={styles.totalValue}><Price value={total} size="lg" tone="primary" /></span>
         </div>
       </section>
 

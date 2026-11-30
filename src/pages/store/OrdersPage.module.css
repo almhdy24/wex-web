@@ -118,7 +118,7 @@
 .statusPending,
 .pending_payment {
   background: var(--wex-ice);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .statusSuccess,
@@ -176,7 +176,7 @@
   align-items: center;
   gap: 4px;
   font-size: var(--text-sm);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-weight: 800;
 }
 
@@ -242,7 +242,7 @@
 .moreItemsBadge {
   font-size: var(--text-xs);
   font-weight: 700;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   background: var(--wex-white);
   padding: 2px 8px;
   border-radius: var(--radius-pill);

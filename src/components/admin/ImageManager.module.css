@@ -15,7 +15,7 @@
   overflow: hidden;
   cursor: grab;
 }
-.tilePrimary { border-color: var(--color-royal-blue); }
+.tilePrimary { border-color: var(--color-primary); }
 .tileDragging { opacity: 0.5; }
 
 .thumbBox { position: relative; aspect-ratio: 1 / 1; background: var(--color-ice); overflow: hidden; }
@@ -37,7 +37,7 @@
 }
 .cornerStar { inset-inline-start: 6px; }
 .cornerDelete { inset-inline-end: 6px; color: var(--wex-danger, #B83232); }
-.cornerOn { background: var(--color-royal-blue); color: #fff; }
+.cornerOn { background: var(--color-primary); color: #fff; }
 
 .coverBadge {
   position: absolute;
@@ -46,7 +46,7 @@
   max-width: calc(100% - 12px);
   padding: 2px 10px;
   border-radius: 999px;
-  background: var(--color-royal-blue);
+  background: var(--color-primary);
   color: #fff;
   font-size: 11px;
   font-weight: 800;
@@ -121,13 +121,13 @@
   border: 2px dashed var(--color-slate-300, #c9d2e8);
   border-radius: var(--radius-lg);
   background: transparent;
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
   font: inherit;
   font-weight: 700;
   font-size: var(--text-xs);
   cursor: pointer;
 }
-.addTileActive { background: var(--color-ice); border-color: var(--color-royal-blue); }
+.addTileActive { background: var(--color-ice); border-color: var(--color-primary); }
 
 .emptyState { display: flex; align-items: center; gap: var(--space-2); color: var(--color-slate-500); font-size: var(--text-sm); }
 .hint { color: var(--color-slate-500); font-size: var(--text-xs); line-height: 1.7; }

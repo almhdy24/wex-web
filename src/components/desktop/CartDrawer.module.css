@@ -19,7 +19,7 @@
   height: 80px;
   border-radius: var(--radius-full, 9999px);
   background: var(--wex-ice);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -27,7 +27,7 @@
 }
 
 .emptyIcon {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .emptyTitle {
@@ -127,7 +127,7 @@
 .itemPrice {
   font-size: var(--text-sm, 0.875rem);
   font-weight: 700;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-variant-numeric: tabular-nums;
   margin-bottom: 8px;
 }
@@ -252,7 +252,7 @@
 
 .totalValue {
   font-size: var(--text-lg, 1.125rem);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -296,7 +296,7 @@
   height: 44px;
   border-radius: var(--radius-md, 14px);
   background: var(--wex-ice);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   border: 1px solid rgba(11, 63, 191, 0.15);
   font-weight: 700;
   font-size: var(--text-sm, 0.875rem);

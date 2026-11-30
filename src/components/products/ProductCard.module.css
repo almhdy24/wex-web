@@ -111,9 +111,9 @@
 }
 
 .badgeNew {
-  background: var(--wex-royal);
+  background: var(--wex-primary);
   color: var(--wex-white);
-  border-color: var(--wex-royal);
+  border-color: var(--wex-primary);
 }
 
 .badgeUsed {
@@ -256,21 +256,21 @@
   align-items: center;
   justify-content: center;
   background: var(--wex-ice);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   cursor: pointer;
   transition: transform var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
 }
 
 @media (hover: hover) {
   .addCartBtn:hover:not(:disabled) {
-    background: var(--wex-royal);
+    background: var(--wex-primary);
     color: var(--wex-white);
   }
 }
 
 .addCartBtn:active:not(:disabled) {
   transform: scale(0.9);
-  background: var(--wex-royal);
+  background: var(--wex-primary);
   color: var(--wex-white);
 }
 

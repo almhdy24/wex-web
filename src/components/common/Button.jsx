@@ -5,8 +5,8 @@ import styles from './Button.module.css';
 /**
  * Design System Button
  * - Primary: brand gradient (--wex-grad-brand), white text, 48px high, radius 12, ripple
- * - Secondary: white, 1px royal border, royal text, 48px high, radius 12
- * - Tertiary: text link (color royal, no border, transparent)
+ * - Secondary: white, 1px primary border, primary text, 48px high, radius 12
+ * - Tertiary: text link (color primary, no border, transparent)
  */
 export default function Button({
   children,

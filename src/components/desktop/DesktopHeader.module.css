@@ -145,11 +145,11 @@
 }
 
 .navLink:hover {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .navLinkActive {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-weight: 700;
 }
 
@@ -203,8 +203,8 @@
 
 .searchInput:focus {
   background: var(--wex-white);
-  border-color: var(--wex-royal);
-  outline: 2px solid var(--wex-vivid);
+  border-color: var(--wex-primary);
+  outline: 2px solid var(--wex-primary);
   outline-offset: 2px;
   box-shadow: none;
 }
@@ -327,7 +327,7 @@
 .resultPrice {
   font-size: var(--text-xs, 0.75rem);
   font-weight: 700;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -345,14 +345,14 @@
   gap: 8px;
   padding: 20px;
   font-size: var(--text-sm, 0.875rem);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .searchSpinner {
   width: 16px;
   height: 16px;
   border: 2px solid rgba(11, 63, 191, 0.2);
-  border-top-color: var(--wex-royal);
+  border-top-color: var(--wex-primary);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -381,7 +381,7 @@
 
 .recentChip:hover {
   background: var(--wex-ice);
-  border-color: var(--wex-royal);
+  border-color: var(--wex-primary);
 }
 
 /* Actions Section */
@@ -458,7 +458,7 @@
 .avatarInitial {
   font-size: var(--text-sm, 0.875rem);
   font-weight: 700;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 /* Popover Content Styles */
@@ -508,7 +508,7 @@
 }
 
 .notifUnread {
-  border-inline-start: 3px solid var(--wex-royal);
+  border-inline-start: 3px solid var(--wex-primary);
   background: var(--wex-white);
 }
 
@@ -552,7 +552,7 @@
   margin-top: 10px;
   padding: 6px 16px;
   border-radius: var(--radius-md, 14px);
-  background: var(--wex-royal);
+  background: var(--wex-primary);
   color: var(--wex-white);
   text-decoration: none;
   font-weight: 700;
@@ -568,7 +568,7 @@
 .viewAllLink {
   font-size: var(--text-xs, 0.75rem);
   font-weight: 700;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   text-decoration: none;
 }
 

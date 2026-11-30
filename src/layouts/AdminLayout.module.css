@@ -138,7 +138,7 @@
 }
 
 .activeNavItem {
-  background-color: var(--color-royal);
+  background-color: var(--color-primary);
   color: var(--color-white);
   font-weight: 700;
 }

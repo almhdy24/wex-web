@@ -190,7 +190,7 @@
 .nextStepBadge {
   font-size: var(--text-xs);
   font-weight: 700;
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
 }
 
 .nextStepHint {
@@ -345,7 +345,7 @@
 
 .contactBtn:hover {
   background-color: var(--color-ice);
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
 }
 
 .whatsappBtn {
@@ -450,7 +450,7 @@
 .lineTotal {
   font-size: var(--text-sm);
   font-weight: 800;
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -555,7 +555,7 @@
   width: 10px;
   height: 10px;
   border-radius: var(--radius-full);
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-primary);
   border: 2px solid var(--color-white);
   box-shadow: none;
 }

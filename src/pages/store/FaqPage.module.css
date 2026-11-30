@@ -40,7 +40,7 @@
 }
 
 .heroIcon {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .title {
@@ -93,8 +93,8 @@
 .searchInput:focus {
   outline: none;
   background: var(--wex-white);
-  border-color: var(--wex-vivid);
-  outline: 2px solid var(--wex-vivid);
+  border-color: var(--wex-primary);
+  outline: 2px solid var(--wex-primary);
   outline-offset: 2px;
   box-shadow: none;
 }
@@ -118,7 +118,7 @@
 }
 
 .highlightIcon {
-  color: var(--wex-vivid);
+  color: var(--wex-primary);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -206,7 +206,7 @@
 
 .chevronOpen {
   transform: rotate(180deg);
-  color: var(--wex-vivid);
+  color: var(--wex-primary);
 }
 
 .accordionBody {
@@ -247,7 +247,7 @@
 .clearSearchBtn {
   margin-top: 10px;
   background: var(--wex-ice);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   border: none;
   border-radius: var(--radius-sm, 8px);
   padding: 6px 14px;
@@ -258,7 +258,7 @@
 
 /* Support Card */
 .supportCard {
-  background: var(--wex-royal);
+  background: var(--wex-primary);
   border: 1px solid rgba(30, 107, 255, 0.15);
   border-radius: var(--radius-lg, 20px);
   padding: 20px;

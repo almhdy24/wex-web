@@ -29,7 +29,7 @@
 
 .primary {
   background-color: var(--color-ice);
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
 }
 
 .content {

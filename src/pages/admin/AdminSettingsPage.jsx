@@ -268,7 +268,7 @@ export default function AdminSettingsPage() {
         <form onSubmit={handleSaveOrdersControl} id="settings-orders" className={styles.card}>
           <div className={styles.cardHeader}>
             <div className={styles.cardHeaderTitle}>
-              <ShoppingBag size={18} color="var(--color-royal-blue)" />
+              <ShoppingBag size={18} color="var(--color-primary)" />
               <h2 className={styles.cardTitle}>استقبال الطلبات في المتجر</h2>
             </div>
           </div>
@@ -336,7 +336,7 @@ export default function AdminSettingsPage() {
         <form onSubmit={handleSaveShopInfo} id="settings-store" className={styles.card}>
           <div className={styles.cardHeader}>
             <div className={styles.cardHeaderTitle}>
-              <Store size={18} color="var(--color-royal-blue)" />
+              <Store size={18} color="var(--color-primary)" />
               <h2 className={styles.cardTitle}>{adminAr.settings.storeInfoSection}</h2>
             </div>
           </div>
@@ -473,7 +473,7 @@ export default function AdminSettingsPage() {
         <form onSubmit={handleSavePolicies} id="settings-policies" className={styles.card}>
           <div className={styles.cardHeader}>
             <div className={styles.cardHeaderTitle}>
-              <FileText size={18} color="var(--color-royal-blue)" />
+              <FileText size={18} color="var(--color-primary)" />
               <h2 className={styles.cardTitle}>نصوص الاستلام والسياسات (ملاحظات اختيارية)</h2>
             </div>
           </div>
@@ -548,7 +548,7 @@ export default function AdminSettingsPage() {
         <form onSubmit={handleSaveBankInfo} id="settings-bank" className={styles.card}>
           <div className={styles.cardHeader}>
             <div className={styles.cardHeaderTitle}>
-              <CreditCard size={18} color="var(--color-royal-blue)" />
+              <CreditCard size={18} color="var(--color-primary)" />
               <h2 className={styles.cardTitle}>{adminAr.settings.bankSection}</h2>
             </div>
           </div>
@@ -621,7 +621,7 @@ export default function AdminSettingsPage() {
         <form onSubmit={handleSaveOpsInfo} id="settings-ops" className={styles.card}>
           <div className={styles.cardHeader}>
             <div className={styles.cardHeaderTitle}>
-              <Sliders size={18} color="var(--color-royal-blue)" />
+              <Sliders size={18} color="var(--color-primary)" />
               <h2 className={styles.cardTitle}>تفضيلات التشغيل والتسعير</h2>
             </div>
           </div>

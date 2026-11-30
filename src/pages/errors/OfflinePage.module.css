@@ -36,13 +36,13 @@
   margin-block-end: var(--space-6);
 }
 
-/* Illustration: soft ring + ice disc + royal icon (a small grey icon read unfinished). */
+/* Illustration: soft ring + ice disc + primary icon (a small grey icon read unfinished). */
 .iconBox {
   width: 104px;
   height: 104px;
   border-radius: 50%;
   background: var(--wex-white);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   display: flex;
   align-items: center;
   justify-content: center;

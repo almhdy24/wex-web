@@ -46,7 +46,7 @@
   gap: var(--space-2);
   font-size: var(--text-xs);
   font-weight: 700;
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
   margin-top: 2px;
 }
 
@@ -200,7 +200,7 @@
 .amountValue {
   font-size: var(--text-xl);
   font-weight: 800;
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -219,7 +219,7 @@
 
 .copyBtn:hover {
   background-color: var(--color-ice);
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
 }
 
 .copiedIcon {
@@ -276,7 +276,7 @@
 
 .contactBtn:hover {
   background-color: var(--color-ice);
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
 }
 
 .whatsappBtn {
@@ -433,7 +433,7 @@
 
 .rejectionChip:hover {
   background-color: var(--color-ice);
-  border-color: var(--color-royal-blue);
+  border-color: var(--color-primary);
 }
 
 .activeChip {

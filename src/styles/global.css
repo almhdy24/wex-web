@@ -67,14 +67,14 @@ p {
 }
 
 a {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 @media (hover: hover) {
   a:hover {
-    color: var(--wex-vivid);
+    color: var(--wex-primary);
   }
 }
 
@@ -221,7 +221,7 @@ input[id*="phone"] {
   height: 2px;
   width: 100%;
   max-width: 140px;
-  background: var(--wex-royal);
+  background: var(--wex-primary);
   border-radius: var(--radius-full);
   margin-block-start: var(--space-2);
 }

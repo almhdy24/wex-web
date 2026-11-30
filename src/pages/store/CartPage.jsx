@@ -272,7 +272,7 @@ export default function CartPage() {
           <div className={styles.totalRow}>
             <span className={styles.totalLabel}>الإجمالي</span>
             <div className={styles.totalValueCol} ref={countUpRef}>
-              <Price value={animatedTotal} size="lg" tone="royal" />
+              <Price value={animatedTotal} size="lg" tone="primary" />
             </div>
           </div>
         </div>

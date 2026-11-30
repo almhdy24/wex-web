@@ -99,7 +99,7 @@ export default function SplashScreen({
           aria-hidden="true"
           data-testid="wex-x-mark"
         >
-          <rect className={styles.markNavy} width="64" height="64" rx="18" fill="var(--wex-royal)" />
+          <rect className={styles.markNavy} width="64" height="64" rx="18" fill="var(--wex-primary)" />
           <polyline className={styles.markBlue} points="13,19 23,45 32,27 41,45 51,19" fill="none" stroke="var(--wex-white)" strokeWidth="6.4" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx="51" cy="19" r="5.4" fill="#F0A530" />
         </svg>

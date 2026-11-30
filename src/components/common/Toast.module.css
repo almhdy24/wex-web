@@ -73,7 +73,7 @@
 }
 
 .info .iconWrapper {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .content {
@@ -114,7 +114,7 @@
   font-size: var(--text-caption, 12px);
   font-weight: 700;
   color: var(--wex-white);
-  background-color: var(--wex-royal);
+  background-color: var(--wex-primary);
   border-radius: var(--radius-chip, 999px);
 }
 
@@ -130,7 +130,7 @@
   flex-shrink: 0;
   background: none;
   border: none;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-size: var(--text-small, 14px);
   font-weight: 700;
   padding: 4px 8px;
@@ -181,7 +181,7 @@
 .progressBarFill {
   height: 100%;
   width: var(--progress-width, 100%);
-  background-color: var(--wex-royal);
+  background-color: var(--wex-primary);
   transition: width 50ms linear;
 }
 

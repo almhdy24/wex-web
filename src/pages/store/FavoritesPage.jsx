@@ -78,7 +78,7 @@ export default function FavoritesPage() {
         <div className={styles.headerInfo}>
           <div className={styles.titleRow}>
             <div className={styles.titleIconBadge}>
-              <Heart size={20} className={styles.titleHeartIcon} fill="var(--wex-royal)" />
+              <Heart size={20} className={styles.titleHeartIcon} fill="var(--wex-primary)" />
             </div>
             <h1 className={styles.title}>{ar.wishlist.title}</h1>
           </div>

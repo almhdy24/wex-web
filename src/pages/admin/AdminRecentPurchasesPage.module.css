@@ -58,7 +58,7 @@
 }
 
 .toggleIcon {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   margin-top: 2px;
 }
 
@@ -140,7 +140,7 @@
   height: 32px;
   border-radius: 50%;
   background: var(--wex-ice);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -222,7 +222,7 @@
 
 .orderNumber {
   font-size: 0.875rem;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .productName {
@@ -257,7 +257,7 @@
 
 .visVisible {
   background: var(--wex-ice);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .visHidden {

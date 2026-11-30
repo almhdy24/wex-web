@@ -97,8 +97,8 @@
 
 .actionBtn:hover:not(:disabled) {
   background-color: var(--color-ice);
-  color: var(--color-royal-blue);
-  border-color: var(--color-royal-blue);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 .actionBtnDisabled {

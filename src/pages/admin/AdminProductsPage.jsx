@@ -417,7 +417,7 @@ export default function AdminProductsPage() {
           aria-label={allSelected ? 'إلغاء تحديد الكل' : 'تحديد الكل'}
           style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
         >
-          {allSelected ? <CheckSquare size={18} color="var(--color-royal-blue)" /> : <Square size={18} />}
+          {allSelected ? <CheckSquare size={18} color="var(--color-primary)" /> : <Square size={18} />}
         </span>
       ),
       width: '44px',

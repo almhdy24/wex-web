@@ -24,7 +24,7 @@
 }
 
 .chip:hover {
-  border-color: var(--wex-royal);
+  border-color: var(--wex-primary);
 }
 
 .icon {

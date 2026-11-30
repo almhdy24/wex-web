@@ -157,7 +157,7 @@ export default function AdminRatesPage() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h2 className={styles.cardTitle}>سعر الصرف المعتمد حالياً</h2>
-            <Coins size={18} color="var(--color-royal-blue)" />
+            <Coins size={18} color="var(--color-primary)" />
           </div>
           <div className={styles.cardBody}>
             <div className={styles.rateDisplay}>
@@ -182,7 +182,7 @@ export default function AdminRatesPage() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h2 className={styles.cardTitle}>تحديث سعر الصرف</h2>
-            <TrendingUp size={18} color="var(--color-royal-blue)" />
+            <TrendingUp size={18} color="var(--color-primary)" />
           </div>
           <div className={styles.cardBody}>
             <form onSubmit={handleUpdateClick} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
@@ -242,7 +242,7 @@ export default function AdminRatesPage() {
                       <td><strong>{p.name}</strong></td>
                       <td>{formatAed(p.price_aed)}</td>
                       <td>{formatSdg(oldSdg)}</td>
-                      <td style={{ fontWeight: 800, color: 'var(--color-royal-blue)' }}>
+                      <td style={{ fontWeight: 800, color: 'var(--color-primary)' }}>
                         {formatSdg(newSdg)}
                       </td>
                       <td className={diff >= 0 ? styles.diffPos : styles.diffNeg}>
@@ -267,7 +267,7 @@ export default function AdminRatesPage() {
           <svg className={styles.sparklineSvg} viewBox="0 0 500 70" preserveAspectRatio="none">
             <polyline
               fill="none"
-              stroke="var(--color-royal-blue)"
+              stroke="var(--color-primary)"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"

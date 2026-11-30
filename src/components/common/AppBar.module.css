@@ -114,7 +114,7 @@
   position: absolute;
   top: -4px;
   inset-inline-start: -4px;
-  background: var(--wex-vivid);
+  background: var(--wex-primary);
   color: var(--wex-white);
   font-size: var(--text-xs);
   font-weight: 800;

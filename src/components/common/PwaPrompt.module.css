@@ -124,7 +124,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3, 12px);
-  border: 1px solid var(--wex-royal);
+  border: 1px solid var(--wex-primary);
   animation: slideUp 200ms ease;
 }
 

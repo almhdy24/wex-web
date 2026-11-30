@@ -140,7 +140,7 @@ export default function AdminCategoriesPage() {
       isPrimary: true,
       render: (c) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-          <FolderTree size={16} style={{ color: 'var(--color-royal-blue)' }} />
+          <FolderTree size={16} style={{ color: 'var(--color-primary)' }} />
           <strong>{c.name_ar}</strong>
         </div>
       ),
@@ -330,7 +330,7 @@ export default function AdminCategoriesPage() {
                   formData: { ...prev.formData, is_active: e.target.checked },
                 }))
               }
-              style={{ accentColor: 'var(--color-royal-blue)' }}
+              style={{ accentColor: 'var(--color-primary)' }}
             />
             <span>عرض هذه الفئة في المتجر (نشطة)</span>
           </label>

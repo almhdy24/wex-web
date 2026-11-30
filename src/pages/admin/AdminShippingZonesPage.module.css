@@ -60,7 +60,7 @@
 .feeValue {
   font-size: var(--text-sm);
   font-weight: 800;
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -86,8 +86,8 @@
 
 .iconBtn:hover {
   background: var(--color-ice);
-  color: var(--color-royal-blue);
-  border-color: var(--color-royal-blue);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 .iconBtnDanger:hover {

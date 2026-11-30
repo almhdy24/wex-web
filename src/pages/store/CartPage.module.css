@@ -223,7 +223,7 @@
   height: 44px;
   border-radius: var(--radius-control);
   background: var(--wex-white);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-size: var(--text-xl);
   font-weight: 800;
   border: none;
@@ -278,7 +278,7 @@
 .linePriceNum {
   font-size: var(--text-lg);
   font-weight: 800;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -293,8 +293,8 @@
   margin: 14px 16px 0;
   height: 50px;
   border-radius: var(--radius-card);
-  border: 1.5px dashed var(--wex-vivid);
-  color: var(--wex-royal);
+  border: 1.5px dashed var(--wex-primary);
+  color: var(--wex-primary);
   font-size: var(--text-md);
   font-weight: 800;
   display: flex;
@@ -373,7 +373,7 @@
 .totalNum {
   font-size: var(--text-3xl);
   font-weight: 800;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -420,7 +420,7 @@
 
 @media (hover: hover) {
   .confirmPriceChangesBtn:hover {
-    background: var(--wex-royal);
+    background: var(--wex-primary);
   }
 }
 
@@ -431,7 +431,7 @@
 }
 
 .noticeIcon {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   flex-shrink: 0;
 }
 

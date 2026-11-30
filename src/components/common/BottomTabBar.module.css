@@ -87,7 +87,7 @@
 }
 
 .navItem.active {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .navItem.active span {
@@ -95,7 +95,7 @@
 }
 
 .navItem.active .navIcon {
-  stroke: var(--wex-royal);
+  stroke: var(--wex-primary);
   stroke-width: 1.9;
 }
 

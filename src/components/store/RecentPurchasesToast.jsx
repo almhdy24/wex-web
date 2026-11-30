@@ -188,7 +188,7 @@ export default function RecentPurchasesToast({
               }}
             />
           ) : (
-            <ShoppingBag size={20} color="var(--color-primary, var(--wex-vivid))" />
+            <ShoppingBag size={20} color="var(--color-primary, var(--wex-primary))" />
           )}
         </div>
 

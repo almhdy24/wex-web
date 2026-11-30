@@ -170,7 +170,7 @@
 
 .dotActive {
   width: 18px;
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-primary);
 }
 
 .stageImage {
@@ -205,7 +205,7 @@
   position: absolute;
   top: 14px;
   inset-inline-start: 14px;
-  background: var(--wex-royal);
+  background: var(--wex-primary);
   color: var(--wex-white);
   font-size: var(--text-s);
   font-weight: 700;
@@ -310,7 +310,7 @@
 }
 
 .thumbBtnActive {
-  border-color: var(--wex-royal);
+  border-color: var(--wex-primary);
 }
 
 .thumbImage {
@@ -348,7 +348,7 @@
 .priceNumber {
   font-size: var(--text-4xl);
   font-weight: 800;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -378,7 +378,7 @@
   height: 30px;
   border-radius: var(--radius-control);
   background: var(--wex-ice);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -406,7 +406,7 @@
   border-radius: var(--radius-control);
   background: var(--wex-white);
   border: 1.5px solid var(--wex-border);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-family: inherit;
   font-size: var(--text-md);
   font-weight: 800;
@@ -424,7 +424,7 @@
 
 .gridActionBtnActive {
   background: var(--wex-ice);
-  border-color: var(--wex-royal);
+  border-color: var(--wex-primary);
 }
 
 /* Tabs */
@@ -505,7 +505,7 @@
   height: 42px;
   border-radius: var(--radius-control);
   background: var(--wex-ice);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -564,7 +564,7 @@
 }
 
 .deliveryIcon {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   flex-shrink: 0;
 }
 
@@ -645,7 +645,7 @@
 
 .stepperPlus {
   background: var(--wex-white);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .stepperMinus:disabled,
@@ -681,7 +681,7 @@
   border-radius: var(--radius-card);
   background: var(--wex-ice);
   border: 1px solid var(--wex-border);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -932,7 +932,7 @@
 }
 
 .gridActionBtn svg {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .gridActionBtnActive {

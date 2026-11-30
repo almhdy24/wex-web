@@ -434,7 +434,7 @@ export default function AccountPage() {
           {/* Quick Shortcuts Grid */}
           <div className={styles.quickGrid}>
             <Link to="/orders" className={styles.quickCard}>
-              <div className={styles.quickCardIcon} style={{ background: 'var(--wex-ice)', color: 'var(--wex-royal)' }}>
+              <div className={styles.quickCardIcon} style={{ background: 'var(--wex-ice)', color: 'var(--wex-primary)' }}>
                 <Package size={22} />
               </div>
               <div className={styles.quickCardContent}>
@@ -449,8 +449,8 @@ export default function AccountPage() {
             </Link>
 
             <Link to="/favorites" className={styles.quickCard}>
-              <div className={styles.quickCardIcon} style={{ background: 'var(--wex-ice)', color: 'var(--wex-royal)' }}>
-                <Heart size={22} fill="var(--wex-royal)" />
+              <div className={styles.quickCardIcon} style={{ background: 'var(--wex-ice)', color: 'var(--wex-primary)' }}>
+                <Heart size={22} fill="var(--wex-primary)" />
               </div>
               <div className={styles.quickCardContent}>
                 <h3 className={styles.quickCardTitle}>قائمة الأجهزة المفضلة</h3>
@@ -464,7 +464,7 @@ export default function AccountPage() {
             </Link>
 
             <Link to="/notifications" className={styles.quickCard}>
-              <div className={styles.quickCardIcon} style={{ background: 'var(--wex-ice)', color: 'var(--wex-royal)' }}>
+              <div className={styles.quickCardIcon} style={{ background: 'var(--wex-ice)', color: 'var(--wex-primary)' }}>
                 <Bell size={22} />
               </div>
               <div className={styles.quickCardContent}>
@@ -687,7 +687,7 @@ export default function AccountPage() {
               {/* 1. Email OTP Provider (Always Verified Primary) */}
               <div className={styles.providerItem}>
                 <div className={styles.providerInfo}>
-                  <div className={styles.providerIconCircle} style={{ background: 'var(--wex-ice)', color: 'var(--wex-royal)' }}>
+                  <div className={styles.providerIconCircle} style={{ background: 'var(--wex-ice)', color: 'var(--wex-primary)' }}>
                     <Mail size={18} />
                   </div>
                   <div>

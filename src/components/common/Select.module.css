@@ -43,8 +43,8 @@
 
 .select:focus {
   outline: none;
-  border-color: var(--wex-vivid);
-  outline: 2px solid var(--wex-vivid);
+  border-color: var(--wex-primary);
+  outline: 2px solid var(--wex-primary);
   outline-offset: 2px;
   box-shadow: none;
 }

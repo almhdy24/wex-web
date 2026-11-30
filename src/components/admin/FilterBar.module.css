@@ -103,8 +103,8 @@
 }
 
 .phoneFilterBtnActive {
-  border-color: var(--color-royal-blue);
-  color: var(--color-royal-blue);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
   background-color: var(--color-ice);
 }
 
@@ -112,7 +112,7 @@
   position: absolute;
   top: -4px;
   inset-inline-end: -4px;
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-primary);
   color: var(--color-white);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -140,7 +140,7 @@
   align-items: center;
   gap: var(--space-1);
   background-color: var(--color-ice);
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
   font-size: var(--text-xs);
   font-weight: 600;
   padding: 4px 10px;
@@ -156,7 +156,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
   cursor: pointer;
 }
 

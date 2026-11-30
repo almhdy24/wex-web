@@ -160,7 +160,7 @@
 }
 
 .closeBtn:focus-visible {
-  outline: 2px solid var(--wex-royal);
+  outline: 2px solid var(--wex-primary);
   outline-offset: 2px;
 }
 

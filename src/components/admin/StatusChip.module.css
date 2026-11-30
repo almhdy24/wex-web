@@ -38,7 +38,7 @@
 
 .primary {
   background-color: var(--color-ice);
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
   border-color: rgba(11, 63, 191, 0.2);
 }
 

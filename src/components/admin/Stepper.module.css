@@ -44,7 +44,7 @@
 
 .stepBtn:hover:not(:disabled) {
   background-color: var(--color-ice);
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
 }
 
 .stepBtn:active:not(:disabled) {

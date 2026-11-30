@@ -49,12 +49,8 @@
   color: var(--wex-navy);
 }
 
-.royal {
-  color: var(--wex-royal);
-}
-
-.vivid {
-  color: var(--wex-vivid);
+.primary {
+  color: var(--wex-primary);
 }
 
 .success {

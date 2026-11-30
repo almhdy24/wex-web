@@ -83,7 +83,7 @@
 }
 
 .sectionIcon {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   margin-top: 2px;
 }
 
@@ -114,8 +114,8 @@
 
 .notesTextarea:focus {
   outline: none;
-  border-color: var(--wex-royal);
-  outline: 2px solid var(--wex-vivid);
+  border-color: var(--wex-primary);
+  outline: 2px solid var(--wex-primary);
   outline-offset: 2px;
   box-shadow: none;
 }
@@ -206,7 +206,7 @@
 }
 
 .bankIcon {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
 }
 
 .cardBankName {
@@ -266,7 +266,7 @@
 
 .detailValNumber {
   font-size: 0.9375rem;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-family: monospace;
   letter-spacing: 0.5px;
 }
@@ -312,8 +312,8 @@
 }
 
 .iconBtn:hover:not(:disabled) {
-  border-color: var(--wex-royal);
-  color: var(--wex-royal);
+  border-color: var(--wex-primary);
+  color: var(--wex-primary);
 }
 
 .iconBtn:disabled {
@@ -445,8 +445,8 @@
 
 .formInput:focus {
   outline: none;
-  border-color: var(--wex-royal);
-  outline: 2px solid var(--wex-vivid);
+  border-color: var(--wex-primary);
+  outline: 2px solid var(--wex-primary);
   outline-offset: 2px;
   box-shadow: none;
 }

@@ -141,7 +141,7 @@ export default function AdminBrandsPage() {
       isPrimary: true,
       render: (b) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-          <TagIcon size={16} style={{ color: 'var(--color-royal-blue)' }} />
+          <TagIcon size={16} style={{ color: 'var(--color-primary)' }} />
           <strong>{b.name}</strong>
         </div>
       ),
@@ -296,7 +296,7 @@ export default function AdminBrandsPage() {
                   formData: { ...prev.formData, is_active: e.target.checked },
                 }))
               }
-              style={{ accentColor: 'var(--color-royal-blue)' }}
+              style={{ accentColor: 'var(--color-primary)' }}
             />
             <span>تفعيل الماركة وعرضها في الفلاتر</span>
           </label>

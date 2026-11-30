@@ -16,7 +16,7 @@
 }
 
 .interactive:hover {
-  border-color: var(--wex-royal);
+  border-color: var(--wex-primary);
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }

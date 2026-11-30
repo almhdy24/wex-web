@@ -152,7 +152,7 @@
   padding: 0 20px;
   border-radius: 14px;
   background: var(--wex-white);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-size: var(--text-md);
   font-weight: 800;
   box-shadow: none;
@@ -215,7 +215,7 @@
 }
 
 .searchIcon {
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   flex-shrink: 0;
 }
 
@@ -302,7 +302,7 @@
   width: 50px;
   height: 50px;
   border-radius: 14px;
-  background: var(--wex-royal);
+  background: var(--wex-primary);
   color: var(--wex-white);
   display: flex;
   align-items: center;
@@ -344,7 +344,7 @@
   gap: 4px;
   font-size: var(--text-sm);
   font-weight: 700;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   text-decoration: none;
 }
 
@@ -400,7 +400,7 @@
   height: 38px;
   min-width: 38px;
   border-radius: 50%;
-  background: var(--wex-vivid);
+  background: var(--wex-primary);
   color: var(--wex-white);
   font-size: var(--text-base);
   font-weight: 800;
@@ -522,8 +522,8 @@
   height: 50px;
   border-radius: 16px;
   background: var(--wex-white);
-  color: var(--wex-royal);
-  border: 1.5px solid var(--wex-royal);
+  color: var(--wex-primary);
+  border: 1.5px solid var(--wex-primary);
   font-size: var(--text-md);
   font-weight: 800;
   display: flex;
@@ -635,7 +635,7 @@
 }
 
 .brandChip:hover {
-  border-color: var(--wex-royal);
+  border-color: var(--wex-primary);
   background: var(--wex-ice-light);
 }
 
@@ -651,7 +651,7 @@
   height: 46px;
   border-radius: 12px;
   background: var(--wex-ice);
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   box-shadow: none;
 }
 

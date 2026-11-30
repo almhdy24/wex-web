@@ -24,7 +24,7 @@
   font-size: var(--text-sm);
   cursor: pointer;
 }
-.tabActive { color: var(--color-royal-blue); border-bottom-color: var(--color-royal-blue); }
+.tabActive { color: var(--color-primary); border-bottom-color: var(--color-primary); }
 .tabCount {
   min-width: 22px;
   padding: 0 6px;
@@ -48,7 +48,7 @@
   color: var(--color-slate-500);
   cursor: pointer;
 }
-.viewBtnOn { background: var(--color-royal-blue); border-color: var(--color-royal-blue); color: #fff; }
+.viewBtnOn { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 
 .chipsRow { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .chipsRow::-webkit-scrollbar { display: none; }
@@ -83,7 +83,7 @@
   white-space: nowrap;
 }
 .pillPublished { background: #e7f6ef; color: #17703D; }
-.pillDraft { background: #eef0fb; color: var(--wex-royal); }
+.pillDraft { background: #eef0fb; color: var(--wex-primary); }
 .pillHidden { background: #f1f2f6; color: #6b7090; }
 .pillOut { background: #fdecea; color: #B83232; }
 .reviewDot { width: 8px; height: 8px; border-radius: 50%; background: #7A4B00; }
@@ -126,7 +126,7 @@
   overflow: hidden;
 }
 .gridMeta { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.gridPrice { color: var(--color-royal-blue); font-weight: 800; font-size: var(--text-sm); }
+.gridPrice { color: var(--color-primary); font-weight: 800; font-size: var(--text-sm); }
 .gridStock { color: var(--color-slate-500); font-size: var(--text-xs); }
 .gridActions { display: flex; justify-content: space-around; padding: var(--space-2); border-top: 1px solid var(--color-slate-200); }
 

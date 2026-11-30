@@ -190,7 +190,7 @@
 }
 
 .switch input:checked + .slider {
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-primary);
 }
 
 /* In RTL, translate towards inline-end (-20px). In LTR, +20px */
@@ -229,7 +229,7 @@
 
 .textarea:focus {
   outline: none;
-  border-color: var(--color-royal-blue);
+  border-color: var(--color-primary);
 }
 
 .calloutCard {
@@ -322,8 +322,8 @@
 
 .sectionNav a:hover,
 .sectionNav a:focus-visible {
-  border-color: var(--wex-royal);
-  color: var(--wex-royal);
+  border-color: var(--wex-primary);
+  color: var(--wex-primary);
 }
 
 .card,

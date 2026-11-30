@@ -110,33 +110,11 @@
   opacity: 1;
 }
 
-/* Vivid (brand gradient action) */
-.vivid {
-  background: var(--grad-cta);
-  color: var(--wex-white);
-  font-weight: 800;
-  border: 0;
-  border-radius: 14px;
-  box-shadow: var(--shadow-cta-v2);
-}
-
-.vivid:hover:not(:disabled) {
-  opacity: 0.95;
-  box-shadow: none;
-}
-
-.vivid:disabled {
-  background: var(--wex-ice-light);
-  color: var(--wex-text-secondary);
-  box-shadow: none;
-  opacity: 1;
-}
-
-/* Secondary Button: White, 1.5px royal border, royal text */
+/* Secondary Button: White, 1.5px primary border, primary text */
 .secondary {
   background-color: var(--wex-white);
-  color: var(--wex-royal);
-  border: 1.5px solid var(--wex-royal);
+  color: var(--wex-primary);
+  border: 1.5px solid var(--wex-primary);
   font-weight: 800;
   box-shadow: none;
 }
@@ -156,8 +134,8 @@
 /* Outline (maps to secondary) */
 .outline {
   background-color: var(--wex-white);
-  color: var(--wex-royal);
-  border: 1.5px solid var(--wex-royal);
+  color: var(--wex-primary);
+  border: 1.5px solid var(--wex-primary);
   font-weight: 800;
   box-shadow: none;
 }
@@ -178,7 +156,7 @@
 .tertiary,
 .ghost {
   background-color: transparent;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   border-color: transparent;
   height: auto;
   min-height: auto;

@@ -47,7 +47,7 @@
 }
 
 .googleBtn:hover {
-  border-color: var(--wex-royal);
+  border-color: var(--wex-primary);
 }
 
 .emailMenuBtn {
@@ -87,8 +87,8 @@
 
 .input:focus {
   outline: none;
-  border-color: var(--wex-vivid);
-  outline: 2px solid var(--wex-vivid);
+  border-color: var(--wex-primary);
+  outline: 2px solid var(--wex-primary);
   outline-offset: 2px;
   box-shadow: none;
 }
@@ -106,7 +106,7 @@
 .backLink {
   background: none;
   border: none;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-family: inherit;
   font-size: var(--wex-fs-small);
   font-weight: 700;
@@ -149,8 +149,8 @@
 
 .digitBox:focus {
   outline: none;
-  border-color: var(--wex-vivid);
-  outline: 2px solid var(--wex-vivid);
+  border-color: var(--wex-primary);
+  outline: 2px solid var(--wex-primary);
   outline-offset: 2px;
   box-shadow: none;
 }
@@ -178,7 +178,7 @@
   gap: var(--wex-space-4);
   background: none;
   border: none;
-  color: var(--wex-royal);
+  color: var(--wex-primary);
   font-family: inherit;
   font-size: var(--wex-fs-small);
   font-weight: 700;

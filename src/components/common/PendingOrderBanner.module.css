@@ -13,7 +13,7 @@
 }
 
 .urgent {
-  background: var(--wex-royal);
+  background: var(--wex-primary);
   border-bottom: 2px solid #FCD34D;
 }
 

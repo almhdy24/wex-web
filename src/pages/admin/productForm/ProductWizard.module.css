@@ -33,7 +33,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-.progressDotActive { background: var(--color-royal-blue); color: #fff; }
+.progressDotActive { background: var(--color-primary); color: #fff; }
 .progressDotDone { color: var(--wex-success, #17703D); }
 .progressDotError { color: var(--wex-danger, #B83232); background: #fdecea; }
 
@@ -122,7 +122,7 @@
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
 .pickCard:active { transform: scale(0.98); }
-.pickCardActive { border-color: var(--color-royal-blue); background: var(--color-ice); }
+.pickCardActive { border-color: var(--color-primary); background: var(--color-ice); }
 .pickIcon {
   flex: 0 0 auto;
   width: 52px;
@@ -131,9 +131,9 @@
   display: grid;
   place-items: center;
   background: var(--color-ice);
-  color: var(--color-royal-blue);
+  color: var(--color-primary);
 }
-.pickCardActive .pickIcon { background: var(--color-royal-blue); color: #fff; }
+.pickCardActive .pickIcon { background: var(--color-primary); color: #fff; }
 .subRow { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 /* ---- Chips / segmented ---- */
@@ -151,7 +151,7 @@
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
-.chipOn { background: var(--color-royal-blue); border-color: var(--color-royal-blue); color: #fff; }
+.chipOn { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 .chipLtr { direction: ltr; }
 
 /* ---- Fields ---- */
@@ -174,7 +174,7 @@
   width: 100%;
   box-sizing: border-box;
 }
-.control:focus-visible { outline: 2px solid var(--color-royal-blue); outline-offset: 1px; }
+.control:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
 .numRow { display: flex; align-items: center; gap: var(--space-2); }
 .unit { color: var(--color-slate-500); font-size: var(--text-xs); }
 
@@ -227,7 +227,7 @@
 .meter { display: flex; flex-direction: column; gap: var(--space-2); }
 .meterTop { display: flex; justify-content: space-between; font-weight: 800; color: var(--color-navy); font-size: var(--text-sm); }
 .meterTrack { height: 10px; border-radius: 999px; background: var(--color-slate-200); overflow: hidden; }
-.meterFill { height: 100%; border-radius: 999px; background: var(--color-royal-blue); transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.meterFill { height: 100%; border-radius: 999px; background: var(--color-primary); transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
 .meterFillFull { background: var(--wex-success, #17703D); }
 .missingList { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .missingChip {
@@ -252,7 +252,7 @@
   font-weight: 800;
 }
 .pillPublished { background: #e7f6ef; color: #17703D; }
-.pillDraft { background: #eef0fb; color: var(--wex-royal); }
+.pillDraft { background: #eef0fb; color: var(--wex-primary); }
 .pillHidden { background: #f1f2f6; color: #6b7090; }
 .pillOut { background: #fdecea; color: #B83232; }
 .toggleRow { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; cursor: pointer; font-size: var(--text-sm); color: var(--color-navy); }

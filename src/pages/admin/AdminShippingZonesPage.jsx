@@ -299,7 +299,7 @@ export default function AdminShippingZonesPage() {
                   formData: { ...prev.formData, is_active: e.target.checked },
                 }))
               }
-              style={{ width: 18, height: 18, accentColor: 'var(--color-royal-blue)' }}
+              style={{ width: 18, height: 18, accentColor: 'var(--color-primary)' }}
             />
             <span>مفعلة ومتاحة للعملاء عند إتمام الطلب</span>
           </label>

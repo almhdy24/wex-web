@@ -65,8 +65,8 @@
 
 .item:hover,
 .item:focus-visible {
-  border-color: var(--wex-royal);
-  color: var(--wex-royal);
+  border-color: var(--wex-primary);
+  color: var(--wex-primary);
 }
 
 .label {
