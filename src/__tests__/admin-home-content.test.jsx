@@ -8,6 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { STRINGS } from '../strings.g';
 import { AuthContext } from '../context/AuthContext';
 import { CartContext } from '../context/CartContext';
 import { FavoritesContext } from '../context/FavoritesContext';
@@ -74,12 +75,12 @@ describe('home page uses admin sections', () => {
     expect(screen.queryByText('قسم مخفي')).toBeNull();
     expect(productsApi.getProducts).toHaveBeenCalledWith(expect.objectContaining({ type: 'accessory', per_page: 6 }));
     // Built-in rows are replaced, not duplicated.
-    expect(screen.queryByText('وصل حديثاً')).toBeNull();
+    expect(screen.queryByText(STRINGS['home.sections.latest'])).toBeNull();
   });
 
   it('keeps the built-in rows when admin has none', async () => {
     productsApi.getHomeSections.mockResolvedValue({ data: [] });
     renderHome();
-    expect(await screen.findByText('وصل حديثاً')).toBeTruthy();
+    expect(await screen.findByText(STRINGS['home.sections.latest'])).toBeTruthy();
   });
 });
