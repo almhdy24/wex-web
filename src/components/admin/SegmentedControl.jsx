@@ -1,4 +1,5 @@
 import React from 'react';
+import { handleRovingKey } from './roving';
 import styles from './Choice.module.css';
 
 /**
@@ -7,13 +8,7 @@ import styles from './Choice.module.css';
  */
 export default function SegmentedControl({ options = [], value, onChange, ariaLabel, id, clearable = false, invalid = false, latin = false }) {
   const cur = value === undefined || value === null ? '' : String(value);
-  const onKey = (e, i) => {
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-    if (!step || options.length === 0) return;
-    e.preventDefault();
-    const next = options[(i + step + options.length) % options.length];
-    onChange?.(String(next.value));
-  };
+  const onKey = (e, i) => handleRovingKey(e, i, options.length, (n) => onChange?.(String(options[n].value)));
   return (
     <div id={id} role="radiogroup" aria-label={ariaLabel} aria-invalid={invalid || undefined} className={styles.group}>
       {options.map((o, i) => {

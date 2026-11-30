@@ -3,6 +3,7 @@ import { Plus, Search } from 'lucide-react';
 import { filterOptions } from '../../../components/admin/Combobox';
 import FormField from './FormField';
 import { CATEGORY_CARDS, typeIcon } from './typeIcons';
+import { handleRovingKey } from '../../../components/admin/roving';
 import styles from './TypeSection.module.css';
 
 /** Section 1: category cards (CSS grid, fixed card height) then, for accessories, the product-type picker. */
@@ -32,9 +33,9 @@ export default function TypeSection({ form, errors, typeDefs, isAdmin, onType, o
   return (
     <>
       <FormField name="type" label="الفئة" required error={errors.type}>
-        <div className={styles.cards} id="f-type" role="radiogroup" aria-label="الفئة">
-          {CATEGORY_CARDS.map(({ type, label: l, icon: Icon }) => (
-            <button key={type} type="button" role="radio" aria-checked={form.type === type} className={`${styles.card} ${form.type === type ? styles.on : ''}`} onClick={() => onType(type)}>
+        <div className={`${styles.cards} ${styles.cats}`} id="f-type" role="radiogroup" aria-label="الفئة">
+          {CATEGORY_CARDS.map(({ type, label: l, icon: Icon }, i) => (
+            <button key={type} type="button" role="radio" aria-checked={form.type === type} tabIndex={form.type === type || (!form.type && i === 0) ? 0 : -1} onKeyDown={(e) => handleRovingKey(e, i, CATEGORY_CARDS.length, (n) => onType(CATEGORY_CARDS[n].type))} className={`${styles.card} ${form.type === type ? styles.on : ''}`} onClick={() => onType(type)}>
               <Icon size={32} strokeWidth={1.5} aria-hidden="true" />
               <span>{l}</span>
             </button>
@@ -46,25 +47,25 @@ export default function TypeSection({ form, errors, typeDefs, isAdmin, onType, o
         <FormField name="subcategory" label="نوع الملحق" required error={errors.subcategory}>
           <div className={styles.searchRow}>
             <Search size={18} aria-hidden="true" className={styles.searchIcon} />
-            <input className={styles.search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن نوع" aria-label="ابحث عن نوع الملحق" />
+            <input type="search" enterKeyHint="search" autoComplete="off" className={styles.search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن نوع" aria-label="ابحث عن نوع الملحق" />
           </div>
           <div className={`${styles.cards} ${styles.small}`} id="f-subcategory" role="radiogroup" aria-label="نوع الملحق">
-            {shown.map((t) => {
+            {shown.map((t, i) => {
               const Icon = typeIcon(t);
               return (
-                <button key={t.key} type="button" role="radio" aria-checked={form.subcategory === t.key} className={`${styles.card} ${form.subcategory === t.key ? styles.on : ''}`} onClick={() => onSubtype(t.key)}>
+                <button key={t.key} type="button" role="radio" aria-checked={form.subcategory === t.key} tabIndex={form.subcategory === t.key || (!form.subcategory && i === 0) ? 0 : -1} onKeyDown={(e) => handleRovingKey(e, i, shown.length, (n) => onSubtype(shown[n].key))} className={`${styles.card} ${form.subcategory === t.key ? styles.on : ''}`} onClick={() => onSubtype(t.key)}>
                   <Icon size={26} strokeWidth={1.5} aria-hidden="true" />
                   <span>{t.label}</span>
                 </button>
               );
             })}
-            {isAdmin && !adding ? (
-              <button type="button" className={`${styles.card} ${styles.add}`} onClick={() => setAdding(true)}>
-                <Plus size={26} aria-hidden="true" />
+          </div>
+          {isAdmin && !adding ? (
+              <button type="button" className={styles.addType} onClick={() => setAdding(true)}>
+                <Plus size={20} aria-hidden="true" />
                 <span>نوع جديد</span>
               </button>
             ) : null}
-          </div>
           {shown.length === 0 && q ? <p className={styles.empty}>لا يوجد نوع بهذا الاسم</p> : null}
           {adding ? (
             <div className={styles.addRow}>

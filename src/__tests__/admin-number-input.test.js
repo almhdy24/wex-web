@@ -27,3 +27,16 @@ describe('numeric input normalisation', () => {
     expect(validateProduct(f, [], {}).price_aed).toContain('بدون كسور');
   });
 });
+
+import { rovingNext } from '../components/admin/roving';
+describe('roving focus keys', () => {
+  it('is RTL-aware and supports Home/End and wrap', () => {
+    expect(rovingNext('ArrowRight', 1, 4, true)).toBe(0);
+    expect(rovingNext('ArrowRight', 1, 4, false)).toBe(2);
+    expect(rovingNext('ArrowLeft', 0, 4, true)).toBe(1);
+    expect(rovingNext('ArrowLeft', 0, 4, false)).toBe(3);
+    expect(rovingNext('Home', 2, 4, true)).toBe(0);
+    expect(rovingNext('End', 0, 4, true)).toBe(3);
+    expect(rovingNext('a', 0, 4, true)).toBeNull();
+  });
+});
