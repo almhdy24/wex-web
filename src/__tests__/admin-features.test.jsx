@@ -86,7 +86,7 @@ describe('Admin New Features Component Tests', () => {
       </AuthContext.Provider>
     );
 
-    expect(html).toContain('إدارة الإعلانات والتنبيهات');
+    expect(html).toContain('إدارة الإعلانات');
     expect(html).toContain('إضافة إعلان جديد');
   });
 

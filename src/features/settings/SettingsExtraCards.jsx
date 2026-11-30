@@ -208,7 +208,7 @@ export function ReviewerCard({ settings, onSaved }) {
         <div className={styles.field}>
           <label className={styles.label} htmlFor="rev-code">رمز الدخول</label>
           <div className={styles.row}>
-            <input id="rev-code" className={`${styles.input} ${errors.code ? styles.bad : ''}`} style={{ flex: '1 1 200px' }} dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} placeholder={codeSet ? 'محفوظ. اكتب رمزاً جديداً لاستبداله' : ''} aria-invalid={Boolean(errors.code)} autoComplete="off" />
+            <input id="rev-code" className={`${styles.input} ${errors.code ? styles.bad : ''}`} style={{ flex: '1 1 200px' }} dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} placeholder={codeSet ? 'محفوظ. اكتب رمزاً جديداً لتغييره' : ''} aria-invalid={Boolean(errors.code)} autoComplete="off" />
             <button type="button" className={hc.btn} onClick={() => setCode(generateReviewerCode())}>إنشاء رمز</button>
           </div>
           {errors.code ? <p className={styles.err} role="alert">{errors.code}</p> : <span className={styles.help}>{codeSet ? 'لا يمكن عرض الرمز المحفوظ. يُحفظ مشفّراً.' : 'يظهر الرمز مرة واحدة بعد الحفظ. انسخه وسلّمه للمراجع.'}</span>}

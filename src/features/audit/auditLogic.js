@@ -35,10 +35,10 @@ const LABELS = {
   order_lock_extended: 'تمديد تثبيت السعر',
   order_orphan_reset: 'إعادة طلب إلى انتظار التحويل',
   product_created: 'إضافة جهاز',
-  product_restored: 'استرجاع جهاز',
+  product_restored: 'استعادة جهاز',
   product_accessory_linked: 'ربط ملحق',
   product_accessory_unlinked: 'فك ربط ملحق',
-  media_uploaded: 'رفع صورة', media_updated: 'تعديل صورة', media_deleted: 'حذف صورة', media_restored: 'استرجاع صورة',
+  media_uploaded: 'رفع صورة', media_updated: 'تعديل صورة', media_deleted: 'حذف صورة', media_restored: 'استعادة صورة',
   email_test: 'رسالة بريد تجريبية',
   reviewer_login: 'دخول حساب المراجعة', reviewer_login_failed: 'محاولة دخول فاشلة لحساب المراجعة',
   account_purged: 'حذف نهائي لحساب',
@@ -95,7 +95,7 @@ export function formatAuditSentence(log) {
     }
     case 'product_created': return `${a} أضاف الجهاز ${id}`;
     case 'product_deleted': return `${a} أرشف الجهاز ${id}`;
-    case 'product_restored': return `${a} استرجع الجهاز ${id}`;
+    case 'product_restored': return `${a} استعاد الجهاز ${id}`;
     case 'rate_updated':
       return `${a} غيّر سعر الصرف من ${fmt(d.old_rate_sdg)} إلى ${fmt(d.new_rate_sdg)} ج.س`;
     case 'update_settings': {
