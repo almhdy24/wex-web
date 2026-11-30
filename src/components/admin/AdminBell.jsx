@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Bell, Package, CreditCard } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import { relativeTimeAr } from '../../utils/relativeTimeAr';
+import { useAuth } from '../../context/AuthContext';
+import { can } from '../../features/staff/permissions';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
 import styles from './AdminBell.module.css';
 
@@ -21,6 +23,9 @@ export default function AdminBell({ onNew }) {
   const onNewRef = useRef(onNew);
   onNewRef.current = onNew;
   const rootRef = useRef(null);
+  const btnRef = useRef(null);
+  const { user } = useAuth();
+  const canBroadcast = can(user?.role, 'push.manage');
 
   const poll = useCallback(async () => {
     if (typeof document !== 'undefined' && document.hidden) return;
@@ -55,8 +60,12 @@ export default function AdminBell({ onNew }) {
     const close = (e) => {
       if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false);
     };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { setOpen(false); btnRef.current?.focus(); }
+    };
     document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', onKey); };
   }, [open]);
 
   const toggle = () => {
@@ -68,9 +77,10 @@ export default function AdminBell({ onNew }) {
     <div className={styles.root} ref={rootRef}>
       <button
         type="button"
+        ref={btnRef}
         className={styles.btn}
         onClick={toggle}
-        aria-label={unread > 0 ? 'يوجد نشاط جديد' : 'الإشعارات'}
+        aria-label={unread > 0 ? `آخر النشاط، ${unread} جديد` : 'آخر النشاط'}
         aria-expanded={open}
       >
         <Bell size={18} />
@@ -83,7 +93,7 @@ export default function AdminBell({ onNew }) {
             <p className={styles.empty}>لا يوجد نشاط جديد.</p>
           ) : (
             <ul className={styles.list}>
-              {items.map((it) => (
+              {items.filter((it) => it.order_number).map((it) => (
                 <li key={it.id}>
                   <Link
                     to={`/admin/orders/${encodeURIComponent(it.order_number)}`}
@@ -103,9 +113,11 @@ export default function AdminBell({ onNew }) {
               ))}
             </ul>
           )}
-          <Link to="/admin/settings" className={styles.foot} onClick={() => setOpen(false)}>
-            إرسال إشعار للعملاء
-          </Link>
+          {canBroadcast ? (
+            <Link to="/admin/settings" className={styles.foot} onClick={() => setOpen(false)}>
+              إرسال إشعار للعملاء
+            </Link>
+          ) : null}
         </div>
       )}
     </div>
