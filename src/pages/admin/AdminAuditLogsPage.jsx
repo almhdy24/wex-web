@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Eye, RefreshCw } from 'lucide-react';
 import { adminApi } from '../../api/admin';
@@ -7,52 +7,54 @@ import Modal from '../../components/common/Modal';
 import StatusChip from '../../components/admin/StatusChip';
 import Button from '../../components/common/Button';
 import Select from '../../components/common/Select';
+import Input from '../../components/common/Input';
 import DataList from '../../components/admin/DataList';
 import FilterBar from '../../components/admin/FilterBar';
 import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
 import { describeApiError } from '../../api/errorMapper';
-import { ENTITY_OPTIONS, ACTION_OPTIONS, formatAuditSentence, actorName, actionLabel, auditTone, parseDetails, redactDetails, entityLabel } from '../../features/audit/auditLogic';
+import { ENTITY_OPTIONS, ACTION_OPTIONS, formatAuditSentence, actorName, actionLabel, auditTone, entityLabel, buildAuditQuery, validateAuditDates, detailsForDisplay } from '../../features/audit/auditLogic';
 import styles from './AdminAuditLogsPage.module.css';
 
 export default function AdminAuditLogsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [logs, setLogs] = useState([]);
-  const [meta, setMeta] = useState({ page: 1, per_page: 25, total: 0, total_pages: 1 });
+  const [paging, setPaging] = useState({ nextCursor: null, hasMore: false });
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
 
   // Filters from URL
   const actionFilter = searchParams.get('action') || '';
   const entityFilter = searchParams.get('entity') || '';
-  const currentPage = Number(searchParams.get('page')) || 1;
+  const dateFrom = searchParams.get('date_from') || '';
+  const dateTo = searchParams.get('date_to') || '';
+  const dateError = validateAuditDates(dateFrom, dateTo);
 
   // Details Modal
   const [detailsModal, setDetailsModal] = useState({ open: false, log: null });
 
-  const fetchLogs = useCallback(async () => {
+  const seqRef = useRef(0);
+  const fetchLogs = useCallback(async (cursor = '') => {
+    if (dateError) return;
+    const seq = ++seqRef.current; // the newest request wins
+    if (cursor) setLoadingMore(true); else setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const params = {
-        page: currentPage,
-        per_page: 25,
-      };
-      if (actionFilter) params.action = actionFilter;
-      if (entityFilter) params.entity = entityFilter;
-
-      const res = await adminApi.getAuditLogs(params);
-      setLogs(res.data || []);
-      if (res.meta) {
-        setMeta(res.meta);
-      }
+      const res = await adminApi.getAuditLogs(buildAuditQuery({ action: actionFilter, entity: entityFilter, dateFrom, dateTo, cursor }));
+      if (seq !== seqRef.current) return;
+      const rows = Array.isArray(res.data) ? res.data : [];
+      setLogs((prev) => (cursor ? prev.concat(rows) : rows));
+      const next = res.meta?.next_cursor || null;
+      setPaging({ nextCursor: next, hasMore: Boolean(res.meta?.has_more) && Boolean(next) });
     } catch (err) {
+      if (seq !== seqRef.current) return;
       setError(describeApiError(err, 'تعذر تحميل سجل العمليات. حاول مجدداً.'));
     } finally {
-      setLoading(false);
+      if (seq === seqRef.current) { setLoading(false); setLoadingMore(false); }
     }
-  }, [currentPage, actionFilter, entityFilter]);
+  }, [actionFilter, entityFilter, dateFrom, dateTo, dateError]);
 
   useEffect(() => {
     fetchLogs();
@@ -65,17 +67,13 @@ export default function AdminAuditLogsPage() {
     } else {
       next.delete(key);
     }
-    if (key !== 'page') next.delete('page');
-    setSearchParams(next);
+    setSearchParams(next, { replace: true });
   };
 
-
-  const activeFiltersCount = useMemo(() => {
-    let count = 0;
-    if (entityFilter) count++;
-    if (actionFilter) count++;
-    return count;
-  }, [entityFilter, actionFilter]);
+  const activeFiltersCount = useMemo(
+    () => [entityFilter, actionFilter, dateFrom, dateTo].filter(Boolean).length,
+    [entityFilter, actionFilter, dateFrom, dateTo]
+  );
 
   const columns = [
     {
@@ -147,7 +145,7 @@ export default function AdminAuditLogsPage() {
           </p>
         </div>
 
-        <Button variant="outline" size="sm" onClick={fetchLogs}>
+        <Button variant="outline" size="sm" onClick={() => fetchLogs()}>
           <RefreshCw size={14} />
           <span>تحديث السجل</span>
         </Button>
@@ -173,29 +171,44 @@ export default function AdminAuditLogsPage() {
           onChange={(e) => updateParam('action', e.target.value)}
           options={[{ value: '', label: 'كافة الإجراءات' }, ...ACTION_OPTIONS]}
         />
+        <Input
+          id="audit-date-from"
+          label="من تاريخ"
+          type="date"
+          value={dateFrom}
+          onChange={(e) => updateParam('date_from', e.target.value)}
+          error={dateError && dateFrom ? dateError : undefined}
+        />
+        <Input
+          id="audit-date-to"
+          label="إلى تاريخ"
+          type="date"
+          value={dateTo}
+          onChange={(e) => updateParam('date_to', e.target.value)}
+          error={dateError && dateTo ? dateError : undefined}
+        />
       </FilterBar>
 
       {/* Main Content */}
       {error && !loading ? (
-        <ErrorState message={error.message} onRetry={fetchLogs} />
+        <ErrorState message={error.message} onRetry={() => fetchLogs()} />
       ) : (
         <DataList
           columns={columns}
           data={logs}
           loading={loading}
           emptyMessage="لا توجد عمليات مسجلة تطابق التصفية الحالية"
-          pagination={
-            meta.total_pages > 1
-              ? {
-                  page: meta.page,
-                  totalPages: meta.total_pages,
-                  totalItems: meta.total,
-                  onPageChange: (newPage) => updateParam('page', newPage),
-                }
-              : null
-          }
         />
       )}
+
+      {paging.hasMore && !error ? (
+        <div className={styles.loadMore}>
+          <p className={styles.loadMoreInfo} role="status">المعروض {logs.length} عملية</p>
+          <Button variant="outline" onClick={() => fetchLogs(paging.nextCursor)} disabled={loadingMore}>
+            {loadingMore ? 'جارٍ التحميل...' : 'عرض المزيد'}
+          </Button>
+        </div>
+      ) : null}
 
       {/* Details Modal */}
       <Modal
@@ -237,7 +250,7 @@ export default function AdminAuditLogsPage() {
             <div>
               <span style={{ fontSize: '11px', color: 'var(--color-slate-500)' }}>البيانات الفنية (JSON):</span>
               <pre className={styles.detailsJson} dir="ltr">
-                {JSON.stringify(redactDetails(parseDetails(detailsModal.log)), null, 2)}
+                {JSON.stringify(detailsForDisplay(detailsModal.log), null, 2)}
               </pre>
             </div>
           </div>

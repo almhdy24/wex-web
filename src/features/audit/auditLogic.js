@@ -12,6 +12,9 @@ export const ENTITY_OPTIONS = [
   { value: 'users', label: 'المستخدمون والصلاحيات' },
   { value: 'coupon', label: 'قسائم الخصم' },
   { value: 'media', label: 'المكتبة' },
+  { value: 'email', label: 'البريد' },
+  { value: 'brand', label: 'الماركات' },
+  { value: 'category', label: 'الفئات' },
 ];
 
 /** What staff most often ask: who changed a price, a status, a stock level. */
@@ -32,6 +35,12 @@ export const ACTION_OPTIONS = [
   { value: 'order_lock_extended', label: 'تمديد تثبيت السعر' },
   { value: 'product_created', label: 'إضافة جهاز' },
   { value: 'media_deleted', label: 'حذف صورة' },
+  // Groups: the API takes a comma list and a trailing * as a prefix (max 10 items).
+  { value: 'email_*', label: 'رسائل البريد' },
+  { value: 'reviewer_*', label: 'حساب المراجعة (دخول)' },
+  { value: 'media_*', label: 'المكتبة (كل العمليات)' },
+  { value: 'coupon_*', label: 'القسائم (كل العمليات)' },
+  { value: 'orders_exported,products_exported', label: 'تصدير ملفات CSV' },
 ];
 
 const LABELS = {
@@ -45,6 +54,7 @@ const LABELS = {
   email_test: 'رسالة بريد تجريبية',
   reviewer_login: 'دخول حساب المراجعة', reviewer_login_failed: 'محاولة دخول فاشلة لحساب المراجعة',
   account_purged: 'حذف نهائي لحساب',
+  orders_exported: 'تصدير طلبات', products_exported: 'تصدير أجهزة',
 };
 const FIELD_LABELS = {
   price_aed: 'السعر (د.إ)', stock_quantity: 'المخزون', is_active: 'العرض', name: 'الاسم', condition: 'الحالة', compare_at_price: 'السعر قبل الخصم',
@@ -107,6 +117,8 @@ export function formatAuditSentence(log) {
     }
     case 'change_user_role': return `${a} غيّر صلاحية المستخدم ${id} إلى «${d.new_role === 'admin' ? 'مدير' : d.new_role === 'staff' ? 'موظف' : 'عميل'}»`;
     case 'change_user_status': return `${a} ${d.new_is_active ? 'فعّل' : 'عطّل'} الحساب ${id}`;
+    case 'orders_exported': return `${a} صدّر ملف طلبات${Number.isFinite(Number(d.row_count)) ? ` (${d.row_count} صفاً)` : ''}`;
+    case 'products_exported': return `${a} صدّر ملف أجهزة${Number.isFinite(Number(d.row_count)) ? ` (${d.row_count} صفاً)` : ''}`;
     case 'coupon_create': return `${a} أنشأ القسيمة ${d.code || id}`;
     case 'coupon_update': return `${a} عدّل القسيمة ${id}`;
     case 'coupon_delete': return `${a} حذف القسيمة ${d.code || id}`;
@@ -127,6 +139,8 @@ export function auditTone(action = '') {
 }
 
 const SECRET_KEY = /(secret|code|token|password|key|hash)/i;
+// The API already masks to the last 4 digits; masking again would eat one more digit.
+const ALREADY_MASKED = /^[*•xX]+\d{0,4}$/;
 const BANK_KEY = /bank_account_number|account_number|iban/i;
 
 /** Display-time redaction (the API should also redact): secrets hidden, bank numbers masked to the last 3 digits. */
@@ -135,14 +149,44 @@ export function redactDetails(value) {
   if (value && typeof value === 'object') {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => {
       if (SECRET_KEY.test(k) && !/_count$|exchange/.test(k)) return [k, '[مخفي]'];
-      if (BANK_KEY.test(k) && v) { const t = String(v); return [k, `${'*'.repeat(Math.max(0, t.length - 3))}${t.slice(-3)}`]; }
+      if (BANK_KEY.test(k) && v && !ALREADY_MASKED.test(String(v))) { const t = String(v); return [k, `${'*'.repeat(Math.max(0, t.length - 3))}${t.slice(-3)}`]; }
       return [k, redactDetails(v)];
     }));
   }
   return value;
 }
 
-const ENTITY_LABELS = { order: 'الطلبات', product: 'الأجهزة', exchange_rates: 'سعر الصرف', settings: 'الإعدادات', users: 'المستخدمون', coupon: 'القسائم', media: 'المكتبة', hero_slide: 'الشرائح', home_section: 'أقسام الرئيسية', faq_item: 'الأسئلة', page: 'الصفحات' };
+const ENTITY_LABELS = { user: 'المستخدمون', email: 'البريد', brand: 'الماركات', category: 'الفئات', order: 'الطلبات', product: 'الأجهزة', exchange_rates: 'سعر الصرف', settings: 'الإعدادات', users: 'المستخدمون', coupon: 'القسائم', media: 'المكتبة', hero_slide: 'الشرائح', home_section: 'أقسام الرئيسية', faq_item: 'الأسئلة', page: 'الصفحات' };
 export function entityLabel(entity) {
   return ENTITY_LABELS[entity] || 'أخرى';
+}
+
+// ---- Query (API 1.12): cursor paging, Khartoum day range, entity and action (comma list / prefix*) ----
+export const AUDIT_LIMIT = 25;
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+export function validateAuditDates(dateFrom, dateTo) {
+  if (dateFrom && !ISO_DAY.test(dateFrom)) return 'تاريخ البداية غير صالح.';
+  if (dateTo && !ISO_DAY.test(dateTo)) return 'تاريخ النهاية غير صالح.';
+  if (dateFrom && dateTo && dateFrom > dateTo) return 'تاريخ البداية بعد تاريخ النهاية.';
+  return '';
+}
+
+export function buildAuditQuery({ action = '', entity = '', dateFrom = '', dateTo = '', cursor = '', limit = AUDIT_LIMIT } = {}) {
+  const p = { limit: Math.min(50, Math.max(1, Number(limit) || AUDIT_LIMIT)) };
+  const items = String(action).split(',').map((x) => x.trim()).filter(Boolean).slice(0, 10);
+  if (items.length) p.action = items.join(',');
+  if (entity) p.entity = entity;
+  if (ISO_DAY.test(dateFrom)) p.date_from = dateFrom;
+  if (ISO_DAY.test(dateTo)) p.date_to = dateTo;
+  if (cursor) p.cursor = cursor;
+  return p;
+}
+
+/**
+ * Details exactly as the API returned them (already redacted server-side), with the client redaction
+ * applied on top as defence in depth. Never throws on malformed details.
+ */
+export function detailsForDisplay(log) {
+  return redactDetails(parseDetails(log));
 }
