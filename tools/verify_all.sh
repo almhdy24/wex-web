@@ -92,7 +92,7 @@ run web-rules "$TOOLS" python3 web_rules.py
 # d) php
 run php-rules "$TOOLS" python3 php_rules.py
 # e) copy
-run copy-app "$WEX_APP" python3 tools/lint_copy.py --root "$WEX_APP/lib" --root "$WEX_WEB/src" --root "$WEX_API/app" --glossary "$WEX_WEB/docs/copy-glossary.json"
+run copy-app "$WEX_APP" python3 tools/lint_copy.py --root "$WEX_APP/lib" --glossary "$WEX_WEB/docs/copy-glossary.json"
 run copy-all "$TOOLS" python3 lint_copy_all.py
 # f) contrast
 run contrast-app "$WEX_APP" python3 tools/check_contrast.py --root "$WEX_APP"
