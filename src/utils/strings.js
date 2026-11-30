@@ -1,7 +1,7 @@
 import { STRINGS } from '../strings.g.js';
 
 /**
- * Copy from the shared pipeline (docs/copy/strings.ar.json): t('cart.added'), t('notify.paid', { orderNo }).
+ * Copy from the shared pipeline (the Arabic strings file under docs/copy): a dotted key, plus params for placeholders.
  * Unknown keys throw so a typo cannot ship as an empty label; unfilled placeholders throw too.
  */
 export function t(key, params = {}) {

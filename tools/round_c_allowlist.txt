@@ -4,3 +4,5 @@ src/strings.g.js|banned:ضمان|generated copy of the sale note (see docs/copy/
 lib/core/utils/spec_normalizer.dart|banned:دي|search synonym table: transliterations of SSD and DDR typed by customers, never shown as UI text|
 app/Libraries/ArabicSearch.php|banned:دي|search synonym table (SSD/DDR transliterations), not UI text|
 app/Libraries/SpecSchema.php|banned:دي|search synonym table (SSD/DDR/HDMI transliterations), not UI text|
+lib/core/strings.dart|banned:ضمان|the sale note (no warranty unless the device data says so) is the owner's text|لا يوجد ضمان إلا
+app/Database/Migrations/|banned:أجهزة مستوردة|historic migration text already applied; later migrations blank it, never edited|

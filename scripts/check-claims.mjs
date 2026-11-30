@@ -68,7 +68,8 @@ function scanFiles(dir, filterFn, files = []) {
 
 // 1. Web Storefront files
 const storefrontFiles = scanFiles(join(webRootDir, 'src'), (path) => {
-  return /\.(jsx?|mjs)$/.test(path) && !path.includes('/admin/') && !path.includes('admin.');
+  // src/strings.g.js is generated from docs/copy/strings.ar.json; it carries the owner's sale note (the one allowed use of ضمان, see tools/round_c_allowlist.txt)
+  return /\.(jsx?|mjs)$/.test(path) && !path.includes('/admin/') && !path.includes('admin.') && !path.endsWith('/src/strings.g.js');
 });
 
 // 2. Admin preset lists in Web
