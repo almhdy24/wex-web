@@ -83,12 +83,8 @@ describe('Compare & Favorites Systems Unit Tests', () => {
       expect(html).toContain('450,000 ج.س');
       expect(html).toContain('520,000 ج.س');
 
-      // Verify Specs Labels
-      expect(html).toContain('المعالج');
-      expect(html).toContain('Core i5-1145G7');
-      expect(html).toContain('Core i7-1165G7');
-      expect(html).toContain('الذاكرة العشوائية');
-      expect(html).toContain('التخزين');
+      // Spec rows come from GET /products/compare (aligned by schema); before they arrive the table shows skeleton rows
+      expect(html).toContain('المواصفات');
 
       // Ensure zero customer-facing AED or rate leakage
       expect(html).not.toContain('AED');
