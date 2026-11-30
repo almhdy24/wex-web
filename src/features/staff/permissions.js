@@ -9,7 +9,7 @@ export const ADMIN_ONLY = [
   'categories.manage', 'brands.manage', 'specs.manage',
 ];
 export const STAFF_AND_ADMIN = [
-  'orders.view', 'orders.act', 'orders.note', 'payments.review', 'media.manage', 'content.manage', 'dashboard.view',
+  'orders.view', 'orders.act', 'orders.note', 'payments.review', 'media.manage', 'content.manage', 'dashboard.view', 'customers.view', 'alerts.view',
 ];
 
 /** can('staff', 'orders.act') -> true; unknown capabilities are denied. */

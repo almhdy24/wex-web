@@ -1,5 +1,5 @@
-import { visibleExchangeRate } from '../../features/dashboard/dashboardLogic';
 import { dashboardCache } from '../../features/dashboard/sharedDashboard';
+import { visibleExchangeRate } from '../../features/dashboard/dashboardLogic';
 import { undoStore } from '../../features/undo/undoStore';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
@@ -17,6 +17,8 @@ import {
   HelpCircle,
   FileText,
   ScrollText,
+  Contact,
+  BellRing,
   Landmark,
   TrendingUp,
   Truck,
@@ -42,6 +44,7 @@ import { adminApi } from '../../api/admin';
 import { adminAr } from '../../content/admin.ar';
 import {
   getAdminNavGroups,
+  getAdminParentPath,
   getAdminRouteTitle,
   isTopLevelAdminRoute,
 } from '../../app/adminRoutes';
@@ -66,6 +69,8 @@ const ICON_MAP = {
   HelpCircle,
   FileText,
   ScrollText,
+  Contact,
+  BellRing,
   Landmark,
   TrendingUp,
   Truck,
@@ -356,10 +361,7 @@ export default function AdminShell({ children }) {
     if (typeof window !== 'undefined' && window.history.state && window.history.state.idx > 0) {
       navigate(-1);
     } else {
-      const pathSegments = location.pathname.split('/').filter(Boolean);
-      pathSegments.pop();
-      const parentPath = '/' + pathSegments.join('/');
-      navigate(parentPath || '/admin');
+      navigate(getAdminParentPath(location.pathname));
     }
   };
 

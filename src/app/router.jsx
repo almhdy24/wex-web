@@ -6,6 +6,7 @@ import StoreLayout from '../layouts/StoreLayout';
 import AdminLayout from '../layouts/AdminLayout';
 
 // Common guards & errors
+import { ADMIN_ROUTES } from './adminRoutes';
 import { ProtectedRoute, RoleGuard, GuestRoute } from '../components/common/RouteGuard';
 import NotFoundPage from '../pages/errors/NotFoundPage';
 import RouteErrorPage from '../pages/errors/RouteErrorPage';
@@ -64,6 +65,8 @@ const AdminSettingsPage = lazy(() => import('../pages/admin/AdminSettingsPage'))
 const AdminSpecSchemaPage = lazy(() => import('../pages/admin/AdminSpecSchemaPage'));
 const AdminShippingZonesPage = lazy(() => import('../pages/admin/AdminShippingZonesPage'));
 const AdminUsersPage = lazy(() => import('../pages/admin/AdminUsersPage'));
+const AdminCustomersPage = lazy(() => import('../pages/admin/AdminCustomersPage'));
+const AdminAlertsPage = lazy(() => import('../pages/admin/AdminAlertsPage'));
 const AdminAuditLogsPage = lazy(() => import('../pages/admin/AdminAuditLogsPage'));
 const AdminPaymentAccountsPage = lazy(() => import('../pages/admin/AdminPaymentAccountsPage'));
 const AdminAnnouncementsPage = lazy(() => import('../pages/admin/AdminAnnouncementsPage'));
@@ -76,6 +79,50 @@ const AdminFaqPage = lazy(() => import('../pages/admin/AdminFaqPage'));
 const AdminCouponsPage = lazy(() => import('../pages/admin/AdminCouponsPage'));
 const AdminMediaPage = lazy(() => import('../pages/admin/AdminMediaPage'));
 const AdminPagesPage = lazy(() => import('../pages/admin/AdminPagesPage'));
+
+// Admin pages by path. The guards and paths come from ADMIN_ROUTES (single source of truth, A46), so a
+// route cannot be added to the nav without a page, nor guarded differently from what the nav shows.
+const ADMIN_PAGES = {
+  '/admin/orders': AdminOrdersPage,
+  '/admin/orders/:orderNumber': AdminOrderDetailPage,
+  '/admin/payments': AdminPaymentsPage,
+  '/admin/customers': AdminCustomersPage,
+  '/admin/alerts': AdminAlertsPage,
+  '/admin/announcements': AdminAnnouncementsPage,
+  '/admin/recent-purchases': AdminRecentPurchasesPage,
+  '/admin/payment-accounts': AdminPaymentAccountsPage,
+  '/admin/promotions': AdminPromotionsPage,
+  '/admin/promotions/new': AdminPromotionFormPage,
+  '/admin/promotions/:id/edit': AdminPromotionFormPage,
+  '/admin/hero-slides': AdminHeroSlidesPage,
+  '/admin/home-sections': AdminHomeSectionsPage,
+  '/admin/coupons': AdminCouponsPage,
+  '/admin/media': AdminMediaPage,
+  '/admin/faq': AdminFaqPage,
+  '/admin/pages': AdminPagesPage,
+  '/admin/products': AdminProductsPage,
+  '/admin/products/new': AdminProductFormPage,
+  '/admin/products/:id/edit': AdminProductFormPage,
+  '/admin/categories': AdminCategoriesPage,
+  '/admin/brands': AdminBrandsPage,
+  '/admin/rates': AdminRatesPage,
+  '/admin/shipping-zones': AdminShippingZonesPage,
+  '/admin/settings': AdminSettingsPage,
+  '/admin/settings/specs': AdminSpecSchemaPage,
+  '/admin/users': AdminUsersPage,
+  '/admin/audit-logs': AdminAuditLogsPage,
+};
+
+export function adminChildRoutes() {
+  return ADMIN_ROUTES.filter((r) => r.path !== '/admin').map((r) => {
+    const Page = ADMIN_PAGES[r.path];
+    if (!Page) throw new Error(`No page registered for ${r.path}`);
+    return {
+      path: r.path.slice('/admin/'.length),
+      element: <RoleGuard allowedRoles={r.allowedRoles}>{load(Page)}</RoleGuard>,
+    };
+  });
+}
 
 export const router = createBrowserRouter([
   // Public Storefront Routes
@@ -174,181 +221,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage homePath="/admin" />,
     children: [
       { index: true, element: load(AdminDashboardPage) },
-      { path: 'orders', element: load(AdminOrdersPage) },
-      { path: 'orders/:orderNumber', element: load(AdminOrderDetailPage) },
-      { path: 'payments', element: load(AdminPaymentsPage) },
-      { path: 'announcements', element: load(AdminAnnouncementsPage) },
-      { path: 'recent-purchases', element: load(AdminRecentPurchasesPage) },
-
-      // Admin Only Routes
-      {
-        path: 'payment-accounts',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminPaymentAccountsPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'promotions',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminPromotionsPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'promotions/new',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminPromotionFormPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'promotions/:id/edit',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminPromotionFormPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'hero-slides',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminHeroSlidesPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'home-sections',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminHomeSectionsPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'coupons',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminCouponsPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'media',
-        element: (
-          <RoleGuard allowedRoles={['staff', 'admin']}>
-            {load(AdminMediaPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'faq',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminFaqPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'pages',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminPagesPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'products',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminProductsPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'products/new',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminProductFormPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'products/:id/edit',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminProductFormPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'categories',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminCategoriesPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'brands',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminBrandsPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'rates',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminRatesPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'shipping-zones',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminShippingZonesPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'settings',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminSettingsPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'settings/specs',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminSpecSchemaPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'users',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminUsersPage)}
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'audit-logs',
-        element: (
-          <RoleGuard allowedRoles={['admin']}>
-            {load(AdminAuditLogsPage)}
-          </RoleGuard>
-        ),
-      },
+      ...adminChildRoutes(),
       { path: '*', element: <NotFoundPage /> },
     ],
   },

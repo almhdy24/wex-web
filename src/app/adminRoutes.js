@@ -33,6 +33,24 @@ export const ADMIN_ROUTES = [
     badgeKey: 'pendingOrders',
   },
   {
+    path: '/admin/customers',
+    title: 'العملاء',
+    group: 'ops',
+    icon: 'Contact',
+    allowedRoles: ['staff', 'admin'],
+    isTopLevel: true,
+    showInNav: true,
+  },
+  {
+    path: '/admin/alerts',
+    title: 'طلبات الإشعار عند التوفر',
+    group: 'ops',
+    icon: 'BellRing',
+    allowedRoles: ['staff', 'admin'],
+    isTopLevel: true,
+    showInNav: true,
+  },
+  {
     path: '/admin/payments',
     title: 'المدفوعات',
     group: 'ops',
@@ -193,6 +211,7 @@ export const ADMIN_ROUTES = [
     path: '/admin/settings/specs',
     title: 'المواصفات',
     group: 'system',
+    parentPath: '/admin/settings',
     icon: 'ListChecks',
     allowedRoles: ['admin'],
     isTopLevel: true,
@@ -236,6 +255,24 @@ export const ADMIN_ROUTES = [
     parentPath: '/admin/products',
   },
   {
+    path: '/admin/promotions/new',
+    title: 'عرض جديد',
+    group: 'content',
+    allowedRoles: ['admin'],
+    isTopLevel: false,
+    showInNav: false,
+    parentPath: '/admin/promotions',
+  },
+  {
+    path: '/admin/promotions/:id/edit',
+    title: 'تعديل العرض',
+    group: 'content',
+    allowedRoles: ['admin'],
+    isTopLevel: false,
+    showInNav: false,
+    parentPath: '/admin/promotions',
+  },
+  {
     path: '/admin/orders/:orderNumber',
     title: 'تفاصيل الطلب',
     group: 'ops',
@@ -260,6 +297,17 @@ export function getAdminRouteTitle(pathname) {
   if (pathname.startsWith('/admin/orders/')) return 'تفاصيل الطلب';
   if (pathname.startsWith('/admin/products/') && pathname.endsWith('/edit')) return 'تعديل الجهاز';
   return 'لوحة الإدارة';
+}
+
+/** Where 'back' goes when there is no history: the declared parent, else one path segment up. */
+export function getAdminParentPath(pathname) {
+  const exact = ADMIN_ROUTES.find((r) => r.path === pathname);
+  if (exact?.parentPath) return exact.parentPath;
+  const matched = ADMIN_ROUTES.find((r) => r.parentPath && r.path.includes(':') && new RegExp(`^${r.path.replace(/:[^/]+/g, '[^/]+')}$`).test(pathname));
+  if (matched) return matched.parentPath;
+  const segs = pathname.split('/').filter(Boolean);
+  segs.pop();
+  return segs.length ? `/${segs.join('/')}` : '/admin';
 }
 
 export function getAdminNavGroups(role) {

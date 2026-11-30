@@ -1,0 +1,84 @@
+/* Shared by the read-only customers and alerts pages. Tokens only, logical properties. */
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.strong {
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.muted {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--wex-text-muted);
+}
+
+.on,
+.off {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 2px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-control);
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+
+.on {
+  background: var(--wex-success-bg);
+  color: var(--wex-success);
+}
+
+.off {
+  background: var(--wex-info-bg);
+  color: var(--wex-navy);
+}
+
+.linkBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  color: var(--color-navy);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--wex-info-bg);
+  color: var(--wex-navy);
+  font-size: var(--text-caption);
+  line-height: var(--wex-lh-body);
+}
+
+.filterRow {
+  max-inline-size: 280px;
+}
+
+.loadMore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+}
+
+.loadMore button {
+  min-block-size: 44px;
+}
