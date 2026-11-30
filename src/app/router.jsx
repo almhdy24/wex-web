@@ -73,6 +73,7 @@ const AdminPromotionsPage = lazy(() => import('../pages/admin/AdminPromotionsPag
 const AdminPromotionFormPage = lazy(() => import('../pages/admin/AdminPromotionFormPage'));
 const AdminHomeSectionsPage = lazy(() => import('../pages/admin/AdminHomeSectionsPage'));
 const AdminFaqPage = lazy(() => import('../pages/admin/AdminFaqPage'));
+const AdminCouponsPage = lazy(() => import('../pages/admin/AdminCouponsPage'));
 const AdminMediaPage = lazy(() => import('../pages/admin/AdminMediaPage'));
 const AdminPagesPage = lazy(() => import('../pages/admin/AdminPagesPage'));
 
@@ -225,6 +226,14 @@ export const router = createBrowserRouter([
         element: (
           <RoleGuard allowedRoles={['admin']}>
             {load(AdminHomeSectionsPage)}
+          </RoleGuard>
+        ),
+      },
+      {
+        path: 'coupons',
+        element: (
+          <RoleGuard allowedRoles={['admin']}>
+            {load(AdminCouponsPage)}
           </RoleGuard>
         ),
       },

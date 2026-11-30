@@ -109,6 +109,15 @@ export const ADMIN_ROUTES = [
     showInNav: true,
   },
   {
+    path: '/admin/coupons',
+    title: 'قسائم الخصم',
+    group: 'store',
+    icon: 'Ticket',
+    allowedRoles: ['admin'],
+    isTopLevel: true,
+    showInNav: true,
+  },
+  {
     path: '/admin/promotions',
     title: 'العروض والبنرات',
     group: 'content',

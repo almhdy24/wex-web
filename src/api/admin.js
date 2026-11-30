@@ -316,6 +316,23 @@ export const adminApi = {
     return api.get('/admin/hosting/status');
   },
 
+  // Coupons (admin only)
+  getCoupons(params = {}) {
+    const q = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') q.set(k, String(v)); });
+    const qs = q.toString();
+    return api.get(`/admin/coupons${qs ? `?${qs}` : ''}`);
+  },
+  createCoupon(payload) {
+    return api.post('/admin/coupons', payload);
+  },
+  updateCoupon(id, payload) {
+    return api.patch(`/admin/coupons/${id}`, payload);
+  },
+  deleteCoupon(id) {
+    return api.delete(`/admin/coupons/${id}`);
+  },
+
   // Shipping Zones CRUD
   getShippingZones() {
     return api.get('/admin/shipping-zones');
