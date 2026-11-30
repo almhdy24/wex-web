@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { adminApi } from '../../api/admin';
+import MediaField from '../../features/media/MediaField';
 import { useToast } from '../../context/ToastContext';
 import Page from '../../components/common/Page';
 import { Skeleton } from '../../components/common/Skeleton';
@@ -64,9 +65,8 @@ export default function AdminPromotionFormPage() {
   const navigate = useNavigate();
   const { success, error: toastError, apiError } = useToast();
   const [form, setForm] = useState(EMPTY_PROMO);
-  const [imageUrl, setImageUrl] = useState(null);
-  const [file, setFile] = useState(null);
-  const [filePreview, setFilePreview] = useState(null);
+  const [mediaAsset, setMediaAsset] = useState(null); // library image {id,url}
+  const [imageTouched, setImageTouched] = useState(false);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
@@ -82,12 +82,10 @@ export default function AdminPromotionFormPage() {
         subtitle: p.subtitle || '', badge_text: p.badge_text || '', cta_label: p.cta_label || '', action_value: p.action_value || '',
         image_alt: p.image_alt || '', starts_at: isoToLocalInput(p.starts_at), ends_at: isoToLocalInput(p.ends_at),
       });
-      setImageUrl(p.image_url || null);
+      setMediaAsset(p.image_url ? { id: p.media_id || null, url: p.image_url, alt_ar: p.image_alt || '' } : null);
     }).catch(() => toastError('تعذر تحميل العرض')).finally(() => ok && setLoading(false));
     return () => { ok = false; };
   }, [id, isEdit, toastError]);
-
-  useEffect(() => () => { if (filePreview) URL.revokeObjectURL(filePreview); }, [filePreview]);
 
   const set = (k, v) => {
     setForm((f) => ({ ...f, [k]: v }));
@@ -96,47 +94,26 @@ export default function AdminPromotionFormPage() {
 
   const previewPromo = useMemo(() => ({
     ...form,
-    image_url: filePreview || imageUrl,
+    image_url: mediaAsset?.url || null,
     ends_at: form.ends_at ? new Date(`${form.ends_at}:00+02:00`).toISOString() : null,
-  }), [form, filePreview, imageUrl]);
-
-  const onFile = (e) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (f.size > 614400) {
-      setErrors((x) => ({ ...x, image: 'حجم الصورة يجب ألا يزيد عن 600 كيلوبايت' }));
-      return;
-    }
-    if (filePreview) URL.revokeObjectURL(filePreview);
-    setFile(f);
-    setFilePreview(URL.createObjectURL(f));
-    setErrors((x) => ({ ...x, image: undefined }));
-  };
+  }), [form, mediaAsset]);
 
   const save = async () => {
-    const hasImage = Boolean(file || imageUrl);
-    const errs = validatePromo(form, { hasImage: hasImage || !isEdit });
-    // New promos are created as text first when an image layout is chosen; the image is attached right after.
-    if (Object.keys(errs).filter((k) => k !== 'image').length > 0 || (isEdit && errs.image)) {
+    const errs = validatePromo(form, { hasImage: Boolean(mediaAsset?.url) });
+    if (Object.keys(errs).length > 0) {
       setErrors(errs);
       toastError('تحقق من الحقول المظللة بالأحمر');
       return;
     }
     setSaving(true);
     try {
+      // The image comes from the library and is sent as media_id; no file or path is typed or uploaded here.
       const payload = payloadFrom(form);
-      let saved;
-      const wantsImage = form.layout === 'image' || form.layout === 'split';
+      if (imageTouched) payload.media_id = mediaAsset?.id ?? null;
       if (isEdit) {
-        saved = (await adminApi.updatePromotion(id, payload)).data;
+        await adminApi.updatePromotion(id, payload);
       } else {
-        saved = (await adminApi.createPromotion({ ...payload, layout: wantsImage ? 'text' : form.layout })).data;
-      }
-      if (file) {
-        const fd = new FormData();
-        fd.append('image', file);
-        await adminApi.uploadPromotionImage(saved.id, fd);
-        if (!isEdit && wantsImage) await adminApi.updatePromotion(saved.id, { layout: form.layout });
+        await adminApi.createPromotion(payload);
       }
       success('تم حفظ العرض');
       navigate('/admin/promotions');
@@ -198,9 +175,14 @@ export default function AdminPromotionFormPage() {
             <Field label="اللون"><Picker value={form.theme} options={THEMES} onChange={(v) => set('theme', v)} label="لون العرض" /></Field>
             {(form.layout === 'image' || form.layout === 'split') ? (
               <>
-                <Field label="الصورة" error={errors.image} note={imageUrl || filePreview ? 'تم اختيار صورة. اختر ملفاً آخر لاستبدالها.' : 'jpg أو png أو webp، حتى 600 كيلوبايت'}>
-                  <input className={`${styles.input} ${inv('image')}`} type="file" accept="image/jpeg,image/png,image/webp" onChange={onFile} />
-                </Field>
+                <MediaField
+                  label="الصورة"
+                  usage="promo"
+                  optional={false}
+                  value={mediaAsset}
+                  error={errors.image}
+                  onChange={(asset) => { setImageTouched(true); setMediaAsset(asset); setErrors((x) => ({ ...x, image: undefined })); }}
+                />
                 <Field label="وصف الصورة (لقارئات الشاشة)">
                   <input className={styles.input} value={form.image_alt} onChange={(e) => set('image_alt', e.target.value)} />
                 </Field>

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ImagePlus } from 'lucide-react';
+import { ImagePlus, Images } from 'lucide-react';
 import ImageGrid from '../../../components/admin/ImageGrid';
 import FocalCropPreview from '../../../components/admin/FocalCropPreview';
 import { compressImage } from '../../../utils/imageCompressor';
+import MediaPicker from '../../../features/media/MediaPicker';
 import { MAX_IMAGES, liveItems } from './imageState';
 import styles from './ProductForm.module.css';
 
@@ -14,6 +15,7 @@ export default function PhotosSection({ images, api, error, onWarn, onFilesAdded
   const input = useRef(null);
   const [over, setOver] = useState(false);
   const [selected, setSelected] = useState(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const room = MAX_IMAGES - liveItems(images).length;
 
   const add = async (fileList) => {
@@ -51,6 +53,14 @@ export default function PhotosSection({ images, api, error, onWarn, onFilesAdded
         <span className={styles.dropHint}>{liveItems(images).length} من {MAX_IMAGES} · JPG أو PNG أو WebP</span>
       </button>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+      <button type="button" className={styles.drop} disabled={room <= 0} onClick={() => setPickerOpen(true)}>
+        <Images size={20} aria-hidden="true" />
+        <span>اختيار من المكتبة</span>
+      </button>
+      <MediaPicker
+        isOpen={pickerOpen} onClose={() => setPickerOpen(false)} usage="product" selection="multi" max={Math.max(room, 1)} title="اختيار صور الجهاز"
+        onConfirm={(assets) => { setPickerOpen(false); api.addFromLibrary(assets); onFilesAdded?.(); }}
+      />
       {error ? <span className={styles.fieldError} role="alert">{error}</span> : null}
       {images.length > 0 ? (
         <ImageGrid items={images} selectedKey={selected} onMove={api.move} onCover={api.cover} onDelete={api.remove} onUndo={api.undo} onRetry={api.retry} onSelect={setSelected} />

@@ -14,11 +14,12 @@ import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import Skeleton from '../../components/common/Skeleton';
 import ErrorState from '../../components/common/ErrorState';
+import MediaField from '../../features/media/MediaField';
 import Page from '../../components/common/Page';
 import styles from './AdminHeroSlidesPage.module.css';
 
 export default function AdminHeroSlidesPage() {
-  const { success, error: toastError } = useToast();
+  const { success, error: toastError, apiError } = useToast();
   const [slides, setSlides] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -30,10 +31,12 @@ export default function AdminHeroSlidesPage() {
     title: '',
     subtitle: '',
     image: '',
+    media_id: null,
     button_label: '',
     link: '',
     is_active: true,
   });
+  const [imageTouched, setImageTouched] = useState(false);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [slideToDelete, setSlideToDelete] = useState(null);
@@ -61,10 +64,12 @@ export default function AdminHeroSlidesPage() {
 
   const handleAddNew = () => {
     setEditingSlide(null);
+    setImageTouched(false);
     setFormData({
       title: '',
       subtitle: '',
       image: '',
+      media_id: null,
       button_label: 'استعرض الأجهزة',
       link: '/products',
       is_active: true,
@@ -74,10 +79,12 @@ export default function AdminHeroSlidesPage() {
 
   const handleEdit = (slide) => {
     setEditingSlide(slide);
+    setImageTouched(false);
     setFormData({
       title: slide.title || '',
       subtitle: slide.subtitle || '',
       image: slide.image || '',
+      media_id: slide.media_id || null,
       button_label: slide.button_label || '',
       link: slide.link || '',
       is_active: Boolean(slide.is_active),
@@ -91,18 +98,24 @@ export default function AdminHeroSlidesPage() {
       toastError('عنوان الشريحة مطلوب');
       return;
     }
+    // The image is chosen from the library and sent as media_id; paths and URLs are never typed or sent.
+    const rest = { ...formData };
+    const mediaId = rest.media_id;
+    delete rest.image;
+    delete rest.media_id;
+    const payload = imageTouched || !editingSlide ? { ...rest, media_id: mediaId } : rest;
     try {
       if (editingSlide) {
-        await api.patch(`/admin/hero-slides/${editingSlide.id}`, formData);
+        await api.patch(`/admin/hero-slides/${editingSlide.id}`, payload);
         success('تم تحديث الشريحة بنجاح');
       } else {
-        await api.post('/admin/hero-slides', formData);
+        await api.post('/admin/hero-slides', payload);
         success('تمت إضافة الشريحة بنجاح');
       }
       setModalOpen(false);
       fetchSlides();
     } catch (err) {
-      toastError(err.message || 'فشل حفظ الشريحة');
+      apiError(err, 'فشل حفظ الشريحة');
     }
   };
 
@@ -298,18 +311,15 @@ export default function AdminHeroSlidesPage() {
             />
           </div>
 
-          <div className={styles.formGroup}>
-            <label className={styles.formLabel}>رابط الصورة (اختياري)</label>
-            <input
-              type="text"
-              dir="ltr"
-              value={formData.image}
-              onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-              placeholder="رابط الصورة أو مسار الملف"
-              className={styles.formInput}
-              style={{ textAlign: 'start' }}
-            />
-          </div>
+          <MediaField
+            label="صورة الشريحة"
+            usage="hero"
+            value={formData.image ? { id: formData.media_id, url: formData.image } : null}
+            onChange={(asset) => {
+              setImageTouched(true);
+              setFormData((f) => ({ ...f, image: asset?.url || '', media_id: asset?.id || null }));
+            }}
+          />
 
           <div className={styles.formRow}>
             <div className={styles.formGroup}>

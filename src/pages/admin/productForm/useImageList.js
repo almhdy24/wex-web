@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { adminApi } from '../../../api/admin';
 import { resolveImageUrl } from '../../../utils/formatters';
 import { describeApiError } from '../../../api/errorMapper';
-import { fromServerImages, moveItem, setCover, markDeleted, patchItem, planImageSync, liveItems } from './imageState';
+import { fromServerImages, moveItem, setCover, markDeleted, patchItem, planImageSync, liveItems, addLibraryItems } from './imageState';
+import { thumbUrl } from '../../../features/media/mediaLogic';
 
 let seq = 0;
 
@@ -21,6 +22,24 @@ export default function useImageList() {
   const addFiles = useCallback((files) => {
     setImages((l) => [...l, ...files.map((f) => ({ key: `q${++seq}`, file: f, url: URL.createObjectURL(f), status: 'queued', focal_x: 0.5, focal_y: 0.5 }))]);
   }, [setImages]);
+
+  const addFromLibrary = useCallback((assets) => setImages((l) => addLibraryItems(l, assets, thumbUrl)), [setImages]);
+
+  /** Library images attach in one JSON request ({media_ids}); the response rows come back in the same order. */
+  const attachAll = async (pid, items) => {
+    if (items.length === 0) return 0;
+    setImages((l) => items.reduce((acc, it) => patchItem(acc, it.key, { status: 'uploading', error: null }), l));
+    try {
+      const res = await adminApi.attachProductMedia(pid, items.map((i) => i.mediaId));
+      const rows = Array.isArray(res.data) ? res.data : [];
+      setImages((l) => items.reduce((acc, it, n) => patchItem(acc, it.key, { id: rows[n]?.id, status: 'ready', error: null }), l));
+      return 0;
+    } catch (e) {
+      const msg = describeApiError(e, 'تعذر إضافة الصور من المكتبة').message;
+      setImages((l) => items.reduce((acc, it) => patchItem(acc, it.key, { status: 'error', error: msg }), l));
+      return items.length;
+    }
+  };
 
   const uploadOne = async (pid, item) => {
     setImages((l) => patchItem(l, item.key, { status: 'uploading', error: null }));
@@ -44,6 +63,7 @@ export default function useImageList() {
     for (const it of plan.toUpload) {
       if (!(await uploadOne(pid, it))) failed += 1;
     }
+    failed += await attachAll(pid, plan.toAttach);
     for (const it of plan.toDelete) {
       try { await adminApi.deleteProductImage(pid, it.id); setImages((l) => l.filter((x) => x.key !== it.key)); } catch { failed += 1; }
     }
@@ -59,6 +79,7 @@ export default function useImageList() {
 
   const api = {
     addFiles,
+    addFromLibrary,
     move: (from, to) => setImages((l) => moveItem(l, from, to)),
     cover: (key) => setImages((l) => setCover(l, key)),
     remove: (key) => setImages((l) => markDeleted(l, key, true)),
