@@ -143,3 +143,11 @@ def allowed(allow, path, rule, line_text=""):
         if sub in s and r in ("*", rule) and (not needle or needle in line_text):
             return True
     return False
+
+
+def scan_dist():
+    """The built dist/ is scanned only when it is a fresh CI build (env CI or WEX_SCAN_DIST=1).
+    A local dist/ is stale, untracked output of an older design: WEX_SKIP_DIST=1 always wins."""
+    if os.environ.get("WEX_SKIP_DIST"):
+        return False
+    return bool(os.environ.get("CI") or os.environ.get("WEX_SCAN_DIST"))

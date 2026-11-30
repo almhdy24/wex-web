@@ -122,7 +122,7 @@ def added_files(api, explicit):
     if not (api / ".git").exists():
         return None
     base = None
-    for ref in ("origin/stabilize", "stabilize", "origin/main", "main"):
+    for ref in ("origin/feat/navy-v3", "origin/stabilize", "stabilize", "origin/main", "main"):
         r = subprocess.run(["git", "-C", str(api), "merge-base", "HEAD", ref], capture_output=True, text=True)
         if r.returncode == 0 and r.stdout.strip():
             base = r.stdout.strip()

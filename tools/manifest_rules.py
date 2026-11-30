@@ -12,7 +12,7 @@ import os
 import re
 import sys
 
-from wexcommon import Report, parse_roots, read_text
+from wexcommon import Report, parse_roots, read_text, scan_dist
 
 REQUIRED = ["name", "short_name", "lang", "dir", "id", "start_url", "scope", "display", "icons", "theme_color", "background_color"]
 
@@ -101,7 +101,7 @@ def check_sw(rep, web):
     if "__WEX_BUILD_ID__" not in vite:
         rep.fail(web / "vite.config.js", 1, "sw-cache", "vite config does not define __WEX_BUILD_ID__")
     dsw = web / "dist/sw.js"
-    if dsw.exists() and not os.environ.get("WEX_SKIP_DIST"):
+    if dsw.exists() and scan_dist():
         d = read_text(dsw) or ""
         for m in re.finditer(r"cacheName\s*:\s*[\"'`]([^\"'`]+)[\"'`]", d):
             if not re.search(r"^wex-v[\w.\-]+-", m.group(1)):
@@ -123,7 +123,7 @@ def main():
     for rel in ("public/manifest.webmanifest", "public/admin-manifest.webmanifest"):
         check_manifest(rep, web, web / rel, tokens)
     for rel in ("dist/manifest.webmanifest", "dist/admin-manifest.webmanifest"):
-        if (web / rel).exists() and not os.environ.get("WEX_SKIP_DIST"):
+        if (web / rel).exists() and scan_dist():
             check_manifest(rep, web, web / rel, tokens)
     check_sw(rep, web)
     check_html_theme(rep, web, tokens)

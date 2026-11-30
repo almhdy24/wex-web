@@ -8,7 +8,7 @@ import os
 import re
 import sys
 
-from wexcommon import Report, list_files, parse_roots, read_text
+from wexcommon import Report, list_files, parse_roots, read_text, scan_dist
 
 OLD = {
     "Nile Night/teal": "0B1F2A 123242 0A7B83 14A0A8 076268 C9E7E9 E4F3F4 F7F6F2 EFEDE6 E6E3DA 5B6670 FFB020 E89A00 9A5B00 FFE3A8 FFF3DB 0F3A44 A7AEB4 111833",
@@ -74,7 +74,7 @@ def main():
             targets.append(p)
     # dist is gitignored in wex-web but is the shipped artefact: scan it when present.
     dist = web / "dist"
-    if dist.exists() and not os.environ.get("WEX_SKIP_DIST"):
+    if dist.exists() and scan_dist():
         for p in dist.rglob("*"):
             if p.is_file() and p.suffix.lower() in TEXT_EXT and p not in targets:
                 targets.append(p)
