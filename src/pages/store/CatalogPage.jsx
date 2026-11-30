@@ -18,6 +18,7 @@ import NoResults, { CATEGORY_LINKS } from '../../components/store/NoResults';
 import { useCursorList } from '../../hooks/useCursorList';
 import { useFacets } from '../../hooks/useFacets';
 import { describeApiError } from '../../api/errorMapper';
+import { formatSdg } from '../../utils/formatters';
 import {
   parseCatalogQuery, serializeCatalogQuery, toListParams, catalogKey, activeFilterChips,
   countActiveFilters, clearFilters, SORTS,
@@ -48,7 +49,7 @@ export function formatResultsCount(count) {
   });
 }
 
-const money = (n) => `${Math.round(n).toLocaleString('en-US')} ج.س`;
+const money = (n) => formatSdg(Math.round(n));
 
 /** Store page: URL-synced facet filters, sort, cursor pagination ("تحميل المزيد"), loading/empty/error states. */
 export default function CatalogPage({ initialProducts = null, initialLoading = null } = {}) {
@@ -57,8 +58,9 @@ export default function CatalogPage({ initialProducts = null, initialLoading = n
   const state = useMemo(() => parseCatalogQuery(new URLSearchParams(paramsKey)), [paramsKey]);
   const key = catalogKey(state);
 
-  const setState = useCallback((next) => {
-    setSearchParams(serializeCatalogQuery(next));
+  // Facet and sort ticks replace the history entry (Back leaves the page); a search or category is a new place.
+  const setState = useCallback((next, { push = false } = {}) => {
+    setSearchParams(serializeCatalogQuery(next), { replace: !push });
   }, [setSearchParams]);
 
   // Brands for the filter (one cached request); falls back to the common ones.
@@ -148,15 +150,15 @@ export default function CatalogPage({ initialProducts = null, initialLoading = n
 
           <div className={styles.main}>
             <div className={styles.search}>
-              <SearchBox value={state.q} onSearch={(q) => setState({ ...state, q })} />
+              <SearchBox value={state.q} onSearch={(q) => setState({ ...state, q }, { push: true })} />
             </div>
 
             <div className={styles.controlsBar}>
               <div className={styles.typeChipsRow} role="group" aria-label="نوع الأجهزة">
-                <Chip size="sm" selected={!state.category} aria-pressed={!state.category} onClick={() => setState({ ...state, category: '', type: '' })}>الكل</Chip>
+                <Chip size="sm" selected={!state.category} aria-pressed={!state.category} onClick={() => setState({ ...state, category: '', type: '' }, { push: true })}>الكل</Chip>
                 {CATEGORY_LINKS.map((c) => (
                   <Chip key={c.id} size="sm" selected={state.category === c.id} aria-pressed={state.category === c.id}
-                    onClick={() => setState({ ...state, category: c.id, type: '' })}>
+                    onClick={() => setState({ ...state, category: c.id, type: '' }, { push: true })}>
                     {c.label}
                   </Chip>
                 ))}
@@ -239,7 +241,7 @@ export default function CatalogPage({ initialProducts = null, initialLoading = n
           footer={
             <div className={styles.sheetActions}>
               <Button variant="primary" size="lg" onClick={applyDraft} className={styles.applyBtn}>
-                {draftFacets.total !== null ? `عرض ${draftFacets.total} نتيجة` : 'تطبيق'}
+                {draftFacets.total ? `عرض ${draftFacets.total} نتيجة` : 'تطبيق'}
               </Button>
               <Button variant="outline" size="lg" onClick={() => setDraft(clearFilters(draft))} className={styles.resetDraftBtn}>
                 مسح
@@ -248,6 +250,13 @@ export default function CatalogPage({ initialProducts = null, initialLoading = n
           }
         >
           <div className={styles.sheetContent}>
+            {draftFacets.error && (
+              <p className={styles.moreError} role="alert">
+                {draftFacets.error.status === 0
+                  ? 'لا يوجد اتصال. يمكنك تطبيق التصفية وتظهر الأعداد عند عودة الاتصال.'
+                  : 'تعذر تحديث الأعداد. يمكنك تطبيق التصفية على أي حال.'}
+              </p>
+            )}
             <FacetFilters state={draft} facets={draftFacets.facets} loading={draftFacets.loading} brands={brands} onChange={setDraft} idPrefix="sheet" />
           </div>
         </Sheet>
