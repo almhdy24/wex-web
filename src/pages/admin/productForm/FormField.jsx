@@ -2,16 +2,29 @@ import React from 'react';
 import { fieldDomId } from './SpecFieldRenderer';
 import styles from './SpecFields.module.css';
 
-/** Label + control + error/help wrapper for the non-schema fields; `name` is the API field name. */
+/**
+ * Label + control + error/help wrapper for the non-schema fields; `name` is the API field name.
+ * The label is a real <label for>, host-element controls get aria-required / aria-invalid / aria-describedby.
+ */
 export default function FormField({ name, label, required, error, help, warn, children }) {
+  const dom = fieldDomId(name);
+  const noteId = `note-${dom}`;
+  const note = error || warn || help;
+  const child = React.isValidElement(children) && typeof children.type === 'string'
+    ? React.cloneElement(children, {
+        'aria-required': required || undefined,
+        'aria-invalid': error ? true : undefined,
+        'aria-describedby': note ? noteId : undefined,
+      })
+    : children;
   return (
-    <div id={`field-${fieldDomId(name)}`} className={`${styles.field} ${error ? styles.invalid : ''}`} data-field={name}>
-      <span className={styles.label}>
+    <div id={`field-${dom}`} className={`${styles.field} ${error ? styles.invalid : ''}`} data-field={name}>
+      <label htmlFor={dom} className={styles.label}>
         {label}
         {required ? <span className={styles.req} aria-hidden="true">*</span> : null}
-      </span>
-      {children}
-      {error ? <span className={styles.error} role="alert">{error}</span> : warn ? <span className={styles.help}>{warn}</span> : help ? <span className={styles.help}>{help}</span> : null}
+      </label>
+      {child}
+      {note ? <span id={noteId} className={error ? styles.error : styles.help} role={error ? 'alert' : undefined}>{note}</span> : null}
     </div>
   );
 }

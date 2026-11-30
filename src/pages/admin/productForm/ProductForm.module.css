@@ -61,6 +61,10 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+.input[aria-invalid='true'] {
+  border-color: var(--wex-danger);
+}
+
 .center {
   text-align: center;
 }

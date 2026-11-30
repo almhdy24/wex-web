@@ -10,7 +10,7 @@ import styles from './SpecFields.module.css';
 export const fieldDomId = (key) => `f-${String(key).replace(/[.]/g, '-')}`;
 const SEGMENTED_MAX = 6;
 
-function NumberInput({ field, value, onChange, id, invalid }) {
+function NumberInput({ field, value, onChange, id, invalid, required, describedBy }) {
   const step = (d) => {
     const cur = value === '' || value == null ? (field.min ?? 0) - (d > 0 ? 0 : -d) : Number(value);
     let n = (Number.isFinite(cur) ? cur : 0) + d;
@@ -30,6 +30,8 @@ function NumberInput({ field, value, onChange, id, invalid }) {
         min={field.min ?? undefined}
         max={field.max ?? undefined}
         aria-invalid={invalid || undefined}
+        aria-required={required || undefined}
+        aria-describedby={describedBy}
         onChange={(e) => onChange(e.target.value)}
       />
       <button type="button" className={styles.step} aria-label="زيادة" onClick={() => step(1)}><Plus size={16} aria-hidden="true" /></button>
@@ -47,6 +49,9 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
   const id = fieldDomId(`spec_data.${field.key}`);
   const value = specs[field.key];
   const invalid = Boolean(error);
+  const hint = normalizerHint(field);
+  const noteId = `note-${id}`;
+  const note = error || hint || field.help;
   const opts = selectableOptions(field, value);
   const other = selectsOther(field, value);
   const set = (v) => onChange(field.key, v);
@@ -94,7 +99,7 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
       );
       break;
     case 'number':
-      control = <NumberInput field={field} value={value} onChange={set} id={id} invalid={invalid} />;
+      control = <NumberInput field={field} value={value} onChange={set} id={id} invalid={invalid} required={field.required} describedBy={note ? noteId : undefined} />;
       break;
     case 'range':
       control = (
@@ -117,20 +122,19 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
       );
       break;
     case 'textarea':
-      control = <textarea id={id} className={styles.input} rows={3} maxLength={field.max_length || 2000} value={value ?? ''} aria-invalid={invalid || undefined} onChange={(e) => set(e.target.value)} />;
+      control = <textarea id={id} className={styles.input} rows={3} maxLength={field.max_length || 2000} value={value ?? ''} aria-invalid={invalid || undefined} aria-required={field.required || undefined} aria-describedby={note ? noteId : undefined} onChange={(e) => set(e.target.value)} />;
       break;
     default:
-      control = <input id={id} className={styles.input} maxLength={field.max_length || 120} value={value ?? ''} aria-invalid={invalid || undefined} onChange={(e) => set(e.target.value)} />;
+      control = <input id={id} className={styles.input} maxLength={field.max_length || 120} value={value ?? ''} aria-invalid={invalid || undefined} aria-required={field.required || undefined} aria-describedby={note ? noteId : undefined} onChange={(e) => set(e.target.value)} />;
   }
 
-  const hint = normalizerHint(field);
   const otherErr = error && String(error).startsWith('اكتب');
   return (
     <div id={`field-${id}`} className={`${styles.field} ${invalid ? styles.invalid : ''}`} data-field={`spec_data.${field.key}`}>
-      <span className={styles.label}>
+      <label htmlFor={id} className={styles.label}>
         {field.label}
         {field.required ? <span className={styles.req} aria-hidden="true">*</span> : null}
-      </span>
+      </label>
       {control}
       {other ? (
         <input
@@ -144,8 +148,7 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
           onChange={(e) => onOther?.(field.key, e.target.value)}
         />
       ) : null}
-      {hint ? <span className={styles.help}>{hint}</span> : null}
-      {error ? <span className={styles.error} role="alert">{error}</span> : field.help ? <span className={styles.help}>{field.help}</span> : null}
+      {error ? <span id={noteId} className={styles.error} role="alert">{error}</span> : note ? <span id={noteId} className={styles.help}>{hint ? `${hint}${field.help ? ` · ${field.help}` : ''}` : field.help}</span> : null}
     </div>
   );
 }
