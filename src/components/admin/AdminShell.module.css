@@ -476,13 +476,9 @@
   }
 }
 
-.mobileSearchOverlay {
-  position: fixed;
-  inset: 0;
-  background-color: var(--color-white);
-  z-index: var(--z-modal, 500);
-  display: flex;
-  flex-direction: column;
+/* The search sheet is the shared Sheet (layer stack, focus trap); this only gives it room for results. */
+.mobileSearchSheet {
+  min-block-size: min(80dvh, 640px);
 }
 
 .mobileSearchHeader {
@@ -536,17 +532,6 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-}
-
-.closeSearchBtn {
-  background: none;
-  border: none;
-  color: var(--color-primary);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  padding: var(--space-2);
-  white-space: nowrap;
 }
 
 .mobileSearchResults {

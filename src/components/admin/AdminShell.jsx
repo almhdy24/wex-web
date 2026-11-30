@@ -643,13 +643,16 @@ export default function AdminShell({ children }) {
       {/* ====================================================================
           S5: Mobile Full-Screen Search Overlay (< 768px)
           ==================================================================== */}
-      {mobileSearchOpen && (
-        <div
-          className={styles.mobileSearchOverlay}
-          role="dialog"
-          aria-modal="true"
-          aria-label="البحث السريع في الإدارة"
-        >
+      {/* Mobile search goes through the shared Sheet: layer stack, focus trap, Escape and focus return (A24). */}
+      <Sheet
+        isOpen={mobileSearchOpen}
+        onClose={() => {
+          setMobileSearchOpen(false);
+          setSearchQuery('');
+        }}
+        title="البحث السريع في الإدارة"
+        className={styles.mobileSearchSheet}
+      >
           <div className={styles.mobileSearchHeader}>
             <div className={styles.mobileSearchInputBox}>
               <Search size={18} className={styles.searchIcon} aria-hidden="true" />
@@ -674,16 +677,6 @@ export default function AdminShell({ children }) {
                 </button>
               )}
             </div>
-            <button
-              type="button"
-              className={styles.closeSearchBtn}
-              onClick={() => {
-                setMobileSearchOpen(false);
-                setSearchQuery('');
-              }}
-            >
-              إلغاء
-            </button>
           </div>
 
           <div className={styles.mobileSearchResults}>
@@ -752,8 +745,7 @@ export default function AdminShell({ children }) {
               )
             )}
           </div>
-        </div>
-      )}
+      </Sheet>
 
       {/* ====================================================================
           S12 & S14: Phone Bottom Tab Bar (< 768px) — Exactly 5 slots for all
