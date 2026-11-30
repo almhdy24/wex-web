@@ -1,0 +1,266 @@
+[
+ {
+  "id": "R1-01",
+  "file": "productForm/useProductSave.js",
+  "line": 72,
+  "severity": "high",
+  "issue": "Autosave can unpublish a published product (serverStatus/form.status not synced after save)",
+  "fix": "Sync status after persist; gate autosave on not published/archived; vitest publish->failed image->wait"
+ },
+ {
+  "id": "R1-02",
+  "file": "AdminProductFormPage.jsx",
+  "line": 206,
+  "severity": "high",
+  "issue": "'حفظ كمسودة' on published product unpublishes without confirm/undo",
+  "fix": "Use 'إخفاء عن المتجر' behind ConfirmDialog or undo toast; draft button only for non-published"
+ },
+ {
+  "id": "R1-03",
+  "file": "AdminProductFormPage.jsx",
+  "line": 74,
+  "severity": "high",
+  "issue": "Load failure renders empty editable form (dead end, overwrite risk)",
+  "fix": "loadError state with message, retry, back, request id; no form until loaded"
+ },
+ {
+  "id": "R1-04",
+  "file": "components/admin/ImageGrid.module.css",
+  "line": 105,
+  "severity": "high",
+  "issue": "5 toolbar buttons exceed tile width, clipped/unreachable, 36px targets, overlay clips at 2.0",
+  "fix": "Wrap/overflow menu, 44px everywhere, 1 col on phones or minmax(176px,1fr), overlay grows"
+ },
+ {
+  "id": "R1-05",
+  "file": "productForm/formLogic.js",
+  "line": 269,
+  "severity": "high",
+  "issue": "digitsOnly strips . and , => 12.5 becomes 125; Persian digits unhandled",
+  "fix": "Normalize digits, handle separators, validation error, unit tests"
+ },
+ {
+  "id": "R1-06",
+  "file": "src/api/errorMapper.js",
+  "line": 142,
+  "severity": "high",
+  "issue": "Generic status copy wrong in context: 409 => price-lock message, 422 => not an image",
+  "fix": "Context-aware overrides; defaults 'يوجد تعارض مع بيانات محفوظة' / 'راجع الحقول المحددة'; image copy only from uploads"
+ },
+ {
+  "id": "R1-07",
+  "file": "components/admin/SectionNav.module.css",
+  "line": 1,
+  "severity": "high",
+  "issue": "Keyboard open at 360px: sticky nav + SaveBar + tab bar hide focused input",
+  "fix": "Hide/static sticky layers on input focus, visualViewport, scroll-padding/margin, cap error panel"
+ },
+ {
+  "id": "R1-08",
+  "file": "productForm/FormField.jsx",
+  "line": 8,
+  "severity": "high",
+  "issue": "Labels are spans: no accessible names, no htmlFor, aria-required/describedby/invalid missing, no red border for invalid",
+  "fix": "label htmlFor, ids, aria-*, .input[aria-invalid] style"
+ },
+ {
+  "id": "R1-09",
+  "file": "productForm/useImageList.js",
+  "line": 69,
+  "severity": "medium",
+  "issue": "dirty counts deleted queued images forever; leave guard blocks post-save navigation",
+  "fix": "Drop deleted un-uploaded items; dirty from actionable changes; blocker bypass ref"
+ },
+ {
+  "id": "R1-10",
+  "file": "AdminProductFormPage.jsx",
+  "line": 85,
+  "severity": "medium",
+  "issue": "Navigate to /edit after create reloads and loses failed queued uploads",
+  "fix": "Skip reload when id===pid; keep failed items"
+ },
+ {
+  "id": "R1-11",
+  "file": "productForm/useProductSave.js",
+  "line": 32,
+  "severity": "medium",
+  "issue": "save() silently dropped while autosave in flight",
+  "fix": "saving=true during autosave or queue user save"
+ },
+ {
+  "id": "R1-12",
+  "file": "productForm/useLocalDraft.js",
+  "line": 3,
+  "severity": "medium",
+  "issue": "Local draft 'new' vs server draft => duplicates; untouched copy autosaves; private fields in localStorage",
+  "fix": "Re-key/clear after pid; user-edit flag; clear on logout; timestamp in banner"
+ },
+ {
+  "id": "R1-13",
+  "file": "AdminProductFormPage.jsx",
+  "line": 114,
+  "severity": "medium",
+  "issue": "Category/type change wipes specs without confirm/undo",
+  "fix": "Keep keys present in new schema; ConfirmDialog or undo toast"
+ },
+ {
+  "id": "R1-14",
+  "file": "productForm/specModel.js",
+  "line": 100,
+  "severity": "medium",
+  "issue": "cleanSpecs drops legacy/hidden/previous-subcategory keys on PATCH; addOption may push 'undefined'",
+  "fix": "Preserve unknown existing keys or warn; guard empty value"
+ },
+ {
+  "id": "R1-15",
+  "file": "productForm/useProductData.js",
+  "line": 26,
+  "severity": "medium",
+  "issue": "Lookups swallow errors; specs 'empty' state while loading; loads 100 products for name checks",
+  "fix": "Per-lookup error+retry; skeleton until schema ready; lightweight name check"
+ },
+ {
+  "id": "R1-16",
+  "file": "productForm/SaveBar.module.css",
+  "line": 1,
+  "severity": "medium",
+  "issue": "No safe-area offset; status hidden <640px; buttons clip at 2.0; fixed 160px padding; physical bottom",
+  "fix": "inset-block-end with safe-bottom, compact status on phones, wrap, ResizeObserver --savebar-h"
+ },
+ {
+  "id": "R1-17",
+  "file": "components/common/Toast.module.css",
+  "line": 119,
+  "severity": "medium",
+  "issue": "Toast action 28px; top offset ignores safe-area; undo only 6s; progress transition ignores reduce-motion",
+  "fix": "44px, safe-top, >=8s undo, disable transition under reduced motion"
+ },
+ {
+  "id": "R1-18",
+  "file": "components/admin/SegmentedControl.jsx",
+  "line": 11,
+  "severity": "medium",
+  "issue": "Arrow keys not RTL-aware; focus not moved; TypeSection radios lack roving tabindex",
+  "fix": "RTL-aware, focus new button, Home/End, same for TypeSection"
+ },
+ {
+  "id": "R1-19",
+  "file": "components/admin/Combobox.jsx",
+  "line": 65,
+  "severity": "medium",
+  "issue": "ARIA combobox incomplete; typed brand lost on blur; raw e.message; no flip; no enterkeyhint",
+  "fix": "ids+activedescendant, role=status count, keep unmatched with add prompt, describeApiError, flip, enterKeyHint"
+ },
+ {
+  "id": "R1-20",
+  "file": "specManager/OptionsManager.jsx",
+  "line": 36,
+  "severity": "high",
+  "issue": "Delete option/field immediate, no undo; input clears before success; no aria-labels; no error state",
+  "fix": "ConfirmDialog+undo toast, clear on success, aria-label/maxLength, disable moves at ends, load error+retry"
+ },
+ {
+  "id": "R1-21",
+  "file": "AdminSpecSchemaPage.jsx",
+  "line": 39,
+  "severity": "medium",
+  "issue": "Categories failure => endless spinner; failed reload shows empty-state; generic fallback; client-generated type key",
+  "fix": "Error+retry states, loading=false, specific messages, server-generated key"
+ },
+ {
+  "id": "R1-22",
+  "file": "specManager/FieldEditor.jsx",
+  "line": 21,
+  "severity": "medium",
+  "issue": "makeKey strips Arabic => jargon error; no min<=max check; raw e.message; allow_other on text; no dirty guard; no wrap",
+  "fix": "Fallback key field_<id>, hide key in advanced, validate, describeApiError, allow_other only select/multiselect, dirty confirm, wrap"
+ },
+ {
+  "id": "R1-23",
+  "file": "productForm/ExtrasSection.jsx",
+  "line": 42,
+  "severity": "medium",
+  "issue": "Claims check forbids 'ضمان' in labels/help/validation; check coverage",
+  "fix": "Neutral wording (provisional pending owner): 'مدة الفحص والدعم بعد البيع (أيام)', 'تفاصيل ما بعد البيع', help 'اتركه فارغاً إن لم تُحدد مدة', validation 'المدة بالأيام بين 0 و 3650'; keep API field name; add words to copy-glossary fail list"
+ },
+ {
+  "id": "R1-24",
+  "file": "productForm/payload.js",
+  "line": 179,
+  "severity": "medium",
+  "issue": "Generic 'قيمة غير صحيحة' without field; awkward max=null copy; raw e.message in TypeSection/InlineAddOption/Combobox",
+  "fix": "Prefix field label, describeApiError everywhere, copy for max null"
+ },
+ {
+  "id": "R1-25",
+  "file": "productForm/ProductForm.module.css",
+  "line": 151,
+  "severity": "medium",
+  "issue": "Tag remove 36px; pending included-item text dropped; fixed searchIcon offset; px type tokens",
+  "fix": "44px, commit pending on blur/save, centered icon, rem"
+ },
+ {
+  "id": "R1-26",
+  "file": "productForm/BasicsSection.jsx",
+  "line": 52,
+  "severity": "low",
+  "issue": "Missing autoComplete/enterKeyHint/autoCapitalize/spellCheck; type=number spec inputs reject Arabic digits; literal minus",
+  "fix": "Add attrs; text+inputMode decimal with digit normalization; Minus icon + aria-label"
+ },
+ {
+  "id": "R1-27",
+  "file": "productForm/formLogic.js",
+  "line": 14,
+  "severity": "low",
+  "issue": "~200 of 295 lines dead code; duplicates (CONDITIONS, hasArabic); 'درهم' in sectionSummary",
+  "fix": "Delete unused exports after rg verification; single CONDITIONS/hasArabic"
+ },
+ {
+  "id": "R1-28",
+  "file": "components/admin/FocalCropPreview.jsx",
+  "line": 27,
+  "severity": "low",
+  "issue": "Physical left/top; preview not scrolled into view; identical aria-labels per image",
+  "fix": "Scroll+focus preview; 'الصورة 2 من 5: حذف'; 44px pad buttons"
+ },
+ {
+  "id": "R1-29",
+  "file": "components/admin/InlineAddOption.jsx",
+  "line": 33,
+  "severity": "low",
+  "issue": "Double plus; no dup check; stale closure; option selected before schema reload",
+  "fix": "Label 'خيار آخر', normalize-compare, await reload, functional updater"
+ },
+ {
+  "id": "R1-30",
+  "file": "productForm/TypeSection.jsx",
+  "line": 35,
+  "severity": "low",
+  "issue": "Orphan third card at 360px; radiogroup lacks roving tabindex; add button inside radiogroup; search input type",
+  "fix": "3 columns, add button outside group, type=search enterKeyHint"
+ },
+ {
+  "id": "R1-31",
+  "file": "productForm/SaveBar.module.css",
+  "line": 56,
+  "severity": "low",
+  "issue": "Danger text contrast borderline; undefined tokens (--wex-navy-50, z tokens, topbar-h fallbacks differ)",
+  "fix": "Define tokens once in tokens/extra.css and regenerate; darker danger text"
+ },
+ {
+  "id": "R1-32",
+  "file": "productForm/useProductSave.js",
+  "line": 64,
+  "severity": "low",
+  "issue": "Error shown twice; toast replaced; no offline detection; errors.images not cleared",
+  "fix": "In-bar panel only; offline banner; clear on addFiles"
+ },
+ {
+  "id": "R1-33",
+  "file": "productForm/LeaveGuard.jsx",
+  "line": 1,
+  "severity": "low",
+  "issue": "UNSAFE_DataRouterContext; guard persists after autosave; no save-then-leave",
+  "fix": "Direct useBlocker; lastSavedSnapshot compare; 'حفظ كمسودة ثم المغادرة'"
+ }
+]
