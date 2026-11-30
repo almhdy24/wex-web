@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { WifiOff, X, Share } from 'lucide-react';
 import styles from './PwaPrompt.module.css';
+import { hasSeenIosHint, isIosBrowser, markIosHintSeen } from '../../utils/installHint';
 
 export default function PwaPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -35,7 +36,12 @@ export default function PwaPrompt() {
       }).catch(() => {});
     }
 
-    const dismissed = sessionStorage.getItem('wex_pwa_dismissed');
+    let dismissed = false;
+    try {
+      dismissed = sessionStorage.getItem('wex_pwa_dismissed') === '1';
+    } catch {
+      // storage unavailable
+    }
 
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault();
@@ -48,11 +54,9 @@ export default function PwaPrompt() {
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
     // iOS Safari detection (beforeinstallprompt is not supported on iOS)
-    const isIos = typeof navigator !== 'undefined' &&
-      /iPhone|iPad|iPod/i.test(navigator.userAgent) &&
-      !window.navigator.standalone;
-    if (isIos && !dismissed) {
+    if (isIosBrowser(navigator.userAgent, window.navigator.standalone) && !hasSeenIosHint()) {
       setShowIosBanner(true);
+      markIosHintSeen(); // shown once
     }
 
     const handleAppInstalled = () => {
@@ -82,7 +86,11 @@ export default function PwaPrompt() {
 
   const handleDismiss = () => {
     setShowInstallBanner(false);
-    sessionStorage.setItem('wex_pwa_dismissed', '1');
+    try {
+      sessionStorage.setItem('wex_pwa_dismissed', '1');
+    } catch {
+      // storage unavailable
+    }
   };
 
   const handleRefreshUpdate = () => {
@@ -173,7 +181,7 @@ export default function PwaPrompt() {
               type="button"
               onClick={() => {
                 setShowIosBanner(false);
-                sessionStorage.setItem('wex_pwa_dismissed', '1');
+                markIosHintSeen();
               }}
               className={styles.dismissBtn}
               aria-label="إغلاق التنبيه"

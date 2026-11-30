@@ -6,7 +6,7 @@
   font-size: var(--text-sm);
   font-weight: 600;
   position: sticky;
-  top: 0;
+  inset-block-start: 0;
   z-index: var(--z-toast, 600);
   display: flex;
   align-items: center;
@@ -16,9 +16,9 @@
 
 .installCard {
   position: fixed;
-  bottom: calc(var(--bottom-nav-height) + var(--space-3));
+  inset-block-end: calc(var(--bottom-nav-height) + var(--space-3));
   inset-inline: var(--space-4);
-  max-width: 440px;
+  max-inline-size: 440px;
   margin-inline: auto;
   background-color: var(--color-navy);
   color: var(--color-white);
@@ -36,7 +36,7 @@
 
 @media (min-width: 768px) {
   .installCard {
-    bottom: var(--space-4);
+    inset-block-end: var(--space-4);
   }
 }
 
@@ -47,8 +47,8 @@
 }
 
 .appIcon {
-  width: 40px;
-  height: 40px;
+  inline-size: 40px;
+  block-size: 40px
   border-radius: var(--radius-sm);
   object-fit: cover;
   flex-shrink: 0;
@@ -85,7 +85,7 @@
   padding-inline: var(--space-3);
   font-size: var(--text-sm);
   font-weight: 700;
-  min-height: 34px;
+  min-block-size: 34px;
   cursor: pointer;
 }
 
@@ -94,8 +94,8 @@
 }
 
 .dismissBtn {
-  min-height: 32px;
-  min-width: 32px;
+  min-block-size: 32px;
+  min-inline-size: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -110,9 +110,9 @@
 
 .updateCard {
   position: fixed;
-  bottom: calc(var(--bottom-offset, 68px) + var(--space-3, 12px));
+  inset-block-end: calc(var(--bottom-offset, 68px) + var(--space-3, 12px));
   inset-inline: var(--space-4, 16px);
-  max-width: 440px;
+  max-inline-size: 440px;
   margin-inline: auto;
   background-color: var(--wex-navy);
   color: var(--wex-white);
