@@ -73,9 +73,11 @@ export default function Lightbox({
     };
   }, [isOpen]);
 
-  // Keyboard navigation
+  // Keyboard navigation. Handlers are read from a ref so the listener (and the focus trap) is set up only per open/close.
+  const handlersRef = useRef({});
+  handlersRef.current = { onClose, handlePrev, handleNext };
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) return undefined;
 
     const handleKeyDown = (e) => {
       if (e.key === 'Tab' && overlayRef.current) {
@@ -93,18 +95,18 @@ export default function Lightbox({
         return;
       }
       if (e.key === 'Escape') {
-        onClose();
+        handlersRef.current.onClose();
       } else if (e.key === 'ArrowRight') {
         // In RTL, right arrow means previous in reading order
-        handlePrev();
+        handlersRef.current.handlePrev();
       } else if (e.key === 'ArrowLeft') {
-        handleNext();
+        handlersRef.current.handleNext();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose, handlePrev, handleNext]);
+  }, [isOpen]);
 
   if (!isOpen || images.length === 0) return null;
 

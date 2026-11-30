@@ -68,9 +68,9 @@ export function deletionReducer(state, action) {
 
 /** The six digits as typed: digits only, Latin, at most 6. */
 export function normalizeDeletionCode(input) {
-  const ar = '٠١٢٣٤٥٦٧٨٩';
-  const fa = '۰۱۲۳۴۵۶۷۸۹';
-  const latin = String(input ?? '').replace(/[٠-٩۰-۹]/g, (d) => String(ar.includes(d) ? ar.indexOf(d) : fa.indexOf(d)));
+  const arabicIndic = '٠١٢٣٤٥٦٧٨٩';
+  const persianIndic = '۰۱۲۳۴۵۶۷۸۹';
+  const latin = String(input ?? '').replace(/[٠-٩۰-۹]/g, (d) => String(arabicIndic.includes(d) ? arabicIndic.indexOf(d) : persianIndic.indexOf(d)));
   return latin.replace(/\D/g, '').slice(0, 6);
 }
 
