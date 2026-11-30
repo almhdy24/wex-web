@@ -1,8 +1,28 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+
+// Build id for versioned runtime caches in src/sw.js: <package version>-<short commit>.
+function resolveBuildId() {
+  const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+  let commit = (process.env.GITHUB_SHA || '').slice(0, 7);
+  if (!commit) {
+    try {
+      commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    } catch {
+      commit = 'local';
+    }
+  }
+  return `${version}-${commit}`;
+}
+const BUILD_ID = resolveBuildId();
 
 export default defineConfig({
+  define: {
+    __WEX_BUILD_ID__: JSON.stringify(BUILD_ID),
+  },
   plugins: [
     react(),
     VitePWA({
@@ -15,58 +35,9 @@ export default defineConfig({
         type: 'module',
       },
       includeAssets: ['favicon.svg', 'favicon.png', 'robots.txt', 'icons/apple-touch-icon.png', 'icons/badge-96.png'],
-      manifest: {
-        name: 'Wex Technology | ويكس تكنولوجي',
-        short_name: 'Wex',
-        description: 'متجر أجهزة لابتوب وهواتف محمولة وإلكترونيات في أم درمان، السودان',
-        theme_color: '#061A55',
-        background_color: '#EAF3FF',
-        display: 'standalone',
-        orientation: 'portrait-primary',
-        dir: 'rtl',
-        lang: 'ar',
-        icons: [
-          {
-            src: '/icons/icon-192.png',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: '/icons/icon-512.png',
-            sizes: '512x512',
-            type: 'image/png'
-          },
-          {
-            src: '/icons/icon-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable'
-          }
-        ],
-        shortcuts: [
-          {
-            name: 'المتجر',
-            short_name: 'المتجر',
-            description: 'تصفح جميع الأجهزة',
-            url: '/products',
-            icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }]
-          },
-          {
-            name: 'سلة المشتريات',
-            short_name: 'السلة',
-            description: 'عرض السلة وإتمام الطلب',
-            url: '/cart',
-            icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }]
-          },
-          {
-            name: 'طلباتي',
-            short_name: 'الطلبات',
-            description: 'متابعة طلباتك',
-            url: '/orders',
-            icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }]
-          }
-        ]
-      },
+      // Single manifest: public/manifest.webmanifest (Navy tokens, maskable icon) is linked from index.html.
+      // The plugin must not generate its own, which would shadow it in dist.
+      manifest: false,
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       }

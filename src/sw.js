@@ -8,9 +8,24 @@ import {
   parsePushPayload,
   validateSameOriginUrl,
 } from './utils/swPushHelpers';
+import { cacheName, staleCacheNames } from './utils/swCaches';
+
+// Injected at build time by vite.config.js (package version + commit); 'dev' in the dev server.
+/* global __WEX_BUILD_ID__ */
+const BUILD_ID = typeof __WEX_BUILD_ID__ !== 'undefined' ? __WEX_BUILD_ID__ : 'dev';
 
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST || []);
+
+// Drop runtime caches left by previous builds (and the old unversioned names).
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      await Promise.all(staleCacheNames(names, BUILD_ID).map((n) => caches.delete(n)));
+    })()
+  );
+});
 
 // SPA Navigation fallback (never intercept /api/)
 const navigationHandler = createHandlerBoundToURL('/index.html');
@@ -44,7 +59,7 @@ const PRODUCT_CACHE_MAX_AGE_SECONDS = 10 * 60;
 registerRoute(
   ({ url }) => url.pathname.startsWith('/api/v1/products'),
   new NetworkFirst({
-    cacheName: 'wex-catalog-products',
+    cacheName: cacheName(BUILD_ID, 'catalog-products'),
     networkTimeoutSeconds: 4,
     plugins: [
       new ExpirationPlugin({ maxEntries: 60, maxAgeSeconds: PRODUCT_CACHE_MAX_AGE_SECONDS }),
@@ -57,7 +72,7 @@ registerRoute(
 registerRoute(
   ({ url }) => url.pathname.startsWith('/api/v1/categories') || url.pathname.startsWith('/api/v1/brands'),
   new StaleWhileRevalidate({
-    cacheName: 'wex-catalog-taxonomy',
+    cacheName: cacheName(BUILD_ID, 'catalog-taxonomy'),
     plugins: [
       new ExpirationPlugin({ maxEntries: 20, maxAgeSeconds: 60 * 60 }),
       new CacheableResponsePlugin({ statuses: [200] }),
@@ -69,7 +84,7 @@ registerRoute(
 registerRoute(
   ({ url }) => url.pathname.startsWith('/api/v1/shop'),
   new NetworkFirst({
-    cacheName: 'wex-public-api-cache',
+    cacheName: cacheName(BUILD_ID, 'public-api'),
     plugins: [
       new ExpirationPlugin({ maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 }),
       new CacheableResponsePlugin({ statuses: [0, 200] }),
@@ -81,7 +96,7 @@ registerRoute(
 registerRoute(
   ({ url }) => url.pathname.startsWith('/uploads/products/'),
   new StaleWhileRevalidate({
-    cacheName: 'wex-product-images',
+    cacheName: cacheName(BUILD_ID, 'product-images'),
     plugins: [
       new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 7 }),
     ],
