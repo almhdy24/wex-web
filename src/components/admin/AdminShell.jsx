@@ -99,6 +99,7 @@ export default function AdminShell({ children }) {
   const searchContainerRef = useRef(null);
   const searchDebounceRef = useRef(null);
   const mobileSearchInputRef = useRef(null);
+  const searchSeqRef = useRef(0);
 
   // S10: Single reusable AudioContext created lazily on user gesture
   const audioContextRef = useRef(null);
@@ -238,6 +239,7 @@ export default function AdminShell({ children }) {
 
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     searchDebounceRef.current = setTimeout(async () => {
+      const mySeq = ++searchSeqRef.current; // an older, slower answer must not overwrite a newer one
       setSearchLoading(true);
       setSearchOpen(true);
       setActiveSearchIndex(-1);
@@ -251,11 +253,11 @@ export default function AdminShell({ children }) {
         const orders = ordersRes.status === 'fulfilled' ? ordersRes.value.data || [] : [];
         const products = prodsRes.status === 'fulfilled' ? prodsRes.value.data || [] : [];
 
-        setSearchResults({ orders, products });
+        if (mySeq === searchSeqRef.current) setSearchResults({ orders, products });
       } catch {
-        setSearchResults({ orders: [], products: [] });
+        if (mySeq === searchSeqRef.current) setSearchResults({ orders: [], products: [] });
       } finally {
-        setSearchLoading(false);
+        if (mySeq === searchSeqRef.current) setSearchLoading(false);
       }
     }, 280);
 
@@ -493,7 +495,9 @@ export default function AdminShell({ children }) {
                 id="admin-global-search"
                 type="search"
                 className={styles.searchInput}
-                placeholder={adminAr.common.globalSearchPlaceholder}
+                placeholder={isAdmin ? adminAr.common.globalSearchPlaceholder : 'ابحث برقم الطلب أو هاتف العميل'}
+                aria-label="بحث شامل"
+                enterKeyHint="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => searchQuery.trim() && setSearchOpen(true)}
@@ -652,7 +656,9 @@ export default function AdminShell({ children }) {
                 ref={mobileSearchInputRef}
                 type="search"
                 className={styles.mobileSearchInput}
-                placeholder="ابحث برقم الطلب، هاتف العميل، أو اسم الجهاز..."
+                placeholder={isAdmin ? 'ابحث برقم الطلب، هاتف العميل، أو اسم الجهاز...' : 'ابحث برقم الطلب أو هاتف العميل'}
+                aria-label="بحث شامل"
+                enterKeyHint="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
