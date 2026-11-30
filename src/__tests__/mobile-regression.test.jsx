@@ -52,9 +52,10 @@ describe('Mobile Regression Verification (Touch, 360/390px, Font Scale 1.3)', ()
       // Verify purchase bar elements
       expect(html).toContain('purchaseBar');
       expect(html).toContain('purchaseBarInner');
-      expect(html).toContain('_stepper_');
-      expect(html).toContain('_cartBtn_');
-      expect(html).toContain('اطلب الآن');
+      expect(html).toContain('_cta_');
+      expect(html).toContain('أضف إلى السلة');
+      expect(html).not.toContain('اطلب الآن');
+      expect(html).not.toContain('_stepper_');
     });
   });
 

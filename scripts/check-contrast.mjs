@@ -96,6 +96,37 @@ for (const pair of tokenPairs) {
   }
 }
 
+// Product page CTA (owner 4.7): colours come from the --cta-* variables of ProductDetailPage.module.css,
+// light and dark, enabled and disabled. Text must reach 4.5:1 and the two states must differ (>= 1.5:1 between fills).
+const pdpCss = fs.readFileSync(path.resolve(__dirname, '../src/pages/store/ProductDetailPage.module.css'), 'utf8');
+function ctaVars(selectorRe) {
+  const m = pdpCss.match(selectorRe);
+  const out = {};
+  if (m) for (const v of m[1].matchAll(/--(cta-[a-z-]+)\s*:\s*([^;]+);/g)) out[v[1]] = resolveColor(v[2]);
+  return out;
+}
+const ctaModes = {
+  light: ctaVars(/\n\.purchaseBar \{([^}]*)\}/),
+  dark: ctaVars(/:global\(\.dark\) \.purchaseBar,[^{]*\{([^}]*)\}/),
+};
+for (const [mode, v] of Object.entries(ctaModes)) {
+  const checks = [
+    { name: `CTA enabled text (${mode})`, a: v['cta-ink'], b: v['cta-bg'], min: 4.5 },
+    { name: `CTA disabled text (${mode})`, a: v['cta-disabled-ink'], b: v['cta-disabled-bg'], min: 4.5 },
+    { name: `CTA enabled vs disabled fill (${mode})`, a: v['cta-bg'], b: v['cta-disabled-bg'], min: 1.5 },
+  ];
+  for (const c of checks) {
+    if (!c.a || !c.b || !/^#/.test(c.a) || !/^#/.test(c.b)) {
+      console.error(`❌ [check-contrast] ${c.name}: colour variable missing or not a hex value (${c.a} / ${c.b})`);
+      failed = true;
+      continue;
+    }
+    const ratio = getContrast(c.a, c.b);
+    if (ratio >= c.min) console.log(`✅ [check-contrast] ${c.name} (${c.a} on ${c.b}): ${ratio.toFixed(2)}:1 >= ${c.min}:1`);
+    else { console.error(`❌ [check-contrast] ${c.name} (${c.a} on ${c.b}): ${ratio.toFixed(2)}:1 < ${c.min}:1`); failed = true; }
+  }
+}
+
 if (failed) {
   console.error('\n❌ [check-contrast] Contrast checks failed!');
   process.exit(1);

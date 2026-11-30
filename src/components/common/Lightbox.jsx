@@ -23,6 +23,7 @@ export default function Lightbox({
   const [pan, setPan] = useState({ x: 0, y: 0 });
 
   const touchStartRef = useRef({ x: 0, y: 0, time: 0 });
+  const pinchRef = useRef(null);
   const lastTapRef = useRef(0);
   const total = images.length;
 
@@ -114,8 +115,24 @@ export default function Lightbox({
   const src = typeof currentItem === 'string' ? currentItem : currentItem.url || currentItem.path;
   const alt = typeof currentItem === 'object' ? currentItem.alt || 'صورة الجهاز' : 'صورة الجهاز';
 
+  // Pinch: two fingers scale the image between 1x and 4x.
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const handleTouchMove = (e) => {
+    if (e.touches.length !== 2) return;
+    const start = pinchRef.current;
+    if (!start) return;
+    const next = Math.min(4, Math.max(1, start.scale * (dist(e.touches) / (start.dist || 1))));
+    setScale(next);
+    if (next === 1) setPan({ x: 0, y: 0 });
+  };
+
   // Double tap handler
   const handleTouchStart = (e) => {
+    if (e.touches.length === 2) {
+      pinchRef.current = { dist: dist(e.touches), scale };
+      return;
+    }
+    pinchRef.current = null;
     if (e.touches.length === 1) {
       touchStartRef.current = {
         x: e.touches[0].clientX,
@@ -126,6 +143,10 @@ export default function Lightbox({
   };
 
   const handleTouchEnd = (e) => {
+    if (pinchRef.current) {
+      if (e.touches.length < 2) pinchRef.current = null;
+      return;
+    }
     const now = Date.now();
     const timeDiff = now - lastTapRef.current;
 
@@ -189,6 +210,7 @@ export default function Lightbox({
       <div
         className={styles.stage}
         onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
         {total > 1 && (

@@ -68,7 +68,11 @@ export default function ProductGallery({ images, name, type = 'laptop', badge = 
               ))}
             </div>
             <span className={styles.zoomHint} aria-hidden="true"><Maximize2 size={16} strokeWidth={1.75} /></span>
-            {slides.length > 1 ? <span className={styles.counter} aria-hidden="true">{index + 1} / {slides.length}</span> : null}
+            {slides.length > 1 ? (
+              <span className={styles.dots} aria-hidden="true">
+                {slides.map((s, i) => <span key={i} className={`${styles.dot} ${i === index ? styles.dotActive : ''}`} />)}
+              </span>
+            ) : null}
           </>
         ) : (
           <div className={styles.placeholder}><ProductTypeSvg type={type} /></div>

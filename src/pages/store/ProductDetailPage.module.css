@@ -50,10 +50,7 @@
   color: var(--wex-navy);
   cursor: pointer;
 }
-.heartBtn:focus-visible,
-.actionBtn:focus-visible,
-.cartBtn:focus-visible,
-.orderBtn:focus-visible {
+.heartBtn:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
@@ -100,37 +97,53 @@
   color: var(--wex-text-secondary);
 }
 
-.actions {
+.chipRow {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
-.actionBtn,
-.alertBtn {
+.chipRow:empty {
+  display: none;
+}
+.chipBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-block-size: 44px;
-  padding-inline: var(--space-3);
+  gap: var(--space-1);
+  min-block-size: 40px;
+  inline-size: 100%;
+  padding-inline: var(--space-2);
   border: 1px solid var(--wex-border);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background: var(--wex-white);
   color: var(--wex-navy);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
-  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
-  text-align: center;
 }
-.alertBtn {
-  inline-size: 100%;
-}
-.actionBtnOn {
+.chipBtnOn {
   border-color: var(--wex-primary);
   color: var(--wex-primary);
   background: var(--wex-ice);
+}
+.chipBtn:focus-visible,
+.waBtn:focus-visible,
+.cta:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--wex-text-secondary);
+}
+.priceBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .section {
@@ -192,78 +205,89 @@
   scroll-snap-align: start;
 }
 
+/* Sticky bar (owner 4.7): [WhatsApp 48px] [price block, only when the main price is out of view] [CTA].
+   The CTA label is never cut: one line, flexible width, min 160px, text shrinks to fit instead of ellipsis. */
 .purchaseBar {
   padding: var(--space-3);
+  --cta-bg: var(--wex-primary);
+  --cta-ink: var(--wex-white);
+  --cta-disabled-bg: var(--wex-ice-light);
+  --cta-disabled-ink: var(--wex-text-secondary);
+}
+:global(.dark) .purchaseBar,
+:global([data-theme="dark"]) .purchaseBar {
+  --cta-bg: #7EA0E6;
+  --cta-ink: #0A1A33;
+  --cta-disabled-bg: #22304D;
+  --cta-disabled-ink: #A9B8D4;
 }
 .purchaseBarInner {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  display: flex;
+  align-items: center;
   gap: var(--space-2);
   inline-size: 100%;
-  align-items: center;
-}
-.purchaseBarInner > * {
-  min-inline-size: 0;
 }
 .barFull {
-  grid-column: 1 / -1;
   inline-size: 100%;
 }
-.cartBtn {
+.waBtn {
+  flex: 0 0 48px;
   inline-size: 48px;
   block-size: 48px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  border: 1px solid var(--wex-primary);
+  border: 1px solid var(--wex-border);
   border-radius: var(--radius-control);
   background: var(--wex-white);
   color: var(--wex-primary);
-  font: inherit;
-  font-weight: var(--weight-bold);
-  cursor: pointer;
+  text-decoration: none;
 }
-.cartBtn:disabled,
-.orderBtn:disabled {
-  border-color: var(--wex-border);
-  background: var(--wex-ice-light);
+.barPrice {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.2;
+}
+.barPriceSub {
+  font-size: var(--text-xs);
   color: var(--wex-text-secondary);
-  cursor: not-allowed;
+  overflow-wrap: anywhere;
 }
-.cartBtnAdded {
-  background: var(--wex-success-bg);
-  border-color: var(--wex-success);
-  color: var(--wex-success);
-}
-.cartLabel {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.orderBtn {
+.cta {
+  flex: 1 0 160px;
+  min-inline-size: 160px;
   min-block-size: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   padding-inline: var(--space-3);
   border: 0;
   border-radius: var(--radius-control);
-  background: var(--wex-primary);
-  color: var(--wex-white);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
   font: inherit;
   font-weight: var(--weight-black);
   cursor: pointer;
+  overflow: visible;
 }
-
-/* Text scale up to 200%: the bar wraps instead of clipping. */
-@media (max-width: 420px) {
-  .purchaseBarInner {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .orderBtn {
-    grid-column: 1 / -1;
-  }
+.cta:disabled {
+  background: var(--cta-disabled-bg);
+  color: var(--cta-disabled-ink);
+  cursor: not-allowed;
+}
+.ctaAdded {
+  background: var(--wex-success);
+  color: var(--wex-white);
+}
+.ctaLabel {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  font-size: clamp(0.8125rem, 3.6vw, 1rem);
 }
 
 @media (min-width: 1024px) {
@@ -287,22 +311,6 @@
   }
   .actions {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .cartLabel {
-    position: static;
-    inline-size: auto;
-    block-size: auto;
-    clip-path: none;
-  }
-  .cartBtn {
-    inline-size: auto;
-    padding-inline: var(--space-3);
-  }
-  .purchaseBarInner {
-    grid-template-columns: auto auto minmax(0, 1fr);
-  }
-  .orderBtn {
-    grid-column: auto;
   }
 }
 

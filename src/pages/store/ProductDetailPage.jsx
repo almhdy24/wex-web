@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ShoppingCart, Check, Heart, GitCompare, Share2, MessageCircle, MapPin, Truck, Package } from 'lucide-react';
 import { productsApi } from '../../api/products';
@@ -17,7 +17,6 @@ import Button from '../../components/common/Button';
 import Page from '../../components/common/Page';
 import Money from '../../components/common/Money';
 import Tag from '../../components/common/Tag';
-import QtyStepper from '../../components/common/QtyStepper';
 import NoticeLine from '../../components/common/NoticeLine';
 import StickyBar from '../../components/common/StickyBar';
 import ErrorState from '../../components/common/ErrorState';
@@ -92,7 +91,8 @@ export default function ProductDetailPage({
     return raw ? normalizeShopInfo(raw) : null;
   });
   const [shippingZones, setShippingZones] = useState(() => initialShippingZones || cached?.data?.shippingZones || []);
-  const [quantity, setQuantity] = useState(1);
+  const [priceInView, setPriceInView] = useState(true);
+  const priceRef = useRef(null);
   const [loading, setLoading] = useState(initialLoading ?? (initialProduct === null && !cached?.data?.product));
   const [error, setError] = useState(null);
   const [isAdded, setIsAdded] = useState(false);
@@ -166,6 +166,14 @@ export default function ProductDetailPage({
     return () => cleanup?.();
   }, [loadData]);
 
+  useEffect(() => {
+    const el = priceRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([entry]) => setPriceInView(entry.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [product]);
+
   const groups = useMemo(() => buildSpecGroups(product, schema.fields), [product, schema.fields]);
 
   if (loading) {
@@ -207,7 +215,6 @@ export default function ProductDetailPage({
   const outOfStock = product.stock_status === 'out_of_stock' || product.stock_quantity === 0;
   const ordersDisabled = shopInfo?.orders_enabled === false;
   const stockCount = typeof product.stock_quantity === 'number' ? product.stock_quantity : null;
-  const maxQty = Math.max(1, Math.min(10, stockCount && stockCount > 0 ? stockCount : 10));
   const conditionLabel = getConditionLabel(product.condition);
   const saving = Number(product.compare_at_sdg) > Number(product.price_sdg) ? Math.round(Number(product.compare_at_sdg) - Number(product.price_sdg)) : 0;
   const supportDays = Number(product.warranty_days) > 0 ? Number(product.warranty_days) : 0;
@@ -220,15 +227,10 @@ export default function ProductDetailPage({
 
   const handleAdd = () => {
     if (outOfStock || ordersDisabled) return;
-    addItem(product, quantity);
+    addItem(product, 1);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 700);
     toast.success({ title: copy('cart.added'), action: { label: copy('cart.view'), onClick: () => navigate('/cart') }, dedupeKey: `cart-${product.id}` });
-  };
-  const handleOrderNow = () => {
-    if (outOfStock || ordersDisabled) return;
-    addItem(product, quantity);
-    navigate('/checkout');
   };
   const handleCompare = () => {
     if (inComp) removeFromCompare(product.id);
@@ -255,6 +257,13 @@ export default function ProductDetailPage({
   const showCompare = flagOn(config, 'compare');
   const showWishlist = flagOn(config, 'wishlist');
 
+  const summary = keyRows.slice(0, 3).map((r) => (r.chips ? r.chips.join('، ') : r.value)).filter(Boolean).join(' · ');
+  const gradeInfo = (schema.grades || []).find((g) => g.value === product.condition_grade) || null;
+  const conditionNotes = typeof product.condition_notes === 'string' ? product.condition_notes.trim() : '';
+  const showCondition = Boolean(gradeInfo?.explain || conditionNotes || supportDays > 0);
+  const included = Array.isArray(product.included_items) ? product.included_items : [];
+  const ctaDisabled = ordersDisabled;
+
   return (
     <div className={styles.pageWrapper}>
       <AppBar tone="navy" overlap={56} title={product.name} titleAs="span" showBack={true} backTo="/products" showCart={true} />
@@ -266,7 +275,6 @@ export default function ProductDetailPage({
               images={product.images || (product.image ? [product.image] : [])}
               name={product.name}
               type={product.type || 'laptop'}
-              badge={conditionLabel ? <Tag tone="neutral">{conditionLabel}</Tag> : null}
               actions={showWishlist ? (
                 <button type="button" className={styles.heartBtn} onClick={() => toggleFavorite(product)} aria-pressed={fav}
                   aria-label={fav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}>
@@ -277,10 +285,16 @@ export default function ProductDetailPage({
           </div>
 
           <div className={styles.info}>
+            {/* 1. brand + title + one-line spec summary */}
             <header className={styles.titleBlock}>
-              <h1 className={styles.title} dir="auto">{product.name}</h1>
               {product.brand?.name ? <p className={styles.brand}><bdi>{product.brand.name}</bdi></p> : null}
-              <div className={styles.priceRow}>
+              <h1 className={styles.title} dir="auto">{product.name}</h1>
+              {summary ? <p className={styles.summary} dir="auto">{summary}</p> : null}
+            </header>
+
+            {/* 2. price + price note */}
+            <div className={styles.priceBlock}>
+              <div className={styles.priceRow} ref={priceRef}>
                 <Money value={product.price_sdg} size="xl" tone="navy" />
                 {saving > 0 ? (
                   <>
@@ -291,54 +305,58 @@ export default function ProductDetailPage({
                 {stockCount !== null && stockCount >= 1 && stockCount <= 2 && !outOfStock ? <Tag tone="warning">{copy(`stock.left.${stockCount}`)}</Tag> : null}
               </div>
               <NoticeLine variant="secondary" className={styles.notice}>{copy('product.priceNote', { duration: formatHoursAr(config.price_lock_hours) })}</NoticeLine>
-            </header>
+            </div>
 
-            {/* Order of the page: actions, condition, specs, included, how to order, pickup, sale note */}
+            {/* 3. condition chips */}
+            {conditionLabel || product.condition_grade ? (
+              <div className={styles.metaRow}>
+                {conditionLabel ? <Tag tone="neutral">{conditionLabel}</Tag> : null}
+                <ConditionGrade grade={product.condition_grade} grades={schema.grades} />
+              </div>
+            ) : null}
 
-            <div className={styles.actions}>
-              {!outOfStock && showAlerts ? <AlertButton product={product} type="price_drop" className={styles.alertBtn} /> : null}
+            {/* 4. ONE compact row: three equal chip buttons */}
+            <div className={styles.chipRow}>
+              {!outOfStock && showAlerts ? <AlertButton product={product} type="price_drop" className={styles.chipBtn} /> : null}
               {showCompare ? (
-                <button type="button" className={`${styles.actionBtn} ${inComp ? styles.actionBtnOn : ''}`} onClick={handleCompare} aria-pressed={inComp}>
-                  <GitCompare size={18} strokeWidth={1.75} aria-hidden="true" />
+                <button type="button" className={`${styles.chipBtn} ${inComp ? styles.chipBtnOn : ''}`} onClick={handleCompare} aria-pressed={inComp}>
+                  <GitCompare size={16} strokeWidth={1.75} aria-hidden="true" />
                   <span>{copy('product.compare')}</span>
                 </button>
               ) : null}
-              <button type="button" className={styles.actionBtn} onClick={handleShare}>
-                <Share2 size={18} strokeWidth={1.75} aria-hidden="true" />
+              <button type="button" className={styles.chipBtn} onClick={handleShare}>
+                <Share2 size={16} strokeWidth={1.75} aria-hidden="true" />
                 <span>{copy('product.share')}</span>
               </button>
-              {waAsk ? (
-                <a className={styles.actionBtn} href={waAsk} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{copy('product.ask')}</span>
-                </a>
-              ) : null}
             </div>
 
-            {product.condition_grade || supportDays > 0 ? (
-              <section className={styles.section} aria-labelledby="pdp-condition">
+            {/* 5. condition card: grade explainer + the shop's condition notes */}
+            {showCondition ? (
+              <section className={`${styles.section} ${styles.card}`} aria-labelledby="pdp-condition">
                 <h2 id="pdp-condition" className={styles.sectionTitle}>{copy('product.section.condition')}</h2>
-                <div className={styles.metaRow}>
-                  <ConditionGrade grade={product.condition_grade} grades={schema.grades} />
-                  {supportDays > 0 ? <p className={styles.support}>دعم بعد البيع لمدة {formatDaysAr(supportDays)}</p> : null}
-                </div>
+                {gradeInfo?.explain ? <p className={styles.cardText}><strong>{gradeInfo.label}</strong>{': '}{gradeInfo.explain}</p> : null}
+                {conditionNotes ? <p className={styles.cardText}>{conditionNotes}</p> : null}
+                {supportDays > 0 ? <p className={styles.support}>دعم بعد البيع لمدة {formatDaysAr(supportDays)}</p> : null}
               </section>
             ) : null}
 
+            {/* 6. included */}
+            {included.length > 0 ? (
+              <section className={styles.section} aria-labelledby="pdp-included">
+                <h2 id="pdp-included" className={styles.sectionTitle}>{copy('product.section.included')}</h2>
+                <ul className={styles.list}>
+                  {included.map((it) => <li key={String(it)}>{String(it)}</li>)}
+                </ul>
+              </section>
+            ) : null}
+
+            {/* 7. specs: key grid first, then the grouped table */}
             <section className={styles.section} aria-labelledby="pdp-specs">
               <h2 id="pdp-specs" className={styles.sectionTitle}>{copy('product.section.specs')}</h2>
               <ProductSpecs groups={groups} keyRows={keyRows} />
             </section>
 
-            {Array.isArray(product.included_items) && product.included_items.length > 0 ? (
-              <section className={styles.section} aria-labelledby="pdp-included">
-                <h2 id="pdp-included" className={styles.sectionTitle}>{copy('product.section.included')}</h2>
-                <ul className={styles.list}>
-                  {product.included_items.map((it) => <li key={String(it)}>{String(it)}</li>)}
-                </ul>
-              </section>
-            ) : null}
-
+            {/* 8. how to order */}
             <section className={styles.section} aria-labelledby="pdp-how">
               <h2 id="pdp-how" className={styles.sectionTitle}>{copy('product.section.howto')}</h2>
               <ol className={styles.steps}>
@@ -346,6 +364,7 @@ export default function ProductDetailPage({
               </ol>
             </section>
 
+            {/* 9. pickup and delivery (from settings) */}
             <section className={styles.section} aria-labelledby="pdp-delivery">
               <h2 id="pdp-delivery" className={styles.sectionTitle}>{copy('product.section.pickup')}</h2>
               <div className={styles.card}>
@@ -358,28 +377,46 @@ export default function ProductDetailPage({
               </div>
             </section>
 
+            {/* 10. sale note */}
             <p className={styles.saleNote}>{copy('product.saleNote')}</p>
           </div>
         </div>
 
+        {/* 11. related */}
         {Array.isArray(product.accessories) && product.accessories.length > 0 ? (
           <RelatedRow id="pdp-accessories" title="ملحقات متوافقة" items={product.accessories} />
         ) : null}
         <RelatedRow id="pdp-related" title="أجهزة مشابهة" items={related} />
         <RelatedRow id="pdp-viewed" title={copy('home.sections.recent')} items={viewed} />
 
+        {/* Sticky bar: [WhatsApp icon 48px] [CTA, flexible, min 160px, label always fully visible]; the price block
+            only after the main price scrolled out of view */}
         <StickyBar className={styles.purchaseBar} innerClassName={styles.purchaseBarInner}>
           {outOfStock ? (
             showAlerts ? <AlertButton product={product} type="back_in_stock" className={styles.barFull} /> : <Button variant="secondary" disabled className={styles.barFull}>غير متوفر حاليًا</Button>
           ) : (
             <>
-              <QtyStepper value={quantity} onChange={setQuantity} max={maxQty} disabled={ordersDisabled} />
-              <button type="button" className={`${styles.cartBtn} ${isAdded ? styles.cartBtnAdded : ''}`} disabled={ordersDisabled} onClick={handleAdd} aria-label={copy('product.addToCart')}>
+              {waAsk ? (
+                <a className={styles.waBtn} href={waAsk} target="_blank" rel="noopener noreferrer" aria-label={copy('product.ask')} title={copy('product.ask')}>
+                  <MessageCircle size={22} strokeWidth={1.75} aria-hidden="true" />
+                </a>
+              ) : null}
+              {!priceInView ? (
+                <div className={styles.barPrice}>
+                  <Money value={product.price_sdg} size="sm" tone="navy" />
+                  <span className={styles.barPriceSub}>{conditionLabel || ''}</span>
+                </div>
+              ) : null}
+              <button
+                type="button"
+                className={`${styles.cta} ${isAdded ? styles.ctaAdded : ''}`}
+                data-testid="pdp-cta"
+                disabled={ctaDisabled}
+                aria-busy={isAdded}
+                onClick={handleAdd}
+              >
                 {isAdded ? <Check size={18} strokeWidth={2} aria-hidden="true" /> : <ShoppingCart size={18} strokeWidth={1.75} aria-hidden="true" />}
-                <span className={styles.cartLabel}>{copy('product.addToCart')}</span>
-              </button>
-              <button type="button" className={styles.orderBtn} disabled={ordersDisabled} onClick={handleOrderNow}>
-                {ordersDisabled ? 'الطلب متوقف' : 'اطلب الآن'}
+                <span className={styles.ctaLabel}>{ordersDisabled ? 'الطلب متوقف' : copy('product.addToCart')}</span>
               </button>
             </>
           )}

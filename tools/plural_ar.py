@@ -6,7 +6,7 @@ and by vitest src/__tests__/plural.test.js).
 
 Rule: 0 none form (لا أجهزة) | 1 singular + واحد/واحدة | 2 dual (no numeral) | 3-10 plural with
 numeral | 11-99 singular accusative with numeral (12 جهازًا) | ends in 3-10 (103) plural |
-ends in 11-99 (111) accusative | multiples of 100 and x01/x02 base singular (100 جهاز).
+everything else 11+ (100, 101, 111) singular accusative with numeral (100 جهازًا).
 """
 import json
 import pathlib
@@ -32,9 +32,7 @@ def plural(noun, n, nouns=None):
     m = n % 100
     if 3 <= m <= 10:
         return f"{n} {f['few']}"
-    if 11 <= m <= 99:
-        return f"{n} {f['many']}"
-    return f"{n} {f['base']}"
+    return f"{n} {f['many']}"
 
 
 def build_table(nouns=None):
