@@ -12,7 +12,7 @@ const clock = () => new Date().toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'nu
  * Save pipeline: client validation -> create/PATCH -> image sync -> navigate, plus silent server autosave
  * (is_draft) that only ever runs for new products or products that are already drafts (never unpublishes).
  */
-export default function useProductSave({ form, fields, categoryId, privateKeys, pid, setPid, serverStatus, imgs, dirty, markClean, onDone, onFirstError, schemaReload, onStatus }) {
+export default function useProductSave({ form, fields, categoryId, privateKeys, pid, setPid, serverStatus, imgs, dirty, markClean, onDone, onFirstError, schemaReload, onStatus, onAutosaved }) {
   const { success, warning } = useToast();
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
@@ -92,6 +92,7 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
       try {
         await persist('draft');
         serverStatus.current = 'draft';
+        onAutosaved?.(form);
         setAutosaveNote('حفظ تلقائي كمسودة');
         setSavedAt(clock());
       } catch (e) {
@@ -105,7 +106,7 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
       }
     }, AUTOSAVE_MS);
     return () => window.clearTimeout(t);
-  }, [canAuto, form, fields, persist, serverStatus]);
+  }, [canAuto, form, fields, persist, serverStatus, onAutosaved]);
 
   return { save, saving: saving || autoBusy, saveError, setSaveError, errors, setErrors, savedAt, autosaveNote, schemaReload };
 }

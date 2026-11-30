@@ -61,6 +61,7 @@ export default function AdminProductFormPage() {
   const [reloadTick, setReloadTick] = useState(0);
   const [confirmHide, setConfirmHide] = useState(false);
   const [pendingChange, setPendingChange] = useState(null);
+  const [savedSnap, setSavedSnap] = useState(null); // form as last stored by autosave: equal again means clean
   const createdRef = useRef(null);
   const serverStatus = useRef(null);
   const editing = Boolean(pid);
@@ -115,9 +116,11 @@ export default function AdminProductFormPage() {
     }, 60);
   }, [privateKeys]);
 
+  const isDirty = (dirty && JSON.stringify(form) !== savedSnap) || imgs.dirty;
   const S = useProductSave({
-    form, fields, categoryId, privateKeys, pid, setPid, serverStatus, imgs, dirty: dirty || imgs.dirty, markClean, onDone,
+    form, fields, categoryId, privateKeys, pid, setPid, serverStatus, imgs, dirty: isDirty, markClean, onDone,
     onFirstError: focusError, schemaReload: data.reloadSchema,
+    onAutosaved: (f) => setSavedSnap(JSON.stringify(f)),
     onStatus: (st) => setForm((f) => (f.status === st ? f : { ...f, status: st })),
   });
   const { errors, setErrors } = S;
@@ -214,7 +217,7 @@ export default function AdminProductFormPage() {
 
   return (
     <Page className={styles.page} data-kbd={kbd ? 'true' : 'false'}>
-      <LeaveGuard when={dirty || imgs.dirty} message="توجد تغييرات غير محفوظة" />
+      <LeaveGuard when={isDirty} message="توجد تغييرات غير محفوظة" />
       <div>
         <Link to="/admin/products" className={styles.back}><ArrowRight size={14} aria-hidden="true" /> العودة إلى المنتجات</Link>
         <h1 className={styles.title}>{editing && form.name ? `تعديل: ${form.name}` : 'إضافة جهاز جديد'}</h1>
@@ -248,7 +251,7 @@ export default function AdminProductFormPage() {
         </div>
       </div>
       <SaveBar
-        dirty={dirty || imgs.dirty}
+        dirty={isDirty}
         saving={S.saving}
         savedAt={S.savedAt}
         autosaveNote={S.autosaveNote}
