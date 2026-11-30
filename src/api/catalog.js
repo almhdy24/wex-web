@@ -14,7 +14,7 @@ const TTL = { facets: 60_000, config: 300_000, schema: 300_000, related: 120_000
  * @param {string} key
  * @param {number} ttl
  * @param {() => Promise<T>} load
- * @returns {Promise<T>}
+ * @returns {Promise<T>} the response envelope ({data, meta, ...}) as returned by the client
  */
 async function cached(key, ttl, load) {
   const hit = swrCache.get(key);
@@ -35,7 +35,7 @@ function qs(params) {
 }
 
 export const catalogApi = {
-  /** GET /products/facets -> {total, facets[]} (envelope data) */
+  /** GET /products/facets -> envelope.data = {total, facets[]} */
   getFacets(params, options = {}) {
     const key = `facets${qs(params)}`;
     return cached(key, TTL.facets, () => api.get(`/products/facets${qs(params)}`, options));
@@ -55,6 +55,11 @@ export const catalogApi = {
   /** GET /search/suggestions?q= -> {products[], brands[]} (callers debounce 300 ms) */
   getSuggestions(q, options = {}) {
     return cached(`suggest:${q.toLowerCase()}`, TTL.suggest, () => api.get(`/search/suggestions${qs({ q })}`, options));
+  },
+
+  /** GET /brands (cached 5 min) */
+  getBrands(options = {}) {
+    return cached('brands', TTL.config, () => api.get('/brands', options));
   },
 
   /** GET /app-config (cached 5 min) */
