@@ -12,7 +12,7 @@ import FilterBar from '../../components/admin/FilterBar';
 import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
 import { describeApiError } from '../../api/errorMapper';
-import { ENTITY_OPTIONS, ACTION_OPTIONS, formatAuditSentence, actorName, actionLabel, auditTone, parseDetails } from '../../features/audit/auditLogic';
+import { ENTITY_OPTIONS, ACTION_OPTIONS, formatAuditSentence, actorName, actionLabel, auditTone, parseDetails, redactDetails, entityLabel } from '../../features/audit/auditLogic';
 import styles from './AdminAuditLogsPage.module.css';
 
 export default function AdminAuditLogsPage() {
@@ -103,7 +103,7 @@ export default function AdminAuditLogsPage() {
       label: 'الكيان',
       render: (log) => (
         <span style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--color-navy)' }}>
-          {log.entity || log.entity_type}
+          {entityLabel(log.entity || log.entity_type)}
         </span>
       ),
     },
@@ -237,7 +237,7 @@ export default function AdminAuditLogsPage() {
             <div>
               <span style={{ fontSize: '11px', color: 'var(--color-slate-500)' }}>البيانات الفنية (JSON):</span>
               <pre className={styles.detailsJson} dir="ltr">
-                {JSON.stringify(parseDetails(detailsModal.log), null, 2)}
+                {JSON.stringify(redactDetails(parseDetails(detailsModal.log)), null, 2)}
               </pre>
             </div>
           </div>

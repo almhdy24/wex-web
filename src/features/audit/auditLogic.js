@@ -29,6 +29,9 @@ export const ACTION_OPTIONS = [
   { value: 'coupon_create', label: 'إنشاء قسيمة' },
   { value: 'coupon_update', label: 'تعديل قسيمة' },
   { value: 'coupon_delete', label: 'حذف قسيمة' },
+  { value: 'order_lock_extended', label: 'تمديد تثبيت السعر' },
+  { value: 'product_created', label: 'إضافة جهاز' },
+  { value: 'media_deleted', label: 'حذف صورة' },
 ];
 
 const LABELS = {
@@ -121,4 +124,25 @@ export function auditTone(action = '') {
   if (/create|approve|restore|upload/.test(action)) return 'success';
   if (/update|status|change|extend|reset/.test(action)) return 'info';
   return 'neutral';
+}
+
+const SECRET_KEY = /(secret|code|token|password|key|hash)/i;
+const BANK_KEY = /bank_account_number|account_number|iban/i;
+
+/** Display-time redaction (the API should also redact): secrets hidden, bank numbers masked to the last 3 digits. */
+export function redactDetails(value) {
+  if (Array.isArray(value)) return value.map(redactDetails);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => {
+      if (SECRET_KEY.test(k) && !/_count$|exchange/.test(k)) return [k, '[مخفي]'];
+      if (BANK_KEY.test(k) && v) { const t = String(v); return [k, `${'*'.repeat(Math.max(0, t.length - 3))}${t.slice(-3)}`]; }
+      return [k, redactDetails(v)];
+    }));
+  }
+  return value;
+}
+
+const ENTITY_LABELS = { order: 'الطلبات', product: 'الأجهزة', exchange_rates: 'سعر الصرف', settings: 'الإعدادات', users: 'المستخدمون', coupon: 'القسائم', media: 'المكتبة', hero_slide: 'الشرائح', home_section: 'أقسام الرئيسية', faq_item: 'الأسئلة', page: 'الصفحات' };
+export function entityLabel(entity) {
+  return ENTITY_LABELS[entity] || 'أخرى';
 }

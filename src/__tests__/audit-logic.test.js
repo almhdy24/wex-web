@@ -36,3 +36,19 @@ describe('audit sentences use the real API shapes', () => {
     expect(auditTone('coupon_delete')).toBe('danger');
   });
 });
+
+import { redactDetails, entityLabel } from '../features/audit/auditLogic';
+describe('audit redaction (A35)', () => {
+  it('hides secrets and masks bank numbers, recursively', () => {
+    const r = redactDetails({ new: { reviewer_account: { code_hash: 'abc', email: 'a@b.c' }, bank_account_number: '1234567', api_key: 'k', shop_name: 'x' } });
+    expect(r.new.reviewer_account.code_hash).toBe('[مخفي]');
+    expect(r.new.reviewer_account.email).toBe('a@b.c');
+    expect(r.new.bank_account_number).toBe('****567');
+    expect(r.new.api_key).toBe('[مخفي]');
+    expect(r.new.shop_name).toBe('x');
+  });
+  it('entities are shown in Arabic', () => {
+    expect(entityLabel('order')).toBe('الطلبات');
+    expect(entityLabel('weird')).toBe('أخرى');
+  });
+});
