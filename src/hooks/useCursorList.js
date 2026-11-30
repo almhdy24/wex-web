@@ -19,20 +19,28 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * @template T
  * @param {(cursor: string|null, signal: AbortSignal) => Promise<CursorPage<T>>} fetchPage
  * @param {string} resetKey
+ * @param {{initial?: CursorPage<T>|null}} [options] `initial` seeds the first page (server rendering, tests): no request for it
  */
-export function useCursorList(fetchPage, resetKey) {
+export function useCursorList(fetchPage, resetKey, { initial = null } = {}) {
   const [state, setState] = useState({
-    items: [], total: null, nextCursor: null, hasMore: false,
-    loading: true, loadingMore: false, error: null, loadMoreError: null,
+    items: initial ? dedupe(initial.items) : [], total: initial?.total ?? null,
+    nextCursor: initial?.nextCursor ?? null, hasMore: Boolean(initial?.hasMore && initial?.nextCursor),
+    loading: !initial, loadingMore: false, error: null, loadMoreError: null,
   });
+  const seededRef = useRef(Boolean(initial));
   const fetchRef = useRef(fetchPage);
   fetchRef.current = fetchPage;
   const controllerRef = useRef(null);
   const busyRef = useRef(false);
-  const cursorRef = useRef(null);
+  const cursorRef = useRef(initial?.nextCursor ?? null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (seededRef.current) {
+      seededRef.current = false; // the seeded first page stands for the first key
+      controllerRef.current = new AbortController();
+      return () => controllerRef.current?.abort();
+    }
     const controller = new AbortController();
     controllerRef.current?.abort();
     controllerRef.current = controller;

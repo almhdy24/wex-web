@@ -19,10 +19,9 @@ export const CATEGORY_LINKS = [
  *
  * @param {object} props
  * @param {string} [props.query] the searched text
- * @param {boolean} props.filtered any filter active
  * @param {() => void} props.onClear
  */
-export default function NoResults({ query = '', filtered, onClear }) {
+export default function NoResults({ query = '', onClear }) {
   const { config } = useAppConfig();
   const wa = buildWhatsAppLink(
     config.whatsapp_number,
@@ -33,7 +32,7 @@ export default function NoResults({ query = '', filtered, onClear }) {
       <EmptyState
         title="لا توجد أجهزة مطابقة. جرّب تغيير التصفية."
         description={query ? `لم نجد نتائج لـ «${query}». تحقق من الكتابة أو جرّب كلمة أقصر.` : 'جرّب إزالة بعض عوامل التصفية أو تصفّح قسمًا آخر.'}
-        action={filtered ? <Button variant="secondary" onClick={onClear}>مسح التصفية</Button> : null}
+        action={<Button variant="secondary" onClick={onClear}>مسح التصفية</Button>}
       />
       <nav className={styles.cats} aria-label="الأقسام">
         {CATEGORY_LINKS.map((c) => (
