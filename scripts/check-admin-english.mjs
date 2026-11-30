@@ -12,6 +12,7 @@ console.log('=== Checking Admin UI for Disallowed Latin Words ===');
 // Allowlist of technical terms, brand/model names, spec units, currencies, formats
 const ALLOWLIST = new Set([
   // Brands & Models
+  'sku',
   'wex', 'technology', 'dell', 'lenovo', 'hp', 'apple', 'asus', 'acer', 'samsung',
   'thinkpad', 'elitebook', 'probook', 'macbook', 'latitude', 'inspiron', 'ideapad',
   'intel', 'core', 'amd', 'ryzen', 'nvidia', 'geforce', 'rtx', 'gtx',
@@ -110,7 +111,7 @@ for (const filePath of adminFiles) {
     const jsxTextMatches = trimmed.matchAll(/(?<![=-])>([^<>{]+)</g);
     for (const m of jsxTextMatches) {
       const text = m[1].trim();
-      if (text && !text.startsWith('&') && !/&&|\|\||;|\(\s*\w+\s*\)\s*=>/.test(text)) {
+      if (text && !text.startsWith('&') && !/&&|\|\||;|\(\s*\w+\s*\)\s*=>/.test(text) && !looksLikeCode(text)) {
         checkStringWords(text, relPath, lineNum, trimmed);
       }
     }
@@ -124,6 +125,11 @@ for (const filePath of adminFiles) {
       checkStringWords(text, relPath, lineNum, trimmed);
     }
   });
+}
+
+// Fragments between '>' and '<' on a JSX line can be code (ternaries, member access, comparisons), not visible text.
+function looksLikeCode(text) {
+  return /===|!==|=>|(^|\s)\?(\s|$)|(^|\s):(\s|$)|\bnull\b|\w\.\w/.test(text);
 }
 
 function checkStringWords(text, relPath, lineNum, context) {
