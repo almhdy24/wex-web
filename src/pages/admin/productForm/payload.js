@@ -171,12 +171,24 @@ export function sectionsWithErrors(errors, privateKeys) {
 }
 
 /** error.fields ({field: string|string[]}) -> {field: arabic message}; non-Arabic text gets a safe fallback. */
-export function mapApiFieldErrors(fields) {
+const FIELD_LABELS = {
+  name: 'اسم الجهاز', type: 'الفئة', subcategory: 'نوع الملحق', brand_id: 'الماركة', condition: 'الحالة', condition_grade: 'درجة الجودة',
+  price_aed: 'السعر', compare_at_price: 'السعر قبل الخصم', stock_quantity: 'الكمية', sku: 'رمز المنتج', warranty_days: 'المدة بالأيام',
+  description: 'ملاحظات للعميل', private_notes: 'ملاحظات خاصة', serial_number: 'الرقم التسلسلي', images: 'الصور', status: 'الظهور',
+};
+/** Label for a field key (base fields, then the schema's spec labels). */
+export const fieldLabel = (key, specFields = []) => {
+  if (FIELD_LABELS[key]) return FIELD_LABELS[key];
+  const k = key.replace(/^spec_data\./, '').replace(/_other$/, '');
+  return specFields.find((f) => f.key === k)?.label || null;
+};
+
+export function mapApiFieldErrors(fields, specFields = []) {
   const out = {};
   if (!fields || typeof fields !== 'object') return out;
   Object.entries(fields).forEach(([k, v]) => {
     const t = Array.isArray(v) ? v[0] : v;
-    if (typeof t === 'string' && t) out[k] = hasArabic(t) ? t : 'قيمة غير صحيحة';
+    if (typeof t === 'string' && t) out[k] = hasArabic(t) ? t : `${fieldLabel(k, specFields) ? `${fieldLabel(k, specFields)}: ` : ''}قيمة غير صحيحة`;
   });
   return out;
 }
@@ -185,9 +197,9 @@ export function mapApiFieldErrors(fields) {
  * Classifies a save failure so the UI can show the REAL API message and the right affordance.
  * kind: schema_outdated | conflict | validation | server | other
  */
-export function classifySaveError(err, describe) {
+export function classifySaveError(err, describe, specFields = []) {
   const info = describe(err, 'تعذر حفظ الجهاز');
-  const fieldErrs = mapApiFieldErrors(err?.fields ?? err?.errors);
+  const fieldErrs = mapApiFieldErrors(err?.fields ?? err?.errors, specFields);
   let kind = 'other';
   if (info.code === 'SCHEMA_OUTDATED') kind = 'schema_outdated';
   else if (info.status === 409 || info.code === 'CONFLICT') kind = 'conflict';

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { filterOptions } from '../../../components/admin/Combobox';
+import { uiErrorText } from '../../../utils/uiError';
 import FormField from './FormField';
 import { CATEGORY_CARDS, typeIcon } from './typeIcons';
 import { handleRovingKey } from '../../../components/admin/roving';
@@ -24,7 +25,7 @@ export default function TypeSection({ form, errors, typeDefs, isAdmin, onType, o
       setLabel('');
       setAdding(false);
     } catch (e) {
-      setErr(e?.message || 'تعذرت إضافة النوع');
+      setErr(uiErrorText(e, 'تعذرت إضافة النوع'));
     } finally {
       setBusy(false);
     }

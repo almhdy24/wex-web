@@ -136,6 +136,16 @@ export function cleanSpecs(fields = [], specs = {}) {
 
 const REQ = 'هذا الحقل مطلوب';
 
+/** Arabic range copy that also reads well when min or max is missing. */
+export function rangeText(f) {
+  const hasMin = f.min != null;
+  const hasMax = f.max != null;
+  if (hasMin && hasMax) return `أدخل رقماً بين ${f.min} و ${f.max}`;
+  if (hasMin) return `أدخل رقماً لا يقل عن ${f.min}`;
+  if (hasMax) return `أدخل رقماً لا يزيد على ${f.max}`;
+  return 'أدخل رقماً صحيحاً';
+}
+
 /** Client mirror of the server rules; keys are `spec_data.<key>` like the API's error.fields. */
 export function validateSpecs(fields = [], specs = {}, { draft = false } = {}) {
   const e = {};
@@ -151,7 +161,7 @@ export function validateSpecs(fields = [], specs = {}, { draft = false } = {}) {
     if (f.type === 'number') {
       const n = numOrNull(v);
       if (n === null || (f.min != null && n < f.min) || (f.max != null && n > f.max)) {
-        e[k] = `أدخل رقماً بين ${f.min ?? 0} و ${f.max ?? 'الحد الأقصى'}`;
+        e[k] = `${f.label}: ${rangeText(f)}`;
       }
     }
     if (f.type === 'range') {

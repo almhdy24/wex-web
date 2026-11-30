@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
+import { uiErrorText } from '../../utils/uiError';
 import styles from './Choice.module.css';
 
 /**
@@ -22,7 +23,7 @@ export default function InlineAddOption({ onAdd, label = 'خيار آخر', plac
       setText('');
       setOpen(false);
     } catch (e) {
-      setErr(e?.message || 'تعذرت إضافة الخيار');
+      setErr(uiErrorText(e, 'تعذرت إضافة الخيار'));
     } finally {
       setBusy(false);
     }

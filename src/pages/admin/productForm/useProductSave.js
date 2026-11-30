@@ -65,7 +65,7 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
         onDone({ id, stay: draft });
       }
     } catch (err) {
-      const info = classifySaveError(err, describeApiError);
+      const info = classifySaveError(err, describeApiError, fields);
       setSaveError(info);
       if (Object.keys(info.fieldErrors).length) {
         setErrors(info.fieldErrors);

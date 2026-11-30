@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState, useId } from 'react';
 import { Plus } from 'lucide-react';
+import { uiErrorText } from '../../utils/uiError';
 import styles from './Combobox.module.css';
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
@@ -24,6 +25,7 @@ export default function Combobox({
   const [hi, setHi] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [up, setUp] = useState(false);
   const ref = useRef(null);
 
   const selected = options.find((o) => String(o.value) === String(value));
@@ -44,7 +46,7 @@ export default function Combobox({
         setQ(null);
         setOpen(false);
       } catch (e) {
-        setErr(e?.message || 'تعذرت الإضافة');
+        setErr(uiErrorText(e, 'تعذرت الإضافة'));
       } finally {
         setBusy(false);
       }
@@ -54,6 +56,14 @@ export default function Combobox({
     setQ(null);
     setOpen(false);
   };
+
+  const openList = () => {
+    const r = ref.current?.getBoundingClientRect?.();
+    setUp(Boolean(r) && window.innerHeight - r.bottom < 280 && r.top > 280); // flip when there is no room below
+    setOpen(true);
+  };
+  const optId = (i) => `${uid}-opt-${i}`;
+  const pending = q !== null && q.trim() !== '' && !selected && !exact;
 
   const onKey = (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setHi((h) => Math.min(h + 1, rows.length - 1)); }
@@ -70,6 +80,8 @@ export default function Combobox({
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
+        aria-activedescendant={open && rows[hi] ? optId(hi) : undefined}
+        enterKeyHint="done"
         aria-label={ariaLabel}
         aria-invalid={invalid || undefined}
         className={styles.input}
@@ -77,16 +89,17 @@ export default function Combobox({
         placeholder={placeholder}
         disabled={disabled || busy}
         autoComplete="off"
-        onFocus={() => setOpen(true)}
-        onBlur={() => window.setTimeout(() => { setOpen(false); setQ(null); }, 150)}
-        onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(0); if (!e.target.value) onChange?.('', null); }}
+        onFocus={openList}
+        onBlur={() => window.setTimeout(() => { setOpen(false); if (!pending) setQ(null); }, 150)}
+        onChange={(e) => { setQ(e.target.value); openList(); setHi(0); if (!e.target.value) onChange?.('', null); }}
         onKeyDown={onKey}
       />
       {open && rows.length > 0 ? (
-        <ul id={listId} role="listbox" className={styles.list}>
+        <ul id={listId} role="listbox" aria-label={ariaLabel} className={`${styles.list} ${up ? styles.up : ''}`}>
           {rows.map((o, i) => (
             <li
               key={o.value}
+              id={optId(i)}
               role="option"
               aria-selected={String(o.value) === String(value)}
               className={`${styles.opt} ${i === hi ? styles.hi : ''} ${o.create ? styles.create : ''}`}
@@ -98,6 +111,8 @@ export default function Combobox({
           ))}
         </ul>
       ) : null}
+      <span className={styles.srOnly} role="status" aria-live="polite">{open ? `${matches.length} نتيجة` : ''}</span>
+      {pending && !open && onCreate ? <p className={styles.err} role="status">«{q.trim()}» غير مضافة بعد. اختر «{createLabel}» من القائمة لحفظها.</p> : null}
       {err ? <p className={styles.err} role="alert">{err}</p> : null}
     </div>
   );

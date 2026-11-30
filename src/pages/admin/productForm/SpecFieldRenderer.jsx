@@ -9,6 +9,7 @@ import styles from './SpecFields.module.css';
 
 export const fieldDomId = (key) => `f-${String(key).replace(/[.]/g, '-')}`;
 const SEGMENTED_MAX = 6;
+const norm = (t) => String(t || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
 function NumberInput({ field, value, onChange, id, invalid, required, describedBy }) {
   const step = (d) => {
@@ -57,9 +58,11 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
   const set = (v) => onChange(field.key, v);
   const addOption = onAddOption
     ? async (label) => {
-        const o = await onAddOption(field, label);
-        if (!o) return;
-        if (field.type === 'multiselect') set([...(Array.isArray(value) ? value : []), String(o.value)]);
+        // an option with the same label already exists: select it instead of creating a duplicate
+        const dup = (field.options || []).find((x) => norm(x.label) === norm(label));
+        const o = dup || (await onAddOption(field, label));
+        if (!o || o.value === undefined) return;
+        if (field.type === 'multiselect') set((cur) => [...new Set([...(Array.isArray(cur) ? cur : []), String(o.value)])]);
         else set(String(o.value));
       }
     : null;
@@ -70,7 +73,7 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
     case 'multiselect':
       control = (
         <ChipMultiSelect id={id} options={optionsWithOther} value={value} onChange={set} ariaLabel={field.label} invalid={invalid}>
-          {addOption ? <InlineAddOption onAdd={addOption} label="+ خيار آخر" /> : null}
+          {addOption ? <InlineAddOption onAdd={addOption} label="خيار آخر" /> : null}
         </ChipMultiSelect>
       );
       break;
@@ -82,7 +85,7 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
           ) : (
             <SegmentedControl id={id} options={optionsWithOther} value={value} onChange={set} ariaLabel={field.label} clearable invalid={invalid} />
           )}
-          {addOption ? <div className={styles.addRow}><InlineAddOption onAdd={addOption} label="+ خيار آخر" /></div> : null}
+          {addOption ? <div className={styles.addRow}><InlineAddOption onAdd={addOption} label="خيار آخر" /></div> : null}
         </>
       );
       break;

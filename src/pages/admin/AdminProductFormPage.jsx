@@ -9,6 +9,7 @@ import Page from '../../components/common/Page';
 import { Skeleton } from '../../components/common/Skeleton';
 import Button from '../../components/common/Button';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
+import { localError } from '../../utils/uiError';
 import { describeApiError } from '../../api/errorMapper';
 import SectionNav from '../../components/admin/SectionNav';
 import FormSection from './productForm/FormSection';
@@ -124,7 +125,7 @@ export default function AdminProductFormPage() {
   // ---- field handlers
   const clearErr = (...keys) => setErrors((p) => (keys.some((k) => p[k]) ? Object.fromEntries(Object.entries(p).filter(([k]) => !keys.includes(k))) : p));
   const set = (name, value) => { setDirty(true); setForm((f) => ({ ...f, [name]: value })); clearErr(name); };
-  const setSpec = (key, value) => { setDirty(true); setForm((f) => ({ ...f, specs: { ...f.specs, [key]: value } })); clearErr(`spec_data.${key}`, `spec_data.${key}${OTHER_SUFFIX}`); };
+  const setSpec = (key, value) => { setDirty(true); setForm((f) => ({ ...f, specs: { ...f.specs, [key]: typeof value === 'function' ? value(f.specs[key]) : value } })); clearErr(`spec_data.${key}`, `spec_data.${key}${OTHER_SUFFIX}`); };
   const setOther = (key, text) => setSpec(`${key}${OTHER_SUFFIX}`, text);
   const setSpecs = (more) => { setDirty(true); setForm((f) => ({ ...f, specs: { ...f.specs, ...more } })); };
   // Changing type keeps the spec values the new schema also has; asks first when some would be lost.
@@ -154,7 +155,7 @@ export default function AdminProductFormPage() {
   const addOption = async (field, label) => {
     const res = await adminApi.addFieldOption(field.id, label);
     const o = res.data || {};
-    if (o.value === undefined || o.value === null || o.value === '') throw new Error('تعذر قراءة الخيار الجديد، أعد المحاولة');
+    if (o.value === undefined || o.value === null || o.value === '') throw localError('تعذر قراءة الخيار الجديد، أعد المحاولة');
     await data.reloadSchema();
     return { value: o.value, label: o.label_ar || o.label || label };
   };
