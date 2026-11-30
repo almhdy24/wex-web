@@ -330,3 +330,7 @@
 .anchorTarget {
   scroll-margin-top: 72px;
 }
+
+[id^="settings-"] {
+  scroll-margin-block-start: 72px;
+}

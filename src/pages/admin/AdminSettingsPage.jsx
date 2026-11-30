@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Store, CreditCard, Sliders, Check, ShoppingBag, Landmark, FileText } from 'lucide-react';
 import { adminApi } from '../../api/admin';
@@ -12,6 +12,7 @@ import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import Stepper from '../../components/admin/Stepper';
+import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import { Skeleton } from '../../components/common/Skeleton';
 import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
@@ -20,10 +21,12 @@ import SetupChecklistBanner from '../../components/admin/SetupChecklistBanner';
 
 export default function AdminSettingsPage() {
   const navigate = useNavigate();
-  const { success, error: toastError } = useToast();
+  const { success, error: toastError, apiError, actionToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [rawSettings, setRawSettings] = useState(null);
+  const [confirmOrdersOff, setConfirmOrdersOff] = useState(false);
+  const lastOrdersEnabled = useRef(null);
 
   // Form Data
   const [formData, setFormData] = useState(EMPTY_FORM);
@@ -53,6 +56,7 @@ export default function AdminSettingsPage() {
       const res = await adminApi.getSettings();
       if (res.data) {
         setRawSettings(res.data);
+        lastOrdersEnabled.current = [true, 'true', 1, '1'].includes(res.data.orders_enabled);
         setFormData((prev) => mergeApiSettings(prev, res.data));
       }
     } catch (err) {
@@ -95,7 +99,7 @@ export default function AdminSettingsPage() {
       success('تم حفظ معلومات المتجر والتواصل بنجاح');
       setTimeout(() => setSavedSection((prev) => ({ ...prev, shop: false })), 4000);
     } catch (err) {
-      toastError(err.message || 'فشل حفظ معلومات المتجر');
+      apiError(err, 'فشل حفظ معلومات المتجر.');
     } finally {
       setSavingSection((prev) => ({ ...prev, shop: false }));
     }
@@ -119,7 +123,7 @@ export default function AdminSettingsPage() {
       success('تم حفظ نصوص الاستلام والسياسات بنجاح');
       setTimeout(() => setSavedSection((prev) => ({ ...prev, policies: false })), 4000);
     } catch (err) {
-      toastError(err.message || 'فشل حفظ سياسات المتجر');
+      apiError(err, 'فشل حفظ سياسات المتجر.');
     } finally {
       setSavingSection((prev) => ({ ...prev, policies: false }));
     }
@@ -142,15 +146,17 @@ export default function AdminSettingsPage() {
       success('تم حفظ بيانات حساب بنكك بنجاح');
       setTimeout(() => setSavedSection((prev) => ({ ...prev, bank: false })), 4000);
     } catch (err) {
-      toastError(err.message || 'فشل حفظ بيانات الحساب البنكي');
+      apiError(err, 'فشل حفظ بيانات الحساب البنكي.');
     } finally {
       setSavingSection((prev) => ({ ...prev, bank: false }));
     }
   };
 
   // 3. Save Order-Taking Control
-  const handleSaveOrdersControl = async (e) => {
-    e.preventDefault();
+  const handleSaveOrdersControl = async (e, confirmed = false) => {
+    e?.preventDefault();
+    if (!formData.orders_enabled && !confirmed) { setConfirmOrdersOff(true); return; }
+    setConfirmOrdersOff(false);
     try {
       setSavingSection((prev) => ({ ...prev, orders: true }));
       await adminApi.updateSettings({
@@ -158,10 +164,18 @@ export default function AdminSettingsPage() {
         orders_disabled_message: formData.orders_disabled_message,
       });
       setSavedSection((prev) => ({ ...prev, orders: true }));
-      success('تم حفظ حالة استقبال الطلبات بنجاح');
+      if (formData.orders_enabled !== lastOrdersEnabled.current && actionToast) {
+        const prev = lastOrdersEnabled.current;
+        actionToast(formData.orders_enabled ? 'تم تفعيل استقبال الطلبات.' : 'تم إيقاف استقبال الطلبات.', { label: 'تراجع', onClick: async () => {
+          try { await adminApi.updateSettings({ orders_enabled: prev }); setFormData((p) => ({ ...p, orders_enabled: prev })); lastOrdersEnabled.current = prev; success('تم التراجع.'); } catch (er) { apiError(er, 'تعذر التراجع.'); }
+        } });
+      } else {
+        success('تم حفظ حالة استقبال الطلبات بنجاح');
+      }
+      lastOrdersEnabled.current = formData.orders_enabled;
       setTimeout(() => setSavedSection((prev) => ({ ...prev, orders: false })), 4000);
     } catch (err) {
-      toastError(err.message || 'فشل حفظ حالة استقبال الطلبات');
+      apiError(err, 'فشل حفظ حالة استقبال الطلبات.');
     } finally {
       setSavingSection((prev) => ({ ...prev, orders: false }));
     }
@@ -185,7 +199,7 @@ export default function AdminSettingsPage() {
       success('تم حفظ تفضيلات التشغيل والتسعير بنجاح');
       setTimeout(() => setSavedSection((prev) => ({ ...prev, ops: false })), 4000);
     } catch (err) {
-      toastError(err.message || 'فشل حفظ تفضيلات التشغيل');
+      apiError(err, 'فشل حفظ تفضيلات التشغيل.');
     } finally {
       setSavingSection((prev) => ({ ...prev, ops: false }));
     }
@@ -719,6 +733,15 @@ export default function AdminSettingsPage() {
       <div className={styles.anchorTarget}>
         <HostingCard />
       </div>
+      <ConfirmDialog
+        isOpen={confirmOrdersOff}
+        onClose={() => setConfirmOrdersOff(false)}
+        onConfirm={() => handleSaveOrdersControl(null, true)}
+        title="إيقاف استقبال الطلبات"
+        message="سيتعذر على العملاء إتمام طلباتهم حتى تعيد التفعيل. الطلبات الحالية لا تتأثر. يمكنك التراجع بعد الحفظ."
+        confirmText="إيقاف الاستقبال"
+        variant="danger"
+      />
     </Page>
   );
 }
