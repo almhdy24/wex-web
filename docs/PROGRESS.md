@@ -1,5 +1,18 @@
 # WEX release-v1 progress (hub for web, api, app; branch feat/release-v1 in all three repos)
 
+## ROUND C (market-fit copy + UX bug fixes), branch fix/round-c in wex-web, wex-api, wex-app. Runs BEFORE Play publishing.
+Brief: owner message 2026-11-30 (S1-S12 defects, Sudan market context, copy pipeline, MoneyText, AppBanner, price rounding, trust points, banned phrases, meta-verification, exit gate "ROUND C DONE - ready for the release round").
+Status: agents (subagents) blocked by weekly limit until 2026-12-05 10:00 UTC: direct work first on diagnosable items.
+- [ ] C0 setup: branches, this entry, docs/QA-ROUND-C.md skeleton
+- [ ] S1 product-screen error toast: root cause + client rule (only user actions toast; guests never call authenticated endpoints; no request id in toast)
+- [ ] S8 no currency glyph in nav icons (app, web, admin, PWA)
+- [ ] S5/5.1 PriceService::finalSdg + rounding step + leak test (characterization tests first)
+- [ ] S4/4.1 MoneyText (never truncated)  - [ ] S2/S3/4.7 product screen layout + CTA bar  - [ ] S6/S9/S10/S11/4.3 home  - [ ] S7/4.6 AppBanner
+- [ ] 3.x copy pipeline: docs/copy/strings.ar.json + tools/gen_strings.py + plural helper + banned phrases lint
+- [ ] 4.4 search synonyms  - [ ] 4.5 error/toast contract  - [ ] 4.9 offline/SWR/pending order resume  - [ ] 5.2-5.6 API items
+- [ ] 7.x verification + meta-verification, QA-ROUND-C.md (40 checks), OWNER-INPUT.md updates, final Arabic report
+
+
 Resume: read this file, continue from the first unchecked item. Append what was done and what is next after every step.
 Reality notes: web+admin = Vite/React (not Next); API = CodeIgniter 4 (~/projects/wex-api); app = Flutter (~/projects/wex-app). Builds/UI proof = CI only.
 
