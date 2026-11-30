@@ -52,3 +52,4 @@ GET products/(:segment)|public SEO page rendered server-side for crawlers and li
 GET pages/(:segment)|public SEO page rendered server-side for crawlers and link previews
 GET sitemap.xml|public SEO page rendered server-side for crawlers and link previews
 GET robots.txt|public SEO page rendered server-side for crawlers and link previews
+GET api/v1/products/(:segment)/user-state|guest-safe by design: answers {wishlisted:false, alert:false} for guests so clients never call authenticated endpoints

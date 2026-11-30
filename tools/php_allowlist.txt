@@ -3,3 +3,4 @@ app/Models/SpecFieldModel.php|raw-query|table name goes through protectIdentifie
 app/Services/CatalogService.php|raw-query|ordering expression: value is escape()d or cast to int first, orderBy(..., false) cannot take bindings|escape($sub)
 app/Services/CatalogService.php|raw-query|ordering expression: $brand is an int cast two lines above|brand_id = '
 app/Services/CatalogService.php|raw-query|ordering expression: $price is an int cast two lines above|ABS(price_aed
+app/Services/CatalogService.php|raw-query|related ordering: $price is cast to int first, no user input, CASE avoids unsigned subtraction|price_aed >
