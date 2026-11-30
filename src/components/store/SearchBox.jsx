@@ -90,7 +90,7 @@ export default function SearchBox({ value = '', onSearch, placeholder = 'ابح�
   if (suggesting) {
     data.brands.forEach((b) => options.push({ id: `b${b.id}`, kind: 'brand', label: b.name, term: b.name, go: () => { setRecent(addRecentSearch(b.name)); setOpen(false); navigate(`/products?brand=${encodeURIComponent(b.name)}`); } }));
     data.products.forEach((p) => options.push({ id: `p${p.id}`, kind: 'product', label: p.name, go: () => { setRecent(addRecentSearch(term)); setOpen(false); navigate(getProductUrl(p)); } }));
-    options.push({ id: 'all', kind: 'all', label: `عرض كل النتائج لـ «${term}»`, go: () => submit(term) });
+    options.push({ id: 'all', kind: 'all', label: `عرض كل نتائج «${term}»`, go: () => submit(term) });
   } else {
     recent.forEach((r) => options.push({ id: `r${r}`, kind: 'recent', label: r, go: () => { setText(r); submit(r); } }));
   }

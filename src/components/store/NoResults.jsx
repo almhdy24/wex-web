@@ -31,7 +31,7 @@ export default function NoResults({ query = '', onClear }) {
     <div className={styles.wrap}>
       <EmptyState
         title="لا توجد أجهزة مطابقة. جرّب تغيير التصفية."
-        description={query ? `لم نجد نتائج لـ «${query}». تحقق من الكتابة أو جرّب كلمة أقصر.` : 'جرّب إزالة بعض عوامل التصفية أو تصفّح قسمًا آخر.'}
+        description={query ? `لم نجد نتائج عن «${query}». تحقق من الكتابة أو جرّب كلمة أقصر.` : 'جرّب إزالة بعض عوامل التصفية أو تصفّح قسمًا آخر.'}
         action={<Button variant="secondary" onClick={onClear}>مسح التصفية</Button>}
       />
       <nav className={styles.cats} aria-label="الأقسام">

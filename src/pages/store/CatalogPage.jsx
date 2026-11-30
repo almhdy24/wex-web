@@ -122,7 +122,7 @@ export default function CatalogPage({ initialProducts = null, initialLoading = n
   const totalKnown = list.total;
   const shownCount = list.items.length;
   const resultText = list.loading
-    ? 'جارٍ تحميل النتائج ...'
+    ? 'جارٍ تحميل النتائج…'
     : totalKnown !== null
       ? formatResultsCount(totalKnown)
       : hasMore ? `${shownCount}+ نتيجة` : formatResultsCount(shownCount);
@@ -225,7 +225,7 @@ export default function CatalogPage({ initialProducts = null, initialLoading = n
                   {moreErr && <p className={styles.moreError} role="alert">{moreErr.message}</p>}
                   {hasMore && (
                     <Button variant="secondary" onClick={list.loadMore} disabled={list.loadingMore} className={styles.moreBtn}>
-                      {list.loadingMore ? 'جارٍ التحميل ...' : moreErr ? 'إعادة المحاولة' : 'تحميل المزيد'}
+                      {list.loadingMore ? 'جارٍ التحميل…' : moreErr ? 'إعادة المحاولة' : 'تحميل المزيد'}
                     </Button>
                   )}
                 </div>

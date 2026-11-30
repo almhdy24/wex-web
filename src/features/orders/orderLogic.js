@@ -177,12 +177,12 @@ export function whatsappTemplates(order, ctx = {}) {
   if (order?.status === 'pending_payment') {
     add('remind', 'تذكير بالتحويل', `${hello} ${noun(order)} بانتظار إشعار التحويل البنكي. ارفع الإشعار من صفحة الطلب قبل انتهاء تثبيت السعر.`);
   }
-  if (order?.status === 'payment_review') add('review', 'قيد المراجعة', `${hello} استلمنا إشعار التحويل لـ${noun(order)} ونراجعه الآن.`);
+  if (order?.status === 'payment_review') add('review', 'قيد المراجعة', `${hello} استلمنا إشعار التحويل ل${noun(order)} ونراجعه الآن.`);
   if (order?.status === 'pending_payment' || order?.status === 'payment_review') {
     const note = (order.proofs || order.payment_proofs || []).find((p) => p.status === 'rejected')?.review_note;
-    if (note) add('rejected', 'سبب رفض الإشعار', `${hello} تعذر قبول إشعار التحويل لـ${noun(order)}. السبب: ${note}`);
+    if (note) add('rejected', 'سبب رفض الإشعار', `${hello} تعذر قبول إشعار التحويل ل${noun(order)}. السبب: ${note}`);
   }
-  if (order?.status === 'confirmed') add('confirmed', 'تم تأكيد الدفع', `${hello} تم تأكيد الدفع لـ${noun(order)} ونجهّزه الآن.`);
+  if (order?.status === 'confirmed') add('confirmed', 'تم تأكيد الدفع', `${hello} تم تأكيد الدفع ل${noun(order)} ونجهّزه الآن.`);
   if (order?.status === 'ready_for_pickup') add('ready', 'جاهز للاستلام', `${hello} ${noun(order)} جاهز للاستلام من المحل.`);
   if (order?.status === 'out_for_delivery') {
     const c = order.courier_name ? ` المندوب: ${order.courier_name}${order.courier_phone ? ` (${order.courier_phone})` : ''}.` : '';

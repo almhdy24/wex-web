@@ -89,7 +89,7 @@ export default function AlertButton({ product, type, className = '' }) {
               onChange={(e) => setTarget(e.target.value)} />
           </label>
           {targetError ? <p id="alert-target-err" className={styles.error} role="alert">{targetError}</p> : null}
-          <Button variant="primary" size="lg" onClick={submitTarget} disabled={busy}>{busy ? 'جارٍ الإرسال ...' : 'تفعيل الإشعار'}</Button>
+          <Button variant="primary" size="lg" onClick={submitTarget} disabled={busy}>{busy ? 'جارٍ الإرسال…' : 'تفعيل الإشعار'}</Button>
         </div>
       </Sheet>
     </>
