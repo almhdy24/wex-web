@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(6, 26, 85, 0.55);
+  background-color: rgba(10, 26, 51, 0.55);
   z-index: var(--z-modal-backdrop, 490);
   display: flex;
   align-items: center;
@@ -11,7 +11,7 @@
 }
 
 .imageBackdrop {
-  background-color: rgba(6, 26, 85, 0.92);
+  background-color: rgba(10, 26, 51, 0.92);
   padding: 0;
 }
 

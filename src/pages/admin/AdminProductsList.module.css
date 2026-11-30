@@ -142,3 +142,4 @@
 
 @keyframes undoIn { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { 
+.gridPager { display: flex; align-items: center; justify-content: center; gap: var(--space-3); padding-block: var(--space-4); }

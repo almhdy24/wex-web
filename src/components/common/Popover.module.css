@@ -4,7 +4,7 @@
   width: min(var(--popover-width, 320px), 90vw);
   background-color: var(--wex-white);
   border-radius: var(--radius-lg, 20px);
-  border: 1px solid rgba(11, 63, 191, 0.1);
+  border: 1px solid rgba(23, 53, 111, 0.1);
   box-shadow: none;
   padding: 12px;
   z-index: var(--z-popover, 550);

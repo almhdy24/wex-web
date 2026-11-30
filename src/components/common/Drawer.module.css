@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(6, 26, 85, 0.45);
+  background: rgba(10, 26, 51, 0.45);
   z-index: var(--z-sheet-backdrop, 400);
   display: flex;
   animation: fadeIn var(--motion-base, 250ms) var(--ease-standard) forwards;

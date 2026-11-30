@@ -108,7 +108,7 @@
   align-items: center;
   gap: 6px;
   background: var(--color-ice);
-  border: 1px solid rgba(11, 63, 191, 0.15);
+  border: 1px solid rgba(23, 53, 111, 0.15);
   color: var(--color-primary);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -175,7 +175,7 @@
   gap: 8px;
   background-color: var(--color-ice);
   color: var(--color-primary);
-  border: 1px solid rgba(11, 63, 191, 0.2);
+  border: 1px solid rgba(23, 53, 111, 0.2);
   padding: 10px 12px;
   border-radius: var(--radius-md, 10px);
   font-size: var(--text-s);
@@ -248,7 +248,7 @@
   padding: 8px 12px;
   border-radius: var(--radius-sm, 8px);
   background-color: var(--color-ice);
-  border: 1px solid rgba(11, 63, 191, 0.15);
+  border: 1px solid rgba(23, 53, 111, 0.15);
   font-size: var(--text-xs);
   font-weight: 700;
   color: var(--color-primary);

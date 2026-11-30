@@ -10,8 +10,8 @@
   --adm-space-6: 24px;
   --adm-radius-md: 10px;
   --adm-radius-lg: 14px;
-  --adm-shadow-sm: 0 1px 3px rgba(6, 26, 85, 0.06);
-  --adm-shadow-md: 0 8px 24px rgba(6, 26, 85, 0.10);
+  --adm-shadow-sm: 0 1px 3px rgba(10, 26, 51, 0.06);
+  --adm-shadow-md: 0 8px 24px rgba(10, 26, 51, 0.10);
   --adm-tabbar-height: 64px;
   --adm-safe-bottom: env(safe-area-inset-bottom, 0px);
 

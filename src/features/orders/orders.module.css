@@ -33,7 +33,7 @@
 .tlItem:last-child::before { display: none; }
 .tlDot { flex: 0 0 22px; block-size: 22px; border-radius: var(--radius-full); border: 2px solid var(--wex-border); background: var(--wex-white); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--wex-white); box-sizing: border-box; z-index: 1; }
 .tlDone .tlDot { background: var(--wex-primary); border-color: var(--wex-primary); }
-.tlCurrent .tlDot { border-color: var(--wex-primary); box-shadow: 0 0 0 4px var(--wex-ice-light); }
+.tlCurrent .tlDot { border-color: var(--wex-primary); outline: 4px solid var(--wex-ice-light); }
 .tlRejected .tlDot, .tlCancelled .tlDot, .tlExpired .tlDot { background: var(--wex-danger); border-color: var(--wex-danger); }
 .tlUpcoming { color: var(--wex-text-secondary); }
 .tlBody { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }

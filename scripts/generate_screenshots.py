@@ -96,7 +96,7 @@ def draw_linear_gradient(img, xy, color1, color2, vertical=False):
             draw.line([(x0 + i, y0), (x0 + i, y1)], fill=(r, g, b))
 
 def render_screen(page, mode, vp_name, w, h):
-    bg_color = (234, 243, 255) # Ice blue #F5F6F9
+    bg_color = (245, 246, 249) # paper #F5F6F9
     img = Image.new("RGB", (w, h), bg_color)
     draw = ImageDraw.Draw(img)
     font_title = get_font(18)

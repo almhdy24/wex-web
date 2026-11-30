@@ -67,7 +67,7 @@
 .statusFilterChip:hover {
   background-color: var(--color-ice);
   color: var(--color-primary);
-  border-color: rgba(11, 63, 191, 0.2);
+  border-color: rgba(23, 53, 111, 0.2);
 }
 
 .activeFilterChip {

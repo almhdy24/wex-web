@@ -4,7 +4,7 @@
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   background-color: var(--color-ice);
-  border: 1px solid rgba(11, 63, 191, 0.15);
+  border: 1px solid rgba(23, 53, 111, 0.15);
   border-radius: var(--radius-card);
   position: relative;
   overflow: hidden;

@@ -90,7 +90,7 @@
   top: 0;
   height: var(--desktop-header-height, 72px);
   background: var(--wex-white);
-  border-bottom: 1px solid rgba(11, 63, 191, 0.08);
+  border-bottom: 1px solid rgba(23, 53, 111, 0.08);
   z-index: var(--z-topbar, 90);
   transition: box-shadow var(--motion-fast, 150ms) var(--ease-standard);
 }
@@ -236,7 +236,7 @@
   inset-inline: 0;
   background: var(--wex-white);
   border-radius: var(--radius-lg, 20px);
-  border: 1px solid rgba(11, 63, 191, 0.12);
+  border: 1px solid rgba(23, 53, 111, 0.12);
   box-shadow: var(--shadow-lg);
   padding: 14px;
   z-index: var(--z-popover, 550);
@@ -351,7 +351,7 @@
 .searchSpinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(11, 63, 191, 0.2);
+  border: 2px solid rgba(23, 53, 111, 0.2);
   border-top-color: var(--wex-primary);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
@@ -401,7 +401,7 @@
   height: 44px;
   border-radius: var(--radius-full, 9999px);
   background: var(--wex-ice-light);
-  border: 1px solid rgba(11, 63, 191, 0.08);
+  border: 1px solid rgba(23, 53, 111, 0.08);
   color: var(--wex-navy);
   display: flex;
   align-items: center;

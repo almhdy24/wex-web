@@ -6,9 +6,9 @@
   width: calc(100% - 24px);
   max-width: var(--app-shell-max-width, 480px);
   background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(11, 63, 191, 0.08);
+  border: 1px solid rgba(23, 53, 111, 0.08);
   border-radius: var(--radius-panel, 28px);
-  box-shadow: var(--shadow-sticky, 0 -4px 16px rgba(6, 26, 85, 0.08));
+  box-shadow: var(--shadow-sticky, 0 -4px 16px rgba(10, 26, 51, 0.08));
   z-index: var(--z-sticky, 100);
   padding: 12px 14px;
   box-sizing: border-box;

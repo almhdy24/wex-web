@@ -59,7 +59,7 @@
   align-items: center;
   gap: 4px;
   background: var(--wex-ice);
-  border: 1px solid rgba(11, 63, 191, 0.15);
+  border: 1px solid rgba(23, 53, 111, 0.15);
   border-radius: var(--radius-sm, 8px);
   padding: 5px 10px;
   color: var(--wex-primary);

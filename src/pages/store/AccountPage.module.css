@@ -781,7 +781,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-modal-backdrop, 490);
-  background: rgba(6, 26, 85, 0.6);
+  background: rgba(10, 26, 51, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;

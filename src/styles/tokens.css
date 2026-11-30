@@ -301,12 +301,12 @@
   --glass-bg: #FFFFFF;
   --glass-border: var(--wex-border);
 
-  --shadow-card-v2: 0 2px 8px rgba(17, 24, 51, 0.05);
-  --shadow-tile-v2: 0 1px 4px rgba(17, 24, 51, 0.05);
+  --shadow-card-v2: 0 2px 8px rgba(10, 26, 51, 0.05);
+  --shadow-tile-v2: 0 1px 4px rgba(10, 26, 51, 0.05);
   --shadow-cta-v2: 0 2px 6px rgba(23, 53, 111, 0.22);
-  --shadow-search-v2: 0 4px 16px rgba(17, 24, 51, 0.08);
-  --shadow-float-v2: 0 4px 16px rgba(17, 24, 51, 0.08);
-  --shadow-dark-card-v2: 0 4px 16px rgba(17, 24, 51, 0.12);
+  --shadow-search-v2: 0 4px 16px rgba(10, 26, 51, 0.08);
+  --shadow-float-v2: 0 4px 16px rgba(10, 26, 51, 0.08);
+  --shadow-dark-card-v2: 0 4px 16px rgba(10, 26, 51, 0.12);
 
   --radius-header-v2: 0 0 14px 14px;
   --radius-card-v2: 12px;

@@ -30,7 +30,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   direction: rtl;
-  text-align: right;
+  text-align: start;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -183,7 +183,7 @@ input[type="number"],
 input[name*="phone"],
 input[id*="phone"] {
   direction: ltr;
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 

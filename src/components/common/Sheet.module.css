@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(6, 26, 85, 0.4);
+  background-color: rgba(10, 26, 51, 0.4);
   z-index: var(--z-sheet-backdrop, 400);
   display: flex;
   align-items: flex-end;

@@ -163,7 +163,7 @@
 /* Primary Next-Step Action Banner */
 .nextStepBanner {
   background-color: var(--wex-ice-light);
-  border: 1px solid rgba(29, 78, 216, 0.25);
+  border: 1px solid rgba(23, 53, 111, 0.25);
   border-radius: var(--radius-lg, 16px);
   padding: var(--space-3, 12px) var(--space-4, 16px);
   display: flex;

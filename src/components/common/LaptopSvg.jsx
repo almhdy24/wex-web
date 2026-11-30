@@ -37,7 +37,7 @@ export default function LaptopSvg({
         </linearGradient>
       </defs>
 
-      <ellipse cx="100" cy="116" rx="86" ry="8" fill="rgba(6, 26, 85, 0.14)" />
+      <ellipse cx="100" cy="116" rx="86" ry="8" fill="rgba(10, 26, 51, 0.14)" />
       <rect x="25" y="10" width="150" height="86" rx="8" fill="#1A284A" stroke="#2B3C68" strokeWidth="1.5" />
       <rect x="30" y="14" width="140" height="78" rx="4" fill="#040C26" />
       <rect x="33" y="17" width="134" height="72" rx="2" fill={`url(#${gradId})`} />
@@ -52,7 +52,7 @@ export default function LaptopSvg({
       <rect x="74" y="94" width="52" height="4" rx="2" fill="#0B1B47" />
       <path d="M14 96 L186 96 L194 112 C194 114 192 115 189 115 L11 115 C8 115 6 114 6 112 L14 96 Z" fill="url(#bodyGrad)" />
       <polygon points="34,98 166,98 161,107 39,107" fill="url(#keyboardGrad)" />
-      <rect x="85" y="109" width="30" height="5" rx="1.5" fill="rgba(6, 26, 85, 0.22)" />
+      <rect x="85" y="109" width="30" height="5" rx="1.5" fill="rgba(10, 26, 51, 0.22)" />
       <line x1="8" y1="114" x2="192" y2="114" stroke="#FFFFFF" strokeWidth="0.8" opacity="0.6" />
     </svg>
   );
