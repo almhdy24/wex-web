@@ -270,8 +270,12 @@
   }
 }
 
+/* preview: below the form on phones (rail is display:contents there), in the rail on desktop */
+.main { order: 1; }
+
 /* preview */
 .preview {
+  order: 2;
   background: var(--wex-white);
   border: 1px solid var(--wex-border);
   border-radius: var(--radius-card);
