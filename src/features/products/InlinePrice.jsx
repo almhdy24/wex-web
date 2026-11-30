@@ -16,7 +16,7 @@ export default function InlinePrice({ value, display, label, onSave }) {
 
   useEffect(() => { if (editing) ref.current?.select(); }, [editing]);
 
-  const open = () => { setDraft(String(value ?? '')); setErr(''); setEditing(true); };
+  const open = () => { setDraft(String(value ?? '')); setErr(''); setBusy(false); skipBlur.current = false; setEditing(true); };
   const cancel = () => { skipBlur.current = true; setEditing(false); setErr(''); };
   const commit = async () => {
     if (busy) return;
@@ -51,7 +51,7 @@ export default function InlinePrice({ value, display, label, onSave }) {
           if (e.key === 'Enter') { e.preventDefault(); commit(); }
           if (e.key === 'Escape') { e.preventDefault(); cancel(); }
         }}
-        onBlur={() => { if (skipBlur.current) { skipBlur.current = false; return; } commit(); }}
+        onBlur={() => { if (skipBlur.current) { skipBlur.current = false; return; } if (!err) commit(); }}
       />
       {err ? <span className={styles.err} role="alert">{err}</span> : null}
     </span>

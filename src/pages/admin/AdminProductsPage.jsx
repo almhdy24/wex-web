@@ -242,22 +242,28 @@ export default function AdminProductsPage() {
   };
 
   // Stock Quick Stepper Update
-  const handleStockChange = async (productId, newQuantity) => {
-    const before = products.find((p) => p.id === productId);
-    try {
-      // Optimistic update
-      setProducts((prev) =>
-        prev.map((p) => (p.id === productId ? { ...p, stock_quantity: newQuantity } : p))
-      );
-      await adminApi.updateStock(productId, newQuantity);
-      success(adminAr.products.stockUpdated);
-      if (before && Number(before.stock_quantity) !== Number(newQuantity)) {
-        showUndo(`مخزون «${before.name}»`, () => adminApi.updateStock(productId, Number(before.stock_quantity)), `stock:${productId}`);
+  // Stock steppers fire on every tap: show the value at once, write once after 500 ms (last value wins),
+  // and keep ONE undo per burst that restores the value from before the burst (A29).
+  const stockBurst = React.useRef(new Map()); // productId -> { before, timer }
+  const handleStockChange = (productId, newQuantity) => {
+    const row = products.find((p) => p.id === productId);
+    setProducts((prev) => prev.map((p) => (p.id === productId ? { ...p, stock_quantity: newQuantity } : p)));
+    const burst = stockBurst.current.get(productId) || { before: row ? Number(row.stock_quantity) : null, name: row?.name || '' };
+    window.clearTimeout(burst.timer);
+    burst.timer = window.setTimeout(async () => {
+      stockBurst.current.delete(productId);
+      if (burst.before === Number(newQuantity)) return;
+      try {
+        await adminApi.updateStock(productId, Number(newQuantity));
+        success(adminAr.products.stockUpdated);
+        if (burst.before !== null) showUndo(`مخزون «${burst.name}»`, () => adminApi.updateStock(productId, burst.before), `stock:${productId}`);
+      } catch (err) {
+        apiError(err, 'تعذر تحديث المخزون.');
+        fetchProducts();
       }
-    } catch (err) {
-      apiError(err, 'تعذر تحديث المخزون.');
-      fetchProducts();
-    }
+    }, 500);
+    stockBurst.current.set(productId, burst);
+    return Promise.resolve();
   };
 
   // Toggle Active/Inactive
@@ -270,7 +276,7 @@ export default function AdminProductsPage() {
       await adminApi.updateProduct(product.id, { is_active: nextStatus });
       success(nextStatus === 1 ? 'تم تفعيل عرض الجهاز في المتجر' : 'تم إخفاء الجهاز من المتجر');
     } catch (err) {
-      toastError(err.message || 'تعذر تعديل حالة العرض');
+      apiError(err, 'تعذر تعديل حالة العرض.');
       fetchProducts();
     }
   };
@@ -285,7 +291,7 @@ export default function AdminProductsPage() {
       await adminApi.updateProduct(product.id, { is_featured: nextFeatured });
       success(nextFeatured === 1 ? 'تم تمييز الجهاز بالواجهة الرئيسية' : 'تم إلغاء تمييز الجهاز من الواجهة');
     } catch (err) {
-      toastError(err.message || 'تعذر تعديل حالة التمييز');
+      apiError(err, 'تعذر تعديل حالة التمييز.');
       fetchProducts();
     }
   };
