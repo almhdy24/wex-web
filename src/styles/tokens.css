@@ -26,6 +26,7 @@
   --wex-success-bg: #E6F5EC;
   --wex-warning-bg: #FDF1DA;
   --wex-danger-bg: #FCEBEA;
+  --wex-danger-text: #9E2B2B;      /* danger text on danger-bg / white: >= 6.5:1 (error panels, form errors) */
 
   /* =========================================================================
      2. Official Brand Palette & Surfaces (Grounded Authentic Retail)

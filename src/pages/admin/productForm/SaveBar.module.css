@@ -1,6 +1,6 @@
 .stickyBottomBar {
   position: fixed;
-  bottom: calc(var(--admin-tab-bar-height, 56px) + 0px);
+  bottom: calc(var(--admin-tab-bar-height, 56px) + 0px); /* tab bar already includes the bottom safe area */
   inset-inline-start: 0;
   inset-inline-end: 0;
   z-index: var(--z-sticky-action, 350);
@@ -15,6 +15,7 @@
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
@@ -28,14 +29,20 @@
   min-inline-size: 0;
 }
 
+.actions {
+  flex-wrap: wrap;
+}
+
 .actions > * {
-  flex: 1 1 0;
+  flex: 1 1 140px;
   min-inline-size: 0;
   max-inline-size: 200px;
 }
 
 .status {
-  display: none;
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-inline-size: 0;
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-sm);
@@ -58,7 +65,7 @@
   border: 1px solid var(--wex-danger);
   border-radius: var(--radius-control);
   background: var(--wex-danger-bg);
-  color: var(--wex-danger);
+  color: var(--wex-danger-text);
   max-block-size: 35dvh;
   overflow-y: auto;
 }
@@ -85,14 +92,10 @@
   border: 1px solid var(--wex-danger);
   border-radius: var(--radius-control);
   background: var(--wex-white);
-  color: var(--wex-danger);
+  color: var(--wex-danger-text);
   font: inherit;
   font-size: var(--text-caption);
   cursor: pointer;
-}
-
-@media (min-width: 640px) {
-  .status { display: inline-flex; }
 }
 
 @media (min-width: 768px) {

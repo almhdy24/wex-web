@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  scroll-margin-block: calc(var(--admin-topbar-h, 56px) + 120px);
+  scroll-margin-block: calc(var(--admin-topbar-h) + 120px);
 }
 
 .label {
@@ -12,7 +12,7 @@
 }
 
 .req {
-  color: var(--wex-danger);
+  color: var(--wex-danger-text);
   margin-inline-start: var(--space-1);
 }
 
@@ -37,7 +37,7 @@
 .input[aria-invalid='true'],
 .invalid [role='radiogroup'],
 .invalid [role='group'] {
-  border-color: var(--wex-danger);
+  border-color: var(--wex-danger-text);
 }
 
 .numberRow,
@@ -98,5 +98,5 @@
 
 .error {
   font-size: var(--text-caption);
-  color: var(--wex-danger);
+  color: var(--wex-danger-text);
 }

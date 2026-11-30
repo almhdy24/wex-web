@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Copy, X } from 'lucide-react';
 import Button from '../../../components/common/Button';
 import styles from './SaveBar.module.css';
@@ -8,8 +8,19 @@ import styles from './SaveBar.module.css';
  * toasts render at the top so they never cover it. The persistent error panel lives INSIDE the bar.
  */
 export default function SaveBar({ dirty, saving, savedAt, autosaveNote, error, onCopyRef, onDismissError, onDraft, draftLabel = 'حفظ كمسودة', onPublish, publishLabel, errorAction }) {
+  const ref = useRef(null);
+  // publish the bar height so page padding always clears it (error panel, text scale, wrapped buttons)
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const apply = () => document.documentElement.style.setProperty('--savebar-h', `${el.offsetHeight}px`);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--savebar-h'); };
+  }, []);
   return (
-    <div className={`${styles.stickyBottomBar} stickyBottomBar`} role="region" aria-label="إجراءات الحفظ">
+    <div ref={ref} className={`${styles.stickyBottomBar} stickyBottomBar`} role="region" aria-label="إجراءات الحفظ">
       {error ? (
         <div className={styles.error} role="alert">
           <p className={styles.errMsg}>{error.message}</p>
@@ -26,7 +37,7 @@ export default function SaveBar({ dirty, saving, savedAt, autosaveNote, error, o
       ) : null}
       <div className={styles.row}>
         <span className={styles.status} aria-live="polite">
-          {dirty ? <><span className={styles.dot} aria-hidden="true" /> تغييرات غير محفوظة</> : savedAt ? `تم الحفظ ${savedAt}` : ''}
+          {dirty ? <><span className={styles.dot} aria-hidden="true" /> غير محفوظ</> : savedAt ? `تم الحفظ ${savedAt}` : ''}
           {autosaveNote ? <span className={styles.note}> · {autosaveNote}</span> : null}
         </span>
         <div className={styles.actions}>

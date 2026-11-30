@@ -1,6 +1,6 @@
 .nav {
   position: sticky;
-  inset-block-start: var(--admin-topbar-h, 56px);
+  inset-block-start: var(--admin-topbar-h);
   z-index: var(--z-sticky, 50);
   background: var(--wex-ice);
   border-block-end: 1px solid var(--wex-border);
