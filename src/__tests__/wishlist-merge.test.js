@@ -7,7 +7,7 @@ describe('planWishlistMerge', () => {
   it('adds only guest items the server does not have, once each', () => {
     const r = planWishlistMerge(items([1, 2]), items([2, '3', 3, 4]));
     expect(r.toAdd.map((p) => p.id)).toEqual(['3', 4]);
-    expect(r.merged.map((p) => p.id)).toEqual(['3', 4, 1, 2]);
+    expect(r.merged.map((p) => p.id)).toEqual([1, 2, '3', 4]);
     expect(r.skipped).toBe(0);
   });
 

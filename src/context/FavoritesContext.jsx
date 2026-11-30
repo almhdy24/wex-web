@@ -5,7 +5,7 @@ import { ToastContext } from './ToastContext';
 import LatinText from '../components/common/LatinText';
 import { t } from '../content/ar';
 import { wishlistApi } from '../api/catalog';
-import { planWishlistMerge } from '../utils/wishlistMerge';
+import { planWishlistMerge, mergeSummary } from '../utils/wishlistMerge';
 
 export const FavoritesContext = createContext(null);
 
@@ -105,7 +105,8 @@ export function FavoritesProvider({ children }) {
           }
         }
         if (cancelled) return;
-        setFavorites([...added, ...serverItems]);
+        setFavorites([...serverItems, ...added]);
+        if (added.length > 0 && (plan.remaining > 0 || failed)) info?.(mergeSummary({ added: added.length, remaining: plan.remaining + (plan.toAdd.length - added.length) }));
         if (!failed && plan.skipped === 0) clearGuestStorage();
         else saveToStorage(GUEST_STORAGE_KEY, loadGuestItems().filter((p) => !added.some((a) => a.id === p.id)));
       } catch (err) {
