@@ -7,7 +7,7 @@ export const ToastContext = createContext(null);
 const DEDUPE_WINDOW_MS = 2000;
 const MAX_VISIBLE = 1;
 const DEFAULT_DURATION_MS = 4000;
-const ACTION_DURATION_MS = 6000;
+const ACTION_DURATION_MS = 8000; // an Undo must stay reachable long enough
 const ERROR_DURATION_MS = 6000;
 
 export function ToastProvider({ children }) {

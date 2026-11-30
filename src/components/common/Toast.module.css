@@ -1,6 +1,6 @@
 .container {
   position: fixed;
-  inset-block-start: var(--toast-top-offset, 72px);
+  inset-block-start: calc(var(--toast-top-offset, 72px) + env(safe-area-inset-top, 0px));
   inset-inline: 0;
   margin-inline: auto;
   z-index: var(--z-toast, 600);
@@ -123,8 +123,10 @@
   color: var(--wex-primary);
   font-size: var(--text-small, 14px);
   font-weight: 700;
+  min-block-size: 44px;
+  min-inline-size: 44px;
   padding-block: 4px;
-  padding-inline: 8px;
+  padding-inline: 12px;
   border-radius: var(--radius-control, 12px);
   cursor: pointer;
   white-space: nowrap;
@@ -179,6 +181,12 @@
 @media (prefers-reduced-motion: reduce) {
   .toast {
     animation: none !important;
+    transition: none !important;
+  }
+
+  .progressFill,
+  .progressBarFill,
+  .actionBtn {
     transition: none !important;
   }
 }
