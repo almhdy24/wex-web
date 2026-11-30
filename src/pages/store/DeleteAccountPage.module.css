@@ -1,0 +1,82 @@
+.pageWrapper {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  background-color: var(--wex-ice);
+}
+
+.container {
+  max-inline-size: 520px;
+  margin-inline: auto;
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+
+.card {
+  margin-block-start: calc(-1 * var(--appbar-overlap, 36px) / 2);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--wex-white);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-card);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.text {
+  margin: 0;
+  color: var(--wex-navy);
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+}
+
+.doneIcon {
+  color: var(--wex-success);
+}
+
+.doneTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--wex-navy);
+}
+
+.linkBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--touch-target, 48px);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--wex-primary);
+  color: var(--wex-primary);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.linkBtn:focus-visible {
+  outline: 2px solid var(--wex-primary);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  .card {
+    margin-block-start: 0;
+    padding: var(--space-8);
+  }
+}

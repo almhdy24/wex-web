@@ -43,6 +43,8 @@ const FavoritesPage = lazy(() => import('../pages/store/FavoritesPage'));
 const OffersPage = lazy(() => import('../pages/store/OffersPage'));
 const FaqPage = lazy(() => import('../pages/store/FaqPage'));
 const ContentPage = lazy(() => import('../pages/store/ContentPage'));
+const PolicyPage = lazy(() => import('../pages/store/PolicyPage'));
+const DeleteAccountPage = lazy(() => import('../pages/store/DeleteAccountPage'));
 
 // Auth Pages
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
@@ -78,7 +80,7 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: <StoreLayout />,
-    errorElement: <NotFoundPage />,
+    errorElement: <RouteErrorPage />,
     children: [
       { index: true, element: load(HomePage) },
       { path: 'products', element: load(CatalogPage) },
@@ -95,9 +97,14 @@ export const router = createBrowserRouter([
       // The API's server-rendered previews and sitemap publish store pages at /pages/<slug>.
       { path: 'pages/:slug', element: load(ContentPage) },
       { path: 'about', element: <Suspense fallback={<PageFallback />}><ContentPage slug="about" /></Suspense> },
-      { path: 'privacy-policy', element: <Suspense fallback={<PageFallback />}><ContentPage slug="privacy-policy" /></Suspense> },
-      { path: 'terms', element: <Suspense fallback={<PageFallback />}><ContentPage slug="terms" /></Suspense> },
-      { path: 'returns', element: <Suspense fallback={<PageFallback />}><ContentPage slug="returns" /></Suspense> },
+      // Policy pages render from src/content/policies (single content module).
+      { path: 'privacy', element: <Suspense fallback={<PageFallback />}><PolicyPage slug="privacy" /></Suspense> },
+      { path: 'privacy-policy', element: <Navigate to="/privacy" replace /> },
+      { path: 'terms', element: <Suspense fallback={<PageFallback />}><PolicyPage slug="terms" /></Suspense> },
+      { path: 'returns', element: <Suspense fallback={<PageFallback />}><PolicyPage slug="returns" /></Suspense> },
+      { path: 'delivery', element: <Suspense fallback={<PageFallback />}><PolicyPage slug="delivery" /></Suspense> },
+      { path: 'contact', element: <Suspense fallback={<PageFallback />}><PolicyPage slug="contact" /></Suspense> },
+      { path: 'delete-account', element: load(DeleteAccountPage) },
       {
         path: 'login',
         element: (

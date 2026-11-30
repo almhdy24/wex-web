@@ -1,28 +1,19 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { SearchX } from 'lucide-react';
 import Button from '../../components/common/Button';
-import styles from './NotFoundPage.module.css';
+import ErrorScreen from './ErrorScreen';
 
-export default function NotFoundPage() {
+/** 404: one action, back to a page that exists. */
+export default function NotFoundPage({ homePath = '/' }) {
+  const navigate = useNavigate();
   return (
-    <div className={styles.wrapper}>
-      <div className={styles.iconBox} aria-hidden="true">
-        <SearchX size={44} strokeWidth={1.6} />
-      </div>
-      <div className={styles.code}>خطأ 404</div>
-      <h1 className={styles.title}>الصفحة غير موجودة</h1>
-      <p className={styles.message}>
-        لم يتم العثور على الصفحة المطلوبة. يمكنك العودة إلى الرئيسية أو تصفح الأجهزة.
-      </p>
-      <div className={styles.actions}>
-        <Link to="/">
-          <Button variant="primary">الرجوع للرئيسية</Button>
-        </Link>
-        <Link to="/products">
-          <Button variant="outline">تصفح الأجهزة</Button>
-        </Link>
-      </div>
-    </div>
+    <ErrorScreen
+      icon={SearchX}
+      code="404"
+      title="الصفحة غير موجودة"
+      message="قد يكون الرابط غير صحيح أو نُقلت الصفحة. ارجع إلى الرئيسية وتابع التصفح."
+      action={<Button variant="primary" onClick={() => navigate(homePath)}>العودة إلى الرئيسية</Button>}
+    />
   );
 }
