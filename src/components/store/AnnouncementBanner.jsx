@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Info, AlertTriangle, AlertCircle, CheckCircle2, X, ArrowLeft, ExternalLink } from 'lucide-react';
 import { api } from '../../api/client';
 import { ar } from '../../content/ar';
+import AppBanner from '../common/AppBanner';
 import styles from './AnnouncementBanner.module.css';
 
 const STORAGE_KEY = 'wex_dismissed_announcement_banners';
@@ -76,77 +75,21 @@ export default function AnnouncementBanner({ announcements: propAnnouncements })
     }, 280);
   };
 
-  const getKindIcon = (kind) => {
-    switch (kind) {
-      case 'warning':
-        return <AlertTriangle size={18} />;
-      case 'critical':
-        return <AlertCircle size={18} />;
-      case 'success':
-        return <CheckCircle2 size={18} />;
-      case 'info':
-      default:
-        return <Info size={18} />;
-    }
-  };
-
   return (
     <div className={styles.container} role="region" aria-label={ar.announcements.title}>
-      {activeBanners.map((banner) => {
-        const isExiting = exitingIds.has(banner.id);
-        const kindClass = styles[banner.kind] || styles.info;
-        const isExternal = banner.link_url && (banner.link_url.startsWith('http://') || banner.link_url.startsWith('https://'));
-
-        return (
-          <aside
-            key={banner.id}
-            className={`${styles.banner} ${kindClass} ${isExiting ? styles.bannerLeaving : styles.bannerEntering}`}
-            role="status"
-          >
-            <div className={styles.contentRow}>
-              <span className={styles.iconWrap} aria-hidden="true">
-                {getKindIcon(banner.kind)}
-              </span>
-
-              <div className={styles.textWrap}>
-                {banner.title && <strong className={styles.title}>{banner.title}:</strong>}
-                <span className={styles.body}>{banner.body}</span>
-
-                {banner.link_url && (
-                  isExternal ? (
-                    <a
-                      href={banner.link_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.link}
-                    >
-                      <span>{banner.link_label || ar.announcements.readMore}</span>
-                      <ExternalLink size={14} />
-                    </a>
-                  ) : (
-                    <Link to={banner.link_url} className={styles.link}>
-                      <span>{banner.link_label || ar.announcements.readMore}</span>
-                      <ArrowLeft size={14} />
-                    </Link>
-                  )
-                )}
-              </div>
-            </div>
-
-            {banner.is_dismissible && (
-              <button
-                type="button"
-                onClick={() => handleDismiss(banner.id)}
-                className={styles.dismissBtn}
-                aria-label={ar.announcements.dismiss}
-                title={ar.announcements.dismiss}
-              >
-                <X size={16} />
-              </button>
-            )}
-          </aside>
-        );
-      })}
+      {activeBanners.map((banner) => (
+        <AppBanner
+          key={banner.id}
+          kind={['info', 'warning', 'critical', 'success'].includes(banner.kind) ? banner.kind : 'info'}
+          title={banner.title}
+          link={banner.link_url ? { url: banner.link_url, label: banner.link_label || ar.announcements.readMore } : undefined}
+          onDismiss={banner.is_dismissible ? () => handleDismiss(banner.id) : undefined}
+          dismissLabel={ar.announcements.dismiss}
+          leaving={exitingIds.has(banner.id)}
+        >
+          {banner.body}
+        </AppBanner>
+      ))}
     </div>
   );
 }

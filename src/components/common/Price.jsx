@@ -5,7 +5,8 @@ import styles from './Price.module.css';
  * Unified Price Component
  * - Single accessible name for screen readers (no duplicate sr-only reading)
  * - Visually separate currency label
- * - Western digits isolated with dir="ltr"
+ * - Western digits isolated with dir="ltr" (bidi isolate), the currency label always after the number
+ * - Never truncated: nowrap, no ellipsis, never shrinks (see Price.module.css and tools/lint_round_c.py)
  *
  * @param {number|string} value - SDG price amount
  * @param {'xs'|'sm'|'md'|'lg'|'xl'|'hero'} size

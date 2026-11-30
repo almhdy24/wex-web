@@ -731,3 +731,37 @@
 }
 
 .promoSlot { display: grid; gap: 12px; padding-inline: 12px; margin-block: 12px; }
+
+/* Request a device: last block, quiet card */
+.requestCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block: var(--space-4) var(--space-6);
+  margin-inline: var(--space-4);
+  padding: var(--space-5);
+  background: var(--wex-ice);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-card);
+}
+
+.requestTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--wex-navy);
+}
+
+.requestBody {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--wex-text-secondary);
+}
+
+.trustSlot {
+  margin-inline: var(--space-4);
+}
+.trustSlot:not(:empty) {
+  margin-block-start: var(--space-3);
+}

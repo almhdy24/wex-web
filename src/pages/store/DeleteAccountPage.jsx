@@ -6,6 +6,7 @@ import Page from '../../components/common/Page';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import { useAuth } from '../../context/AuthContext';
+import { buildApiErrorToast } from '../../utils/apiToast';
 import { useToast } from '../../context/ToastContext';
 import { accountApi } from '../../api/account';
 import { normalizeDeletionCode, isDeletionCode, publicDeletionErrorMessage, RESEND_SECONDS } from '../../utils/deletionFlow';
@@ -27,7 +28,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  */
 export default function DeleteAccountPage() {
   const { isAuthenticated } = useAuth();
-  const { error: toastError } = useToast();
+  const { addToast } = useToast();
   const [lang, setLang] = useContentLang();
   const shop = useShopInfo();
   const t = DELETE_UI[lang];
@@ -44,7 +45,7 @@ export default function DeleteAccountPage() {
   // Fixed text for 4xx (no account enumeration); the server's words only for throttling and 5xx.
   const fail = (err, id, which) => {
     setFieldError(publicDeletionErrorMessage(err, which, lang));
-    if (err?.status >= 500 && err?.requestId) toastError(`${t.ref}: ${err.requestId}`);
+    if (err?.status >= 500 && err?.requestId) addToast(buildApiErrorToast(err, publicDeletionErrorMessage(err, which, lang)));
     focusId(id);
   };
 

@@ -113,10 +113,10 @@ export function FavoritesProvider({ children }) {
         if (added.length > 0 && (plan.remaining > 0 || failed)) info?.(mergeSummary({ added: added.length, remaining: plan.remaining + (plan.toAdd.length - added.length) }));
         if (!failed && plan.skipped === 0) clearGuestStorage();
         else saveToStorage(GUEST_STORAGE_KEY, loadGuestItems().filter((p) => !added.some((a) => a.id === p.id)));
-      } catch (err) {
+      } catch {
         if (cancelled) return;
         mergedForRef.current = null; // allow a retry on the next mount
-        apiError?.(err, 'تعذر تحميل المفضلة. أعد المحاولة بعد قليل.');
+        // Secondary load: a failure never toasts; the guest list stays and the sync retries on the next mount.
       } finally {
         finished = true;
         if (!cancelled) setSyncing(false);

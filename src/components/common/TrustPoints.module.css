@@ -1,0 +1,35 @@
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.point {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 140px;
+  min-inline-size: 0;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  background: var(--wex-ice);
+  border-radius: var(--radius-control);
+  color: var(--wex-navy);
+}
+
+.icon {
+  color: var(--wex-primary);
+}
+
+.title {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.sub {
+  font-size: var(--text-xs);
+  color: var(--wex-text-secondary);
+}

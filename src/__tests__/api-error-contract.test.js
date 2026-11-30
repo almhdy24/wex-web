@@ -84,15 +84,16 @@ describe('mapping by code', () => {
     expect(describeApiError(e500).showReference).toBe(true);
     expect(describeApiError(e422).showReference).toBe(false);
   });
-  it('5xx toast has the copy-reference action which copies the request id', () => {
-    const copy = vi.fn();
+  it('5xx toast carries the request id outside the text; 422 carries none; long text falls back', () => {
     const err = new ApiError('خطأ في الخادم', 500, null, null, { code: 'SERVER_ERROR', requestId: 'req_77' });
-    const toast = buildApiErrorToast(err, 'تعذر', copy);
+    const toast = buildApiErrorToast(err, 'تعذر');
     expect(toast.type).toBe('error');
-    expect(toast.action.label).toBe('نسخ رقم المرجع');
-    expect(toast.detail).toContain('req_77');
-    toast.action.onClick();
-    expect(copy).toHaveBeenCalledWith('req_77');
-    expect(buildApiErrorToast(new ApiError('بيانات', 422, null, null, { code: 'VALIDATION_FAILED' }), 'x', copy).action).toBeUndefined();
+    expect(toast.requestId).toBe('req_77');
+    expect(toast.title).not.toContain('req_77');
+    expect(toast.detail).toBeUndefined();
+    expect(toast.action).toBeUndefined();
+    expect(buildApiErrorToast(new ApiError('بيانات', 422, null, null, { code: 'VALIDATION_FAILED', requestId: 'r9' }), 'x').requestId).toBeUndefined();
+    const longMsg = 'هذه رسالة طويلة جدا '.repeat(6);
+    expect(buildApiErrorToast(new ApiError(longMsg, 500, null, null, { code: 'SERVER_ERROR' }), 'تعذر الحفظ').title).toBe('تعذر الحفظ');
   });
 });

@@ -50,7 +50,7 @@ export default function MediaBrowser({
         else if (!selectedIds.includes(asset.id) && selectedIds.length < max) onSelectedChange?.([...selectedIds, asset.id], asset);
       }
     },
-    onCapped: (n) => warning(`أُضيف 50 ملفاً فقط في الدفعة الواحدة. لم تُضف ${n} ملفات. أعد رفعها بعد انتهاء الدفعة.`),
+    onCapped: (n) => warning(`أُضيف 50 ملفًا فقط، وتبقى ${n} ملفات. أعد رفعها.`),
     onIgnored: (n) => warning(n === 1 ? 'تم تجاهل ملف ليس صورة' : `تم تجاهل ${n} ملفات ليست صوراً`),
   });
 

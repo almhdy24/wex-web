@@ -1,6 +1,7 @@
 /* Product card: photo-led, price-led, one quiet action.
-   Anatomy: full-bleed 4:3 photo (condition badge + favourite inside), 2-line title,
-   one muted line, footer row = price + 44px round cart control. */
+   Anatomy (owner 4.2): full-bleed 4:3 photo with the favourite top-start, the condition top-end, a stock chip
+   bottom-start (only when 2 or fewer are left) and the 44px add control on the bottom-end corner; below it a
+   2-line title, one muted line, and the price on its own row. */
 
 .card {
   position: relative;
@@ -58,6 +59,12 @@
   justify-content: center;
 }
 
+.mediaLink {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
 .imageInner {
   position: absolute;
   inset: 0;
@@ -93,11 +100,11 @@
   max-height: 60%;
 }
 
-/* Condition badge: inside the photo, top start */
+/* Condition badge: inside the photo, top end */
 .cardBadge {
   position: absolute;
   top: 8px;
-  inset-inline-start: 8px;
+  inset-inline-end: 8px;
   z-index: 2;
   padding: 3px 8px;
   border-radius: var(--radius-pill);
@@ -121,11 +128,11 @@
   color: var(--wex-navy);
 }
 
-/* Favourite: top end, quiet glass circle */
+/* Favourite: top start, quiet glass circle */
 .favBtn {
   position: absolute;
   top: 4px;
-  inset-inline-end: 4px;
+  inset-inline-start: 4px;
   z-index: 3;
   width: 44px;
   height: 44px;
@@ -178,6 +185,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
+  pointer-events: none;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -227,26 +235,44 @@
   text-overflow: ellipsis;
 }
 
-/* Footer: price leads, one quiet action */
-.footer {
+/* Price: its own row, never truncated */
+.priceRow {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 8px 10px 12px;
-  margin-top: auto;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  padding-block: 4px 12px;
 }
 
-.pricing {
-  min-width: 0;
-}
-
-.pricing :global(span[aria-label]) {
+.priceRow :global(span[aria-label]) {
   font-size: var(--text-base);
   font-weight: 800;
 }
 
+/* Stock chip: bottom start of the photo, only for the last one or two */
+.stockChip {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-start: 8px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--wex-white);
+  color: var(--wex-navy);
+  border: 1px solid var(--wex-border);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Add: on the photo corner (bottom end) */
 .addCartBtn {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-end: 4px;
+  z-index: 3;
+  box-shadow: var(--shadow-sm);
   flex: none;
   width: 44px;
   height: 44px;
@@ -255,7 +281,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--wex-ice);
+  background: var(--wex-white);
   color: var(--wex-primary);
   cursor: pointer;
   transition: transform var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);

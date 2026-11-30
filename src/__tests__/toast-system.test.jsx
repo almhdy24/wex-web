@@ -74,14 +74,25 @@ describe('shared toast system', () => {
     expect(screen.queryByText('اسحب')).toBeNull();
   });
 
-  it('apiError adds a copy-reference button for 5xx and copies the request id', async () => {
+  it('apiError toast never contains the request id; التفاصيل opens a dialog with the copyable id', async () => {
     const writeText = vi.fn(async () => {});
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     setup();
     const err = new ApiError('خطأ في الخادم', 500, null, null, { code: 'SERVER_ERROR', requestId: 'req_5' });
     act(() => { api.apiError(err, 'تعذر'); });
     expect(screen.getByText('خطأ في الخادم')).toBeTruthy();
-    await act(async () => { fireEvent.click(screen.getByText('نسخ رقم المرجع')); });
+    expect(screen.queryByText(/req_5/)).toBeNull();
+    await act(async () => { fireEvent.click(screen.getByText('التفاصيل')); });
+    expect(screen.getByText('req_5')).toBeTruthy();
+    expect(screen.queryByText('خطأ في الخادم')).toBeNull();
+    await act(async () => { fireEvent.click(screen.getByText('نسخ الرقم')); });
     expect(writeText).toHaveBeenCalledWith('req_5');
+  });
+
+  it('a validation failure shows no details button', () => {
+    setup();
+    const err = new ApiError('بيانات غير صحيحة', 422, null, null, { code: 'VALIDATION_FAILED', requestId: 'req_6' });
+    act(() => { api.apiError(err, 'تعذر'); });
+    expect(screen.queryByText('التفاصيل')).toBeNull();
   });
 });

@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, MessageCircle, MapPin, Clock, HelpCircle, ShieldCheck } from 'lucide-react';
+import { Phone, MessageCircle, MapPin, Clock, HelpCircle } from 'lucide-react';
 import { ar } from '../../content/ar';
 import { normalizeShopInfo, buildWhatsAppLink, buildTelLink } from '../../utils/shopSettings';
+import TrustPoints from '../common/TrustPoints';
+import { t as copy } from '../../utils/strings';
 import styles from './StoreFooter.module.css';
 
 export default function StoreFooter({ shopInfo = null }) {
@@ -118,14 +120,11 @@ export default function StoreFooter({ shopInfo = null }) {
           <div className={styles.column}>
             <h4 className={styles.columnHeading}>{ar.desktop.footer.howToOrder}</h4>
             <div className={styles.stepsList}>
-              <div className={styles.stepItem}>{ar.desktop.footer.step1}</div>
-              <div className={styles.stepItem}>{ar.desktop.footer.step2}</div>
-              <div className={styles.stepItem}>{ar.desktop.footer.step3}</div>
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className={styles.stepItem}>{copy(`product.howto.${n}`)}</div>
+              ))}
             </div>
-            <div className={styles.trustBadge}>
-              <ShieldCheck size={18} className={styles.trustIcon} />
-              <span>استلام مباشر للجهاز من المحل</span>
-            </div>
+            <TrustPoints />
           </div>
         </div>
 

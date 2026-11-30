@@ -7,6 +7,7 @@ import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useToast } from '../../context/ToastContext';
 import { t } from '../../content/ar';
+import { t as copy } from '../../utils/strings';
 import { ProductImage, Price } from '../common';
 import LatinText from '../common/LatinText';
 import { triggerHaptic } from '../../utils/haptics';
@@ -71,10 +72,9 @@ export default function ProductCard({ product, index, style = {} }) {
     setIsAdded(true);
 
     success({
-      title: t('toast.addedToCartTitle', 'أُضيف إلى السلة'),
-      detail: <LatinText>{product.name}</LatinText>,
+      title: copy('cart.added'),
       action: {
-        label: t('toast.viewCartAction', 'عرض السلة'),
+        label: copy('cart.view'),
         onClick: () => navigate('/cart'),
       },
       dedupeKey: `cart-${product.id}`,
@@ -91,19 +91,22 @@ export default function ProductCard({ product, index, style = {} }) {
 
   const itemIndex = typeof index === 'number' ? Math.min(index, 8) : 0;
 
+  const left = Number(product.stock_quantity);
+  const stockKey = !isOutOfStock && Number.isFinite(left) && left >= 1 && left <= 2 ? `stock.left.${left}` : null;
+
   return (
     <article
       className={styles.card}
       style={{ '--i': itemIndex, ...style }}
     >
-      <Link to={getProductUrl(product)} className={styles.cardLink}>
-        {/* Image Stage */}
-        <div className={styles.imageContainer}>
-          {/* Product Image / Placeholder */}
+      {/* Media: 4:3 photo. Heart top-start, condition top-end, stock chip bottom-start (only when 2 or fewer
+          are left), add button on the bottom-end corner. */}
+      <div className={styles.imageContainer}>
+        <Link to={getProductUrl(product)} className={styles.mediaLink} tabIndex={-1} aria-hidden="true">
           <div className={styles.imageInner}>
             <ProductImage
               src={imageUrl}
-              alt={product.name}
+              alt=""
               type={product.type || 'laptop'}
               size={58}
               stroke="var(--wex-gray-400)"
@@ -112,44 +115,57 @@ export default function ProductCard({ product, index, style = {} }) {
               fallbackClassName={styles.svgWrapper}
             />
           </div>
+        </Link>
 
-          {/* Condition Badge (Top Start Side) */}
-          {condition && (
-            <span className={`${styles.cardBadge} ${isNew ? styles.badgeNew : styles.badgeUsed}`}>
-              {condition}
-            </span>
-          )}
+        {condition && (
+          <span className={`${styles.cardBadge} ${isNew ? styles.badgeNew : styles.badgeUsed}`}>
+            {condition}
+          </span>
+        )}
 
-          {/* Favorite Button (Top End Side) */}
+        <button
+          type="button"
+          className={`${styles.favBtn} ${fav ? styles.favBtnActive : ''}`}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            triggerHaptic(10);
+            toggleFavorite(product);
+          }}
+          aria-label={fav ? 'إزالة من المفضلة' : 'حفظ'}
+          title={fav ? 'إزالة من المفضلة' : 'حفظ'}
+        >
+          <Heart
+            size={16}
+            strokeWidth={2}
+            fill={fav ? 'var(--wex-danger)' : 'none'}
+            color={fav ? 'var(--wex-danger)' : 'var(--wex-navy)'}
+          />
+        </button>
+
+        {stockKey && <span className={styles.stockChip}>{copy(stockKey)}</span>}
+
+        {isOutOfStock && (
+          <div className={styles.unavailableOverlay}>
+            <span className={styles.unavailablePill}>{t('product.outOfStock', 'غير متوفر حاليًا')}</span>
+          </div>
+        )}
+
+        {!isOutOfStock && (
           <button
             type="button"
-            className={`${styles.favBtn} ${fav ? styles.favBtnActive : ''}`}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              triggerHaptic(10);
-              toggleFavorite(product);
-            }}
-            aria-label={fav ? 'إزالة من المفضلة' : 'حفظ'}
-            title={fav ? 'إزالة من المفضلة' : 'حفظ'}
+            onClick={handleAddToCart}
+            className={`${styles.addCartBtn} ${isAdded ? styles.addedBtn : ''}`}
+            aria-label={isAdded ? copy('cart.added') : `${copy('product.addToCart')}: ${product.name}`}
+            title={copy('product.addToCart')}
+            disabled={isAdded}
           >
-            <Heart
-              size={16}
-              strokeWidth={2}
-              fill={fav ? 'var(--wex-danger)' : 'none'}
-              color={fav ? 'var(--wex-danger)' : 'var(--wex-navy)'}
-            />
+            {isAdded ? <Check size={20} strokeWidth={2.25} aria-hidden="true" /> : <ShoppingCart size={19} strokeWidth={2} aria-hidden="true" />}
           </button>
+        )}
+      </div>
 
-          {/* Unavailable Overlay */}
-          {isOutOfStock && (
-            <div className={styles.unavailableOverlay}>
-              <span className={styles.unavailablePill}>{t('product.outOfStock', 'غير متوفر حاليًا')}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Text Area: title, one quiet line, then the price leads the bottom row */}
+      <Link to={getProductUrl(product)} className={styles.cardLink}>
         <div className={styles.info}>
           <h3 className={styles.name} title={product.name} dir="auto">
             <LatinText>{product.name}</LatinText>
@@ -160,33 +176,16 @@ export default function ProductCard({ product, index, style = {} }) {
               {descriptionText}
             </p>
           )}
+
+          {/* The price has its own row and is never truncated */}
+          <div className={styles.priceRow}>
+            <Price value={product.price_sdg} size="md" tone="navy" />
+            {Number(product.compare_at_sdg) > Number(product.price_sdg) ? (
+              <Price value={product.compare_at_sdg} size="xs" tone="inherit" strike />
+            ) : null}
+          </div>
         </div>
       </Link>
-
-      <div className={styles.footer}>
-        <div className={styles.pricing}>
-          {Number(product.compare_at_sdg) > Number(product.price_sdg) ? (
-            <Price value={product.compare_at_sdg} size="xs" tone="inherit" strike />
-          ) : null}
-          <Price value={product.price_sdg} size="md" tone="navy" />
-        </div>
-
-        {/* Quiet icon button: a full-width blue bar on every card made the grid a wall of
-            blue. The full label is in aria-label (no visible text, so PDP selectors for
-            'أضف إلى السلة' keep matching the page's own button). */}
-        {!isOutOfStock && (
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className={`${styles.addCartBtn} ${isAdded ? styles.addedBtn : ''}`}
-            aria-label={isAdded ? t('product.addedToCart', 'أُضيف إلى السلة') : `${t('product.quickAdd', 'أضف')} ${product.name} إلى السلة`}
-            title={t('product.quickAdd', 'أضف')}
-            disabled={isAdded}
-          >
-            {isAdded ? <Check size={20} strokeWidth={2.25} aria-hidden="true" /> : <ShoppingCart size={19} strokeWidth={2} aria-hidden="true" />}
-          </button>
-        )}
-      </div>
     </article>
   );
 }

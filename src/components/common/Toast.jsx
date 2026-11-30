@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 import styles from './Toast.module.css';
 import { pluralAr } from '../../utils/pluralAr';
+import { t as copy } from '../../utils/strings';
 
 const ICONS = {
   success: CheckCircle2,
@@ -12,7 +13,7 @@ const ICONS = {
 
 const SWIPE_DISMISS_PX = 60;
 
-export default function Toast({ toast, onDismiss }) {
+export default function Toast({ toast, onDismiss, onDetails }) {
   const Icon = ICONS[toast.type] || ICONS.info;
   const duration = toast.duration || 4000;
 
@@ -149,6 +150,20 @@ export default function Toast({ toast, onDismiss }) {
         {toast.detail && <div className={styles.detail}>{toast.detail}</div>}
       </div>
 
+      {toast.requestId && onDetails && (
+        <button
+          type="button"
+          className={styles.actionBtn}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDetails(toast.requestId);
+            onDismiss(toast.id);
+          }}
+        >
+          {copy('err.details')}
+        </button>
+      )}
+
       {toast.action && (
         <button
           type="button"
@@ -188,13 +203,13 @@ export default function Toast({ toast, onDismiss }) {
   );
 }
 
-export function ToastContainer({ toasts, onDismiss }) {
+export function ToastContainer({ toasts, onDismiss, onDetails }) {
   if (!toasts || toasts.length === 0) return null;
 
   return (
     <div className={styles.container}>
       {toasts.map((toast) => (
-        <Toast key={toast.id} toast={toast} onDismiss={onDismiss} />
+        <Toast key={toast.id} toast={toast} onDismiss={onDismiss} onDetails={onDetails} />
       ))}
     </div>
   );

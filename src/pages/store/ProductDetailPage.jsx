@@ -35,7 +35,8 @@ import { buildSpecRows } from '../../utils/productSpecs';
 import { groupSpecs, keySpecs } from '../../utils/specGroups';
 import { imageSources } from '../../utils/imageVariants';
 import { addRecentlyViewed, getRecentlyViewed } from '../../utils/localList';
-import { formatDaysAr } from '../../utils/arabicDuration';
+import { formatDaysAr, formatHoursAr } from '../../utils/arabicDuration';
+import { t as copy } from '../../utils/strings';
 import { isDataSaver } from '../../utils/dataSaver';
 import styles from './ProductDetailPage.module.css';
 
@@ -222,7 +223,7 @@ export default function ProductDetailPage({
     addItem(product, quantity);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 700);
-    toast.success('أُضيف إلى السلة');
+    toast.success({ title: copy('cart.added'), action: { label: copy('cart.view'), onClick: () => navigate('/cart') }, dedupeKey: `cart-${product.id}` });
   };
   const handleOrderNow = () => {
     if (outOfStock || ordersDisabled) return;
@@ -246,7 +247,7 @@ export default function ProductDetailPage({
       await navigator.clipboard.writeText(pageUrl);
       toast.success('تم نسخ الرابط');
     } catch {
-      toast.error('تعذر نسخ الرابط. انسخه من شريط العنوان.');
+      toast.error('تعذر نسخ الرابط من هذا المتصفح.');
     }
   };
 
@@ -287,51 +288,66 @@ export default function ProductDetailPage({
                     <Tag tone="success">وفّر {saving.toLocaleString('en-US')} ج.س</Tag>
                   </>
                 ) : null}
-                {stockCount !== null && stockCount > 0 && stockCount <= 3 && !outOfStock ? <Tag tone="warning">متبقي {stockCount} فقط</Tag> : null}
+                {stockCount !== null && stockCount >= 1 && stockCount <= 2 && !outOfStock ? <Tag tone="warning">{copy(`stock.left.${stockCount}`)}</Tag> : null}
               </div>
-              <NoticeLine variant="secondary" className={styles.notice}>السعر قابل للتغيير حتى تأكيد الطلب.</NoticeLine>
-              <div className={styles.metaRow}>
-                <ConditionGrade grade={product.condition_grade} grades={schema.grades} />
-                {supportDays > 0 ? <p className={styles.support}>دعم بعد البيع لمدة {formatDaysAr(supportDays)}</p> : null}
-              </div>
+              <NoticeLine variant="secondary" className={styles.notice}>{copy('product.priceNote', { duration: formatHoursAr(config.price_lock_hours) })}</NoticeLine>
             </header>
 
+            {/* Order of the page: actions, condition, specs, included, how to order, pickup, sale note */}
+
             <div className={styles.actions}>
+              {!outOfStock && showAlerts ? <AlertButton product={product} type="price_drop" className={styles.alertBtn} /> : null}
               {showCompare ? (
                 <button type="button" className={`${styles.actionBtn} ${inComp ? styles.actionBtnOn : ''}`} onClick={handleCompare} aria-pressed={inComp}>
                   <GitCompare size={18} strokeWidth={1.75} aria-hidden="true" />
-                  <span>مقارنة</span>
+                  <span>{copy('product.compare')}</span>
                 </button>
               ) : null}
               <button type="button" className={styles.actionBtn} onClick={handleShare}>
                 <Share2 size={18} strokeWidth={1.75} aria-hidden="true" />
-                <span>مشاركة</span>
+                <span>{copy('product.share')}</span>
               </button>
               {waAsk ? (
                 <a className={styles.actionBtn} href={waAsk} target="_blank" rel="noopener noreferrer">
                   <MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" />
-                  <span>اسأل عن هذا الجهاز</span>
+                  <span>{copy('product.ask')}</span>
                 </a>
               ) : null}
-              {!outOfStock && showAlerts ? <AlertButton product={product} type="price_drop" className={styles.alertBtn} /> : null}
             </div>
 
+            {product.condition_grade || supportDays > 0 ? (
+              <section className={styles.section} aria-labelledby="pdp-condition">
+                <h2 id="pdp-condition" className={styles.sectionTitle}>{copy('product.section.condition')}</h2>
+                <div className={styles.metaRow}>
+                  <ConditionGrade grade={product.condition_grade} grades={schema.grades} />
+                  {supportDays > 0 ? <p className={styles.support}>دعم بعد البيع لمدة {formatDaysAr(supportDays)}</p> : null}
+                </div>
+              </section>
+            ) : null}
+
             <section className={styles.section} aria-labelledby="pdp-specs">
-              <h2 id="pdp-specs" className={styles.sectionTitle}>المواصفات</h2>
+              <h2 id="pdp-specs" className={styles.sectionTitle}>{copy('product.section.specs')}</h2>
               <ProductSpecs groups={groups} keyRows={keyRows} />
             </section>
 
             {Array.isArray(product.included_items) && product.included_items.length > 0 ? (
               <section className={styles.section} aria-labelledby="pdp-included">
-                <h2 id="pdp-included" className={styles.sectionTitle}>محتويات العلبة</h2>
+                <h2 id="pdp-included" className={styles.sectionTitle}>{copy('product.section.included')}</h2>
                 <ul className={styles.list}>
                   {product.included_items.map((it) => <li key={String(it)}>{String(it)}</li>)}
                 </ul>
               </section>
             ) : null}
 
+            <section className={styles.section} aria-labelledby="pdp-how">
+              <h2 id="pdp-how" className={styles.sectionTitle}>{copy('product.section.howto')}</h2>
+              <ol className={styles.steps}>
+                {[1, 2, 3, 4].map((n) => <li key={n}>{copy(`product.howto.${n}`)}</li>)}
+              </ol>
+            </section>
+
             <section className={styles.section} aria-labelledby="pdp-delivery">
-              <h2 id="pdp-delivery" className={styles.sectionTitle}>الاستلام والتوصيل</h2>
+              <h2 id="pdp-delivery" className={styles.sectionTitle}>{copy('product.section.pickup')}</h2>
               <div className={styles.card}>
                 <div className={styles.cardHead}><MapPin size={18} strokeWidth={1.75} aria-hidden="true" /><strong>الاستلام من المحل</strong></div>
                 <p className={styles.cardText}>الاستلام من {shopInfo?.address || 'المحل'}.{shopInfo?.business_hours ? ` ساعات العمل: ${shopInfo.business_hours}.` : ''}</p>
@@ -342,15 +358,7 @@ export default function ProductDetailPage({
               </div>
             </section>
 
-            <section className={styles.section} aria-labelledby="pdp-how">
-              <h2 id="pdp-how" className={styles.sectionTitle}>كيف يتم الطلب</h2>
-              <ol className={styles.steps}>
-                <li>أضف الجهاز إلى السلة وأكمل الطلب.</li>
-                <li>أنشئ الطلب، وتظهر لك مهلة الدفع وتفاصيل التحويل في صفحة الطلب.</li>
-                <li>حوّل المبلغ عبر التحويل البنكي وارفع إشعار التحويل.</li>
-                <li>بعد التأكيد، استلم الجهاز من المحل أو اختر التوصيل.</li>
-              </ol>
-            </section>
+            <p className={styles.saleNote}>{copy('product.saleNote')}</p>
           </div>
         </div>
 
@@ -358,7 +366,7 @@ export default function ProductDetailPage({
           <RelatedRow id="pdp-accessories" title="ملحقات متوافقة" items={product.accessories} />
         ) : null}
         <RelatedRow id="pdp-related" title="أجهزة مشابهة" items={related} />
-        <RelatedRow id="pdp-viewed" title="شاهدتها مؤخرًا" items={viewed} />
+        <RelatedRow id="pdp-viewed" title={copy('home.sections.recent')} items={viewed} />
 
         <StickyBar className={styles.purchaseBar} innerClassName={styles.purchaseBarInner}>
           {outOfStock ? (
@@ -366,9 +374,9 @@ export default function ProductDetailPage({
           ) : (
             <>
               <QtyStepper value={quantity} onChange={setQuantity} max={maxQty} disabled={ordersDisabled} />
-              <button type="button" className={`${styles.cartBtn} ${isAdded ? styles.cartBtnAdded : ''}`} disabled={ordersDisabled} onClick={handleAdd} aria-label="أضف إلى السلة">
+              <button type="button" className={`${styles.cartBtn} ${isAdded ? styles.cartBtnAdded : ''}`} disabled={ordersDisabled} onClick={handleAdd} aria-label={copy('product.addToCart')}>
                 {isAdded ? <Check size={18} strokeWidth={2} aria-hidden="true" /> : <ShoppingCart size={18} strokeWidth={1.75} aria-hidden="true" />}
-                <span className={styles.cartLabel}>أضف إلى السلة</span>
+                <span className={styles.cartLabel}>{copy('product.addToCart')}</span>
               </button>
               <button type="button" className={styles.orderBtn} disabled={ordersDisabled} onClick={handleOrderNow}>
                 {ordersDisabled ? 'الطلب متوقف' : 'اطلب الآن'}

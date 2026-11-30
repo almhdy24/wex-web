@@ -58,7 +58,7 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
       markClean();
       setSavedAt(clock());
       if (failed > 0) {
-        warning(`تم حفظ الجهاز، وتعذر إكمال ${failed} من عمليات الصور. أعد المحاولة من قسم الصور`);
+        warning(`تم حفظ الجهاز، وتعذر إكمال ${failed} من عمليات الصور.`);
         onDone({ id, stay: true });
       } else {
         success(draft ? 'تم حفظ المسودة' : status === 'published' ? 'تم نشر الجهاز' : 'تم حفظ الجهاز');

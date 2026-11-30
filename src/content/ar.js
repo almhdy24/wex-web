@@ -95,16 +95,13 @@ export const ar = {
     profile: 'بيانات الحساب',
     settings: 'إعدادات العرض',
     footer: {
-      aboutShop: 'نوفر الحواسيب والملحقات بأسعار واضحة وتثبيت للسعر بعد الطلب.',
+      aboutShop: 'متجر للحواسيب والملحقات. يُثبَّت السعر بعد إنشاء الطلب.',
       quickLinks: 'روابط المتجر',
       contactUs: 'تواصل معنا',
       howToOrder: 'طريقة الطلب',
       faq: 'الأسئلة الشائعة',
       privacyPolicy: 'سياسة الخصوصية',
-      // Same three steps as the home "طريقة الطلب" panel (VIS-04: footer said 4, home said 3).
-      step1: '1. اختر الجهاز وأكّد الطلب لتثبيت السعر',
-      step2: '2. حوّل المبلغ وارفع إشعار التحويل البنكي',
-      step3: '3. استلم طلبك من المحل أو عبر التوصيل',
+      // The order steps come from docs/copy/strings.ar.json (product.howto.1-4), shared by home, footer and product page.
       copyright: 'جميع الحقوق محفوظة © {year} ويكس تكنولوجي.',
     },
   },

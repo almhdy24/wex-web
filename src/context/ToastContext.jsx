@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 import { ToastContainer } from '../components/common/Toast';
+import ErrorDetailsDialog from '../components/common/ErrorDetailsDialog';
 import { buildApiErrorToast } from '../utils/apiToast';
 
 export const ToastContext = createContext(null);
@@ -13,6 +14,7 @@ const ERROR_DURATION_MS = 6000;
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const recentDispatchesRef = useRef(new Map());
+  const [detailsId, setDetailsId] = useState(null);
   const toastsRef = useRef([]);
   toastsRef.current = toasts;
 
@@ -37,6 +39,7 @@ export function ToastProvider({ children }) {
     const title = opts.title || opts.message || '';
     const detail = opts.detail || null;
     const action = opts.action || null;
+    const requestId = opts.requestId || null;
     const duration = opts.duration !== undefined
       ? opts.duration
       : type === 'error'
@@ -89,6 +92,7 @@ export function ToastProvider({ children }) {
       title,
       detail,
       action,
+      requestId,
       duration,
       count: 1,
     };
@@ -170,7 +174,8 @@ export function ToastProvider({ children }) {
       }}
     >
       {children}
-      <ToastContainer toasts={toasts} onDismiss={removeToast} />
+      <ToastContainer toasts={toasts} onDismiss={removeToast} onDetails={setDetailsId} />
+      {detailsId ? <ErrorDetailsDialog requestId={detailsId} onClose={() => setDetailsId(null)} /> : null}
     </ToastContext.Provider>
   );
 }

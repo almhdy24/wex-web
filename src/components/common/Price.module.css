@@ -2,13 +2,20 @@
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
+  /* An amount is never cut: no wrapping, no ellipsis, never squeezed by a flex parent. */
   white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  flex-shrink: 0;
+  max-inline-size: none;
+  unicode-bidi: isolate;
   font-family: var(--font-arabic);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 
 .amount {
+  unicode-bidi: isolate;
   font-weight: 800;
   letter-spacing: -0.01em;
 }

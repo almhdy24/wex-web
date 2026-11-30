@@ -7,6 +7,7 @@ import { AuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { alertsApi } from '../../api/catalog';
 import { describeApiError } from '../../api/errorMapper';
+import { t as copy } from '../../utils/strings';
 import styles from './AlertButton.module.css';
 
 /**
@@ -31,7 +32,7 @@ export default function AlertButton({ product, type, className = '' }) {
   const [targetError, setTargetError] = useState('');
 
   const isStock = type === 'back_in_stock';
-  const label = isStock ? 'أبلغني عند توفره' : 'أبلغني عند انخفاض السعر';
+  const label = isStock ? 'أبلغني عند توفره' : copy('product.alert');
 
   const send = async (targetPrice) => {
     setBusy(true);
@@ -39,7 +40,7 @@ export default function AlertButton({ product, type, className = '' }) {
       await alertsApi.create({ productId: product.id, type, targetPrice });
       setDone(true);
       setSheet(false);
-      toast.success(isStock ? 'سنرسل إشعارًا عند توفر الجهاز.' : 'سنرسل إشعارًا عند انخفاض السعر.');
+      toast.success(isStock ? 'سنرسل إشعارًا عند توفر الجهاز.' : copy('product.alert.on'));
     } catch (err) {
       const info = describeApiError(err);
       if (info.status === 401) {

@@ -47,8 +47,10 @@ ORPHAN = [
     (re.compile(r"\n\s*\.\s*(?:\n|$)"), "period on its own line"),
 ]
 TOAST_CALL = re.compile(
-    r"\b(?:toast\w*\.(?:success|error|info|warning|show)|showToast|addToast|notify\.(?:success|error|info|warning)|(?:push|show)Toast)\(\s*"
+    r"(?<![\w.])(?:toast\w*\.(?:success|error|info|warning|show)|showToast|addToast|toastError|actionToast|success|info|warning)\(\s*"
     r"(?:\{[^{}]*?\b(?:title|message)\s*:\s*)?([\'\"`])((?:\\.|(?!\1).)*?)\1", re.S)
+API_ERROR_CALL = re.compile(
+    r"\bapiError\??\.?\(\s*[\w.?\[\]]+\s*,\s*([\'\"`])((?:\\.|(?!\1).)*?)\1", re.S)
 
 
 def check_orphan(s):
@@ -122,6 +124,32 @@ def check_strings_json(rep, web, banned, allow, api, app):
                 rep.fail(gp, 1, "strings-placeholder", f"placeholders of {k} differ from strings.ar.json")
 
 
+CURRENCY_ICONS = ("Receipt", "DollarSign", "CircleDollarSign", "BadgeDollarSign", "BadgeCent", "Euro", "PoundSterling",
+                  "SwissFranc", "IndianRupee", "JapaneseYen", "RussianRuble", "TurkishLira", "CircleDollar", "BadgeEuro")
+MONEY_SELECTOR = re.compile(r"price|money|amount|\.cost|total", re.I)
+
+
+def check_web_ui_rules(rep, web, allow):
+    """MoneyText is never truncated; no currency-glyph icons (the lucide Receipt carries an S/dollar mark)."""
+    for p in list_files(web, {".css", ".jsx", ".js", ".tsx", ".ts"}, ("src",)):
+        rel = str(p.relative_to(web)).replace("\\", "/")
+        if "/__tests__/" in "/" + rel:
+            continue
+        text = read_text(p) or ""
+        if p.suffix == ".css":
+            for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", text):
+                sel, body = m.group(1).strip().rsplit("*/", 1)[-1].strip(), m.group(2)
+                if MONEY_SELECTOR.search(sel) and re.search(r"text-overflow\s*:\s*ellipsis", body):
+                    if not allowed(allow, rel, "money-ellipsis", sel):
+                        rep.fail(p, text.count("\n", 0, m.start()) + 1, "money-ellipsis", "a price must never be truncated (no text-overflow: ellipsis)", sel)
+        else:
+            for m in re.finditer(r"import\s*\{([^}]*)\}\s*from\s*['\"]lucide-react['\"]", text):
+                names = [n.strip().split(" as ")[0].strip() for n in m.group(1).split(",")]
+                for n in names:
+                    if n in CURRENCY_ICONS and not allowed(allow, rel, "currency-icon", n):
+                        rep.fail(p, text.count("\n", 0, m.start()) + 1, "currency-icon", f"icon {n} carries a currency glyph; use a neutral icon", n)
+
+
 def main():
     web, api, app, _rest = parse_roots()
     rep = Report("lint_round_c")
@@ -147,7 +175,7 @@ def main():
                 if rname in ("double-dots", "space-before-punct") and pat.search(s) and not allowed(allow_base, rel, rname, s) and not allowed(allow, rel, rname, s):
                     rep.fail(p, line, rname, msg, s)
         if p.suffix in (".js", ".jsx", ".ts", ".tsx") and ("/Toast" not in rel):
-            for m in TOAST_CALL.finditer(text):
+            for m in list(TOAST_CALL.finditer(text)) + list(API_ERROR_CALL.finditer(text)):
                 body = m.group(2)
                 if not re.search(f"[{AR}]", body):
                     continue
@@ -160,6 +188,7 @@ def main():
             for i, ln in enumerate(text.splitlines(), 1):
                 if ln.strip() == "." and not allowed(allow, rel, "orphan-period", ln):
                     rep.fail(p, i, "orphan-period", "period alone on a JSX line")
+    check_web_ui_rules(rep, web, allow)
     check_strings_json(rep, web, banned, allow, api, app)
     return rep.done()
 

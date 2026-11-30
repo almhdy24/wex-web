@@ -21,9 +21,12 @@ import { ProductCardSkeleton } from '../../components/common/Skeleton';
 import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
 import BrandRibbons from '../../components/common/BrandRibbons';
+import TrustPoints from '../../components/common/TrustPoints';
 import { PromoCarousel, PromoStrip } from '../../components/promo/PromoCarousel';
 import { Reveal, Stagger } from '../../motion';
 import { formatPriceUpdateCaption } from '../../utils/formatters';
+import { getRecentlyViewed } from '../../utils/localList';
+import { t as copy } from '../../utils/strings';
 import { normalizeShopInfo, buildWhatsAppLink } from '../../utils/shopSettings';
 import styles from './HomePage.module.css';
 
@@ -43,6 +46,12 @@ function homeSectionQuery(sec) {
   }
 }
 
+const CATEGORY_TILES = [
+  { type: 'laptop', label: 'الحواسيب', Icon: Laptop },
+  { type: 'phone', label: 'الهواتف', Icon: Smartphone },
+  { type: 'accessory', label: 'الملحقات', Icon: Headphones },
+];
+
 export default function HomePage({
   initialLoading = true,
   initialShopInfo = null,
@@ -60,17 +69,24 @@ export default function HomePage({
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [homeSections, setHomeSections] = useState([]);
+  // Categories that really have products (a tile for an empty category is a dead end).
+  const [liveTypes, setLiveTypes] = useState(() => CATEGORY_TILES.map((c) => c.type).filter((tp) => initialProducts.some((p) => p?.type === tp)));
+  const [recent] = useState(() => getRecentlyViewed().slice(0, 8));
 
   useEffect(() => {
     let isMounted = true;
     async function loadData() {
       try {
         setLoading(true);
-        const [shopRes, prodsRes, brandsRes, sectionsRes] = await Promise.all([
+        const typeProbes = CATEGORY_TILES.map((c) => productsApi.getProducts({ type: c.type, per_page: 1 })
+          .then((r) => (Array.isArray(r?.data) && r.data.length > 0 ? c.type : null))
+          .catch(() => null));
+        const [shopRes, prodsRes, brandsRes, sectionsRes, probed] = await Promise.all([
           shopApi.getShop().catch(() => null),
           productsApi.getProducts({ per_page: 24 }).catch(() => ({ data: [] })),
           productsApi.getBrands().catch(() => ({ data: [] })),
           productsApi.getHomeSections().catch(() => ({ data: [] })),
+          Promise.all(typeProbes),
         ]);
         const activeSections = (Array.isArray(sectionsRes?.data) ? sectionsRes.data : [])
           .filter((sec) => sec && sec.is_active !== false && sec.is_active !== 0)
@@ -86,6 +102,7 @@ export default function HomePage({
           setShopInfo(shopRes?.data ? normalizeShopInfo(shopRes.data) : null);
           setProducts(prodsRes?.data || []);
           setBrands(Array.isArray(brandsRes?.data) ? brandsRes.data : []);
+          setLiveTypes(probed.filter(Boolean));
           setHomeSections(sectionsWithProducts.filter((sec) => sec.products.length > 0));
         }
       } catch (err) {
@@ -142,9 +159,9 @@ export default function HomePage({
   const newArrivals = distinctProducts.slice(0, 6);
   const featuredList = distinctProducts.filter((p) => p.is_featured);
   const featuredProducts = (featuredList.length > 0 ? featuredList : distinctProducts).slice(0, 6);
-  const ordersDisabled = shopInfo?.orders_enabled === false || shopInfo?.orders_enabled === '0';
 
   const whatsappUrl = buildWhatsAppLink(shopInfo?.whatsapp, 'مرحباً، أود الاستفسار عن متجر ويكس تكنولوجي');
+  const requestUrl = buildWhatsAppLink(shopInfo?.whatsapp, 'السلام عليكم، أبحث عن جهاز بهذه المواصفات والميزانية:');
 
   return (
     <div className={styles.pageWrapper}>
@@ -210,9 +227,9 @@ export default function HomePage({
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ابحث عن جهاز أو ماركة"
+            placeholder={copy('home.search.hint')}
             className={styles.searchInput}
-            aria-label="ابحث عن جهاز أو ماركة"
+            aria-label={copy('home.search.hint')}
           />
         </div>
       </form>
@@ -222,13 +239,10 @@ export default function HomePage({
         <PromoCarousel placement="web_hero" whatsapp={shopInfo?.whatsapp} />
       </div>
 
-      {/* 3. "آخر تحديث للأسعار" / Orders-disabled strip */}
+      <div className={styles.trustSlot}><TrustPoints /></div>
+
+      {/* 3. last price update (orders-disabled notice is the layout's AppBanner) */}
       <Reveal>
-        {ordersDisabled && (
-          <div className={styles.ordersDisabledStrip} role="status">
-            {shopInfo?.orders_disabled_message || 'استقبال الطلبات متوقف مؤقتاً في الوقت الحالي.'}
-          </div>
-        )}
         <div className={styles.priceUpdateLine}>
           <span className={styles.priceDot} aria-hidden="true" />
           <span className={styles.priceUpdateCaption}>
@@ -237,31 +251,26 @@ export default function HomePage({
         </div>
       </Reveal>
 
-      {/* 4. Category tiles (3) */}
-      <Reveal>
-        <section className={styles.categoryTiles} aria-label="أقسام المتجر">
-          <Link to="/products?type=laptop" className={styles.categoryTile}>
-            <div className={styles.categoryIconWell}>
-              <Laptop size={28} strokeWidth={1.75} />
+      {/* 4. Categories: only those that have products */}
+      {CATEGORY_TILES.some((c) => liveTypes.includes(c.type)) && (
+        <Reveal>
+          <section aria-label={copy('home.sections.categories')}>
+            <div className={styles.featuredHeader}>
+              <h2 className={styles.featuredTitle}>{copy('home.sections.categories')}</h2>
             </div>
-            <span className={styles.categoryLabel}>الحواسيب</span>
-          </Link>
-
-          <Link to="/products?type=phone" className={styles.categoryTile}>
-            <div className={styles.categoryIconWell}>
-              <Smartphone size={28} strokeWidth={1.75} />
+            <div className={styles.categoryTiles}>
+              {CATEGORY_TILES.filter((c) => liveTypes.includes(c.type)).map(({ type, label, Icon }) => (
+                <Link key={type} to={`/products?type=${type}`} className={styles.categoryTile}>
+                  <div className={styles.categoryIconWell}>
+                    <Icon size={28} strokeWidth={1.75} />
+                  </div>
+                  <span className={styles.categoryLabel}>{label}</span>
+                </Link>
+              ))}
             </div>
-            <span className={styles.categoryLabel}>الهواتف</span>
-          </Link>
-
-          <Link to="/products?type=accessory" className={styles.categoryTile}>
-            <div className={styles.categoryIconWell}>
-              <Headphones size={28} strokeWidth={1.75} />
-            </div>
-            <span className={styles.categoryLabel}>الملحقات</span>
-          </Link>
-        </section>
-      </Reveal>
+          </section>
+        </Reveal>
+      )}
 
       {/* 5. Admin home sections (order, titles, sources from /admin/home-sections); the
           built-in rows only when none are configured. */}
@@ -272,7 +281,7 @@ export default function HomePage({
               <div className={styles.featuredHeader}>
                 <h2 className={styles.featuredTitle}>{sec.title}</h2>
                 <Link to={`/products?${new URLSearchParams(sec.query).toString()}`} className={styles.featuredLink}>
-                  <span>عرض الكل</span>
+                  <span>{copy('common.viewAll')}</span>
                   <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
                 </Link>
               </div>
@@ -286,14 +295,14 @@ export default function HomePage({
         ))
       ) : (
         <>
-      {/* 5a. "وصل حديثاً" horizontal product row */}
+      {/* 5a. latest arrivals, horizontal product row */}
       {newArrivals.length > 0 && (
-        <section className={styles.featuredSection} aria-label="وصل حديثاً" data-home-section="products">
+        <section className={styles.featuredSection} aria-label={copy('home.sections.latest')} data-home-section="products">
           <Reveal>
             <div className={styles.featuredHeader}>
-              <h2 className={styles.featuredTitle}>وصل حديثاً</h2>
+              <h2 className={styles.featuredTitle}>{copy('home.sections.latest')}</h2>
               <Link to="/products?sort=newest" className={styles.featuredLink}>
-                <span>عرض الكل</span>
+                <span>{copy('common.viewAll')}</span>
                 <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
               </Link>
             </div>
@@ -315,7 +324,7 @@ export default function HomePage({
             <div className={styles.featuredHeader}>
               <h2 className={styles.featuredTitle}>مختارات المتجر</h2>
               <Link to="/products" className={styles.featuredLink}>
-                <span>عرض الكل</span>
+                <span>{copy('common.viewAll')}</span>
                 <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
               </Link>
             </div>
@@ -329,6 +338,22 @@ export default function HomePage({
       )}
 
         </>
+      )}
+
+      {/* 5b2. Recently viewed: only when there is at least one */}
+      {recent.length >= 1 && (
+        <section className={styles.featuredSection} aria-label={copy('home.sections.recent')} data-home-section="recent">
+          <div className={styles.featuredHeader}>
+            <h2 className={styles.featuredTitle}>{copy('home.sections.recent')}</h2>
+          </div>
+          <div className={styles.horizontalRow}>
+            {recent.map((product, idx) => (
+              <div key={product.id} className={styles.horizontalCard}>
+                <ProductCard product={product} index={idx} />
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* 5c. Brands row */}
@@ -349,33 +374,20 @@ export default function HomePage({
 
       {/* 6. "طريقة الطلب" navy panel (3 concise steps) */}
       <Reveal>
-        <section id="how-to-order" className={styles.howToOrderPanel} aria-label="طريقة الطلب">
+        <section id="how-to-order" className={styles.howToOrderPanel} aria-label={copy('product.section.howto')}>
           <BrandRibbons variant="panel" />
           <div className={styles.howToOrderContent}>
-            <h2 className={styles.howToOrderTitle}>طريقة الطلب</h2>
+            <h2 className={styles.howToOrderTitle}>{copy('product.section.howto')}</h2>
             <div className={styles.howToOrderSteps}>
-              <div className={styles.howToOrderStep}>
-                <div className={styles.stepIndicatorCol}>
-                  <span className={styles.stepNumCircle}>1</span>
-                  <span className={styles.stepConnector} />
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className={styles.howToOrderStep}>
+                  <div className={styles.stepIndicatorCol}>
+                    <span className={styles.stepNumCircle}>{n}</span>
+                    {n < 4 && <span className={styles.stepConnector} />}
+                  </div>
+                  <p className={styles.stepText}>{copy(`product.howto.${n}`)}</p>
                 </div>
-                <p className={styles.stepText}>اختر الجهاز وأكّد الطلب لتثبيت السعر</p>
-              </div>
-
-              <div className={styles.howToOrderStep}>
-                <div className={styles.stepIndicatorCol}>
-                  <span className={styles.stepNumCircle}>2</span>
-                  <span className={styles.stepConnector} />
-                </div>
-                <p className={styles.stepText}>حوّل المبلغ وارفع إشعار التحويل البنكي</p>
-              </div>
-
-              <div className={styles.howToOrderStep}>
-                <div className={styles.stepIndicatorCol}>
-                  <span className={styles.stepNumCircle}>3</span>
-                </div>
-                <p className={styles.stepText}>استلم طلبك من المحل أو عبر التوصيل</p>
-              </div>
+              ))}
             </div>
           </div>
         </section>
@@ -427,6 +439,20 @@ export default function HomePage({
           </div>
         </section>
       </Reveal>
+
+      {/* 8. Request a device: always the last block of the page */}
+      {requestUrl && (
+        <Reveal>
+          <section className={styles.requestCard} aria-label={copy('home.request.title')}>
+            <h2 className={styles.requestTitle}>{copy('home.request.title')}</h2>
+            <p className={styles.requestBody}>{copy('home.request.body')}</p>
+            <a href={requestUrl} target="_blank" rel="noopener noreferrer" className={styles.storeBtnOutline}>
+              <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{copy('home.request.cta')}</span>
+            </a>
+          </section>
+        </Reveal>
+      )}
     </Page>
     </div>
   );

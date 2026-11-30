@@ -305,3 +305,13 @@
     grid-column: auto;
   }
 }
+
+/* Sale note: quiet closing line of the info column */
+.saleNote {
+  margin: 0;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--wex-border);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--wex-text-secondary);
+}
