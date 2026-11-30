@@ -1,563 +1,256 @@
 .pageWrapper {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-block-size: 100dvh;
   background-color: var(--wex-ice);
-  width: 100%;
+  inline-size: 100%;
 }
 
 .container {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  padding-bottom: 200px;
-  max-width: 480px;
-  margin: 0 auto;
-  width: 100%;
+  gap: var(--space-4);
+  padding-block-end: 200px;
+  max-inline-size: 480px;
+  margin-inline: auto;
+  inline-size: 100%;
   box-sizing: border-box;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.formCol,
+.summaryAside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-inline-size: 0;
 }
 
 @media (min-width: 768px) {
-  .container {
-    max-width: 640px;
-    padding: 24px;
-    padding-bottom: 200px;
+  .container { max-inline-size: 640px; }
+}
+
+@media (min-width: 1024px) {
+  .container { max-inline-size: 1040px; padding-block-end: var(--space-8); }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+    gap: var(--space-6);
   }
 }
 
-.header {
-  display: none;
-}
-
-.title {
-  display: none;
-}
-
-/* Stepper */
-.stepperRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px;
-  background-color: var(--wex-white);
+.progress {
+  background: var(--wex-white);
   border: 1px solid var(--wex-border);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card-v2);
-  box-sizing: border-box;
+  padding: var(--space-3) var(--space-4);
 }
 
-.stepIndicator {
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.stepItem {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
+  min-inline-size: 0;
   color: var(--wex-text-secondary);
   font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.stepDone {
-  color: var(--wex-primary);
-}
-
-.stepActive {
-  color: var(--wex-navy);
-  font-weight: 800;
+  font-weight: var(--weight-medium);
 }
 
 .stepNum {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background-color: var(--wex-ice);
-  color: var(--wex-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-xs);
-  font-weight: 800;
   flex-shrink: 0;
-}
-
-.stepDone .stepNum {
-  background-color: var(--wex-primary);
-  color: var(--wex-white);
-}
-
-.stepActive .stepNum {
-  background-color: var(--wex-navy);
-  color: var(--wex-white);
-}
-
-.stepLine {
-  flex: 1;
-  height: 2px;
-  background-color: var(--wex-ice);
-  margin: 0 8px;
-}
-
-/* Section Cards */
-.sectionCard {
-  background-color: var(--wex-white);
-  border: 1px solid var(--wex-border);
-  border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-card-v2);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  box-sizing: border-box;
-}
-
-.sectionHeading {
-  font-size: var(--text-xl);
-  font-weight: 800;
-  color: var(--wex-navy);
-  margin: 0;
-  line-height: 1.3;
-}
-
-/* Pickup / Delivery Options */
-.optionsRow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-items: stretch;
-}
-
-.optionBtn {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  min-height: 86px;
-  height: 100%;
-  gap: 6px;
-  padding: 14px 16px;
-  background-color: var(--wex-white);
-  border: 1.5px solid var(--wex-border);
-  border-radius: var(--radius-card);
-  cursor: pointer;
-  text-align: start;
-  box-shadow: var(--shadow-tile-v2);
-  transition: transform 120ms ease-out, border-color 150ms ease, background-color 150ms ease;
-  box-sizing: border-box;
-  width: 100%;
-}
-
-@media (hover: hover) {
-  .optionBtn:hover {
-    border-color: var(--wex-primary);
-  }
-}
-
-.optionBtn:active {
-  transform: scale(0.97);
-}
-
-.optionBtnActive {
-  border: 2px solid var(--wex-primary);
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--radius-full);
   background: var(--wex-ice);
-  box-shadow: none;
-}
-
-.optionHeader {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--wex-navy);
-  width: 100%;
-  position: relative;
-}
-
-.optionBtnActive .optionHeader {
   color: var(--wex-primary);
-}
-
-.optionTitle {
-  font-size: var(--text-sm);
-  font-weight: 800;
-}
-
-.optionCheck {
-  margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--wex-primary);
-  color: var(--wex-white);
-  flex-shrink: 0;
-}
-
-.optionSub {
   font-size: var(--text-xs);
-  color: var(--wex-text-secondary);
+  font-weight: var(--weight-bold);
 }
 
-/* Delivery Fields */
-.deliveryFields {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid var(--wex-border);
+.stepActive { color: var(--wex-navy); font-weight: var(--weight-bold); }
+.stepActive .stepNum { background: var(--wex-primary); color: var(--on-dark); }
+.stepDone { color: var(--wex-primary); }
+
+/* At 360px or large text only the current label stays visible; the number still shows progress. */
+@media (max-width: 480px) {
+  .stepItem:not(.stepActive) .stepLabel { display: none; }
 }
 
-.fieldGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.fieldLabel {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--wex-navy);
-}
-
-.select,
-.input {
-  height: 52px;
-  border-radius: var(--radius-card);
-  border: 1.5px solid var(--wex-border);
-  background: var(--wex-white);
-  padding-inline: 16px;
-  font-size: var(--text-base);
-  color: var(--wex-navy);
-  font-family: inherit;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.input[dir="ltr"] {
-  text-align: right;
-  letter-spacing: 0.5px;
-  font-variant-numeric: tabular-nums;
-  direction: ltr;
-}
-
-.disabledOrdersNotice {
-  background-color: #FEF2F2;
-  border: 1.5px solid #FCA5A5;
-  border-radius: var(--radius-card);
-  padding: 14px 16px;
-  color: #991B1B;
-  font-weight: 700;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  margin-bottom: 16px;
-}
-
-.textarea {
-  min-height: 84px;
-  padding: 12px 16px;
-  border: 1.5px solid var(--wex-border);
-  border-radius: var(--radius-card);
-  background-color: var(--wex-white);
-  color: var(--wex-navy);
-  font-family: inherit;
-  font-size: var(--text-base);
-  resize: vertical;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.select:focus,
-.input:focus,
-.textarea:focus {
-  outline: none;
-  border-color: var(--wex-primary);
-  outline: 2px solid var(--wex-primary);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
-.fieldHelper {
-  font-size: var(--text-xs);
-  color: var(--wex-text-secondary);
-}
-
-.fieldError {
-  font-size: var(--text-xs);
-  color: var(--wex-danger);
-  font-weight: 700;
-}
-
-/* Summary Card */
-.summaryCard {
-  background-color: var(--wex-white);
-  border: 1px solid var(--wex-border);
-  border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-card-v2);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  box-sizing: border-box;
-}
-
-.summaryRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--text-sm);
-}
-
-.summaryLabel {
-  color: var(--wex-text-secondary);
-}
-
-.summaryValue {
-  color: var(--wex-navy);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.discountValue {
-  color: var(--wex-success);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.totalRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 14px;
-  border-top: 1px solid var(--wex-border);
-  font-size: var(--text-lg);
-  font-weight: 800;
-}
-
-.totalLabel {
-  color: var(--wex-navy);
-}
-
-.totalValue {
-  color: var(--wex-primary);
-  font-size: var(--text-xl);
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-/* Floating Bottom Bar */
-.stickyBar {
-  position: fixed;
-  inset-inline: 12px;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  background: var(--wex-white);
-  border: 1px solid var(--wex-border);
-  border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-float-v2);
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  z-index: var(--z-sticky-action, 350);
-  max-width: 480px;
-  margin: 0 auto;
-  box-sizing: border-box;
-}
-
-@media (min-width: 768px) {
-  .stickyBar {
-    max-width: 640px;
-  }
-}
-
-.lockNoticeLine {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--text-s);
-  color: var(--wex-text-secondary);
-  margin: 0;
-  line-height: 1.4;
-}
-
-.infoIcon {
-  color: var(--wex-primary);
-  flex-shrink: 0;
-}
-
-.confirmBtn {
-  width: 100%;
-  height: 56px;
-  border-radius: var(--radius-card);
-  background: var(--grad-cta-hot);
-  color: var(--wex-white);
-  font-size: var(--text-lg);
-  font-weight: 800;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: none;
-}
-
-.confirmBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.spinner {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.pickupInfoCard {
-  background-color: var(--wex-ice);
-  border: 1px solid var(--wex-border);
-  border-radius: var(--radius-control);
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: var(--text-s);
-  color: var(--wex-navy);
-}
-
-.pickupInfoRow {
-  display: flex;
-  gap: 6px;
-  align-items: baseline;
-}
-
-.itemsReviewDetails {
-  border: 1px solid var(--wex-border);
-  border-radius: var(--radius-control);
-  padding: 10px 14px;
-  margin-bottom: 12px;
-  background-color: var(--wex-gray-50, #f8faff);
-}
-
-.itemsReviewSummary {
-  font-weight: 700;
-  font-size: var(--text-sm);
-  color: var(--wex-primary);
-  cursor: pointer;
-  outline: none;
-}
-
-.itemsReviewSummary:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.itemsReviewList {
-  margin-top: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-top: 1px solid var(--wex-border);
-  padding-top: 8px;
-}
-
-.reviewItemRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: var(--text-s);
-}
-
-.reviewItemName {
-  color: var(--wex-navy);
-  font-weight: 600;
+.stepSr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  clip-path: inset(50%);
   white-space: nowrap;
-  max-width: 70%;
+  margin: 0;
 }
 
-.stickyContent {
+.banner,
+.inlineError,
+.submitError {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger-border);
+  background: var(--wex-danger-bg);
+  color: var(--wex-danger-text);
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  width: 100%;
-  max-width: 480px;
-  margin-inline: auto;
+  align-items: flex-start;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
-  }
-  .optionBtn {
-    transition: none;
-  }
+.banner p, .submitError p { margin: 0; }
+
+.sectionCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--wex-white);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
 }
 
-.optionIcon {
-  flex-shrink: 0;
-}
-
-.optionBtnActive .optionTitle {
-  color: var(--wex-primary);
-}
-
-.optionTitle {
+.sectionHeading {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
   color: var(--wex-navy);
-  line-height: 1.4;
 }
 
-/* Label never wraps ("ساعات / العمل:"); the value takes the remaining width. */
-.pickupInfoRow strong {
-  white-space: nowrap;
-  flex-shrink: 0;
+.accountLine { margin: 0; color: var(--wex-navy); font-size: var(--text-sm); overflow-wrap: anywhere; }
+
+.fieldGroup { display: flex; flex-direction: column; gap: var(--space-2); }
+.fieldLabel { font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--wex-navy); }
+.fieldHelper { font-size: var(--text-xs); color: var(--wex-text-secondary); line-height: var(--leading-normal); }
+.fieldError { font-size: var(--text-sm); color: var(--wex-danger-text); line-height: var(--leading-normal); }
+
+.input,
+.select,
+.textarea {
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: var(--touch-target, 48px);
+  padding: var(--space-3);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-control);
+  background: var(--wex-white);
+  color: var(--wex-navy);
+  font: inherit;
 }
 
-.pickupInfoRow span {
-  flex: 1;
-  min-width: 0;
+.textarea { resize: vertical; line-height: var(--leading-relaxed); }
+
+.input[aria-invalid='true'],
+.select[aria-invalid='true'],
+.textarea[aria-invalid='true'] { border-color: var(--wex-danger); }
+
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible { outline: 2px solid var(--wex-primary); outline-offset: 2px; }
+
+.optionsRow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+
+.optionCard { position: relative; display: block; cursor: pointer; }
+
+.optionInput {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
-/* Mobile: the column wrappers do not exist for layout (identical to before). */
-.formCol,
-.summaryAside {
-  display: contents;
+.optionBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-block-size: var(--touch-target, 48px);
+  padding: var(--space-3);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-control);
+  background: var(--wex-white);
+  color: var(--wex-navy);
+  box-sizing: border-box;
+  block-size: 100%;
 }
 
-/* Desktop: content column + summary column; the action sits under the summary instead
-   of floating over the page. */
-@media (min-width: 1024px) {
-  .container {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 380px;
-    gap: 28px;
-    align-items: start;
-    max-width: 1080px;
-    padding-bottom: 48px;
-  }
+.optionInput:checked + .optionBody { border-color: var(--wex-primary); background: var(--wex-ice); }
+.optionInput:focus-visible + .optionBody { outline: 2px solid var(--wex-primary); outline-offset: 2px; }
 
-  .formCol {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-  }
+.optionHeader { display: flex; align-items: center; justify-content: space-between; color: var(--wex-primary); }
+.optionCheck { color: var(--wex-primary); }
+.optionTitle { font-weight: var(--weight-bold); overflow-wrap: anywhere; }
+.optionSub { font-size: var(--text-sm); color: var(--wex-text-secondary); }
 
-  .summaryAside {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    position: sticky;
-    top: 96px;
-    min-width: 0;
-  }
-
-  .formCol > *,
-  .summaryAside > * {
-    margin-inline: 0;
-    margin-top: 0;
-  }
+.pickupInfoCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--wex-ice-light);
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
+  color: var(--wex-navy);
 }
+
+.pickupInfoRow { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.deliveryFields { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.howList {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--wex-navy);
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
+}
+
+.review {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--wex-border);
+}
+
+.review > div { display: flex; gap: var(--space-3); font-size: var(--text-sm); }
+.review dt { color: var(--wex-text-secondary); flex-shrink: 0; min-inline-size: 64px; }
+.review dd { margin: 0; color: var(--wex-navy); overflow-wrap: anywhere; }
+
+.link {
+  color: var(--wex-primary);
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.actions { display: flex; gap: var(--space-3); inline-size: 100%; }
+.primaryAction { flex: 1; }

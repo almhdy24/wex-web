@@ -62,9 +62,9 @@ describe('Cart & Checkout System Unit Tests', () => {
     };
   });
 
-  const renderHtml = (ui, authOverride = {}) => {
+  const renderHtml = (ui, authOverride = {}, entry = '/') => {
     return renderToStaticMarkup(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[entry]}>
         <AuthContext.Provider value={{ ...mockAuthContext, ...authOverride }}>
           <ToastContext.Provider value={mockToastContext}>
             <CartContext.Provider value={mockCartContext}>
@@ -97,26 +97,33 @@ describe('Cart & Checkout System Unit Tests', () => {
   });
 
   describe('CheckoutPage component', () => {
-    it('renders delivery options and clean summary card', () => {
+    it('step 1 shows contact fields, progress and the always-visible summary', () => {
       const html = renderHtml(<CheckoutPage />);
 
       expect(html).toContain('تأكيد الطلب');
-      expect(html).toContain('طريقة الاستلام');
-      expect(html).toContain('الاستلام من المحل');
-      expect(html).toContain('مجانًا');
-      expect(html).toContain('التوصيل');
-      expect(html).toContain('حسب المنطقة');
-      expect(html).not.toContain('ماذا بعد تثبيت السعر؟');
-    });
-
-    it('renders contact phone input and order review summary', () => {
-      const html = renderHtml(<CheckoutPage />);
-
+      expect(html).toContain('الخطوة 1 من 3');
+      expect(html).toContain('التواصل');
       expect(html).toContain('رقم الهاتف');
       expect(html).toContain('نتواصل معك على هذا الرقم بشأن طلبك.');
+      expect(html).toMatch(/autoComplete="tel"/i);
       expect(html).toContain('ملخص الطلب');
       expect(html).toContain('الإجمالي');
       expect(html).toContain('بعد التأكيد يُثبَّت السعر لمدة 4 ساعات لتحوّل المبلغ وترفع إشعار التحويل.');
+    });
+
+    it('step 2 shows pickup and delivery options', () => {
+      const html = renderHtml(<CheckoutPage />, {}, '/checkout?step=2');
+      expect(html).toContain('الخطوة 2 من 3');
+      expect(html).toContain('طريقة الاستلام');
+      expect(html).toContain('الاستلام من المحل');
+      expect(html).toContain('مجانًا');
+      expect(html).toContain('حسب المنطقة');
+    });
+
+    it('step 3 explains the bank transfer and shows the confirm action', () => {
+      const html = renderHtml(<CheckoutPage />, {}, '/checkout?step=3');
+      expect(html).toContain('الدفع بالتحويل البنكي');
+      expect(html).toContain('تأكيد الطلب');
     });
 
     it('keeps clean one-page layout and does not render clutter banners', () => {

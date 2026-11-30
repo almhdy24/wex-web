@@ -35,7 +35,9 @@ if (priceLockPattern.test(productCardContent)) {
 }
 
 // 2. Price-lock explanation MUST exist in CheckoutPage and OrderDetailPage
-const checkoutContent = readFileSync(join(srcDir, 'pages/store/CheckoutPage.jsx'), 'utf8');
+// The line lives in the always-visible summary component used by CheckoutPage.
+const checkoutContent = readFileSync(join(srcDir, 'pages/store/CheckoutPage.jsx'), 'utf8')
+  + readFileSync(join(srcDir, 'components/store/CheckoutSummary.jsx'), 'utf8');
 const orderDetailContent = readFileSync(join(srcDir, 'pages/store/OrderDetailPage.jsx'), 'utf8');
 
 if (!checkoutContent.includes('بعد التأكيد يُثبَّت السعر لمدة')) {

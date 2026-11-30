@@ -110,7 +110,7 @@ describe('Phase 4: Cart, Checkout & Auth Sheet Rescue', () => {
   });
 
   describe('CheckoutPage Component', () => {
-    it('renders ONE page with title "تأكيد الطلب", pickup/delivery options, and single price-lock line above button', () => {
+    it('renders the 3-step checkout: contact first, summary and single price-lock line always visible', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter>
           <AuthContext.Provider value={dummyAuthUser}>
@@ -131,21 +131,6 @@ describe('Phase 4: Cart, Checkout & Auth Sheet Rescue', () => {
       );
 
       expect(html).toContain('تأكيد الطلب');
-
-      // Section 1: طريقة الاستلام
-      expect(html).toContain('طريقة الاستلام');
-      expect(html).toContain('الاستلام من المحل');
-      expect(html).toContain('مجانًا');
-      expect(html).toContain('التوصيل');
-      expect(html).toContain('حسب المنطقة');
-      // 360px snapshot: title beside icon + check broke into one word per line. The title
-      // sits on its own line, outside the icon/check header row.
-      const headers = [...html.matchAll(/<div class="[^"]*optionHeader[^"]*">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
-      expect(headers).toHaveLength(2);
-      headers.forEach((h) => expect(h).not.toMatch(/optionTitle/));
-      expect(html).toMatch(/<span class="[^"]*optionTitle[^"]*">الاستلام من المحل<\/span>/);
-
-      // Section 2: التواصل
       expect(html).toContain('التواصل');
       expect(html).toContain('رقم الهاتف');
       expect(html).toContain('نتواصل معك على هذا الرقم بشأن طلبك.');

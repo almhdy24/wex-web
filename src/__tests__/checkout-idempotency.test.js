@@ -19,8 +19,8 @@ describe('WEB-CHK-01/02 checkout idempotency and payload contract', () => {
 
   it('checkout sends customer_notes (the field the API reads) and the Idempotency-Key header', () => {
     const src = readFileSync(new URL('../pages/store/CheckoutPage.jsx', import.meta.url), 'utf8');
-    expect(src).toMatch(/customer_notes:\s*customerNotes/);
-    expect(src).not.toMatch(/\bnotes:\s*customerNotes/);
-    expect(src).toMatch(/'Idempotency-Key'/);
+    expect(src).toMatch(/customer_notes:\s*notes\.trim\(\)/);
+    expect(src).not.toMatch(/\bnotes:\s*notes\.trim/);
+    expect(src).toMatch(/idempotencyKey: attempt\.key/);
   });
 });

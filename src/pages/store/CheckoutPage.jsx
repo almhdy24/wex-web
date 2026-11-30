@@ -1,549 +1,589 @@
-import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Store, Truck, Loader2, Check } from 'lucide-react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { Store, Truck, Check } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { productsApi } from '../../api/products';
 import { shopApi } from '../../api/shop';
-import { api } from '../../api/client';
-import { formatSdg, isValidSudanPhone, normalizeSudanPhone, toAsciiDigits } from '../../utils/formatters';
+import { ordersApi } from '../../api/orders';
+import { buildApiErrorToast } from '../../utils/apiToast';
+import { formatSdg, normalizeSudanPhone, toAsciiDigits } from '../../utils/formatters';
 import { normalizeShopInfo, appDiscountPercent, appDiscountAmount } from '../../utils/shopSettings';
 import AppBar from '../../components/common/AppBar';
 import Button from '../../components/common/Button';
 import Page from '../../components/common/Page';
-import Price from '../../components/common/Price';
-import NoticeLine from '../../components/common/NoticeLine';
+import Skeleton from '../../components/common/Skeleton';
 import StickyBar from '../../components/common/StickyBar';
 import AuthSheet from '../../components/auth/AuthSheet';
+import CheckoutSummary from '../../components/store/CheckoutSummary';
 import { swrCache } from '../../utils/swrCache';
-import { idempotencyKeyFor } from '../../utils/idempotency';
+import { createIdempotencySession, cartSignature } from '../../utils/idempotency';
+import { loadDraft, saveDraft, clearDraft, NOTES_MAX } from '../../utils/checkoutDraft';
+import { validateContact, validateDelivery, maxReachableStep } from '../../utils/checkoutValidation';
+import { classifyCheckoutError, couponErrorMessage, firstErrorField, maintenanceState } from '../../utils/checkoutErrors';
+import { useAppConfig, flagOn } from '../../hooks/useAppConfig';
 import styles from './CheckoutPage.module.css';
-import { formatHoursAr } from '../../utils/arabicDuration';
 
 const SAVED_PHONE_KEY = 'wex_saved_contact_phone';
-const CHECKOUT_DRAFT_KEY = 'wex_checkout_draft';
+const LEGACY_ADDRESS_KEY = 'wex_checkout_draft';
+const STEPS = [
+  { n: 1, label: 'التواصل' },
+  { n: 2, label: 'الاستلام والتوصيل' },
+  { n: 3, label: 'الدفع' },
+];
 
-export default function CheckoutPage({
-  initialShippingZones = null,
-  initialShopInfo = null,
-} = {}) {
-  const {
-    items,
-    clearCart,
-    estimatedSubtotalSdg,
-    refreshCartPrices,
-  } = useCart();
+/** Lives for the SPA session: a retry after leaving and re-entering checkout keeps the same key. */
+const idempotency = createIdempotencySession();
+
+function readLocal(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function initialDraft(user) {
+  const draft = loadDraft();
+  if (!draft.phone) draft.phone = readLocal(SAVED_PHONE_KEY) || user?.phone || '';
+  if (!draft.address && !draft.zoneId) {
+    try {
+      const legacy = JSON.parse(readLocal(LEGACY_ADDRESS_KEY) || '{}');
+      if (typeof legacy.deliveryAddress === 'string') draft.address = legacy.deliveryAddress.slice(0, 500);
+      if (legacy.selectedZoneId) draft.zoneId = String(legacy.selectedZoneId);
+    } catch {
+      // saved address unavailable
+    }
+  }
+  return draft;
+}
+
+function FieldError({ id, children }) {
+  return children ? <span id={id} role="alert" className={styles.fieldError}>{children}</span> : null;
+}
+
+export default function CheckoutPage({ initialShippingZones = null, initialShopInfo = null } = {}) {
+  const { items, clearCart, estimatedSubtotalSdg, refreshCartPrices } = useCart();
   const { user, isAuthenticated } = useAuth();
   const { success, error: toastError } = useToast();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { config } = useAppConfig();
 
-  const [orderType, setOrderType] = useState(() => {
-    try {
-      const draft = JSON.parse(localStorage.getItem(CHECKOUT_DRAFT_KEY) || '{}');
-      return draft.orderType || 'pickup';
-    } catch {
-      return 'pickup';
-    }
-  }); // 'pickup' | 'delivery'
+  const [draft, setDraft] = useState(() => initialDraft(user));
+  const { orderType, zoneId, address, phone, notes } = draft;
+  const patch = useCallback((p) => setDraft((d) => ({ ...d, ...p })), []);
 
   const cachedZones = swrCache.get('shipping_zones');
   const cachedShop = swrCache.get('shop_info');
-  const [shippingZones, setShippingZones] = useState(() => initialShippingZones || cachedZones?.data || []);
-
-  const [selectedZoneId, setSelectedZoneId] = useState(() => {
-    try {
-      const draft = JSON.parse(localStorage.getItem(CHECKOUT_DRAFT_KEY) || '{}');
-      return draft.selectedZoneId || '';
-    } catch {
-      return '';
-    }
-  });
-
-  const [deliveryAddress, setDeliveryAddress] = useState(() => {
-    try {
-      const draft = JSON.parse(localStorage.getItem(CHECKOUT_DRAFT_KEY) || '{}');
-      return draft.deliveryAddress || '';
-    } catch {
-      return '';
-    }
-  });
-
-  const [contactPhone, setContactPhone] = useState(() => {
-    if (typeof localStorage !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(SAVED_PHONE_KEY);
-        if (saved) return saved;
-      } catch {
-        // storage unavailable
-      }
-    }
-    return user?.phone || '';
-  });
-  const [customerNotes, setCustomerNotes] = useState('');
+  const [zones, setZones] = useState(() => ({
+    status: initialShippingZones || cachedZones?.data ? 'ready' : 'loading',
+    list: initialShippingZones || cachedZones?.data || [],
+  }));
   const [shopInfo, setShopInfo] = useState(() => (initialShopInfo ? normalizeShopInfo(initialShopInfo) : cachedShop?.data ? normalizeShopInfo(cachedShop.data) : null));
-  const [submitting, setSubmitting] = useState(false);
-  // One idempotency key per distinct checkout payload: retries/double taps reuse it,
-  // a changed cart gets a fresh one.
-  const idempotencyRef = useRef(null);
   const [errors, setErrors] = useState({});
-  const [isAuthSheetOpen, setIsAuthSheetOpen] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [focusReq, setFocusReq] = useState(null);
+  const [reloadZones, setReloadZones] = useState(0);
 
-  // Save checkout draft to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        CHECKOUT_DRAFT_KEY,
-        JSON.stringify({ orderType, selectedZoneId, deliveryAddress })
-      );
-    } catch {
-      // storage unavailable
-    }
-  }, [orderType, selectedZoneId, deliveryAddress]);
+  // Coupon
+  const [couponInput, setCouponInput] = useState(draft.couponCode);
+  const [appliedCode, setAppliedCode] = useState(draft.couponCode || null);
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponError, setCouponError] = useState('');
 
-  // Autofill phone from user when authenticated
-  useEffect(() => {
-    if (user?.phone && !contactPhone) {
-      setContactPhone(user.phone);
-    }
-  }, [user?.phone, contactPhone]);
+  // Server quote (authoritative totals)
+  const [quote, setQuote] = useState({ loading: false, data: null, key: '' });
 
-  // Load zones & shop settings
+  const submittingRef = useRef(false);
+  const successRef = useRef(false);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const cartSig = cartSignature(items);
+
+  // Step comes from the URL so the browser Back button walks the steps; clamped by validation.
+  const reachable = maxReachableStep(draft);
+  const stepParam = Number(searchParams.get('step')) || 1;
+  const step = Math.min(Math.max(stepParam, 1), reachable);
+  const goToStep = useCallback((n, replace = false) => {
+    setSearchParams(n === 1 ? {} : { step: String(n) }, { replace });
+  }, [setSearchParams]);
+
+  // Draft survives back navigation and reloads of the tab (sessionStorage, cleared on success).
   useEffect(() => {
-    if (initialShippingZones !== null && initialShopInfo !== null) return;
-    let isMounted = true;
-    refreshCartPrices();
+    saveDraft({ ...draft, step, couponCode: appliedCode || '' });
+  }, [draft, step, appliedCode]);
+
+  // Zones and shop
+  useEffect(() => {
+    if (initialShippingZones !== null && initialShopInfo !== null) return undefined;
+    refreshCartPrices?.();
     const controller = new AbortController();
+    let alive = true;
+    productsApi.getShippingZones({ signal: controller.signal })
+      .then((res) => {
+        if (!alive) return;
+        const list = res?.data || [];
+        swrCache.set('shipping_zones', list);
+        setZones({ status: 'ready', list });
+      })
+      .catch((err) => { if (alive && err?.name !== 'AbortError') setZones((z) => ({ ...z, status: 'error' })); });
+    shopApi.getShop({ signal: controller.signal })
+      .then((res) => {
+        if (!alive || !res?.data) return;
+        const info = normalizeShopInfo(res.data);
+        swrCache.set('shop_info', info);
+        setShopInfo(info);
+      })
+      .catch(() => {});
+    return () => { alive = false; controller.abort(); };
+  }, [refreshCartPrices, initialShippingZones, initialShopInfo, reloadZones]);
 
-    Promise.all([
-      productsApi.getShippingZones({ signal: controller.signal }).catch(() => ({ data: [] })),
-      shopApi.getShop({ signal: controller.signal }).catch(() => ({ data: null })),
-    ]).then(([zonesRes, shopRes]) => {
-      if (!isMounted) return;
-      const zList = zonesRes?.data || [];
-      const rawShop = shopRes?.data || null;
-      const sInfo = rawShop ? normalizeShopInfo(rawShop) : null;
-      setShippingZones(zList);
-      swrCache.set('shipping_zones', zList);
-      if (sInfo) swrCache.set('shop_info', sInfo);
-      setSelectedZoneId((current) => {
-        if (current) return current;
-        return zList.length > 0 ? String(zList[0].id) : '';
-      });
-      setShopInfo(sInfo);
-    }).catch((err) => {
-      if (!isMounted || err?.name === 'AbortError') return;
-    });
-
-    return () => {
-      isMounted = false;
-      controller.abort();
-    };
-  }, [refreshCartPrices, initialShippingZones, initialShopInfo]);
-
-  // Redirect if cart is empty
+  // Preselect the first zone when delivery is chosen without one.
   useEffect(() => {
-    if (items.length === 0 && !submitting) {
-      navigate('/cart', { replace: true });
-    }
+    if (orderType === 'delivery' && !zoneId && zones.list.length > 0) patch({ zoneId: String(zones.list[0].id) });
+  }, [orderType, zoneId, zones.list, patch]);
+
+  useEffect(() => {
+    if (user?.phone && !draft.phone) patch({ phone: user.phone });
+  }, [user?.phone, draft.phone, patch]);
+
+  // Empty cart: back to the cart (not while the order is being created or just created).
+  useEffect(() => {
+    if (items.length === 0 && !submitting && !successRef.current) navigate('/cart', { replace: true });
   }, [items, navigate, submitting]);
 
-  // Financial calculations
-  const subtotal = estimatedSubtotalSdg;
-  const discountPercent = appDiscountPercent(shopInfo);
-  const discount = appDiscountAmount(subtotal, shopInfo);
-  const selectedZone = shippingZones.find((z) => String(z.id) === String(selectedZoneId));
-  const shippingFee = orderType === 'delivery' ? Number(selectedZone?.delivery_fee_sdg || selectedZone?.fee_sdg || 0) : 0;
-  const total = Math.max(0, subtotal - discount + shippingFee);
-  const lockHours = shopInfo?.lock_hours || shopInfo?.price_lock_hours || 4;
+  // Quote: only when the cart, method, zone or coupon changed (gentle on the API).
+  const quoteZone = orderType === 'delivery' ? zoneId : '';
+  const quoteKey = `${cartSig}|${orderType}|${quoteZone}|${appliedCode || ''}`;
+  useEffect(() => {
+    if (itemsRef.current.length === 0 || quote.key === quoteKey) return undefined;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      setQuote((q) => ({ ...q, loading: true }));
+      ordersApi.quote({ items: itemsRef.current, orderType, zoneId: quoteZone, couponCode: appliedCode }, { signal: controller.signal })
+        .then((res) => {
+          const data = res?.data || null;
+          if (appliedCode && data?.coupon && data.coupon.valid === false) {
+            setAppliedCode(null);
+            setCouponError(data.coupon.message || 'رمز الخصم غير صالح');
+            setQuote({ loading: false, data: null, key: '' });
+            return;
+          }
+          setQuote({ loading: false, data, key: quoteKey });
+        })
+        .catch((err) => {
+          if (err?.name === 'AbortError') return;
+          setQuote({ loading: false, data: null, key: quoteKey });
+        });
+    }, 350);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [quoteKey, quote.key, orderType, quoteZone, appliedCode]);
 
-  // Validate phone on blur
-  const handlePhoneBlur = () => {
-    const cleanPhone = normalizeSudanPhone(contactPhone);
-    if (!contactPhone.trim()) {
-      setErrors((prev) => ({ ...prev, contactPhone: 'يرجى إدخال رقم الهاتف' }));
-    } else if (!isValidSudanPhone(cleanPhone)) {
-      setErrors((prev) => ({
-        ...prev,
-        contactPhone: 'أدخل رقم هاتف سوداني صحيح من 10 أرقام يبدأ بالرقم 09 أو 01',
-      }));
-    } else {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next.contactPhone;
-        return next;
-      });
+  // Totals: server quote when available, otherwise a labelled estimate.
+  const selectedZone = zones.list.find((z) => String(z.id) === String(zoneId));
+  const totals = useMemo(() => {
+    const q = quote.data;
+    if (q && quote.key === quoteKey) {
+      return {
+        subtotal: q.subtotal_sdg, appDiscount: q.discount_sdg, appDiscountPercent: q.discount_percent,
+        couponDiscount: q.coupon_discount_sdg || 0, couponCode: appliedCode, fee: q.delivery_fee_sdg, total: q.total_sdg, exact: true,
+      };
     }
-  };
+    const discount = appDiscountAmount(estimatedSubtotalSdg, shopInfo);
+    const fee = orderType === 'delivery' ? Number(selectedZone?.delivery_fee_sdg || selectedZone?.fee_sdg || 0) : 0;
+    return {
+      subtotal: estimatedSubtotalSdg, appDiscount: discount, appDiscountPercent: appDiscountPercent(shopInfo),
+      couponDiscount: 0, couponCode: appliedCode, fee, total: Math.max(0, estimatedSubtotalSdg - discount + fee), exact: false,
+    };
+  }, [quote, quoteKey, appliedCode, estimatedSubtotalSdg, shopInfo, orderType, selectedZone]);
+  const unavailable = quote.data?.items?.some((l) => l.available === false) && quote.key === quoteKey;
 
-  // Validate fields
-  const validateForm = () => {
-    if (shopInfo?.orders_enabled === false) {
-      toastError(shopInfo?.orders_disabled_message || 'استقبال الطلبات متوقف مؤقتاً في الوقت الحالي');
-      return false;
-    }
+  const lockHours = config.price_lock_hours || shopInfo?.lockHours || 4;
+  const maintenance = maintenanceState(config);
+  const ordersOff = shopInfo?.orders_enabled === false;
+  const blocked = maintenance.enabled || ordersOff;
 
-    const errs = {};
-    const cleanPhone = normalizeSudanPhone(contactPhone);
+  // Focus the first invalid control once its step is on screen.
+  useEffect(() => {
+    if (!focusReq) return undefined;
+    const t = setTimeout(() => document.getElementById(focusReq.id)?.focus(), 30);
+    return () => clearTimeout(t);
+  }, [focusReq]);
 
-    if (!contactPhone.trim()) {
-      errs.contactPhone = 'يرجى إدخال رقم الهاتف';
-    } else if (!isValidSudanPhone(cleanPhone)) {
-      errs.contactPhone = 'أدخل رقم هاتف سوداني صحيح من 10 أرقام يبدأ بالرقم 09 أو 01';
-    }
-
-    if (orderType === 'delivery') {
-      if (!selectedZoneId) {
-        errs.selectedZoneId = 'يرجى اختيار المنطقة';
-      }
-      if (!deliveryAddress.trim()) {
-        errs.deliveryAddress = 'يرجى كتابة العنوان بالتفصيل';
-      }
-    }
-
+  const showErrors = (errs, fromStep) => {
     setErrors(errs);
-    return Object.keys(errs).length === 0;
+    const first = firstErrorField(errs);
+    if (!first) return;
+    if (first.step !== 3 && first.step !== step) goToStep(first.step, true);
+    else if (first.step === 3 && fromStep !== 3) goToStep(3, true);
+    setFocusReq({ id: first.id, n: Date.now() });
   };
 
-  // Execute order submission
-  const executeOrderCreation = async () => {
-    if (shopInfo?.orders_enabled === false) {
-      toastError(shopInfo?.orders_disabled_message || 'استقبال الطلبات متوقف مؤقتاً في الوقت الحالي');
+  const handlePhoneBlur = () => setErrors((prev) => {
+    const next = { ...prev };
+    const e = validateContact({ phone, notes });
+    if (e.contact_phone) next.contact_phone = e.contact_phone; else delete next.contact_phone;
+    return next;
+  });
+
+  const applyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code || couponBusy) return;
+    setCouponBusy(true);
+    setCouponError('');
+    try {
+      const args = { items: itemsRef.current, orderType, zoneId: quoteZone };
+      const res = isAuthenticated
+        ? await ordersApi.validateCoupon({ code, ...args })
+        : await ordersApi.quote({ ...args, couponCode: code });
+      const data = res?.data || null;
+      if (data?.coupon && data.coupon.valid === false) {
+        setCouponError(data.coupon.message || 'رمز الخصم غير صالح');
+        return;
+      }
+      setCouponInput(code);
+      setAppliedCode(code);
+      if (data && data.total_sdg != null) {
+        setQuote({ loading: false, data, key: `${cartSig}|${orderType}|${quoteZone}|${code}` });
+      }
+    } catch (err) {
+      setCouponError(couponErrorMessage(err));
+    } finally {
+      setCouponBusy(false);
+    }
+  };
+
+  const removeCoupon = () => {
+    setAppliedCode(null);
+    setCouponInput('');
+    setCouponError('');
+  };
+
+  const validateStep = (n) => (n === 1 ? validateContact({ phone, notes }) : n === 2 ? validateDelivery(draft) : {});
+
+  const handleSubmitStep = (e) => {
+    e.preventDefault();
+    if (step < 3) {
+      const errs = validateStep(step);
+      if (Object.keys(errs).length > 0) { showErrors(errs, step); return; }
+      setErrors({});
+      goToStep(step + 1);
       return;
     }
+    confirmOrder();
+  };
+
+  const confirmOrder = () => {
+    if (submittingRef.current || blocked) return;
+    const errs = { ...validateContact({ phone, notes }), ...validateDelivery(draft) };
+    if (Object.keys(errs).length > 0) { showErrors(errs, 3); return; }
+    if (!isAuthenticated) { setAuthOpen(true); return; }
+    executeOrderCreation();
+  };
+
+  const executeOrderCreation = async () => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setSubmitting(true);
-    const cleanPhone = normalizeSudanPhone(contactPhone);
-
-    try {
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(SAVED_PHONE_KEY, cleanPhone);
-        localStorage.removeItem(CHECKOUT_DRAFT_KEY);
-      }
-    } catch {
-      // storage unavailable
-    }
-
+    setSubmitError(null);
+    const cleanPhone = normalizeSudanPhone(phone);
     const payload = {
       order_type: orderType,
       contact_phone: cleanPhone,
-      customer_notes: customerNotes.trim() || undefined,
-      items: items.map((item) => ({
-        product_id: item.id,
-        quantity: item.quantity,
-      })),
+      customer_notes: notes.trim() || undefined,
+      items: items.map((i) => ({ product_id: i.id, quantity: i.quantity })),
     };
-
+    if (appliedCode) payload.coupon_code = appliedCode;
     if (orderType === 'delivery') {
-      payload.shipping_zone_id = Number(selectedZoneId);
-      payload.delivery_address = deliveryAddress.trim();
+      payload.shipping_zone_id = Number(zoneId);
+      payload.delivery_address = address.trim();
+    }
+
+    const sig = cartSig;
+    const attempt = idempotency.begin(payload, sig);
+    if (attempt.blocked) {
+      setSubmitError(classifyCheckoutError({ code: 'IDEMPOTENCY_KEY_REUSED', status: 409 }));
+      submittingRef.current = false;
+      setSubmitting(false);
+      return;
     }
 
     try {
-      idempotencyRef.current = idempotencyKeyFor(payload, idempotencyRef.current);
-      const res = await api.post('/orders', payload, {
-        headers: { 'Idempotency-Key': idempotencyRef.current.key },
-      });
-      const createdOrder = res?.data;
-      const orderNumber = createdOrder?.order_number || createdOrder?.id;
-
-      // Clear cart ONLY on success
+      const res = await ordersApi.createOrder(payload, { idempotencyKey: attempt.key });
+      const number = res?.data?.order_number || res?.data?.id;
+      idempotency.reportSuccess();
+      successRef.current = true;
+      try { localStorage.setItem(SAVED_PHONE_KEY, cleanPhone); } catch { /* storage unavailable */ }
+      clearDraft();
       clearCart();
-      success('تم تأكيد الطلب بنجاح');
-
-      navigate(`/orders/${orderNumber}`, {
-        replace: true,
-        state: { justCreated: true },
-      });
+      success('تم إنشاء الطلب. ارفع إشعار التحويل لإتمامه.');
+      navigate(`/orders/${number}`, { replace: true, state: { justCreated: true } });
     } catch (err) {
-      toastError(err.message || 'تعذر تأكيد الطلب، يرجى المحاولة مرة أخرى');
+      idempotency.reportError(err, sig);
+      const c = classifyCheckoutError(err);
+      setSubmitError(c);
+      if (c.fields.coupon_code) {
+        setCouponError(c.fields.coupon_code);
+        setAppliedCode(null);
+      }
+      const fieldErrs = Object.fromEntries(Object.entries(c.fields).filter(([k]) => k !== 'orders'));
+      if (Object.keys(fieldErrs).length > 0) showErrors(fieldErrs, 3);
+      if (['server', 'network', 'rate'].includes(c.kind)) toastError(buildApiErrorToast(err, c.message));
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
 
-  // Submit button handler
-  const handleConfirmOrder = () => {
-    if (!validateForm()) return;
-
-    if (!isAuthenticated) {
-      setIsAuthSheetOpen(true);
-      return;
-    }
-
-    executeOrderCreation();
-  };
-
-  // Callback when AuthSheet signs in successfully
-  const handleAuthSuccess = () => {
-    executeOrderCreation();
-  };
+  const zoneLabel = (z) => z.zone_name || z.name || z.state_name_ar || 'منطقة التوصيل';
+  const zoneFee = (z) => Number(z.delivery_fee_sdg || z.fee_sdg || 0);
+  const stepTitle = STEPS.find((s) => s.n === step)?.label;
 
   return (
     <div className={styles.pageWrapper}>
-      <AppBar
-        tone="navy"
-        overlap={36}
-        title="تأكيد الطلب"
-        showBack={true}
-      />
+      <AppBar tone="navy" overlap={36} title="تأكيد الطلب" showBack backTo="/cart" />
 
       <Page className={styles.container}>
-      {/* Banner if orders are disabled */}
-      {shopInfo?.orders_enabled === false && (
-        <div className={styles.disabledOrdersNotice} role="alert">
-          <p>{shopInfo?.orders_disabled_message || 'استقبال الطلبات متوقف مؤقتًا، نعتذر عن ذلك.'}</p>
-        </div>
-      )}
-
-      <div className={styles.formCol}>
-      {/* Section 1: طريقة الاستلام */}
-      <section className={styles.sectionCard} aria-labelledby="delivery-type-heading">
-        <h2 id="delivery-type-heading" className={styles.sectionHeading}>
-          طريقة الاستلام
-        </h2>
-
-        <div className={styles.optionsRow} role="radiogroup" aria-label="طريقة الاستلام">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={orderType === 'pickup'}
-            className={`${styles.optionBtn} ${orderType === 'pickup' ? styles.optionBtnActive : ''}`}
-            onClick={() => setOrderType('pickup')}
-          >
-            {/* Icon + check share the top row; the title gets the full card width (at 360px it
-                broke into one word per line beside them). */}
-            <div className={styles.optionHeader}>
-              <Store size={20} strokeWidth={1.75} aria-hidden="true" className={styles.optionIcon} />
-              {orderType === 'pickup' && (
-                <span className={styles.optionCheck}>
-                  <Check size={14} strokeWidth={2.5} aria-hidden="true" />
-                </span>
-              )}
-            </div>
-            <span className={styles.optionTitle}>الاستلام من المحل</span>
-            <span className={styles.optionSub}>مجانًا</span>
-          </button>
-
-          <button
-            type="button"
-            role="radio"
-            aria-checked={orderType === 'delivery'}
-            className={`${styles.optionBtn} ${orderType === 'delivery' ? styles.optionBtnActive : ''}`}
-            onClick={() => setOrderType('delivery')}
-          >
-            {/* Icon + check share the top row; the title gets the full card width (at 360px it
-                broke into one word per line beside them). */}
-            <div className={styles.optionHeader}>
-              <Truck size={20} strokeWidth={1.75} aria-hidden="true" className={styles.optionIcon} />
-              {orderType === 'delivery' && (
-                <span className={styles.optionCheck}>
-                  <Check size={14} strokeWidth={2.5} aria-hidden="true" />
-                </span>
-              )}
-            </div>
-            <span className={styles.optionTitle}>التوصيل</span>
-            <span className={styles.optionSub}>
-              {orderType === 'delivery' && selectedZone
-                ? (shippingFee === 0 ? 'مجانًا' : formatSdg(shippingFee))
-                : 'حسب المنطقة'}
-            </span>
-          </button>
-        </div>
-
-        {/* Pickup Info */}
-        {orderType === 'pickup' && (
-          <div className={styles.pickupInfoCard}>
-            <div className={styles.pickupInfoRow}>
-              <strong>العنوان:</strong>
-              <span>{shopInfo?.address || '—'}</span>
-            </div>
-            <div className={styles.pickupInfoRow}>
-              <strong>ساعات العمل:</strong>
-              <span>{shopInfo?.business_hours || 'السبت إلى الخميس: 9:00 ص إلى 9:00 م، الجمعة: مغلق'}</span>
-            </div>
-          </div>
-        )}
-
-        {/* Delivery Fields */}
-        {orderType === 'delivery' && (
-          <div className={styles.deliveryFields}>
-            <div className={styles.fieldGroup}>
-              <label htmlFor="checkout-zone-select" className={styles.fieldLabel}>
-                المنطقة
-              </label>
-              <select
-                id="checkout-zone-select"
-                value={selectedZoneId}
-                onChange={(e) => setSelectedZoneId(e.target.value)}
-                className={styles.select}
+        <nav aria-label="خطوات تأكيد الطلب" className={styles.progress}>
+          <ol className={styles.steps}>
+            {STEPS.map((s) => (
+              <li
+                key={s.n}
+                className={`${styles.stepItem} ${s.n === step ? styles.stepActive : ''} ${s.n < step ? styles.stepDone : ''}`}
+                aria-current={s.n === step ? 'step' : undefined}
               >
-                {shippingZones.length === 0 && (
-                  <option value="" disabled>لا تتوفر مناطق توصيل حالياً</option>
-                )}
-                {shippingZones.map((z) => {
-                  const fee = Number(z.delivery_fee_sdg || z.fee_sdg || 0);
-                  const feeText = fee === 0 ? 'مجانًا' : formatSdg(fee);
-                  const zoneLabel = z.zone_name || z.name || z.state_name_ar || 'منطقة التوصيل';
-                  return (
-                    <option key={z.id} value={z.id}>
-                      {zoneLabel} - {feeText}
-                    </option>
-                  );
-                })}
-              </select>
-              {errors.selectedZoneId && (
-                <span className={styles.fieldError}>{errors.selectedZoneId}</span>
-              )}
-            </div>
+                <span className={styles.stepNum} aria-hidden="true">{s.n < step ? <Check size={14} /> : s.n}</span>
+                <span className={styles.stepLabel}>{s.label}</span>
+              </li>
+            ))}
+          </ol>
+          <p className={styles.stepSr} role="status">الخطوة {step} من 3: {stepTitle}</p>
+        </nav>
 
-            <div className={styles.fieldGroup}>
-              <label htmlFor="checkout-address-input" className={styles.fieldLabel}>
-                العنوان بالتفصيل
-              </label>
-              <textarea
-                id="checkout-address-input"
-                rows={2}
-                value={deliveryAddress}
-                onChange={(e) => setDeliveryAddress(e.target.value)}
-                placeholder="المدينة، الحي، الشارع أو معلم بارز"
-                className={styles.textarea}
-              />
-              {errors.deliveryAddress && (
-                <span className={styles.fieldError}>{errors.deliveryAddress}</span>
-              )}
-            </div>
+        {blocked && (
+          <div className={styles.banner} role="alert">
+            <p>{maintenance.enabled ? maintenance.message : (shopInfo?.orders_disabled_message || 'استقبال الطلبات متوقف مؤقتًا. أعد المحاولة لاحقًا أو اتصل بالمحل.')}</p>
           </div>
         )}
-      </section>
 
-      {/* Section 2: التواصل */}
-      <section className={styles.sectionCard} aria-labelledby="contact-heading">
-        <h2 id="contact-heading" className={styles.sectionHeading}>
-          التواصل
-        </h2>
-
-        <div className={styles.fieldGroup}>
-          <label htmlFor="checkout-phone-input" className={styles.fieldLabel}>
-            رقم الهاتف
-          </label>
-          <input
-            id="checkout-phone-input"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            value={contactPhone}
-            onChange={(e) => setContactPhone(toAsciiDigits(e.target.value))}
-            onBlur={handlePhoneBlur}
-            aria-invalid={Boolean(errors.contactPhone)}
-            aria-describedby={errors.contactPhone ? "checkout-phone-error checkout-phone-helper" : "checkout-phone-helper"}
-            placeholder="09XXXXXXXX"
-            className={styles.input}
-            dir="ltr"
-          />
-          <span id="checkout-phone-helper" className={styles.fieldHelper}>
-            نتواصل معك على هذا الرقم بشأن طلبك.
-          </span>
-          {errors.contactPhone && (
-            <span id="checkout-phone-error" role="alert" className={styles.fieldError}>{errors.contactPhone}</span>
-          )}
-        </div>
-
-        <div className={styles.fieldGroup}>
-          <label htmlFor="checkout-notes-input" className={styles.fieldLabel}>
-            ملاحظات (اختياري)
-          </label>
-          <textarea
-            id="checkout-notes-input"
-            rows={2}
-            value={customerNotes}
-            onChange={(e) => setCustomerNotes(e.target.value)}
-            placeholder="أي تعليمات إضافية بخصوص الطلب"
-            className={styles.textarea}
-          />
-        </div>
-      </section>
-
-      </div>
-
-      {/* Desktop: summary + confirm in a side column */}
-      <aside className={styles.summaryAside} aria-label="ملخص الطلب">
-      {/* Section 3: Summary Card */}
-      <section className={styles.summaryCard} aria-labelledby="order-summary-heading">
-        <h2 id="order-summary-heading" className={styles.sectionHeading}>
-          ملخص الطلب
-        </h2>
-
-        {/* Collapsible Order Items Review */}
-        <details className={styles.itemsReviewDetails}>
-          <summary className={styles.itemsReviewSummary}>
-            مراجعة الأجهزة ({items.length})
-          </summary>
-          <div className={styles.itemsReviewList}>
-            {items.map((item) => (
-              <div key={item.id} className={styles.reviewItemRow}>
-                <span className={styles.reviewItemName} dir="auto">
-                  {item.name} × {item.quantity}
-                </span>
-                <Price value={(item.price_sdg || 0) * item.quantity} size="sm" tone="navy" />
-              </div>
-            ))}
-          </div>
-        </details>
-
-        <div className={styles.summaryRow}>
-          <span className={styles.summaryLabel}>المجموع</span>
-          <span className={styles.summaryValue}><Price value={subtotal} size="md" tone="navy" /></span>
-        </div>
-
-        <div className={styles.summaryRow}>
-          <span className={styles.summaryLabel}>خصم التطبيق ({discountPercent}%)</span>
-          <span className={styles.discountValue}>- <Price value={discount} size="md" tone="success" /></span>
-        </div>
-
-        <div className={styles.summaryRow}>
-          <span className={styles.summaryLabel}>رسوم التوصيل</span>
-          <span className={styles.summaryValue}>
-            {orderType === 'pickup' || shippingFee === 0 ? 'مجانًا' : <Price value={shippingFee} size="md" tone="navy" />}
-          </span>
-        </div>
-
-        <div className={styles.totalRow}>
-          <span className={styles.totalLabel}>الإجمالي</span>
-          <span className={styles.totalValue}><Price value={total} size="lg" tone="primary" /></span>
-        </div>
-      </section>
-
-      {/* Sticky Bottom Bar */}
-      <StickyBar hideOnInput={true}>
-        <div className={styles.stickyContent}>
-          <NoticeLine variant="secondary" className={styles.lockNoticeLine}>
-            بعد التأكيد يُثبَّت السعر لمدة {formatHoursAr(lockHours)} لتحوّل المبلغ وترفع إشعار التحويل.
-          </NoticeLine>
-
-          <Button
-            variant="primary"
-            onClick={handleConfirmOrder}
-            disabled={submitting || items.length === 0 || shopInfo?.orders_enabled === false}
-            className={styles.confirmBtn}
-          >
-            {submitting ? (
-              <Loader2 size={18} className={styles.spinner} />
-            ) : shopInfo?.orders_enabled === false ? (
-              <span>استقبال الطلبات متوقف مؤقتاً</span>
-            ) : (
-              <span>تأكيد الطلب</span>
+        <div className={styles.layout}>
+          <form id="checkout-step-form" className={styles.formCol} onSubmit={handleSubmitStep} noValidate>
+            {step === 1 && (
+              <section className={styles.sectionCard} aria-labelledby="contact-heading">
+                <h2 id="contact-heading" className={styles.sectionHeading}>التواصل</h2>
+                {isAuthenticated ? (
+                  <p className={styles.accountLine} dir="auto">{user?.name || 'حسابك'}{user?.email ? <> · <bdi dir="ltr">{user.email}</bdi></> : null}</p>
+                ) : (
+                  <p className={styles.fieldHelper}>يُطلب تسجيل الدخول عند تأكيد الطلب. ما تكتبه هنا يبقى محفوظًا.</p>
+                )}
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="checkout-phone-input" className={styles.fieldLabel}>رقم الهاتف</label>
+                  <input
+                    id="checkout-phone-input"
+                    name="tel"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    enterKeyHint="next"
+                    value={phone}
+                    onChange={(e) => patch({ phone: toAsciiDigits(e.target.value) })}
+                    onBlur={handlePhoneBlur}
+                    aria-invalid={Boolean(errors.contact_phone)}
+                    aria-describedby={errors.contact_phone ? 'checkout-phone-error checkout-phone-helper' : 'checkout-phone-helper'}
+                    placeholder="09XXXXXXXX"
+                    className={styles.input}
+                    dir="ltr"
+                  />
+                  <span id="checkout-phone-helper" className={styles.fieldHelper}>نتواصل معك على هذا الرقم بشأن طلبك.</span>
+                  <FieldError id="checkout-phone-error">{errors.contact_phone}</FieldError>
+                </div>
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="checkout-notes-input" className={styles.fieldLabel}>ملاحظات (اختياري)</label>
+                  <textarea
+                    id="checkout-notes-input"
+                    name="notes"
+                    rows={3}
+                    maxLength={NOTES_MAX}
+                    autoComplete="off"
+                    enterKeyHint="enter"
+                    value={notes}
+                    onChange={(e) => patch({ notes: e.target.value })}
+                    aria-invalid={Boolean(errors.customer_notes)}
+                    aria-describedby="checkout-notes-count"
+                    placeholder="أي تعليمات إضافية بخصوص الطلب"
+                    className={styles.textarea}
+                  />
+                  <span id="checkout-notes-count" className={styles.fieldHelper} dir="ltr">{notes.length}/{NOTES_MAX}</span>
+                  <FieldError id="checkout-notes-error">{errors.customer_notes}</FieldError>
+                </div>
+              </section>
             )}
-          </Button>
-        </div>
-      </StickyBar>
-      </aside>
 
-      {/* Auth Bottom Sheet (for signed-out users) */}
-      <AuthSheet
-        isOpen={isAuthSheetOpen}
-        onClose={() => setIsAuthSheetOpen(false)}
-        onSuccess={handleAuthSuccess}
-      />
-    </Page>
+            {step === 2 && (
+              <section className={styles.sectionCard} aria-labelledby="delivery-type-heading">
+                <h2 id="delivery-type-heading" className={styles.sectionHeading}>طريقة الاستلام</h2>
+                <div className={styles.optionsRow} role="radiogroup" aria-labelledby="delivery-type-heading">
+                  {[
+                    { value: 'pickup', Icon: Store, title: 'الاستلام من المحل', sub: 'مجانًا', id: 'checkout-type-pickup' },
+                    { value: 'delivery', Icon: Truck, title: 'التوصيل', sub: orderType === 'delivery' && selectedZone ? (zoneFee(selectedZone) === 0 ? 'مجانًا' : formatSdg(zoneFee(selectedZone))) : 'حسب المنطقة', id: 'checkout-type-delivery' },
+                  ].map(({ value, Icon, title, sub, id }) => (
+                    <label key={value} className={styles.optionCard}>
+                      <input
+                        id={id}
+                        type="radio"
+                        name="order_type"
+                        value={value}
+                        checked={orderType === value}
+                        onChange={() => patch({ orderType: value })}
+                        className={styles.optionInput}
+                      />
+                      <span className={styles.optionBody}>
+                        <span className={styles.optionHeader}>
+                          <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                          {orderType === value && <Check size={16} aria-hidden="true" className={styles.optionCheck} />}
+                        </span>
+                        <span className={styles.optionTitle}>{title}</span>
+                        <span className={styles.optionSub}>{sub}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+
+                {orderType === 'pickup' && (
+                  <div className={styles.pickupInfoCard}>
+                    {shopInfo ? (
+                      <>
+                        <div className={styles.pickupInfoRow}><strong>العنوان:</strong><span>{shopInfo.address || 'اتصل بالمحل لمعرفة العنوان'}</span></div>
+                        {shopInfo.business_hours && <div className={styles.pickupInfoRow}><strong>ساعات العمل:</strong><span>{shopInfo.business_hours}</span></div>}
+                      </>
+                    ) : (
+                      <Skeleton height="40px" />
+                    )}
+                  </div>
+                )}
+
+                {orderType === 'delivery' && (
+                  <div className={styles.deliveryFields}>
+                    <div className={styles.fieldGroup}>
+                      <label htmlFor="checkout-zone-select" className={styles.fieldLabel}>المنطقة</label>
+                      {zones.status === 'loading' && <Skeleton height="48px" />}
+                      {zones.status === 'error' && (
+                        <div className={styles.inlineError} role="alert">
+                          <span>تعذر تحميل مناطق التوصيل. أعد المحاولة.</span>
+                          <Button variant="secondary" size="sm" onClick={() => { setZones((z) => ({ ...z, status: 'loading' })); setReloadZones((n) => n + 1); }}>إعادة المحاولة</Button>
+                        </div>
+                      )}
+                      {zones.status === 'ready' && (
+                        <select
+                          id="checkout-zone-select"
+                          name="zone"
+                          value={zoneId}
+                          onChange={(e) => patch({ zoneId: e.target.value })}
+                          aria-invalid={Boolean(errors.shipping_zone_id)}
+                          aria-describedby={errors.shipping_zone_id ? 'checkout-zone-error' : undefined}
+                          className={styles.select}
+                        >
+                          {zones.list.length === 0 && <option value="" disabled>لا تتوفر مناطق توصيل حاليًا</option>}
+                          {zones.list.map((z) => (
+                            <option key={z.id} value={z.id}>{zoneLabel(z)} - {zoneFee(z) === 0 ? 'مجانًا' : formatSdg(zoneFee(z))}</option>
+                          ))}
+                        </select>
+                      )}
+                      <FieldError id="checkout-zone-error">{errors.shipping_zone_id}</FieldError>
+                    </div>
+                    <div className={styles.fieldGroup}>
+                      <label htmlFor="checkout-address-input" className={styles.fieldLabel}>العنوان بالتفصيل</label>
+                      <textarea
+                        id="checkout-address-input"
+                        name="address-line1"
+                        rows={3}
+                        autoComplete="address-line1"
+                        enterKeyHint="next"
+                        value={address}
+                        onChange={(e) => patch({ address: e.target.value })}
+                        aria-invalid={Boolean(errors.delivery_address)}
+                        aria-describedby={errors.delivery_address ? 'checkout-address-error' : undefined}
+                        placeholder="المدينة، الحي، الشارع أو معلم بارز"
+                        className={styles.textarea}
+                      />
+                      <FieldError id="checkout-address-error">{errors.delivery_address}</FieldError>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {step === 3 && (
+              <section className={styles.sectionCard} aria-labelledby="payment-heading">
+                <h2 id="payment-heading" className={styles.sectionHeading}>الدفع بالتحويل البنكي</h2>
+                <ol className={styles.howList}>
+                  <li>أكّد الطلب ليُثبَّت السعر.</li>
+                  <li>تظهر حسابات التحويل في صفحة الطلب مباشرة، حوّل المبلغ المطلوب.</li>
+                  <li>ارفع صورة إشعار التحويل من نفس الصفحة، ثم يراجعها المحل.</li>
+                </ol>
+                <dl className={styles.review}>
+                  <div><dt>الهاتف</dt><dd dir="ltr">{normalizeSudanPhone(phone)}</dd></div>
+                  <div><dt>الاستلام</dt><dd>{orderType === 'delivery' ? `التوصيل: ${selectedZone ? zoneLabel(selectedZone) : ''}` : 'الاستلام من المحل'}</dd></div>
+                  {orderType === 'delivery' && <div><dt>العنوان</dt><dd dir="auto">{address}</dd></div>}
+                  {notes.trim() && <div><dt>ملاحظات</dt><dd dir="auto">{notes}</dd></div>}
+                </dl>
+                {unavailable && (
+                  <p className={styles.inlineError} role="alert">
+                    بعض الأجهزة لم تعد متوفرة بالكمية المطلوبة. <Link to="/cart" className={styles.link}>راجع السلة</Link>
+                  </p>
+                )}
+                {submitError && (
+                  <div className={styles.submitError} role="alert">
+                    <p>{submitError.message}</p>
+                    {submitError.requestId && <p className={styles.fieldHelper}>رقم المرجع: <bdi dir="ltr">{submitError.requestId}</bdi></p>}
+                    {submitError.action === 'orders' && <Link to="/orders" className={styles.link}>الانتقال إلى طلباتي</Link>}
+                    {submitError.action === 'cart' && <Link to="/cart" className={styles.link}>العودة إلى السلة</Link>}
+                  </div>
+                )}
+              </section>
+            )}
+          </form>
+
+          <aside className={styles.summaryAside} aria-label="ملخص الطلب">
+            <CheckoutSummary
+              items={items}
+              totals={totals}
+              loading={quote.loading}
+              deliveryChosen={orderType === 'delivery'}
+              lockHours={lockHours}
+              forceOpen={Boolean(couponError)}
+              coupon={{
+                value: couponInput, onChange: setCouponInput, onApply: applyCoupon, onRemove: removeCoupon,
+                busy: couponBusy, error: couponError, applied: Boolean(appliedCode), enabled: flagOn(config, 'coupons'),
+              }}
+            />
+          </aside>
+        </div>
+
+        <StickyBar hideOnInput>
+          <div className={styles.actions}>
+            {step > 1 && (
+              <Button variant="secondary" onClick={() => goToStep(step - 1)} disabled={submitting}>السابق</Button>
+            )}
+            <Button
+              type="submit"
+              form="checkout-step-form"
+              variant="primary"
+              loading={submitting}
+              aria-busy={submitting}
+              disabled={submitting || items.length === 0 || (step === 3 && (blocked || unavailable))}
+              className={styles.primaryAction}
+            >
+              {step < 3 ? 'متابعة' : submitting ? 'جارٍ إنشاء الطلب...' : 'تأكيد الطلب'}
+            </Button>
+          </div>
+        </StickyBar>
+      </Page>
+
+      <AuthSheet isOpen={authOpen} onClose={() => setAuthOpen(false)} onSuccess={() => { setAuthOpen(false); executeOrderCreation(); }} />
     </div>
   );
 }

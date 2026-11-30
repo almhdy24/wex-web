@@ -259,3 +259,7 @@
     transition: none;
   }
 }
+
+.totalValue {
+  font-weight: var(--weight-bold);
+}
