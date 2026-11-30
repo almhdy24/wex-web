@@ -112,7 +112,7 @@ Conventions
 
 | Method | Path | Role | Request | Response | Client |
 |---|---|---|---|---|---|
-| GET | `/admin/dashboard` | admin+staff | - | KPI counters, queues, low stock | admin |
+| GET | `/admin/dashboard` | admin+staff | - | KPI counters, queues, low stock; `exchange_rate` only for admin (omitted for staff) | admin |
 | GET | `/admin/activity` | admin+staff | `since, limit<=50` | feed + cursor (bell polling 30s) | admin |
 | GET | `/admin/alerts` | admin+staff | `limit<=50, cursor, type` | demand per product: product_id/name/slug, type, waiting_count, oldest_at (no PII); meta next_cursor | admin |
 | GET | `/admin/customers` | admin+staff | `limit<=50, cursor, q, is_active` | customers: id,name,email,phone,orders_count,last_order_at,is_active,created_at; excludes purged; meta total | admin |
@@ -211,7 +211,7 @@ Conventions
 | POST | `/admin/media/{id}/restore` | admin | - | asset | - |
 | GET | `/admin/email/status` | admin | - | quota status (today/hour counters, queue_depth, skipped, last_error) | - |
 | POST | `/admin/email/test` | admin | - | {sent,to} | - |
-| POST | `/admin/push/broadcast` | admin | `title, body, link?, segment, scheduled_at?` | result | admin |
+| POST | `/admin/push/broadcast` | admin | body `title, body, link?, segment, scheduled_at?`; header `Idempotency-Key` (24h; replay => `Idempotent-Replayed: true`, other body => 409 IDEMPOTENCY_KEY_REUSED); `?dry_run=1` => `{targeted_users, push_reachable_users}` and nothing sent; throttle 20/60s | result | admin |
 | GET | `/admin/push/stats` | admin | - | stats | admin |
 | GET | `/admin/push/log` | admin | paging | log | admin |
 | PUT | `/admin/push/settings` | admin | `push_enabled` | settings | admin |
@@ -226,7 +226,8 @@ Conventions
 | GET | `/admin/users/{id}` | admin | - | user | admin |
 | PATCH | `/admin/users/{id}/role` | admin | `role` | user | admin |
 | PATCH | `/admin/users/{id}/status` | admin | `is_active` | user | admin |
-| GET | `/admin/audit-logs` | admin | `action, user_id, entity, page` | paginated logs (includes ip) | admin |
+| GET | `/admin/audit-logs` | admin | `action` (comma list, `media_*` prefix), `user_id, entity, date_from, date_to` (Khartoum days), `cursor, limit<=50` or `page, per_page` | logs, `details` redacted server-side (secrets masked, bank numbers last 4); includes ip | admin |
+| POST | `/admin/exports/log` | admin+staff | `entity: orders\|products, row_count, filters?` | audit entry `orders_exported`/`products_exported` (no PII; `q` stored as search=true); throttle 10/60s | admin |
 
 ## 8b. Phase 1 additions (release-v1; paths relative to `/api/v1`)
 
@@ -235,7 +236,7 @@ Client column = who calls it today (wex-web `src`, wex-app `lib`) or the phase t
 | Method | Path | Auth | Request | Response data | Clients |
 |---|---|---|---|---|---|
 | GET | `/health` | public, throttle 60/60 | - | liveness + schema status | - (ops/uptime; app Phase 4) |
-| GET | `/app-config` | public, throttle 120/60 | - | min app version, maintenance, reviewer flags, support links | - (web Phase 2, app Phase 4) |
+| GET | `/app-config` | public, throttle 120/60 | - | min app version, maintenance, flags, `store_url` (empty = hide update button), `policy_urls` (privacy, terms, returns, delivery, delete_account, contact; default web pages, settings `policy_url_*` override) | - (web Phase 2, app Phase 4) |
 | POST | `/account/deletion-request` | public, throttle 5/3600 | `email` | generic success (emails a code) | - (web /delete-account Phase 2) |
 | POST | `/account/deletion-request/confirm` | public, throttle 10/600 | `email, code` | deletion scheduled | - (web Phase 2) |
 | POST | `/account/deletion-code` | auth, throttle 5/3600 | - | emails a re-auth code | - (web Phase 2, app Phase 4) |
