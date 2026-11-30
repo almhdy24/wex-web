@@ -75,6 +75,9 @@ const storefrontFiles = scanFiles(join(webRootDir, 'src'), (path) => {
 const adminPresetFiles = [
   join(webRootDir, 'src', 'content', 'admin.ar.js'),
   join(webRootDir, 'src', 'pages', 'admin', 'AdminProductFormPage.jsx'),
+  join(webRootDir, 'src', 'pages', 'admin', 'AdminSpecSchemaPage.jsx'),
+  ...scanFiles(join(webRootDir, 'src', 'pages', 'admin', 'productForm'), (path) => /\.(jsx?|mjs)$/.test(path)),
+  ...scanFiles(join(webRootDir, 'src', 'pages', 'admin', 'specManager'), (path) => /\.(jsx?|mjs)$/.test(path)),
 ].filter(existsSync);
 
 // 3. API Seeds, Migrations, Language, Email Views

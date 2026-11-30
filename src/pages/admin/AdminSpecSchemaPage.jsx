@@ -110,8 +110,8 @@ export default function AdminSpecSchemaPage() {
             </ul>
           )}
         </section>
-        <section className={styles.panel} aria-label="معاينة النموذج">
-          <h2 className={styles.h2}>معاينة النموذج المولّد</h2>
+        <section className={styles.panel} aria-label="النموذج الناتج">
+          <h2 className={styles.h2}>النموذج الناتج</h2>
           <SpecPreview scopeKey={scopeKey} version={version} />
         </section>
       </div>

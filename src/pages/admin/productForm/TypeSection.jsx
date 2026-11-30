@@ -78,7 +78,7 @@ export default function TypeSection({ form, errors, typeDefs, isAdmin, onType, o
           ) : null}
           <label className={styles.quick}>
             <input type="checkbox" checked={quick} onChange={(e) => onQuick(e.target.checked)} />
-            <span>إضافة سريعة: الحقول المطلوبة فقط</span>
+            <span>إضافة مختصرة: الحقول المطلوبة فقط</span>
           </label>
         </FormField>
       ) : null}

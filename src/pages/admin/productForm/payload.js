@@ -140,7 +140,7 @@ export function validateProduct(form, fields = [], { draft = false } = {}) {
   const stock = Number(form.stock_quantity);
   if (!Number.isInteger(stock) || stock < 0 || stock > 100000) e.stock_quantity = 'الكمية رقم صحيح بين 0 و 100000';
   if (form.warranty_days !== '' && !(Number.isInteger(Number(form.warranty_days)) && Number(form.warranty_days) >= 0 && Number(form.warranty_days) <= 3650)) {
-    e.warranty_days = 'مدة الضمان بالأيام بين 0 و 3650';
+    e.warranty_days = 'المدة بالأيام بين 0 و 3650';
   }
   return { ...e, ...validateSpecs(fields, form.specs, { draft }) };
 }

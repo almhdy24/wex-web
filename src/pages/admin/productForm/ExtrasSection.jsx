@@ -39,10 +39,10 @@ export default function ExtrasSection({ form, fields, errors, set, setSpec, setO
   return (
     <>
       <div className={styles.grid2}>
-        <FormField name="warranty_days" label="مدة الضمان بالأيام" error={errors.warranty_days} help="اتركه فارغاً إن لم يوجد ضمان">
+        <FormField name="warranty_days" label="مدة الدعم بعد البيع (أيام)" error={errors.warranty_days} help="اتركه فارغاً إن لم تُحدد مدة">
           <input id="f-warranty_days" className={styles.input} inputMode="numeric" dir="ltr" value={form.warranty_days} onChange={(e) => set('warranty_days', normalizeNumberInput(e.target.value))} />
         </FormField>
-        <FormField name="warranty_text" label="نص الضمان" error={errors.warranty_text}>
+        <FormField name="warranty_text" label="تفاصيل ما بعد البيع" error={errors.warranty_text}>
           <input id="f-warranty_text" className={styles.input} maxLength={191} value={form.warranty_text} onChange={(e) => set('warranty_text', e.target.value)} />
         </FormField>
       </div>

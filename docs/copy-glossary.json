@@ -129,6 +129,11 @@
       "bad": "كلّمنا",
       "good": "راسلنا",
       "note": "register"
+    },
+    {
+      "bad": "ضمان",
+      "good": "الدعم بعد البيع",
+      "note": "provisional: owner has not decided warranty wording; field name stays warranty_days"
     }
   ]
 }

@@ -14,7 +14,7 @@ export default function SpecPreview({ scopeKey, version }) {
     adminApi.getAdminSpecSchema({ type: scopeKey }).then((r) => { if (live) setFields((r.data || [])[0]?.fields || []); }).catch(() => live && setFields([]));
     return () => { live = false; };
   }, [scopeKey, version]);
-  if (!fields) return <p className={styles.help}>جارٍ تحميل المعاينة...</p>;
+  if (!fields) return <p className={styles.help}>جارٍ تحميل النموذج...</p>;
   const { groups, privateFields } = splitFields(fields, specs);
   const all = [...groups, ...(privateFields.length ? [{ key: 'private', label: 'للإدارة فقط', fields: privateFields }] : [])];
   return (
