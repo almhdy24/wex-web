@@ -14,7 +14,8 @@ export function shouldRefresh(lastAt, now = Date.now(), minMs = MIN_REFRESH_MS) 
  * initial load so the focus event right after it does not refetch.
  */
 export default function useFocusRefresh(refresh, { minMs = MIN_REFRESH_MS, enabled = true } = {}) {
-  const lastRef = useRef(0);
+  // The mount counts as a load: the focus event right after opening a page must not refetch (A18).
+  const lastRef = useRef(Date.now());
   const fnRef = useRef(refresh);
   fnRef.current = refresh;
 
@@ -22,6 +23,7 @@ export default function useFocusRefresh(refresh, { minMs = MIN_REFRESH_MS, enabl
     if (!enabled || typeof document === 'undefined') return undefined;
     const maybe = () => {
       if (document.hidden) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return; // offline: nothing to refresh
       const now = Date.now();
       if (!shouldRefresh(lastRef.current, now, minMs)) return;
       lastRef.current = now;

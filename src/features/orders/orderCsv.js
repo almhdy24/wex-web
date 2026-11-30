@@ -14,7 +14,7 @@ export function formatKhartoumStamp(value) {
 export const ORDER_CSV_COLUMNS = [
   { header: 'رقم الطلب', value: (o) => o.order_number },
   { header: 'العميل', value: (o) => o.customer_name || o.customer?.name || '' },
-  { header: 'الهاتف', value: (o) => o.customer_phone || o.customer?.phone || o.delivery_phone || '' },
+  { header: 'الهاتف', text: true, value: (o) => o.customer_phone || o.customer?.phone || o.delivery_phone || '' },
   { header: 'الإجمالي (ج.س)', value: (o) => Number(o.total_sdg) || 0 },
   { header: 'الاستلام', value: (o) => (o.delivery_type === 'delivery' ? 'توصيل' : 'استلام') },
   { header: 'الحالة', value: (o) => ORDER_STATUS_LABELS[o.status] || o.status || '' },

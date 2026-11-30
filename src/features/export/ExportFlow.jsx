@@ -16,7 +16,7 @@ const fmt = (n) => new Intl.NumberFormat('en-US').format(n);
  * props: columns, filename, loadedRows, total (server total or null), pageSize, fetchPage(page) -> { rows, hasMore },
  * keyOf(row) for de-duplication, className
  */
-export default function ExportFlow({ columns, filename, loadedRows, total = null, pageSize = 50, fetchPage, keyOf, className = '' }) {
+export default function ExportFlow({ columns, filename, loadedRows, total = null, pageSize = 50, fetchPage, keyOf, pii = false, className = '' }) {
   const { success, error: toastError } = useToast();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -71,6 +71,7 @@ export default function ExportFlow({ columns, filename, loadedRows, total = null
         <div className={styles.body}>
           <p className={styles.note}>المحمّل الآن: {fmt(loadedRows.length)} صفاً{total ? ` من ${fmt(total)}` : ''}.</p>
           <p className={styles.muted}>الحد الأقصى للتصدير {fmt(EXPORT_ROW_LIMIT)} صف. الملف يُنشأ على جهازك ولا يُرفع إلى أي مكان. يفتح في إكسل بالعربية.</p>
+          {pii ? <p className={styles.muted}>يحتوي الملف على أسماء وهواتف العملاء. احفظه في مكان آمن واحذفه بعد الاستخدام.</p> : null}
           {canLoadMore ? (
             <p className={styles.muted}>تحميل الباقي يرسل نحو {fmt(reqs)} طلباً متتابعاً إلى الخادم. استخدمه عند الحاجة فقط.</p>
           ) : null}

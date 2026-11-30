@@ -90,3 +90,15 @@ describe('collectPages overlap (A16)', () => {
     expect(requestsNeeded(0, 200, 50)).toBe(4);
   });
 });
+
+describe('csv hardening (A17)', () => {
+  it('leading blanks cannot hide a formula', () => {
+    expect(csvCell(' =1+1')).toMatch(/^"?'/);
+    expect(csvCell('\u00a0@x')).toMatch(/'/);
+  });
+  it('phone columns keep the leading zero as text', () => {
+    expect(csvCell('0912345678', { text: true })).toBe('"=""0912345678"""');
+    expect(csvCell('+249912345678', { text: true })).toBe('"=""+249912345678"""');
+    expect(csvCell('=cmd', { text: true })).toBe("'=cmd");
+  });
+});

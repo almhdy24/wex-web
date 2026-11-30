@@ -308,6 +308,7 @@ export default function AdminOrdersPage() {
           <ExportFlow
             columns={ORDER_CSV_COLUMNS}
             filename="wex-orders"
+            pii
             loadedRows={orders}
             total={queueMode || splitSearch(search).name ? null : meta?.total ?? null}
             pageSize={queueMode ? 50 : PAGE_SIZE}

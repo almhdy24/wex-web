@@ -78,3 +78,12 @@ describe('buildActionQueue', () => {
     expect(ids).toEqual(['sla', 'lock']);
   });
 });
+
+import { shouldRefresh } from '../hooks/useFocusRefresh';
+describe('shouldRefresh (A18)', () => {
+  it('waits a minute after the last load', () => {
+    expect(shouldRefresh(1000, 30000)).toBe(false);
+    expect(shouldRefresh(1000, 61001)).toBe(true);
+    expect(shouldRefresh(0, 5)).toBe(true);
+  });
+});
