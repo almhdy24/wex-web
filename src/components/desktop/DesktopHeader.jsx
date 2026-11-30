@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Search,
-  X,
   Bell,
   ShoppingBag,
   User,
@@ -16,20 +14,16 @@ import {
   Heart,
 } from 'lucide-react';
 import Popover from '../common/Popover';
-import LaptopSvg from '../common/LaptopSvg';
+import SearchBox from '../store/SearchBox';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../context/FavoritesContext';
-import { productsApi } from '../../api/products';
 import { notificationsApi } from '../../api/notifications';
-import { formatSdg, formatDate } from '../../utils/formatters';
-import { getProductUrl } from '../../utils/productUrl';
+import { formatDate } from '../../utils/formatters';
 import { prefetchRoute } from '../../utils/prefetch';
 import { ar } from '../../content/ar';
 import styles from './DesktopHeader.module.css';
 import { buildWhatsAppLink, buildTelLink } from '../../utils/shopSettings';
-
-const RECENT_SEARCHES_KEY = 'wex_recent_searches_desktop';
 
 export default function DesktopHeader({ onOpenCart, shopInfo = null }) {
   const whatsappUrl = buildWhatsAppLink(shopInfo?.whatsapp);
@@ -43,30 +37,14 @@ export default function DesktopHeader({ onOpenCart, shopInfo = null }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  // Search state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const [searchResults, setSearchResults] = useState([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const [recentSearches, setRecentSearches] = useState(() => {
-    try {
-      const saved = localStorage.getItem(RECENT_SEARCHES_KEY);
-      return saved ? JSON.parse(saved) : ['Dell Latitude', 'Lenovo ThinkPad', 'شاحن حاسوب'];
-    } catch {
-      return ['Dell Latitude', 'Lenovo ThinkPad', 'شاحن حاسوب'];
-    }
-  });
-
   // Popover states
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [isLoadingNotifications, setIsLoadingNotifications] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
 
-  const searchContainerRef = useRef(null);
   const notifBtnRef = useRef(null);
   const accountBtnRef = useRef(null);
-  const searchTimeoutRef = useRef(null);
 
   // Scroll detection for sticky header shadow
   useEffect(() => {
@@ -110,79 +88,6 @@ export default function DesktopHeader({ onOpenCart, shopInfo = null }) {
       });
     return () => { isMounted = false; };
   }, [isNotificationsOpen, isAuthenticated]);
-
-  // Debounced search query handler
-  useEffect(() => {
-    if (searchTimeoutRef.current) {
-      clearTimeout(searchTimeoutRef.current);
-    }
-
-    const trimmed = searchQuery.trim();
-    if (trimmed.length < 2) {
-      setSearchResults([]);
-      setIsSearching(false);
-      return;
-    }
-
-    setIsSearching(true);
-    searchTimeoutRef.current = setTimeout(() => {
-      productsApi.getProducts({ search: trimmed, per_page: 6 })
-        .then((res) => {
-          setSearchResults(res?.data || []);
-        })
-        .catch(() => {
-          setSearchResults([]);
-        })
-        .finally(() => {
-          setIsSearching(false);
-        });
-    }, 280);
-
-    return () => {
-      if (searchTimeoutRef.current) {
-        clearTimeout(searchTimeoutRef.current);
-      }
-    };
-  }, [searchQuery]);
-
-  const saveRecentSearch = (term) => {
-    if (!term || typeof term !== 'string') return;
-    const clean = term.trim();
-    if (!clean) return;
-    setRecentSearches((prev) => {
-      const filtered = prev.filter((item) => item.toLowerCase() !== clean.toLowerCase());
-      const updated = [clean, ...filtered].slice(0, 5);
-      try {
-        localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
-      } catch {
-        // LocalStorage unavailable
-      }
-      return updated;
-    });
-  };
-
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    const trimmed = searchQuery.trim();
-    if (!trimmed) return;
-    saveRecentSearch(trimmed);
-    setIsSearchFocused(false);
-    navigate(`/products?search=${encodeURIComponent(trimmed)}`);
-  };
-
-  const handleSelectProduct = (product) => {
-    saveRecentSearch(product.name);
-    setIsSearchFocused(false);
-    setSearchQuery('');
-    navigate(getProductUrl(product));
-  };
-
-  const handleSelectRecent = (term) => {
-    setSearchQuery(term);
-    saveRecentSearch(term);
-    setIsSearchFocused(false);
-    navigate(`/products?search=${encodeURIComponent(term)}`);
-  };
 
   // Khartoum Working Hours Calculation (UTC+2)
   const shopStatus = getKhartoumShopStatus();
@@ -308,94 +213,9 @@ export default function DesktopHeader({ onOpenCart, shopInfo = null }) {
             </NavLink>
           </nav>
 
-          {/* Wide Center Search Field */}
-          <div ref={searchContainerRef} className={styles.searchContainer}>
-            <form onSubmit={handleSearchSubmit} className={styles.searchForm}>
-              <Search size={18} className={styles.searchIcon} />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onFocus={() => setIsSearchFocused(true)}
-                placeholder={ar.desktop.searchPlaceholder}
-                className={styles.searchInput}
-                aria-label={ar.desktop.searchPlaceholder}
-                autoComplete="off"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  className={styles.clearSearchBtn}
-                  onClick={() => setSearchQuery('')}
-                  aria-label="مسح البحث"
-                >
-                  <X size={16} />
-                </button>
-              )}
-            </form>
-
-            {/* Instant Suggestions Dropdown */}
-            {isSearchFocused && (
-              <>
-                <div
-                  className={styles.searchBackdrop}
-                  onClick={() => setIsSearchFocused(false)}
-                />
-                <div className={styles.suggestionsBox}>
-                  {isSearching ? (
-                    <div className={styles.searchLoading}>
-                      <span className={styles.searchSpinner} />
-                      <span>{ar.common.loading}</span>
-                    </div>
-                  ) : searchQuery.trim().length >= 2 ? (
-                    searchResults.length > 0 ? (
-                      <div className={styles.resultsList}>
-                        <div className={styles.dropdownHeading}>نتائج البحث المقترحة</div>
-                        {searchResults.map((prod) => (
-                          <div
-                            key={prod.id}
-                            className={styles.resultItem}
-                            onClick={() => handleSelectProduct(prod)}
-                          >
-                            <div className={styles.resultThumb}>
-                              {prod.image ? (
-                                <img src={prod.image} alt={prod.name} className={styles.thumbImg} />
-                              ) : (
-                                <LaptopSvg width={36} height={24} />
-                              )}
-                            </div>
-                            <div className={styles.resultInfo}>
-                              <span className={styles.resultName}>{prod.name}</span>
-                              <span className={styles.resultPrice}>{formatSdg(prod.price_sdg)}</span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className={styles.emptyResults}>
-                        <span>لم نجد أجهزة مطابقة للبحث</span>
-                      </div>
-                    )
-                  ) : (
-                    <div className={styles.recentBox}>
-                      <div className={styles.dropdownHeading}>{ar.home.recentSearches}</div>
-                      <div className={styles.recentChips}>
-                        {recentSearches.map((term) => (
-                          <button
-                            key={term}
-                            type="button"
-                            className={styles.recentChip}
-                            onClick={() => handleSelectRecent(term)}
-                          >
-                            {term}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
+          {/* Wide Center Search Field (shared SearchBox: suggestions, recent searches, keyboard) */}
+          <div className={styles.searchContainer}>
+            <SearchBox placeholder={ar.desktop.searchPlaceholder} />
           </div>
 
           {/* Action Icons Section */}
