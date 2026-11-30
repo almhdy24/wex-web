@@ -27,12 +27,12 @@ export default function ErrorScreen({ icon: Icon, title, message, action, reques
   };
 
   return (
-    <main className={styles.wrapper} role="alert" aria-live="polite">
+    <section className={styles.wrapper} aria-labelledby="error-screen-title">
       <div className={styles.iconBox} aria-hidden="true">
         <Icon size={40} strokeWidth={1.6} />
       </div>
       {code && <p className={styles.code} dir="ltr">{code}</p>}
-      <h1 className={styles.title}>{title}</h1>
+      <h1 id="error-screen-title" className={styles.title}>{title}</h1>
       <p className={styles.message}>{message}</p>
       <div className={styles.action}>{action}</div>
       {requestId && (
@@ -45,6 +45,6 @@ export default function ErrorScreen({ icon: Icon, title, message, action, reques
           </button>
         </div>
       )}
-    </main>
+    </section>
   );
 }
