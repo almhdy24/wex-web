@@ -48,7 +48,7 @@
 
 .appIcon {
   inline-size: 40px;
-  block-size: 40px
+  block-size: 40px;
   border-radius: var(--radius-sm);
   object-fit: cover;
   flex-shrink: 0;
