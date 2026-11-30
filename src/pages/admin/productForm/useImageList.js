@@ -32,7 +32,7 @@ export default function useImageList() {
       setImages((l) => patchItem(l, item.key, { id: made?.id, status: 'ready', file: undefined, error: null }));
       return true;
     } catch (e) {
-      setImages((l) => patchItem(l, item.key, { status: 'error', error: describeApiError(e, 'تعذر رفع الصورة').message }));
+      setImages((l) => patchItem(l, item.key, { status: 'error', error: describeApiError(e, 'تعذر رفع الصورة', { context: 'upload' }).message }));
       return false;
     }
   };

@@ -11,7 +11,8 @@ describe('Shared Arabic Api Error Mapper', () => {
   });
 
   it('maps HTTP 409 to Arabic lock expired message', () => {
-    expect(mapApiError({ status: 409 })).toBe('انتهت مهلة تثبيت السعر لهذا الطلب');
+    expect(mapApiError({ status: 409 })).toBe('يوجد تعارض مع بيانات محفوظة');
+    expect(mapApiError({ status: 409 }, undefined, { context: 'order' })).toBe('انتهت مهلة تثبيت السعر لهذا الطلب');
   });
 
   it('maps HTTP 413 to Arabic file too large message', () => {
@@ -19,7 +20,8 @@ describe('Shared Arabic Api Error Mapper', () => {
   });
 
   it('maps HTTP 422 to Arabic validation message', () => {
-    expect(mapApiError({ status: 422 })).toBe('الملف المرفق ليس صورة صالحة، يرجى رفع صورة بصيغة JPG أو PNG أو WebP');
+    expect(mapApiError({ status: 422 })).toBe('راجع الحقول المحددة');
+    expect(mapApiError({ status: 422 }, undefined, { context: 'upload' })).toBe('الملف المرفق ليس صورة صالحة، يرجى رفع صورة بصيغة JPG أو PNG أو WebP');
   });
 
   it('maps HTTP 429 to Arabic rate limit exceeded message', () => {

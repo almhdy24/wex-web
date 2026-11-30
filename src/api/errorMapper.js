@@ -55,7 +55,7 @@ export function fieldErrors(error) {
 /**
  * Structured view for UI: message, whether a copyable reference id should be offered, terminal auth failure.
  */
-export function describeApiError(error, defaultMessage = 'تعذر إتمام العملية المطلوبة') {
+export function describeApiError(error, defaultMessage = 'تعذر إتمام العملية المطلوبة', options = {}) {
   const code = error?.code || null;
   const status = error?.status ?? error?.response?.status ?? null;
   const requestId = error?.requestId || null;
@@ -63,7 +63,7 @@ export function describeApiError(error, defaultMessage = 'تعذر إتمام ا
   return {
     code,
     status,
-    message: mapApiError(error, defaultMessage),
+    message: mapApiError(error, defaultMessage, options),
     fields: fieldErrors(error),
     requestId,
     retryAfter: error?.retryAfter ?? null,
@@ -72,7 +72,12 @@ export function describeApiError(error, defaultMessage = 'تعذر إتمام ا
   };
 }
 
-export function mapApiError(error, defaultMessage = 'تعذر إتمام العملية المطلوبة') {
+/**
+ * @param {object} [options] {context: 'upload' | 'order'} picks status copy that only makes sense there
+ *   (image-file wording for uploads, price-lock wording for orders); without it the copy stays neutral.
+ */
+export function mapApiError(error, defaultMessage = 'تعذر إتمام العملية المطلوبة', options = {}) {
+  const context = options?.context || null;
   if (!error) {
     return defaultMessage;
   }
@@ -140,11 +145,11 @@ export function mapApiError(error, defaultMessage = 'تعذر إتمام الع�
     case 404:
       return 'العنصر المطلوب غير موجود';
     case 409:
-      return 'انتهت مهلة تثبيت السعر لهذا الطلب';
+      return context === 'order' ? 'انتهت مهلة تثبيت السعر لهذا الطلب' : 'يوجد تعارض مع بيانات محفوظة';
     case 413:
       return 'حجم الملف أكبر من المسموح، صغّر الصورة وحاول مرة أخرى';
     case 422:
-      return 'الملف المرفق ليس صورة صالحة، يرجى رفع صورة بصيغة JPG أو PNG أو WebP';
+      return context === 'upload' ? 'الملف المرفق ليس صورة صالحة، يرجى رفع صورة بصيغة JPG أو PNG أو WebP' : 'راجع الحقول المحددة';
     case 429:
       return 'تجاوزت الحد المسموح من المحاولات';
     case 500:
