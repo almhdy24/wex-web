@@ -131,7 +131,7 @@ describe('Customer Order & Payment Journey Tests', () => {
     );
 
     await waitFor(() => {
-      expect(Boolean(screen.getByText(/انتهاء المهلة|ملغي|منتهي/i))).toBe(true);
+      expect(screen.getAllByText(/انتهاء المهلة|ملغي|منتهي/i).length).toBeGreaterThan(0);
     });
 
     // Upload CTA must not exist for expired order
@@ -167,7 +167,7 @@ describe('Customer Order & Payment Journey Tests', () => {
 
     await waitFor(() => {
       // Must show the rejection note
-      expect(Boolean(screen.getByText(/رقم الإشعار غير مقروء في الصورة/i))).toBe(true);
+      expect(screen.getAllByText(/رقم الإشعار غير مقروء في الصورة/i).length).toBeGreaterThan(0);
     });
 
     // And allows a new upload
