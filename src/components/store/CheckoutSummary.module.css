@@ -1,0 +1,261 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--wex-white);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  box-sizing: border-box;
+  min-inline-size: 0;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: var(--touch-target, 48px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--wex-navy);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+
+.toggle:focus-visible,
+.couponRemove:focus-visible,
+.couponBtn:focus-visible,
+.couponInput:focus-visible {
+  outline: 2px solid var(--wex-primary);
+  outline-offset: 2px;
+}
+
+.title {
+  flex: 1;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.toggleTotal {
+  font-weight: var(--weight-bold);
+}
+
+.chevron {
+  color: var(--wex-text-secondary);
+  transition: transform var(--motion-base, 200ms) var(--ease-standard, ease);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.panel {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.panelOpen {
+  display: flex;
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--wex-navy);
+}
+
+.itemName {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.itemQty {
+  color: var(--wex-text-secondary);
+}
+
+.couponBox {
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--wex-border);
+}
+
+.couponForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.couponLabel {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--wex-navy);
+}
+
+.couponRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.couponInput {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: var(--touch-target, 48px);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-control);
+  background: var(--wex-white);
+  color: var(--wex-navy);
+  font: inherit;
+  text-transform: uppercase;
+  box-sizing: border-box;
+}
+
+.couponInput[aria-invalid='true'] {
+  border-color: var(--wex-danger);
+}
+
+.couponBtn {
+  min-block-size: var(--touch-target, 48px);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--wex-primary);
+  border-radius: var(--radius-control);
+  background: var(--wex-white);
+  color: var(--wex-primary);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.couponBtn:disabled {
+  color: var(--wex-disabled);
+  border-color: var(--wex-border);
+  cursor: not-allowed;
+}
+
+.couponError {
+  color: var(--wex-danger-text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.couponApplied {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target, 44px);
+  color: var(--wex-success);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+}
+
+.couponApplied span {
+  flex: 1;
+}
+
+.couponRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--touch-target, 44px);
+  block-size: var(--touch-target, 44px);
+  border: 0;
+  background: transparent;
+  color: var(--wex-text-secondary);
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+
+.rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--wex-text-secondary);
+}
+
+.row dd {
+  margin: 0;
+  color: var(--wex-navy);
+}
+
+.discount {
+  color: var(--wex-success);
+}
+
+.totalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--wex-border);
+}
+
+.totalLabel {
+  font-weight: var(--weight-bold);
+  color: var(--wex-navy);
+}
+
+.estimate {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--wex-text-secondary);
+  line-height: var(--leading-normal);
+}
+
+.lockLine {
+  margin-block-start: var(--space-1);
+}
+
+/* Desktop: the toggle is not needed, the panel is always open and the aside sticks. */
+@media (min-width: 1024px) {
+  .summary {
+    position: sticky;
+    inset-block-start: calc(var(--desktop-header-height, 72px) + var(--space-4));
+  }
+
+  .toggle {
+    pointer-events: none;
+    cursor: default;
+  }
+
+  .toggleTotal,
+  .chevron {
+    display: none;
+  }
+
+  .panel {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
