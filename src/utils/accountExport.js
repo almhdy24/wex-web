@@ -23,9 +23,9 @@ export function buildExportBlob(payload, now = new Date()) {
  * Starts the download through a temporary anchor and releases the Blob URL afterwards.
  * @returns {boolean} whether a download was triggered
  */
-export function downloadExport({ blob, filename }, doc = typeof document !== 'undefined' ? document : null, urlApi = typeof URL !== 'undefined' ? URL : null) {
-  if (!doc || !urlApi || typeof urlApi.createObjectURL !== 'function') return false;
-  const href = urlApi.createObjectURL(blob);
+export function downloadExport({ blob, filename }, doc = typeof document !== 'undefined' ? document : null, urlTools = typeof URL !== 'undefined' ? URL : null) {
+  if (!doc || !urlTools || typeof urlTools.createObjectURL !== 'function') return false;
+  const href = urlTools.createObjectURL(blob);
   try {
     const a = doc.createElement('a');
     a.href = href;
@@ -36,6 +36,6 @@ export function downloadExport({ blob, filename }, doc = typeof document !== 'un
     doc.body.removeChild(a);
     return true;
   } finally {
-    setTimeout(() => urlApi.revokeObjectURL(href), 4000);
+    setTimeout(() => urlTools.revokeObjectURL(href), 4000);
   }
 }

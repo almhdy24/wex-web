@@ -11,7 +11,7 @@ import styles from './ProductForm.module.css';
  * Section 3: compact dropzone + sortable grid. Files are compressed locally and queued; they upload on save
  * (one request per file, so each tile shows its own state/error). Delete is soft with Undo until save.
  */
-export default function PhotosSection({ images, api, error, onWarn, onFilesAdded }) {
+export default function PhotosSection({ images, actions, error, onWarn, onFilesAdded }) {
   const input = useRef(null);
   const [over, setOver] = useState(false);
   const [selected, setSelected] = useState(null);
@@ -26,7 +26,7 @@ export default function PhotosSection({ images, api, error, onWarn, onFilesAdded
     const prepared = await Promise.all(take.map(async (f) => {
       try { return await compressImage(f, 1600, 0.82); } catch { return f; }
     }));
-    api.addFiles(prepared);
+    actions.addFiles(prepared);
     onFilesAdded?.();
   };
   const sel = images.find((i) => i.key === selected && !i.deleted) || null;
@@ -59,13 +59,13 @@ export default function PhotosSection({ images, api, error, onWarn, onFilesAdded
       </button>
       <MediaPicker
         isOpen={pickerOpen} onClose={() => setPickerOpen(false)} usage="product" selection="multi" max={Math.max(room, 1)} title="اختيار صور الجهاز"
-        onConfirm={(assets) => { setPickerOpen(false); api.addFromLibrary(assets); onFilesAdded?.(); }}
+        onConfirm={(assets) => { setPickerOpen(false); actions.addFromLibrary(assets); onFilesAdded?.(); }}
       />
       {error ? <span className={styles.fieldError} role="alert">{error}</span> : null}
       {images.length > 0 ? (
-        <ImageGrid items={images} selectedKey={selected} onMove={api.move} onCover={api.cover} onDelete={api.remove} onUndo={api.undo} onRetry={api.retry} onSelect={setSelected} />
+        <ImageGrid items={images} selectedKey={selected} onMove={actions.move} onCover={actions.cover} onDelete={actions.remove} onUndo={actions.undo} onRetry={actions.retry} onSelect={setSelected} />
       ) : null}
-      {sel ? <div ref={previewRef} tabIndex={-1}><FocalCropPreview item={sel} onChange={(c) => api.patch(sel.key, c)} /></div> : null}
+      {sel ? <div ref={previewRef} tabIndex={-1}><FocalCropPreview item={sel} onChange={(c) => actions.patch(sel.key, c)} /></div> : null}
     </div>
   );
 }
