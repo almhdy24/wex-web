@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "version": "2026-11-30.1",
+  "updatedDate": "2026-11-30",
+  "effectiveDate": null,
+  "defaultLang": "ar",
+  "langs": [
+    "ar",
+    "en"
+  ],
+  "url": "/contact",
+  "liveTokens": [
+    "shop_address",
+    "shop_phone",
+    "shop_whatsapp",
+    "working_hours",
+    "lock_hours"
+  ],
+  "slug": "contact",
+  "path": "/contact",
+  "title": {
+    "ar": "اتصل بالمحل",
+    "en": "Contact the shop"
+  },
+  "intro": {
+    "ar": "طرق التواصل مع ويكس تكنولوجي.",
+    "en": "Ways to contact Wex Technology."
+  },
+  "sections": [
+    {
+      "id": "channels",
+      "heading": {
+        "ar": "التواصل",
+        "en": "Channels"
+      },
+      "blocks": [
+        {
+          "type": "contact"
+        },
+        {
+          "type": "p",
+          "text": {
+            "ar": "البريد الإلكتروني: {{contact_email}}.",
+            "en": "Email: {{contact_email}}."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "ar": "ساعات العمل: {{working_hours}}.",
+            "en": "Working hours: {{working_hours}}."
+          }
+        }
+      ]
+    },
+    {
+      "id": "entity",
+      "heading": {
+        "ar": "الجهة المالكة",
+        "en": "Operating entity"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ar": "{{legal_entity}}.",
+            "en": "{{legal_entity}}."
+          }
+        }
+      ]
+    }
+  ],
+  "todoOwner": [
+    {
+      "key": "legal_entity",
+      "label": {
+        "ar": "الاسم القانوني للجهة المالكة",
+        "en": "legal entity name"
+      }
+    },
+    {
+      "key": "contact_email",
+      "label": {
+        "ar": "البريد الإلكتروني للتواصل",
+        "en": "contact email"
+      }
+    }
+  ],
+  "complete": false
+}

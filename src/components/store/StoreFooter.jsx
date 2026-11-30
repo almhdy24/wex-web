@@ -70,6 +70,8 @@ export default function StoreFooter({ shopInfo = null }) {
               <li><Link to="/returns" className={styles.footerLink}>المرتجعات</Link></li>
               <li><Link to="/privacy" className={styles.footerLink}>سياسة الخصوصية</Link></li>
               <li><Link to="/terms" className={styles.footerLink}>شروط الاستخدام</Link></li>
+              <li><Link to="/contact" className={styles.footerLink}>اتصل بالمحل</Link></li>
+              <li><Link to="/delete-account" className={styles.footerLink}>حذف الحساب</Link></li>
             </ul>
           </div>
 

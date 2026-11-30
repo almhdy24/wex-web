@@ -1,0 +1,123 @@
+{
+ "slug": "delivery",
+ "path": "/delivery",
+ "title": {
+  "ar": "الاستلام والتوصيل",
+  "en": "Pickup and Delivery"
+ },
+ "intro": {
+  "ar": "خياران عند إتمام الطلب: الاستلام من المحل أو التوصيل.",
+  "en": "Two options when you check out: pick up from the shop, or delivery."
+ },
+ "sections": [
+  {
+   "id": "options",
+   "heading": {
+    "ar": "اختيار الطريقة",
+    "en": "Choosing a method"
+   },
+   "blocks": [
+    {
+     "p": {
+      "ar": "تختار الاستلام من المحل أو التوصيل في الخطوة الثانية من تأكيد الطلب.",
+      "en": "You choose pickup from the shop or delivery in step 2 of checkout."
+     },
+     "ev": [
+      "checkout_step2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pickup",
+   "heading": {
+    "ar": "الاستلام من المحل",
+    "en": "Pickup from the shop"
+   },
+   "blocks": [
+    {
+     "p": {
+      "ar": "عنوان المحل: {{shop_address}}. ساعات العمل: {{working_hours}}.",
+      "en": "Shop address: {{shop_address}}. Working hours: {{working_hours}}."
+     },
+     "ev": [
+      "shop_settings"
+     ]
+    },
+    {
+     "p": {
+      "ar": "عندما يصبح الطلب جاهزًا تتغير حالته إلى «جاهز للاستلام»، وتصلك رسالة في الإشعارات.",
+      "en": "When the order is ready its status changes to \"Ready for pickup\" and you receive a notification."
+     },
+     "ev": [
+      "ready_for_pickup_status",
+      "ready_notification"
+     ]
+    },
+    {
+     "contact": true
+    }
+   ]
+  },
+  {
+   "id": "delivery",
+   "heading": {
+    "ar": "التوصيل",
+    "en": "Delivery"
+   },
+   "blocks": [
+    {
+     "p": {
+      "ar": "تظهر مناطق التوصيل ورسوم كل منطقة في الخطوة الثانية، وتُضاف الرسوم إلى الإجمالي قبل تأكيد الطلب.",
+      "en": "The delivery areas and each area's fee appear in step 2, and the fee is added to the total before you confirm the order."
+     },
+     "ev": [
+      "zones_fee_checkout",
+      "quote_fee"
+     ]
+    },
+    {
+     "p": {
+      "ar": "عند خروج الطلب للتوصيل تتغير حالته إلى «خرج للتوصيل». قد يضيف المتجر اسم المندوب ورقمه إلى الطلب.",
+      "en": "When the order leaves for delivery its status changes to \"Out for delivery\". The shop may add the courier's name and phone to the order."
+     },
+     "ev": [
+      "out_for_delivery_status",
+      "courier_cols"
+     ]
+    },
+    {
+     "p": {
+      "ar": "مدة التوصيل لكل منطقة: {{delivery_time}}.",
+      "en": "Delivery time per area: {{delivery_time}}."
+     }
+    },
+    {
+     "p": {
+      "ar": "عند تعذر الوصول إليك: {{failed_delivery}}.",
+      "en": "If you cannot be reached: {{failed_delivery}}."
+     }
+    }
+   ]
+  },
+  {
+   "id": "your-data",
+   "heading": {
+    "ar": "بياناتك في التوصيل",
+    "en": "Your data in delivery"
+   },
+   "blocks": [
+    {
+     "p": {
+      "ar": "يطّلع فريق المتجر على هاتفك وعنوانك لتنفيذ الطلب. تُحذف هذه البيانات من الطلب عند حذف حسابك، كما في سياسة الخصوصية.",
+      "en": "The shop team sees your phone and address to fulfil the order. This data is removed from the order when you delete your account, as described in the privacy policy."
+     },
+     "ev": [
+      "staff_access_orders",
+      "purge_orders_anon"
+     ]
+    }
+   ]
+  }
+ ]
+}

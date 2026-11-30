@@ -6,72 +6,30 @@ import Page from '../../components/common/Page';
 import { buildWhatsAppLink, buildTelLink, normalizeShopInfo } from '../../utils/shopSettings';
 import AppBar from '../../components/common/AppBar';
 import styles from './FaqPage.module.css';
-import { formatHoursAr, renderLockDuration } from '../../utils/arabicDuration';
+import { renderLockDuration } from '../../utils/arabicDuration';
+import { POLICIES, POLICY_META, POLICY_VALUES, resolveToString } from '../../content/policies';
+import { useContentLang } from '../../components/policy/useContentLang';
 
-// Answers use the admin shop settings (lock hours, address, hours were hard-coded).
-const buildFaqData = ({ lockHours, address, hours }) => [
-  {
-    category: 'تثبيت السعر والحجز',
-    items: [
-      {
-        q: 'كيف يعمل نظام تثبيت السعر؟',
-        a: `بعد تأكيد الطلب، يبقى السعر ثابتًا لمدة ${formatHoursAr(lockHours)} لتتمكّن من التحويل عبر الحسابات البنكية.`,
-      },
-      {
-        q: `ماذا يحدث إذا انتهت مهلة تثبيت السعر (${formatHoursAr(lockHours)}) دون رفع الإشعار؟`,
-        a: 'عند انتهاء المهلة يُلغى تثبيت السعر ويمكنك إعادة الطلب بالسعر الحالي من طلباتي.',
-      },
-    ],
-  },
-  {
-    category: 'التحويل البنكي',
-    items: [
-      {
-        q: 'كيف أقوم بالتحويل؟',
-        a: 'بعد تثبيت السعر يظهر رقم حساب المتجر. انسخ الرقم وحوّل عبر تطبيق البنك مع كتابة رقم الطلب في الملاحظات، ثم ارفع صورة الإشعار من صفحة الطلب.',
-      },
-      {
-        q: 'هل يمكنني لصق صورة الإشعار مباشرة من الكمبيوتر؟',
-        a: 'نعم، يمكنك رفع صورة الإشعار من جهازك.',
-      },
-      {
-        q: 'كم يستغرق تأكيد إشعار التحويل؟',
-        a: 'يقوم فريق المتجر بمطابقة العملية وتأكيد الطلب خلال ساعات العمل.',
-      },
-    ],
-  },
-  {
-    category: 'الاستلام والتوصيل',
-    items: [
-      {
-        q: 'هل تتوفر أجهزة جديدة أم مستعملة؟',
-        a: 'نوفر أجهزة جديدة وأجهزة مستعملة مستوردة، والتفاصيل في صفحة كل جهاز.',
-      },
-      {
-        q: 'كيف يتم استلام الجهاز؟',
-        a: 'يمكنك استلام الجهاز مباشرة من المحل أو اختيار التوصيل عبر المندوب.',
-      },
-    ],
-  },
-  {
-    category: 'الموقع والتوصيل',
-    items: [
-      {
-        q: 'أين يقع المحل وما هي أوقات العمل؟',
-        a: `محلنا في ${address}. أوقات العمل: ${hours}.`,
-      },
-      {
-        q: 'هل يتوفر توصيل للخرطوم والولايات؟',
-        a: 'يتوفر التوصيل إلى المناطق المعروضة عند إتمام الطلب، وتُحتسب الرسوم حسب المنطقة.',
-      },
-    ],
-  },
-];
+// Built-in questions come from the single policy content source (src/content/policies/faq.json), Arabic or English.
+// Tokens resolve from the shop settings (lock hours, address, hours); an item that needs a missing setting is left out.
+const buildFaqData = ({ shop, lang }) => {
+  const ctx = { lang, meta: POLICY_META, values: POLICY_VALUES, shop };
+  const have = (key) => ({ shop_address: shop.address, working_hours: shop.workingHours })[key];
+  return POLICIES.faq.faq
+    .map((cat) => ({
+      category: cat.title[lang],
+      items: cat.items
+        .filter((it) => it.requires.every((k) => Boolean(have(k))))
+        .map((it) => ({ q: resolveToString(it.q[lang], ctx), a: resolveToString(it.a[lang], ctx) })),
+    }))
+    .filter((cat) => cat.items.length > 0);
+};
 
 export default function FaqPage() {
   // Contact numbers come from admin shop settings (StoreLayout outlet context).
   const outlet = useOutletContext();
   const shop = normalizeShopInfo(outlet?.shopInfo);
+  const [lang] = useContentLang();
   // Admin FAQ (/admin/faq) when any entries are active; the built-in list otherwise.
   const [adminFaq, setAdminFaq] = useState([]);
   useEffect(() => {
@@ -92,8 +50,9 @@ export default function FaqPage() {
   const FAQ_DATA = useMemo(
     () => (adminFaq.length > 0
       ? [{ category: 'الأسئلة الشائعة', items: adminFaq.map((f) => ({ q: renderLockDuration(f.question, shop.lockHours), a: renderLockDuration(f.answer, shop.lockHours) })) }]
-      : buildFaqData({ lockHours: shop.lockHours, address: shop.address, hours: shop.workingHours })),
-    [adminFaq, shop.lockHours, shop.address, shop.workingHours]
+      : buildFaqData({ shop, lang })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [adminFaq, shop.lockHours, shop.address, shop.workingHours, lang]
   );
   const whatsappUrl = buildWhatsAppLink(outlet?.shopInfo?.whatsapp);
   const telUrl = buildTelLink(outlet?.shopInfo?.phone);

@@ -10,6 +10,12 @@ import { useToast } from '../../context/ToastContext';
 import { accountApi } from '../../api/account';
 import { normalizeDeletionCode, isDeletionCode, publicDeletionErrorMessage, RESEND_SECONDS } from '../../utils/deletionFlow';
 import { clearPersonalData } from '../../utils/privacy';
+import PolicyArticle from '../../components/policy/PolicyArticle';
+import LangToggle from '../../components/policy/LangToggle';
+import { useContentLang } from '../../components/policy/useContentLang';
+import { useShopInfo } from './PolicyPage';
+import { POLICIES } from '../../content/policies';
+import { DELETE_UI } from '../../content/policies/ui';
 import styles from './DeleteAccountPage.module.css';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -22,6 +28,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function DeleteAccountPage() {
   const { isAuthenticated } = useAuth();
   const { error: toastError } = useToast();
+  const [lang, setLang] = useContentLang();
+  const shop = useShopInfo();
+  const t = DELETE_UI[lang];
+  const policy = POLICIES['delete-account'];
   const [resendAt, setResendAt] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [step, setStep] = useState('email'); // email | code | done
@@ -33,8 +43,8 @@ export default function DeleteAccountPage() {
 
   // Fixed text for 4xx (no account enumeration); the server's words only for throttling and 5xx.
   const fail = (err, id, which) => {
-    setFieldError(publicDeletionErrorMessage(err, which));
-    if (err?.status >= 500 && err?.requestId) toastError(`رقم المرجع: ${err.requestId}`);
+    setFieldError(publicDeletionErrorMessage(err, which, lang));
+    if (err?.status >= 500 && err?.requestId) toastError(`${t.ref}: ${err.requestId}`);
     focusId(id);
   };
 
@@ -65,7 +75,7 @@ export default function DeleteAccountPage() {
     if (busy) return;
     const clean = email.trim();
     if (!EMAIL_RE.test(clean)) {
-      setFieldError('أدخل بريدًا إلكترونيًا صحيحًا');
+      setFieldError(t.emailInvalid);
       focusId('delete-email');
       return;
     }
@@ -86,7 +96,7 @@ export default function DeleteAccountPage() {
     e.preventDefault();
     if (busy) return;
     if (!isDeletionCode(code)) {
-      setFieldError('أدخل الرمز المكوّن من 6 أرقام');
+      setFieldError(t.codeInvalid);
       focusId('delete-code');
       return;
     }
@@ -103,29 +113,31 @@ export default function DeleteAccountPage() {
     }
   };
 
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
   return (
-    <div className={styles.pageWrapper}>
-      <AppBar tone="navy" title="حذف الحساب" showBack backTo="/" showCart={false} />
+    <div className={styles.pageWrapper} data-policy-page="delete-account">
+      <AppBar tone="navy" title={policy.title[lang]} showBack backTo="/" showCart={false} />
       <Page className={styles.container}>
-        <section className={styles.card}>
-          <p className={styles.srOnly} role="status">{step === 'code' ? 'أُرسل الرمز إن كان الحساب موجودًا' : step === 'done' ? 'تم استلام الطلب' : ''}</p>
+        <div className={styles.toolbar}><LangToggle lang={lang} onChange={setLang} /></div>
+        <PolicyArticle policy={policy} lang={lang} shop={shop} toc={false} />
+        <section className={styles.card} lang={lang} dir={dir} aria-labelledby="delete-form-title">
+          <h2 id="delete-form-title" className={styles.formTitle}>{t.formTitle}</h2>
+          <p className={styles.srOnly} role="status">{step === 'code' ? t.srCode : step === 'done' ? t.srDone : ''}</p>
           {isAuthenticated && (
             <>
-              <p className={styles.text}>أنت مسجّل الدخول. يتم حذف الحساب من صفحة حسابي بعد تأكيد الرمز.</p>
-              <Link to="/account?tab=security" className={styles.linkBtn}>الانتقال إلى حسابي</Link>
+              <p className={styles.text}>{t.signedIn}</p>
+              <Link to="/account?tab=security" className={styles.linkBtn}>{t.goAccount}</Link>
             </>
           )}
 
           {!isAuthenticated && step === 'email' && (
             <form onSubmit={submitEmail} noValidate className={styles.form}>
-              <p className={styles.text}>
-                أدخل البريد الإلكتروني المرتبط بحسابك. سنرسل رمزًا إلى هذا البريد إن كان الحساب موجودًا.
-              </p>
+              <p className={styles.text}>{t.askEmail}</p>
               <Input
                 id="delete-email"
                 name="email"
                 type="email"
-                label="البريد الإلكتروني"
+                label={t.emailLabel}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
@@ -136,19 +148,17 @@ export default function DeleteAccountPage() {
                 autoCapitalize="none"
                 spellCheck={false}
               />
-              <Button type="submit" variant="primary" fullWidth loading={busy}>إرسال الرمز</Button>
+              <Button type="submit" variant="primary" fullWidth loading={busy}>{t.sendCode}</Button>
             </form>
           )}
 
           {!isAuthenticated && step === 'code' && (
             <form onSubmit={submitCode} noValidate className={styles.form}>
-              <p className={styles.text}>
-                إن كان الحساب موجودًا فقد أرسلنا رمزًا من 6 أرقام. أدخله لتأكيد طلب الحذف. لا نكشف إن كان البريد مسجلًا.
-              </p>
+              <p className={styles.text}>{t.askCode}</p>
               <Input
                 id="delete-code"
                 name="code"
-                label="رمز التأكيد"
+                label={t.codeLabel}
                 value={code}
                 onChange={(e) => setCode(normalizeDeletionCode(e.target.value))}
                 autoComplete="one-time-code"
@@ -158,13 +168,13 @@ export default function DeleteAccountPage() {
                 error={fieldError}
                 maxLength={6}
               />
-              <Button type="submit" variant="danger" fullWidth loading={busy}>تأكيد طلب الحذف</Button>
-              <p className={styles.hint}>ينتهي الرمز بعد وقت قصير. إن لم يصلك فتحقق من البريد غير المرغوب فيه.</p>
+              <Button type="submit" variant="danger" fullWidth loading={busy}>{t.confirm}</Button>
+              <p className={styles.hint}>{t.codeHint}</p>
               <Button type="button" variant="tertiary" onClick={resend} disabled={busy || now < resendAt}>
-                {now < resendAt ? `إعادة إرسال الرمز بعد ${Math.ceil((resendAt - now) / 1000)} ثانية` : 'إعادة إرسال الرمز'}
+                {now < resendAt ? t.resendIn(Math.ceil((resendAt - now) / 1000)) : t.resend}
               </Button>
               <Button type="button" variant="tertiary" onClick={() => { setStep('email'); setCode(''); setFieldError(''); }}>
-                تغيير البريد
+                {t.changeEmail}
               </Button>
             </form>
           )}
@@ -172,12 +182,10 @@ export default function DeleteAccountPage() {
           {!isAuthenticated && step === 'done' && (
             <div className={styles.done} role="status">
               <CheckCircle2 size={32} aria-hidden="true" className={styles.doneIcon} />
-              <h2 className={styles.doneTitle}>تم استلام الطلب</h2>
-              <p className={styles.text}>
-                إن كان الحساب موجودًا فسيُحذف بعد مهلة الحذف، ويمكنك إلغاء الطلب بتسجيل الدخول خلالها.
-              </p>
-              <Link to="/login" className={styles.linkBtn}>تسجيل الدخول لإلغاء الطلب</Link>
-              <Link to="/" className={styles.linkBtn}>العودة إلى المتجر</Link>
+              <h2 className={styles.doneTitle}>{t.doneTitle}</h2>
+              <p className={styles.text}>{t.doneText}</p>
+              <Link to="/login" className={styles.linkBtn}>{t.login}</Link>
+              <Link to="/" className={styles.linkBtn}>{t.home}</Link>
             </div>
           )}
         </section>

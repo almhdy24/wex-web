@@ -84,8 +84,16 @@ export function isDeletionCode(code) {
  * @param {{status?: number, message?: string, code?: string}|null} error
  * @param {'email'|'code'} step
  */
-export function publicDeletionErrorMessage(error, step) {
+export function publicDeletionErrorMessage(error, step, lang = 'ar') {
   const status = error?.status;
+  if (lang === 'en') {
+    if (status === 429) return 'Too many attempts. Wait a little, then try again.';
+    if (status === 0) return 'Could not connect. Check your internet and try again.';
+    if (typeof status === 'number' && status >= 500) return 'A server error occurred. Try again shortly.';
+    return step === 'code'
+      ? 'The code is wrong or has expired. Try again or request a new code.'
+      : 'Could not complete the request. Check the email address and try again.';
+  }
   if (status === 429) return error?.message || 'تجاوزت الحد المسموح من المحاولات. انتظر قليلًا ثم أعد المحاولة.';
   if (status === 0) return 'تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.';
   if (typeof status === 'number' && status >= 500) return 'حدث خطأ في الخادم. أعد المحاولة بعد قليل.';

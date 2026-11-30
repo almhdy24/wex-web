@@ -1,0 +1,56 @@
+{
+ "slug": "contact",
+ "path": "/contact",
+ "title": {
+  "ar": "اتصل بالمحل",
+  "en": "Contact the shop"
+ },
+ "intro": {
+  "ar": "طرق التواصل مع {{brand}}.",
+  "en": "Ways to contact {{brand}}."
+ },
+ "sections": [
+  {
+   "id": "channels",
+   "heading": {
+    "ar": "التواصل",
+    "en": "Channels"
+   },
+   "blocks": [
+    {
+     "contact": true
+    },
+    {
+     "p": {
+      "ar": "البريد الإلكتروني: {{contact_email}}.",
+      "en": "Email: {{contact_email}}."
+     }
+    },
+    {
+     "p": {
+      "ar": "ساعات العمل: {{working_hours}}.",
+      "en": "Working hours: {{working_hours}}."
+     },
+     "ev": [
+      "shop_settings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "entity",
+   "heading": {
+    "ar": "الجهة المالكة",
+    "en": "Operating entity"
+   },
+   "blocks": [
+    {
+     "p": {
+      "ar": "{{legal_entity}}.",
+      "en": "{{legal_entity}}."
+     }
+    }
+   ]
+  }
+ ]
+}

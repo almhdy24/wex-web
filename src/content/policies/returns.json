@@ -1,0 +1,103 @@
+{
+ "slug": "returns",
+ "path": "/returns",
+ "title": {
+  "ar": "المرتجعات ورد المبلغ",
+  "en": "Returns and Refunds"
+ },
+ "intro": {
+  "ar": "ما يتوفر في الموقع والتطبيق بشأن إلغاء الطلب والدعم بعد الاستلام.",
+  "en": "What the website and the app provide for cancelling an order and for help after receiving a device."
+ },
+ "sections": [
+  {
+   "id": "before-payment",
+   "heading": {
+    "ar": "قبل الدفع",
+    "en": "Before payment"
+   },
+   "blocks": [
+    {
+     "p": {
+      "ar": "يمكنك إلغاء الطلب من صفحته ما دام في انتظار التحويل البنكي، وتعود الكمية المحجوزة إلى المخزون.",
+      "en": "You can cancel an order from its page while it is awaiting the bank transfer, and the reserved quantity goes back to stock."
+     },
+     "ev": [
+      "cancel_pending_only",
+      "stock_reserved"
+     ]
+    },
+    {
+     "p": {
+      "ar": "إذا انتهت مهلة تثبيت السعر دون إشعار تحويل يصبح الطلب منتهي الصلاحية دون أي مبلغ مستحق عليك.",
+      "en": "If the price lock ends without a transfer receipt the order expires, and nothing is owed."
+     },
+     "ev": [
+      "order_expire"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "after-payment",
+   "heading": {
+    "ar": "بعد الدفع وبعد الاستلام",
+    "en": "After payment and after receiving"
+   },
+   "blocks": [
+    {
+     "p": {
+      "ar": "لا يتضمن الموقع ولا التطبيق خطوة لإعادة جهاز أو رد مبلغ، وليس في حالات الطلب حالة لذلك. بعد الدفع أو الاستلام تواصل مع المحل بخصوص طلبك.",
+      "en": "The website and the app have no step for sending a device back or for a refund, and there is no order status for it. After payment or after receiving, contact the shop about your order."
+     },
+     "ev": [
+      "state_machine",
+      "status_labels"
+     ]
+    },
+    {
+     "p": {
+      "ar": "مدة المرتجعات والحالات المقبولة: {{return_window}}.",
+      "en": "Return window and accepted cases: {{return_window}}."
+     }
+    },
+    {
+     "p": {
+      "ar": "طريقة رد المبلغ ومن يتحمل التكلفة: {{refund_method}}.",
+      "en": "Refund method and who bears the cost: {{refund_method}}."
+     }
+    }
+   ]
+  },
+  {
+   "id": "after-sales",
+   "heading": {
+    "ar": "الدعم بعد البيع",
+    "en": "After-sales support"
+   },
+   "blocks": [
+    {
+     "p": {
+      "ar": "إذا حدد المتجر مدة دعم بعد البيع لجهاز معيّن فتظهر في صفحة ذلك الجهاز، وتسري عليه وحده. لا نذكر هنا مدة عامة.",
+      "en": "If the shop sets an after-sales support period for a specific device, it appears on that device's page and applies to that device only. No general period is stated here."
+     },
+     "ev": [
+      "support_days_pdp"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "contact",
+   "heading": {
+    "ar": "التواصل",
+    "en": "Contact"
+   },
+   "blocks": [
+    {
+     "contact": true
+    }
+   ]
+  }
+ ]
+}

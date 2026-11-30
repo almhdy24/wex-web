@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "version": "2026-11-30.1",
+  "updatedDate": "2026-11-30",
+  "effectiveDate": null,
+  "defaultLang": "ar",
+  "langs": [
+    "ar",
+    "en"
+  ],
+  "url": "/returns",
+  "liveTokens": [
+    "shop_address",
+    "shop_phone",
+    "shop_whatsapp",
+    "working_hours",
+    "lock_hours"
+  ],
+  "slug": "returns",
+  "path": "/returns",
+  "title": {
+    "ar": "المرتجعات ورد المبلغ",
+    "en": "Returns and Refunds"
+  },
+  "intro": {
+    "ar": "ما يتوفر في الموقع والتطبيق بشأن إلغاء الطلب والدعم بعد الاستلام.",
+    "en": "What the website and the app provide for cancelling an order and for help after receiving a device."
+  },
+  "sections": [
+    {
+      "id": "before-payment",
+      "heading": {
+        "ar": "قبل الدفع",
+        "en": "Before payment"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ar": "يمكنك إلغاء الطلب من صفحته ما دام في انتظار التحويل البنكي، وتعود الكمية المحجوزة إلى المخزون.",
+            "en": "You can cancel an order from its page while it is awaiting the bank transfer, and the reserved quantity goes back to stock."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "ar": "إذا انتهت مهلة تثبيت السعر دون إشعار تحويل يصبح الطلب منتهي الصلاحية دون أي مبلغ مستحق عليك.",
+            "en": "If the price lock ends without a transfer receipt the order expires, and nothing is owed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-payment",
+      "heading": {
+        "ar": "بعد الدفع وبعد الاستلام",
+        "en": "After payment and after receiving"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ar": "لا يتضمن الموقع ولا التطبيق خطوة لإعادة جهاز أو رد مبلغ، وليس في حالات الطلب حالة لذلك. بعد الدفع أو الاستلام تواصل مع المحل بخصوص طلبك.",
+            "en": "The website and the app have no step for sending a device back or for a refund, and there is no order status for it. After payment or after receiving, contact the shop about your order."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "ar": "مدة المرتجعات والحالات المقبولة: {{return_window}}.",
+            "en": "Return window and accepted cases: {{return_window}}."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "ar": "طريقة رد المبلغ ومن يتحمل التكلفة: {{refund_method}}.",
+            "en": "Refund method and who bears the cost: {{refund_method}}."
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-sales",
+      "heading": {
+        "ar": "الدعم بعد البيع",
+        "en": "After-sales support"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ar": "إذا حدد المتجر مدة دعم بعد البيع لجهاز معيّن فتظهر في صفحة ذلك الجهاز، وتسري عليه وحده. لا نذكر هنا مدة عامة.",
+            "en": "If the shop sets an after-sales support period for a specific device, it appears on that device's page and applies to that device only. No general period is stated here."
+          }
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "heading": {
+        "ar": "التواصل",
+        "en": "Contact"
+      },
+      "blocks": [
+        {
+          "type": "contact"
+        }
+      ]
+    }
+  ],
+  "todoOwner": [
+    {
+      "key": "return_window",
+      "label": {
+        "ar": "مدة المرتجعات والحالات المقبولة",
+        "en": "return window and accepted cases"
+      }
+    },
+    {
+      "key": "refund_method",
+      "label": {
+        "ar": "طريقة رد المبلغ ومن يتحمل التكلفة",
+        "en": "refund method and who pays costs"
+      }
+    }
+  ],
+  "complete": false
+}

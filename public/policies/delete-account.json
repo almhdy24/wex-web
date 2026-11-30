@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "version": "2026-11-30.1",
+  "updatedDate": "2026-11-30",
+  "effectiveDate": null,
+  "defaultLang": "ar",
+  "langs": [
+    "ar",
+    "en"
+  ],
+  "url": "/delete-account",
+  "liveTokens": [
+    "shop_address",
+    "shop_phone",
+    "shop_whatsapp",
+    "working_hours",
+    "lock_hours"
+  ],
+  "slug": "delete-account",
+  "path": "/delete-account",
+  "title": {
+    "ar": "حذف الحساب",
+    "en": "Delete account"
+  },
+  "intro": {
+    "ar": "كيف تحذف حسابك في ويكس تكنولوجي، وماذا يحدث لبياناتك.",
+    "en": "How to delete your Wex Technology account and what happens to your data."
+  },
+  "sections": [
+    {
+      "id": "how",
+      "heading": {
+        "ar": "كيف تحذف حسابك",
+        "en": "How to delete your account"
+      },
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "ar": "على الموقع وأنت مسجّل الدخول: افتح حسابي، ثم الأمان، ثم حذف الحساب، وأدخل الرمز المرسل إلى بريدك.",
+              "en": "On the website while signed in: open My Account, then Security, then Delete account, and enter the code sent to your email."
+            },
+            {
+              "ar": "دون تسجيل الدخول: استخدم النموذج في أسفل هذه الصفحة. أدخل بريدك، ثم الرمز المرسل إليه.",
+              "en": "Without signing in: use the form at the bottom of this page. Enter your email, then the code sent to it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "timeline",
+      "heading": {
+        "ar": "المدة",
+        "en": "Timeline"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ar": "بعد تأكيد الطلب يُسجَّل خروجك من كل الأجهزة ويُحدَّد موعد الحذف بعد مهلة مدتها {{grace_days}} يومًا.",
+            "en": "After you confirm, you are signed out of every device and deletion is scheduled after a grace period of {{grace_days}} days."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "ar": "يمكنك إلغاء الطلب خلال المهلة بتسجيل الدخول مرة أخرى أو من حسابي. عند الإلغاء بتسجيل الدخول يصلك إشعار في حسابك.",
+            "en": "You can cancel during the grace period by signing in again or from My Account. When you cancel by signing in, you receive a notification in your account."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "ar": "يعمل حذف البيانات تلقائيًا بعد انتهاء المهلة. إن كان لديك طلب مؤكد أو جاهز للاستلام أو خرج للتوصيل فيتأجل الحذف حتى يكتمل الطلب أو يُلغى. تُلغى الطلبات التي لم يُدفع ثمنها تلقائيًا.",
+            "en": "The data is deleted automatically after the grace period ends. If you have an order that is confirmed, ready for pickup or out for delivery, deletion waits until it is completed or cancelled. Orders that are not yet paid are cancelled automatically."
+          }
+        }
+      ]
+    },
+    {
+      "id": "deleted",
+      "heading": {
+        "ar": "ما يُحذف",
+        "en": "What is deleted"
+      },
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "ar": "الاسم والبريد الإلكتروني والهاتف ومعرّف Google وصورة الملف الشخصي.",
+              "en": "Name, email, phone, Google ID and profile picture."
+            },
+            {
+              "ar": "عنوان الطلبات وهاتفها وملاحظاتها واسم المندوب.",
+              "en": "The address, phone, notes and courier details on your orders."
+            },
+            {
+              "ar": "صور إشعارات التحويل وبياناتها.",
+              "en": "Transfer receipt images and their details."
+            },
+            {
+              "ar": "الإشعارات واشتراكاتها وتفضيلاتها، والمفضلة والتنبيهات.",
+              "en": "Notifications, push subscriptions and preferences, wishlist and alerts."
+            },
+            {
+              "ar": "الجلسات ورموز الدخول والرسائل المنتظرة في طابور البريد وسجلات استخدام الكوبونات.",
+              "en": "Sessions, sign-in codes, queued emails and coupon redemption records."
+            },
+            {
+              "ar": "بياناتك في سجل عمل الموظفين.",
+              "en": "Your data in the staff activity log."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kept",
+      "heading": {
+        "ar": "ما يبقى دون هوية",
+        "en": "What stays, anonymised"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ar": "تبقى الطلبات بصفة سجل مجهول: رقم الطلب والمنتجات والمجاميع والحالة والتواريخ ورمز الكوبون. ويبقى صف حساب فارغ باسم «حساب محذوف» ما دامت الطلبات تشير إليه.",
+            "en": "Orders stay as an anonymous record: order number, items, totals, status, dates and coupon code. An empty account row named \"deleted account\" stays for as long as orders refer to it."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "ar": "بعد {{retention_days}} يومًا من تاريخ الطلب تُختزل الطلبات المكتملة أو الملغاة أو المنتهية إلى مجاميعها فقط.",
+            "en": "{{retention_days}} days after the order date, completed, cancelled or expired orders are reduced to their totals only."
+          }
+        }
+      ]
+    },
+    {
+      "id": "export",
+      "heading": {
+        "ar": "نسخة من بياناتك",
+        "en": "A copy of your data"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "ar": "قبل الحذف يمكنك تنزيل بياناتك من حسابي، الأمان، بصيغة JSON.",
+            "en": "Before deleting you can download your data as JSON from My Account, Security."
+          }
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "heading": {
+        "ar": "المساعدة",
+        "en": "Help"
+      },
+      "blocks": [
+        {
+          "type": "contact"
+        },
+        {
+          "type": "p",
+          "text": {
+            "ar": "البريد الإلكتروني: {{contact_email}}.",
+            "en": "Email: {{contact_email}}."
+          }
+        }
+      ]
+    }
+  ],
+  "todoOwner": [
+    {
+      "key": "contact_email",
+      "label": {
+        "ar": "البريد الإلكتروني للتواصل",
+        "en": "contact email"
+      }
+    },
+    {
+      "key": "retention_days",
+      "label": {
+        "ar": "عدد أيام الاحتفاظ بسجلات الطلبات",
+        "en": "order record retention days"
+      }
+    },
+    {
+      "key": "grace_days",
+      "label": {
+        "ar": "عدد أيام مهلة الحذف",
+        "en": "deletion grace days"
+      }
+    }
+  ],
+  "complete": false
+}

@@ -6,105 +6,19 @@
 }
 
 .container {
-  max-inline-size: 760px;
+  max-inline-size: 1040px;
   margin-inline: auto;
   inline-size: 100%;
   box-sizing: border-box;
-}
-
-.card {
-  margin-block-start: calc(-1 * var(--appbar-overlap, 36px) / 2);
-  position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-5);
-  background: var(--wex-white);
-  border: 1px solid var(--wex-border);
-  border-radius: var(--radius-card);
+  gap: var(--space-4);
 }
 
-.intro {
-  margin: 0;
-  color: var(--wex-text-secondary);
-  font-size: var(--text-md);
-  line-height: var(--leading-relaxed);
-}
-
-.section {
+.toolbar {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.heading {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  color: var(--wex-navy);
-}
-
-.paragraph {
-  margin: 0;
-  font-size: var(--text-md);
-  line-height: 1.9;
-  color: var(--wex-navy);
-  overflow-wrap: anywhere;
-}
-
-.list {
-  margin: 0;
-  padding-inline-start: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  color: var(--wex-navy);
-  font-size: var(--text-md);
-  line-height: var(--leading-relaxed);
-}
-
-.todo {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3);
-  border: 1px dashed var(--color-warning-border);
-  background: var(--color-warning-bg);
-  border-radius: var(--radius-control);
-  color: var(--wex-navy);
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
-}
-
-.todo strong {
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
-}
-
-.contactList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.contactList li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-block-size: var(--touch-target, 44px);
-  color: var(--wex-navy);
-}
-
-.link {
-  color: var(--wex-primary);
-  font-weight: var(--weight-bold);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  justify-content: flex-end;
+  padding-block-start: var(--space-4);
 }
 
 .more {
@@ -128,15 +42,14 @@
   text-decoration: none;
 }
 
-.moreLink:focus-visible,
-.link:focus-visible {
+.moreLink:focus-visible {
   outline: 2px solid var(--wex-primary);
   outline-offset: 2px;
 }
 
-@media (min-width: 1024px) {
-  .card {
-    margin-block-start: 0;
-    padding: var(--space-8);
-  }
+@media print {
+  .pageWrapper { background: #fff; }
+  .pageWrapper :global(header),
+  .toolbar,
+  .more { display: none !important; }
 }

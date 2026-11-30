@@ -1,0 +1,218 @@
+{
+ "slug": "delete-account",
+ "path": "/delete-account",
+ "title": {
+  "ar": "حذف الحساب",
+  "en": "Delete account"
+ },
+ "intro": {
+  "ar": "كيف تحذف حسابك في {{brand}}، وماذا يحدث لبياناتك.",
+  "en": "How to delete your {{brand}} account and what happens to your data."
+ },
+ "sections": [
+  {
+   "id": "how",
+   "heading": {
+    "ar": "كيف تحذف حسابك",
+    "en": "How to delete your account"
+   },
+   "blocks": [
+    {
+     "list": [
+      {
+       "ar": "على الموقع وأنت مسجّل الدخول: افتح حسابي، ثم الأمان، ثم حذف الحساب، وأدخل الرمز المرسل إلى بريدك.",
+       "en": "On the website while signed in: open My Account, then Security, then Delete account, and enter the code sent to your email.",
+       "ev": [
+        "web_delete_section",
+        "deletion_code_route"
+       ]
+      },
+      {
+       "ar": "دون تسجيل الدخول: استخدم النموذج في أسفل هذه الصفحة. أدخل بريدك، ثم الرمز المرسل إليه.",
+       "en": "Without signing in: use the form at the bottom of this page. Enter your email, then the code sent to it.",
+       "ev": [
+        "public_delete_page",
+        "public_delete_routes"
+       ]
+      }
+     ]
+    },
+    {
+     "gate": "appDeletion",
+     "blocks": [
+      {
+       "p": {
+        "ar": "في التطبيق: افتح حسابي، ثم حذف الحساب.",
+        "en": "In the app: open Account, then Delete account."
+       },
+       "ev": [
+        "app_delete_screen"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "timeline",
+   "heading": {
+    "ar": "المدة",
+    "en": "Timeline"
+   },
+   "blocks": [
+    {
+     "p": {
+      "ar": "بعد تأكيد الطلب يُسجَّل خروجك من كل الأجهزة ويُحدَّد موعد الحذف بعد مهلة مدتها {{grace_days}} يومًا.",
+      "en": "After you confirm, you are signed out of every device and deletion is scheduled after a grace period of {{grace_days}} days."
+     },
+     "ev": [
+      "grace_schedule",
+      "revoke_sessions"
+     ]
+    },
+    {
+     "p": {
+      "ar": "يمكنك إلغاء الطلب خلال المهلة بتسجيل الدخول مرة أخرى أو من حسابي. عند الإلغاء بتسجيل الدخول يصلك إشعار في حسابك.",
+      "en": "You can cancel during the grace period by signing in again or from My Account. When you cancel by signing in, you receive a notification in your account."
+     },
+     "ev": [
+      "cancel_on_login",
+      "cancel_route"
+     ]
+    },
+    {
+     "p": {
+      "ar": "يعمل حذف البيانات تلقائيًا بعد انتهاء المهلة. إن كان لديك طلب مؤكد أو جاهز للاستلام أو خرج للتوصيل فيتأجل الحذف حتى يكتمل الطلب أو يُلغى. تُلغى الطلبات التي لم يُدفع ثمنها تلقائيًا.",
+      "en": "The data is deleted automatically after the grace period ends. If you have an order that is confirmed, ready for pickup or out for delivery, deletion waits until it is completed or cancelled. Orders that are not yet paid are cancelled automatically."
+     },
+     "ev": [
+      "purge_cron",
+      "purge_deferred",
+      "purge_cancels_unpaid"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deleted",
+   "heading": {
+    "ar": "ما يُحذف",
+    "en": "What is deleted"
+   },
+   "blocks": [
+    {
+     "list": [
+      {
+       "ar": "الاسم والبريد الإلكتروني والهاتف ومعرّف Google وصورة الملف الشخصي.",
+       "en": "Name, email, phone, Google ID and profile picture.",
+       "ev": [
+        "purge_deletes",
+        "tombstone"
+       ]
+      },
+      {
+       "ar": "عنوان الطلبات وهاتفها وملاحظاتها واسم المندوب.",
+       "en": "The address, phone, notes and courier details on your orders.",
+       "ev": [
+        "purge_orders_anon"
+       ]
+      },
+      {
+       "ar": "صور إشعارات التحويل وبياناتها.",
+       "en": "Transfer receipt images and their details.",
+       "ev": [
+        "purge_deletes"
+       ]
+      },
+      {
+       "ar": "الإشعارات واشتراكاتها وتفضيلاتها، والمفضلة والتنبيهات.",
+       "en": "Notifications, push subscriptions and preferences, wishlist and alerts.",
+       "ev": [
+        "purge_deletes"
+       ]
+      },
+      {
+       "ar": "الجلسات ورموز الدخول والرسائل المنتظرة في طابور البريد وسجلات استخدام الكوبونات.",
+       "en": "Sessions, sign-in codes, queued emails and coupon redemption records.",
+       "ev": [
+        "purge_deletes"
+       ]
+      },
+      {
+       "ar": "بياناتك في سجل عمل الموظفين.",
+       "en": "Your data in the staff activity log.",
+       "ev": [
+        "scrub_audit"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kept",
+   "heading": {
+    "ar": "ما يبقى دون هوية",
+    "en": "What stays, anonymised"
+   },
+   "blocks": [
+    {
+     "p": {
+      "ar": "تبقى الطلبات بصفة سجل مجهول: رقم الطلب والمنتجات والمجاميع والحالة والتواريخ ورمز الكوبون. ويبقى صف حساب فارغ باسم «حساب محذوف» ما دامت الطلبات تشير إليه.",
+      "en": "Orders stay as an anonymous record: order number, items, totals, status, dates and coupon code. An empty account row named \"deleted account\" stays for as long as orders refer to it."
+     },
+     "ev": [
+      "purge_orders_kept",
+      "tombstone"
+     ]
+    },
+    {
+     "p": {
+      "ar": "بعد {{retention_days}} يومًا من تاريخ الطلب تُختزل الطلبات المكتملة أو الملغاة أو المنتهية إلى مجاميعها فقط.",
+      "en": "{{retention_days}} days after the order date, completed, cancelled or expired orders are reduced to their totals only."
+     },
+     "ev": [
+      "reduce_orders"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "export",
+   "heading": {
+    "ar": "نسخة من بياناتك",
+    "en": "A copy of your data"
+   },
+   "blocks": [
+    {
+     "p": {
+      "ar": "قبل الحذف يمكنك تنزيل بياناتك من حسابي، الأمان، بصيغة JSON.",
+      "en": "Before deleting you can download your data as JSON from My Account, Security."
+     },
+     "ev": [
+      "export_ui",
+      "export_scope"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "contact",
+   "heading": {
+    "ar": "المساعدة",
+    "en": "Help"
+   },
+   "blocks": [
+    {
+     "contact": true
+    },
+    {
+     "p": {
+      "ar": "البريد الإلكتروني: {{contact_email}}.",
+      "en": "Email: {{contact_email}}."
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -13,3 +13,36 @@ Placeholders for business facts. UI that depends on these stays hidden behind a 
 - [ ] Hosting storage: ~1000 MB assumed; media library will show a usage meter.
 - [ ] Resend: create account, verify your sending domain, create API key; put RESEND_API_KEY, MAIL_FROM (address on the verified domain) in production .env.
 - [ ] Create the mailbox or alias unsubscribe@<your domain> (the email footer tells customers to write there).
+
+## Phase 5: policies, Play listing, release (added 2026-11-30)
+
+How to answer: write the value next to the item and tell the agent; it goes into `src/content/policies/values.json` (policy texts) or the shop settings (live values), then `node scripts/build_policies.mjs` regenerates `public/policies/*.json` and `docs/POLICY-EVIDENCE.md`. Until a value is filled, the page shows a visible `[TODO-OWNER: ...]` marker for it. The release checklist fails while any marker is open.
+
+Policy placeholders (token id in backticks = key in `values.json`):
+- [ ] TODO-OWNER `legal_entity`: legal name of the entity that runs the shop (privacy, terms, contact)
+- [ ] TODO-OWNER `contact_email`: public contact and privacy email address (privacy, delete-account, contact). Also needed for the Play Console contact field
+- [ ] TODO-OWNER `effective_date`: date the policies take effect (ISO, for example 2026-12-15). Set it when you publish
+- [ ] TODO-OWNER `grace_days`: confirm the account deletion grace period in days. Code default is 14 (setting `account_deletion_grace_days`, 1 to 90); the policy must show the same number as the setting
+- [ ] TODO-OWNER `retention_days`: confirm the days after which anonymised orders keep totals only. Code default is 365 (setting `order_retention_days`, 30 to 3650), a placeholder until you confirm the legal minimum; keep the setting and this value equal
+- [ ] TODO-OWNER `hosting_country`: country where the HelioHost server for this account is located (privacy, sharing)
+- [ ] TODO-OWNER `return_window`: do returns exist? Days, accepted cases (returns)
+- [ ] TODO-OWNER `refund_method`: how a refund is paid and who bears the cost (returns)
+- [ ] TODO-OWNER `delivery_time`: delivery time for each area (delivery)
+- [ ] TODO-OWNER `failed_delivery`: what happens when the customer cannot be reached (delivery)
+- [ ] TODO-OWNER `governing_law`: governing law and where disputes are heard (terms)
+- [ ] TODO-OWNER `liability`: limits of liability wording, ideally from a lawyer (terms)
+- [ ] TODO-OWNER `suspension_terms`: when the shop may deactivate an account (terms)
+- [ ] Shop address, phone, WhatsApp and working hours are read live from the shop settings (admin, settings). Fill them there; the policy pages show them
+- [ ] Confirm the statement that the service is not directed to under 18 (privacy, children). It is a policy position, not a code fact
+- [ ] Per-product after-sales support (`warranty_days`): the policies say it appears on the product page only when set. Decide the final wording for the field label
+
+Play Console and release (never written in the repo):
+- [ ] TODO-OWNER Play developer account type (personal or organisation) and its testing requirement: check the Play Console page "Testing requirements" for the account
+- [ ] TODO-OWNER app package name: the code says `com.wextechnology.wex_app` (android/app/build.gradle.kts); confirm it is the one registered in Play Console
+- [ ] TODO-OWNER upload key and Play app signing: SHA-1/SHA-256 fingerprints for the Google Sign-In Android client and Firebase (after Phase 5.1/5.2)
+- [ ] TODO-OWNER production domain: the app code defaults to https://wex-technology.com (lib/app/env.dart). Confirm it; the Play privacy policy URL and the account deletion URL are built from it
+- [ ] TODO-OWNER reviewer account credentials for Play review: create them in admin, settings, reviewer account (the code is shown once), store the credentials in your password manager and paste them into Play Console, App access. Keep the reviewer account disabled except during review
+- [ ] TODO-OWNER support email shown on the Play listing and the developer website, if any
+- [ ] TODO-OWNER confirm there are no ad networks and no affiliate or tracking SDKs added outside the repos (ads declaration says none)
+- [ ] TODO-OWNER confirm the in-app deletion screen shipped in the app (Phase 4B), then set `flags.appDeletion` to true in `src/content/policies/meta.json`
+- [ ] API defaults to review: wex-api `SettingService` returns default texts for `policy_return`, `delivery_notes`, `policy_pickup` when unset. The web policy pages do not use them; if the app or any page shows those defaults, they are unconfirmed text

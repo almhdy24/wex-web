@@ -6,16 +6,28 @@
 }
 
 .container {
-  max-inline-size: 520px;
+  max-inline-size: 720px;
   margin-inline: auto;
   inline-size: 100%;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding-block-start: var(--space-4);
+}
+
+.formTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--wex-navy);
 }
 
 .card {
-  margin-block-start: calc(-1 * var(--appbar-overlap, 36px) / 2);
-  position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -96,4 +108,10 @@
   color: var(--wex-text-secondary);
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
+}
+
+@media print {
+  .pageWrapper :global(header),
+  .toolbar,
+  .card { display: none !important; }
 }

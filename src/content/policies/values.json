@@ -1,0 +1,16 @@
+{
+  "_note": "Owner-confirmed facts. null = not confirmed yet: pages show a visible TODO-OWNER placeholder, never a guess. Fill ONLY from docs/OWNER-INPUT.md answers, then run: node scripts/build_policies.mjs",
+  "legal_entity": null,
+  "contact_email": null,
+  "effective_date": null,
+  "grace_days": null,
+  "retention_days": null,
+  "hosting_country": null,
+  "return_window": null,
+  "refund_method": null,
+  "delivery_time": null,
+  "failed_delivery": null,
+  "governing_law": null,
+  "liability": null,
+  "suspension_terms": null
+}

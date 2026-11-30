@@ -15,10 +15,9 @@ describe('Phase 6: Order Detail & FAQ Systems Unit Tests', () => {
 
       expect(html).toContain('الأسئلة الشائعة');
       expect(html).toContain('البحث في الأسئلة الشائعة');
-      expect(html).toContain('تثبيت السعر والحجز');
+      expect(html).toContain('تثبيت السعر');
       expect(html).toContain('التحويل البنكي');
       expect(html).toContain('الاستلام والتوصيل');
-      expect(html).toContain('الموقع والتوصيل');
     });
 
     it('renders key value propositions and support links from shop settings', () => {

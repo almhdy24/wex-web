@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "version": "2026-11-30.1",
+  "updatedDate": "2026-11-30",
+  "effectiveDate": null,
+  "pages": [
+    {
+      "slug": "privacy",
+      "path": "/privacy",
+      "file": "privacy.json",
+      "title": {
+        "ar": "سياسة الخصوصية",
+        "en": "Privacy Policy"
+      }
+    },
+    {
+      "slug": "terms",
+      "path": "/terms",
+      "file": "terms.json",
+      "title": {
+        "ar": "شروط الاستخدام",
+        "en": "Terms of Use"
+      }
+    },
+    {
+      "slug": "returns",
+      "path": "/returns",
+      "file": "returns.json",
+      "title": {
+        "ar": "المرتجعات ورد المبلغ",
+        "en": "Returns and Refunds"
+      }
+    },
+    {
+      "slug": "delivery",
+      "path": "/delivery",
+      "file": "delivery.json",
+      "title": {
+        "ar": "الاستلام والتوصيل",
+        "en": "Pickup and Delivery"
+      }
+    },
+    {
+      "slug": "contact",
+      "path": "/contact",
+      "file": "contact.json",
+      "title": {
+        "ar": "اتصل بالمحل",
+        "en": "Contact the shop"
+      }
+    },
+    {
+      "slug": "delete-account",
+      "path": "/delete-account",
+      "file": "delete-account.json",
+      "title": {
+        "ar": "حذف الحساب",
+        "en": "Delete account"
+      }
+    },
+    {
+      "slug": "faq",
+      "path": "/faq",
+      "file": "faq.json",
+      "title": {
+        "ar": "الأسئلة الشائعة",
+        "en": "FAQ"
+      }
+    }
+  ],
+  "todoOwner": [
+    "legal_entity",
+    "contact_email",
+    "hosting_country",
+    "retention_days",
+    "grace_days",
+    "suspension_terms",
+    "liability",
+    "governing_law",
+    "return_window",
+    "refund_method",
+    "delivery_time",
+    "failed_delivery"
+  ]
+}
