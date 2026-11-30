@@ -70,6 +70,9 @@ export function FavoritesProvider({ children }) {
   const apiError = toast?.apiError;
 
   const userId = user?.id || null;
+  // The user object can exist a render before the access token reaches the API client: wait for the token,
+  // otherwise GET /wishlist goes out without credentials (401 in the console, then a wasted refresh and retry).
+  const hasToken = Boolean(auth?.accessToken);
   const mergedForRef = useRef(null);
 
   const [favorites, setFavorites] = useState(() => loadGuestItems());
@@ -82,6 +85,7 @@ export function FavoritesProvider({ children }) {
       setFavorites(loadGuestItems());
       return undefined;
     }
+    if (!hasToken) return undefined;
     if (mergedForRef.current === userId) return undefined;
     mergedForRef.current = userId;
     let cancelled = false;
@@ -124,7 +128,7 @@ export function FavoritesProvider({ children }) {
     };
   // apiError is stable per provider; only the user decides when to sync.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId]);
+  }, [userId, hasToken]);
 
   const isFavorite = useCallback(
     (productId) => {
