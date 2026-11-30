@@ -7,7 +7,7 @@
   "theme_color": "#0A1A33",
   "background_color": "#F5F6F9",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
@@ -28,6 +28,57 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "id": "/admin/",
+  "shortcuts": [
+    {
+      "name": "طلبات تنتظر المراجعة",
+      "short_name": "المراجعة",
+      "description": "إشعارات التحويل بانتظار القرار",
+      "url": "/admin/orders?status=payment_review",
+      "icons": [
+        {
+          "src": "/admin/icons/admin-192.png?v=navy1",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "كل الطلبات",
+      "short_name": "الطلبات",
+      "description": "قائمة الطلبات",
+      "url": "/admin/orders",
+      "icons": [
+        {
+          "src": "/admin/icons/admin-192.png?v=navy1",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "العملاء",
+      "short_name": "العملاء",
+      "description": "قائمة العملاء",
+      "url": "/admin/customers",
+      "icons": [
+        {
+          "src": "/admin/icons/admin-192.png?v=navy1",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "اليوم",
+      "short_name": "اليوم",
+      "description": "مهام اليوم",
+      "url": "/admin/",
+      "icons": [
+        {
+          "src": "/admin/icons/admin-192.png?v=navy1",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
