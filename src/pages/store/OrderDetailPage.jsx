@@ -12,6 +12,9 @@ import {
   Loader2,
   ZoomIn,
   MessageCircle,
+  Share2,
+  XCircle,
+  SearchX,
 } from 'lucide-react';
 import { buildWhatsAppLink, orderHelpMessage } from '../../utils/shopSettings';
 import { ordersApi } from '../../api/orders';
@@ -33,6 +36,14 @@ import OrderDate from '../../components/common/OrderDate';
 import { triggerHaptic } from '../../utils/haptics';
 import { deriveOrderUiState, formatCountdownTime } from '../../utils/orderState';
 import { getServerTimeOffset } from '../../api/client';
+import Sheet from '../../components/common/Sheet';
+import EmptyState from '../../components/common/EmptyState';
+import Money from '../../components/common/Money';
+import { buildOrderTimeline } from '../../utils/orderTimeline';
+import { buildOrderShareText } from '../../utils/orderShare';
+import { createIdempotencySession } from '../../utils/idempotency';
+import { uploadErrorMessage, isOrderNotFound, shouldRefreshOnFocus } from '../../utils/orderErrors';
+import { describeApiError } from '../../api/errorMapper';
 import styles from './OrderDetailPage.module.css';
 
 /**
@@ -223,6 +234,11 @@ export default function OrderDetailPage({
   const [fullPreviewUrl, setFullPreviewUrl] = useState(null);
   const [copiedKey, setCopiedKey] = useState(null);
   const [reordering, setReordering] = useState(false);
+  const [notFound, setNotFound] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const reorderKeyRef = useRef(createIdempotencySession());
+  const lastLoadRef = useRef(Date.now());
   const [isCardHighlighted, setIsCardHighlighted] = useState(false);
 
   const cameraInputRef = useRef(null);
@@ -245,10 +261,17 @@ export default function OrderDetailPage({
       const res = await ordersApi.getOrderDetail(orderNumber);
       if (!isLatest()) return;
       const data = res.data;
+      lastLoadRef.current = Date.now();
+      setNotFound(false);
       setOrder(data);
     } catch (err) {
       if (!isLatest()) return;
-      setError(err.message || 'تعذر تحميل بيانات الطلب');
+      if (isOrderNotFound(err)) {
+        setNotFound(true);
+        setOrder(null);
+      } else {
+        setError(describeApiError(err, 'تعذر تحميل بيانات الطلب. أعد المحاولة').message);
+      }
     } finally {
       if (showLoading && isLatest()) setLoading(false);
     }
@@ -260,19 +283,20 @@ export default function OrderDetailPage({
     }
   }, [orderNumber, initialOrder, loadOrder]);
 
-  // Poll every 30s while in payment_review (paused on hidden tab)
+  // No polling (docs/HOSTING-LIMITS.md): refresh when the tab regains focus, at most once a minute.
   useEffect(() => {
-    const isUnderReview = order?.payment?.state === 'under_review' || order?.status === 'payment_review';
-    if (!isUnderReview) return;
-
-    const interval = setInterval(() => {
-      if (document.visibilityState === 'visible') {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && shouldRefreshOnFocus(lastLoadRef.current)) {
         loadOrder(false);
       }
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, [order?.payment?.state, order?.status, orderNumber, loadOrder]);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
+  }, [loadOrder]);
 
   // Auto-scroll to upload card if navigated right after creation
   useEffect(() => {
@@ -347,8 +371,9 @@ export default function OrderDetailPage({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setUploadError('اختر صورة صالحة بصيغة JPG أو PNG أو WebP');
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+      setUploadError('الملف ليس صورة صالحة. اختر صورة بصيغة JPG أو PNG أو WebP.');
+      e.target.value = '';
       return;
     }
 
@@ -392,9 +417,9 @@ export default function OrderDetailPage({
       }
       loadOrder(false);
     } catch (err) {
-      const msg = err.message || 'تعذر رفع الإشعار، يرجى المحاولة مرة أخرى';
+      const msg = uploadErrorMessage(err);
       setUploadError(msg);
-      toastError(msg);
+      if (err?.status === 409) loadOrder(false);
     } finally {
       setUploading(false);
     }
@@ -404,15 +429,48 @@ export default function OrderDetailPage({
   const handleReorder = async () => {
     setReordering(true);
     try {
-      const res = await ordersApi.reorder(orderNumber);
+      const attempt = reorderKeyRef.current.begin({ reorder: orderNumber }, orderNumber);
+      const res = await ordersApi.reorder(orderNumber, { idempotencyKey: attempt.key });
       const newOrder = res.data;
+      reorderKeyRef.current.reportSuccess();
       success('تم إنشاء طلب جديد');
       navigate(`/orders/${newOrder.order_number || newOrder.id}`, { replace: true });
     } catch (err) {
-      toastError(err.message || 'تعذر إعادة الطلب');
+      toastError(describeApiError(err, 'تعذر إعادة الطلب. أعد المحاولة').message);
     } finally {
       setReordering(false);
     }
+  };
+
+  // Cancel (customer: only while awaiting payment), confirmed in a sheet
+  const handleCancel = async () => {
+    setCancelling(true);
+    try {
+      await ordersApi.cancelOrder(orderNumber);
+      success('تم إلغاء الطلب');
+      setCancelOpen(false);
+      loadOrder(false);
+    } catch (err) {
+      toastError(describeApiError(err, 'تعذر إلغاء الطلب. أعد المحاولة').message);
+      setCancelOpen(false);
+      loadOrder(false);
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  // Share a plain-text summary (no bank or contact details)
+  const handleShare = async () => {
+    const text = buildOrderShareText(order);
+    try {
+      if (navigator.share) {
+        await navigator.share({ text });
+        return;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+    handleCopy(text, 'share', 'تم نسخ ملخص الطلب');
   };
 
   if (loading) {
@@ -427,6 +485,22 @@ export default function OrderDetailPage({
         />
         <Page className={styles.container}>
           <Skeleton height="200px" borderRadius="var(--radius-panel)" />
+        </Page>
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <div className={styles.pageWrapper}>
+        <AppBar tone="navy" overlap={36} title="تفاصيل الطلب" showBack backTo="/orders" />
+        <Page className={styles.container}>
+          <EmptyState
+            icon={SearchX}
+            title="الطلب غير موجود"
+            description="تحقق من رقم الطلب أو افتح طلباتي لعرض طلباتك."
+            action={<Button variant="primary" onClick={() => navigate('/orders')}>الانتقال إلى طلباتي</Button>}
+          />
         </Page>
       </div>
     );
@@ -463,6 +537,7 @@ export default function OrderDetailPage({
   const isCompleted = uiState.stage === 'completed';
   const _isCancelled = order.status === 'cancelled';
   const paymentAccounts = order.payment_accounts || [];
+  const timeline = buildOrderTimeline(order);
 
   return (
     <div className={styles.pageWrapper}>
@@ -795,80 +870,80 @@ export default function OrderDetailPage({
           بعد المراجعة نُشعرك بتأكيد الدفع.
         </NoticeLine>
 
-        {/* Timeline */}
+        {/* Timeline: derived from the real order state machine */}
         <section className={styles.timelineCard} aria-label="مراحل الطلب">
           <h2 className={styles.sectionTitle}>حالة الطلب</h2>
-          <div className={styles.timeline}>
-            {/* Step 1: Done */}
-            <div className={styles.timelineStep}>
-              <div className={styles.stepDoneCircle}>
-                <Check size={18} strokeWidth={2.6} aria-hidden="true" />
-              </div>
-              <div className={styles.stepInfo}>
-                <span className={styles.stepTitle}>إنشاء الطلب</span>
-                <span className={styles.stepNote}>{formatDate(order.created_at)}</span>
-              </div>
-            </div>
-            <div className={styles.stepConnector} />
-
-            {/* Step 2: In review / pending */}
-            <div className={styles.timelineStep}>
-              <div
-                className={
-                  isConfirmed || isCompleted
-                    ? styles.stepDoneCircle
-                    : isReview
-                    ? styles.stepCurrentCircle
-                    : styles.stepFutureCircle
-                }
-              >
-                {(isConfirmed || isCompleted) && (
-                  <Check size={18} strokeWidth={2.6} aria-hidden="true" />
-                )}
-              </div>
-              <div className={styles.stepInfo}>
-                <span className={styles.stepTitle}>إشعار التحويل</span>
-                <span className={styles.stepNote}>
-                  {isConfirmed || isCompleted
-                    ? 'تم التأكيد'
-                    : isReview
-                    ? 'قيد المراجعة'
-                    : 'في انتظار التحويل البنكي'}
-                </span>
-              </div>
-            </div>
-            <div className={styles.stepConnector} />
-
-            {/* Step 3: Fulfillment */}
-            <div className={styles.timelineStep}>
-              <div
-                className={
-                  isCompleted
-                    ? styles.stepDoneCircle
-                    : isConfirmed
-                    ? styles.stepCurrentCircle
-                    : styles.stepFutureCircle
-                }
-              >
-                {isCompleted && (
-                  <Check size={18} strokeWidth={2.6} aria-hidden="true" />
-                )}
-              </div>
-              <div className={styles.stepInfo}>
-                <span className={styles.stepTitle}>
-                  {order.delivery_type === 'delivery' ? 'التوصيل' : 'الاستلام'}
-                </span>
-                <span className={styles.stepNote}>
-                  {isCompleted
-                    ? 'تم الاستلام'
-                    : isConfirmed
-                    ? 'جاهز للاستلام أو التوصيل'
-                    : 'قيد التجهيز'}
-                </span>
-              </div>
-            </div>
-          </div>
+          <ol className={styles.timeline}>
+            {timeline.map((step, i) => {
+              const circle = step.state === 'done'
+                ? styles.stepDoneCircle
+                : step.state === 'current'
+                ? styles.stepCurrentCircle
+                : step.state === 'rejected' || step.state === 'cancelled'
+                ? styles.stepRejectedCircle
+                : step.state === 'expired'
+                ? styles.stepExpiredCircle
+                : styles.stepFutureCircle;
+              const stateText = { done: 'تمت', current: 'الحالية', rejected: 'مرفوض', cancelled: 'ملغي', expired: 'منتهي', upcoming: 'قادمة' }[step.state];
+              return (
+                <li key={step.key} className={styles.timelineItem} aria-current={step.state === 'current' ? 'step' : undefined}>
+                  <div className={styles.timelineStep}>
+                    <div className={circle}>
+                      {step.state === 'done' && <Check size={18} strokeWidth={2.6} aria-hidden="true" />}
+                      {(step.state === 'rejected' || step.state === 'cancelled' || step.state === 'expired') && <XCircle size={18} aria-hidden="true" />}
+                    </div>
+                    <div className={styles.stepInfo}>
+                      <span className={styles.stepTitle}>{step.label}</span>
+                      <span className={styles.stepNote}>
+                        <span className={styles.srOnly}>{stateText}: </span>
+                        {step.at ? formatDate(step.at) : stateText}
+                        {step.note ? ` · ${step.note}` : ''}
+                      </span>
+                    </div>
+                  </div>
+                  {i < timeline.length - 1 && <div className={styles.stepConnector} />}
+                </li>
+              );
+            })}
+          </ol>
         </section>
+
+        {/* Items and totals, with the coupon line when one was used */}
+        {Array.isArray(order.items) && order.items.length > 0 && (
+          <section className={styles.timelineCard} aria-label="ملخص الطلب">
+            <h2 className={styles.sectionTitle}>ملخص الطلب</h2>
+            <ul className={styles.summaryList}>
+              {order.items.map((it) => (
+                <li key={it.id} className={styles.summaryRow}>
+                  <span dir="auto">{it.name} <bdi dir="ltr">× {it.quantity}</bdi></span>
+                  <Money value={it.line_total_sdg} size="sm" tone="navy" />
+                </li>
+              ))}
+              {Number(order.discount_sdg) > 0 && (
+                <li className={styles.summaryRow}><span>خصم التطبيق</span><span>- <Money value={order.discount_sdg} size="sm" tone="success" /></span></li>
+              )}
+              {Number(order.coupon_discount_sdg) > 0 && (
+                <li className={styles.summaryRow}><span>رمز الخصم <bdi dir="ltr">{order.coupon_code}</bdi></span><span>- <Money value={order.coupon_discount_sdg} size="sm" tone="success" /></span></li>
+              )}
+              {Number(order.delivery_fee_sdg) > 0 && (
+                <li className={styles.summaryRow}><span>رسوم التوصيل</span><Money value={order.delivery_fee_sdg} size="sm" tone="navy" /></li>
+              )}
+              <li className={styles.summaryRow}>
+                <span>{order.delivery_type === 'delivery' ? 'التوصيل' : 'الاستلام من المحل'}</span>
+                {order.delivery_type === 'delivery' && (
+                  <span dir="auto">{[order.shipping_zone_name, order.delivery_address].filter(Boolean).join('، ')}</span>
+                )}
+              </li>
+              <li className={`${styles.summaryRow} ${styles.summaryTotal}`}><span>الإجمالي</span><Money value={totalAmount} size="md" tone="primary" /></li>
+            </ul>
+            <div className={styles.secondaryActions}>
+              <Button variant="secondary" icon={Share2} onClick={handleShare}>مشاركة ملخص الطلب</Button>
+              {order.status === 'pending_payment' && !isExpired && (
+                <Button variant="danger" onClick={() => setCancelOpen(true)}>إلغاء الطلب</Button>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* Order help: WhatsApp to the shop with the order number prefilled */}
         {orderHelpUrl && (
@@ -898,6 +973,20 @@ export default function OrderDetailPage({
             </button>
           </StickyBar>
         )}
+
+        <Sheet
+          isOpen={cancelOpen}
+          onClose={() => !cancelling && setCancelOpen(false)}
+          title="إلغاء الطلب"
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setCancelOpen(false)} disabled={cancelling}>الاحتفاظ بالطلب</Button>
+              <Button variant="danger" onClick={handleCancel} loading={cancelling}>إلغاء الطلب</Button>
+            </>
+          }
+        >
+          <p>سيُلغى الطلب ويُفرج عن الأجهزة المحجوزة. لا يمكن التراجع عن الإلغاء، ويمكنك إنشاء طلب جديد بالسعر الحالي.</p>
+        </Sheet>
 
         {/* Full-size Proof Preview Modal */}
         <Modal

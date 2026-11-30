@@ -1007,3 +1007,67 @@
   border-radius: 50%;
   background: var(--wex-primary);
 }
+
+/* Timeline v2: real states (done, current, rejected, expired, upcoming) */
+.timelineItem {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.timeline {
+  margin: 0;
+  padding: 0;
+}
+
+.stepRejectedCircle,
+.stepExpiredCircle {
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stepRejectedCircle {
+  background: var(--wex-danger-bg);
+  color: var(--wex-danger-text);
+}
+
+.stepExpiredCircle {
+  background: var(--wex-warning-bg);
+  color: var(--wex-navy);
+}
+
+.summaryList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.summaryRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--wex-navy);
+}
+
+.summaryTotal {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--wex-border);
+  font-weight: var(--weight-bold);
+}
+
+.secondaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+}

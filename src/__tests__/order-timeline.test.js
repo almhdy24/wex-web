@@ -31,3 +31,25 @@ describe('order timeline from the state machine', () => {
     expect(buildOrderTimeline(null)).toEqual([]);
   });
 });
+
+import { ApiError } from '../api/client';
+import { uploadErrorMessage, isOrderNotFound, shouldRefreshOnFocus } from '../utils/orderErrors';
+
+describe('order upload and refresh rules', () => {
+  it('maps receipt upload failures to specific messages', () => {
+    expect(uploadErrorMessage(new ApiError('', 413))).toMatch(/أكبر/);
+    expect(uploadErrorMessage(new ApiError('', 422))).toMatch(/JPG/);
+    expect(uploadErrorMessage(new ApiError('', 409))).toMatch(/مهلة/);
+    expect(uploadErrorMessage(new ApiError('', 429))).toMatch(/كثيرة/);
+    expect(uploadErrorMessage(new ApiError('', 0))).toMatch(/الاتصال/);
+  });
+  it('another customer\'s order (403) and a missing one (404) are both "not found"', () => {
+    expect(isOrderNotFound(new ApiError('', 403))).toBe(true);
+    expect(isOrderNotFound(new ApiError('', 404))).toBe(true);
+    expect(isOrderNotFound(new ApiError('', 500))).toBe(false);
+  });
+  it('focus refresh is throttled to once a minute', () => {
+    expect(shouldRefreshOnFocus(1000, 30000)).toBe(false);
+    expect(shouldRefreshOnFocus(1000, 61000)).toBe(true);
+  });
+});
