@@ -14,6 +14,7 @@ import {
   LayoutGrid,
   List as ListIcon,
   PackageX,
+  RotateCcw,
 } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import { adminAr } from '../../content/admin.ar';
@@ -33,7 +34,9 @@ import EmptyState from '../../components/common/EmptyState';
 import ExportFlow from '../../features/export/ExportFlow';
 import InlinePrice from '../../features/products/InlinePrice';
 import { PRODUCT_CSV_COLUMNS, parsePriceInput } from '../../features/products/productCsv';
+import { reportExport } from '../../features/export/exportLogic';
 import { undoStore, runSequential } from '../../features/undo/undoStore';
+import { PRODUCT_STATUS_CHIPS, readStatusCounts, chipCount, RESTORE_PAYLOAD, REARCHIVE_PAYLOAD, isArchivedProduct } from '../../features/products/productStatus';
 import { describeApiError } from '../../api/errorMapper';
 import styles from './AdminProductsPage.module.css';
 import l from './AdminProductsList.module.css';
@@ -43,14 +46,6 @@ const TABS = [
   { value: 'laptop', label: 'حواسيب', count: 'laptop' },
   { value: 'phone', label: 'هواتف', count: 'phone' },
   { value: 'accessory', label: 'ملحقات', count: 'accessory' },
-];
-const STATUS_CHIPS = [
-  { value: '', label: 'الكل' },
-  { value: 'published', label: 'منشور' },
-  { value: 'draft', label: 'مسودة', count: 'draft' },
-  { value: 'hidden', label: 'مخفي', count: 'hidden' },
-  { value: 'out', label: 'نفد', count: 'out_of_stock' },
-  { value: 'review', label: 'تحتاج مراجعة', count: 'needs_review' },
 ];
 const SORTS = [
   { value: '', label: 'الأحدث' },
@@ -71,7 +66,7 @@ function statusOf(p) {
 const STATUS_META = {
   published: ['منشور', l.pillPublished],
   draft: ['مسودة', l.pillDraft],
-  hidden: ['مخفي', l.pillHidden],
+  hidden: ['مؤرشف', l.pillHidden],
   out: ['نفد', l.pillOut],
 };
 function StatusPill({ product }) {
@@ -109,6 +104,7 @@ export default function AdminProductsPage() {
 
   // Tab counts, view mode, bulk price, undo bar
   const [counts, setCounts] = useState(null);
+  const [statusCounts, setStatusCounts] = useState(null); // meta.status_counts: published, draft, archived
   const [view, setView] = useState(() => {
     try { return window.localStorage.getItem('wex_admin_products_view') || 'list'; } catch { return 'list'; }
   });
@@ -185,6 +181,8 @@ export default function AdminProductsPage() {
       setProducts(items);
       if (res.meta) {
         setMeta(res.meta);
+        const sc = readStatusCounts(res.meta);
+        if (sc) setStatusCounts(sc);
       }
     } catch (err) {
       setError(describeApiError(err, 'تعذر تحميل المنتجات. حاول مجدداً.').message);
@@ -277,6 +275,25 @@ export default function AdminProductsPage() {
       success(nextStatus === 1 ? 'تم تفعيل عرض الجهاز في المتجر' : 'تم إخفاء الجهاز من المتجر');
     } catch (err) {
       apiError(err, 'تعذر تعديل حالة العرض.');
+      fetchProducts();
+    }
+  };
+
+  // Restore an archived product (PATCH status=published). Undo hides it again.
+  const handleRestoreArchived = async (product) => {
+    try {
+      await adminApi.updateProduct(product.id, RESTORE_PAYLOAD);
+      setProducts((prev) => (statusFilter === 'archived' ? prev.filter((p) => p.id !== product.id) : prev.map((p) => (p.id === product.id ? { ...p, is_active: 1, is_draft: 0 } : p))));
+      setStatusCounts((c) => (c ? { ...c, published: c.published + 1, archived: Math.max(0, c.archived - 1) } : c));
+      showUndo(`استعادة «${product.name}»`, async () => {
+        await adminApi.updateProduct(product.id, REARCHIVE_PAYLOAD);
+        fetchProducts();
+        loadCounts();
+        return { failed: 0 };
+      }, `restore:${product.id}`);
+      success('تمت استعادة الجهاز ونُشر في المتجر.');
+    } catch (err) {
+      apiError(err, 'تعذر استعادة الجهاز.');
       fetchProducts();
     }
   };
@@ -576,6 +593,17 @@ export default function AdminProductsPage() {
           >
             <Edit size={14} />
           </Link>
+          {isArchivedProduct(p) ? (
+            <button
+              type="button"
+              className={styles.actionIconBtn}
+              onClick={() => handleRestoreArchived(p)}
+              title="استعادة ونشر"
+              aria-label={`استعادة ونشر ${p.name}`}
+            >
+              <RotateCcw size={14} />
+            </button>
+          ) : null}
           <button
             type="button"
             className={styles.actionIconBtn}
@@ -745,6 +773,17 @@ export default function AdminProductsPage() {
             <Edit size={16} />
             <span>تعديل</span>
           </Link>
+          {isArchivedProduct(p) ? (
+            <button
+              type="button"
+              className={styles.mobileActionBtn}
+              onClick={() => handleRestoreArchived(p)}
+              aria-label={`استعادة ونشر ${p.name}`}
+            >
+              <RotateCcw size={16} />
+              <span>استعادة</span>
+            </button>
+          ) : null}
           <button
             type="button"
             className={styles.mobileActionBtn}
@@ -811,6 +850,17 @@ export default function AdminProductsPage() {
     );
   };
 
+  // Allowlisted filters for the export audit entry (q is recorded as search=true server-side).
+  const exportAudit = {
+    ...(statusFilter && statusFilter !== 'review' ? { status: statusFilter } : {}),
+    ...(typeFilter ? { type: typeFilter } : {}),
+    ...(categoryFilter ? { category: categoryFilter } : {}),
+    ...(brandFilter ? { brand: brandFilter } : {}),
+    ...(activeFilter !== '' ? { is_active: activeFilter } : {}),
+    ...(stockFilter ? { stock: stockFilter } : {}),
+    ...(searchQuery.trim() ? { q: searchQuery.trim() } : {}),
+  };
+
   const hasFilters = Boolean(searchQuery || typeFilter || statusFilter || activeFiltersCount);
 
   return (
@@ -829,6 +879,7 @@ export default function AdminProductsPage() {
             total={stockFilter === 'in_stock' || stockFilter === 'low_stock' ? null : meta.total}
             pageSize={50}
             keyOf={(p) => p.id}
+            onExported={(n) => reportExport(adminApi.logExport, 'products', n, exportAudit, (e) => apiError(e, 'تم التصدير لكن تعذر تسجيله في سجل العمليات.'))}
             fetchPage={stockFilter === 'in_stock' || stockFilter === 'low_stock' ? undefined : fetchExportPage}
           />
           <Link to="/admin/products/new">
@@ -866,7 +917,9 @@ export default function AdminProductsPage() {
 
       {/* Status chips */}
       <div className={l.chipsRow} role="group" aria-label="حالة المنتج">
-        {STATUS_CHIPS.map((c) => (
+        {PRODUCT_STATUS_CHIPS.map((c) => {
+          const n = chipCount(c, statusCounts, counts);
+          return (
           <button
             key={c.value || 'all'}
             type="button"
@@ -874,9 +927,10 @@ export default function AdminProductsPage() {
             onClick={() => updateParam('status', c.value)}
           >
             {c.label}
-            {c.count && counts && counts[c.count] ? <span className={l.chipCount}>{counts[c.count]}</span> : null}
+            {n ? <span className={l.chipCount}>{n}</span> : null}
           </button>
-        ))}
+          );
+        })}
       </div>
 
       {/* Filter and Search Bar */}
