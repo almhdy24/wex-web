@@ -5,7 +5,7 @@ import FormField from './FormField';
 import SpecFieldRenderer from './SpecFieldRenderer';
 import { STATUSES } from './payload';
 import { splitFields } from './specModel';
-import { digitsOnly } from './formLogic';
+import { normalizeNumberInput } from './numberInput';
 import styles from './ProductForm.module.css';
 
 function IncludedItems({ value, onChange }) {
@@ -40,7 +40,7 @@ export default function ExtrasSection({ form, fields, errors, set, setSpec, setO
     <>
       <div className={styles.grid2}>
         <FormField name="warranty_days" label="مدة الضمان بالأيام" error={errors.warranty_days} help="اتركه فارغاً إن لم يوجد ضمان">
-          <input id="f-warranty_days" className={styles.input} inputMode="numeric" dir="ltr" value={form.warranty_days} onChange={(e) => set('warranty_days', digitsOnly(e.target.value))} />
+          <input id="f-warranty_days" className={styles.input} inputMode="numeric" dir="ltr" value={form.warranty_days} onChange={(e) => set('warranty_days', normalizeNumberInput(e.target.value))} />
         </FormField>
         <FormField name="warranty_text" label="نص الضمان" error={errors.warranty_text}>
           <input id="f-warranty_text" className={styles.input} maxLength={191} value={form.warranty_text} onChange={(e) => set('warranty_text', e.target.value)} />
