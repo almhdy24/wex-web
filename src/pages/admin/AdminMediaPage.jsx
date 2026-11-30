@@ -4,7 +4,7 @@ import Page from '../../components/common/Page';
 import MediaBrowser from '../../features/media/MediaBrowser';
 import StorageMeter from '../../features/hosting/StorageMeter';
 import hc from '../../features/hosting/hosting.module.css';
-import media from '../../features/media/media.module.css';
+import mediaStyles from '../../features/media/media.module.css';
 import styles from './AdminCommon.module.css';
 
 /** 'المكتبة': every image the shop uses, with usage, storage meter and clean-up of unused files. */
@@ -33,7 +33,7 @@ export default function AdminMediaPage() {
           </div>
         </div>
       ) : null}
-      <div className={media.root}>
+      <div className={mediaStyles.root}>
         <MediaBrowser mode="manage" />
       </div>
     </Page>
