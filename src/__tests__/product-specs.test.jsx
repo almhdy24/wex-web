@@ -40,7 +40,7 @@ function render(product) {
 
 // SpecValue joins number and unit with a no-break space.
 const text = (html) => html.replace(/\u00A0/g, ' ');
-const specRowCount = (html) => (html.match(/<span class="[^"]*specLabel/g) || []).length;
+const specRowCount = (html) => (html.match(/<dt class="[^"]*_label_/g) || []).length;
 
 describe('product page specs (VIS-01)', () => {
   beforeEach(() => swrCache.clear());
@@ -66,7 +66,7 @@ describe('product page specs (VIS-01)', () => {
     expect(text(html)).toContain('8 GB');
     expect(html).toContain('أسود');
     expect(specRowCount(html)).toBe(3);
-    expect((html.match(/>المعالج</g) || []).length).toBe(1);
+    expect((html.match(/<dt class="[^"]*_label_[^"]*">المعالج</g) || []).length).toBe(1);
   });
 
   it('Arabic spec values are not forced left-to-right', () => {

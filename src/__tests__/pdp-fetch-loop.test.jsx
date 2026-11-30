@@ -23,9 +23,18 @@ vi.mock('../api/products', () => ({
     getProducts: vi.fn(),
   },
 }));
+vi.mock('../api/catalog', () => ({
+  catalogApi: {
+    getRelated: vi.fn(),
+    getAppConfig: vi.fn().mockResolvedValue({ data: {} }),
+    getSpecSchema: vi.fn().mockResolvedValue({ data: [], meta: {} }),
+  },
+  alertsApi: { create: vi.fn() },
+}));
 vi.mock('../api/shop', () => ({ shopApi: { getShop: vi.fn().mockResolvedValue({ data: {} }) } }));
 
 import { productsApi } from '../api/products';
+import { catalogApi } from '../api/catalog';
 import ProductDetailPage from '../pages/store/ProductDetailPage';
 
 const product = { id: 7, slug: 'dell-7490', name: 'Dell Latitude 7490', type: 'laptop', condition: 'used_imported', price_sdg: 500000, stock_status: 'in_stock', images: [], category: { id: 1, slug: 'laptops' } };
@@ -35,7 +44,7 @@ beforeEach(() => {
   swrCache.clear();
   // Fresh object on every call, like a real network response.
   productsApi.getProductDetail.mockImplementation(() => Promise.resolve({ data: { ...product } }));
-  productsApi.getProducts.mockImplementation(() => Promise.resolve({
+  catalogApi.getRelated.mockImplementation(() => Promise.resolve({
     data: [{ ...product }, { id: 8, slug: 'hp-840', name: 'HP EliteBook 840 G5', price_sdg: 490000, stock_status: 'in_stock' }],
   }));
   window.matchMedia = window.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
@@ -68,9 +77,9 @@ describe('ProductDetailPage data loading', () => {
     await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
 
     expect(productsApi.getProductDetail).toHaveBeenCalledTimes(1);
-    // Similar devices: one category request, current product excluded, no loop.
-    expect(productsApi.getProducts).toHaveBeenCalledTimes(1);
-    expect(productsApi.getProducts.mock.calls[0][0]).toMatchObject({ category: 'laptops' });
+    // Similar devices: one /related request, current product excluded, no loop.
+    expect(catalogApi.getRelated).toHaveBeenCalledTimes(1);
+    expect(catalogApi.getRelated.mock.calls[0][0]).toBe('dell-7490');
     expect(await screen.findByText('أجهزة مشابهة')).toBeTruthy();
     expect(screen.getAllByText(/HP EliteBook 840 G5/).length).toBeGreaterThan(0);
     expect(document.querySelectorAll('a[href="/products/dell-7490"]').length).toBe(0);
@@ -100,7 +109,7 @@ describe('ProductDetailPage data loading', () => {
       await screen.findAllByText(/Dell Latitude 7490/);
       await act(async () => { await new Promise((r) => setTimeout(r, 100)); });
       expect(productsApi.getProductDetail).toHaveBeenCalledTimes(1);
-      expect(productsApi.getProducts).not.toHaveBeenCalled();
+      expect(catalogApi.getRelated).not.toHaveBeenCalled();
     } finally {
       if (original) Object.defineProperty(navigator, 'connection', original);
       else delete navigator.connection;

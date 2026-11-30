@@ -17,3 +17,12 @@ export function formatHoursAr(value) {
 export function renderLockDuration(text, lockHours) {
   return String(text ?? '').replace(/\{\{\s*lock_duration\s*\}\}/g, formatHoursAr(lockHours));
 }
+
+/** Arabic day count in its grammatical form: 1 يوم واحد · 2 يومان · 3–10 N أيام · 11+ N يومًا. */
+export function formatDaysAr(value) {
+  const n = Math.max(1, Math.round(Number(value) || 0));
+  if (n === 1) return 'يوم واحد';
+  if (n === 2) return 'يومان';
+  if (n <= 10) return `${n} أيام`;
+  return `${n} يومًا`;
+}

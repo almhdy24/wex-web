@@ -52,8 +52,8 @@ describe('Mobile Regression Verification (Touch, 360/390px, Font Scale 1.3)', ()
       // Verify purchase bar elements
       expect(html).toContain('purchaseBar');
       expect(html).toContain('purchaseBarInner');
-      expect(html).toContain('stepperBox');
-      expect(html).toContain('cartIconButton');
+      expect(html).toContain('_stepper_');
+      expect(html).toContain('_cartBtn_');
       expect(html).toContain('اطلب الآن');
     });
   });
@@ -104,7 +104,7 @@ describe('Mobile Regression Verification (Touch, 360/390px, Font Scale 1.3)', ()
 
       expect(html).toContain('ThinkPad With Very Long English Model Name');
       expect(html).toContain('titleBlock');
-      expect(html).toContain('deliveryCard');
+      expect(html).toContain('_cardHead_');
     });
   });
 

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import Button from '../common/Button';
 import Sheet from '../common/Sheet';
-import { useAuth } from '../../context/AuthContext';
+import { AuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { alertsApi } from '../../api/catalog';
 import { describeApiError } from '../../api/errorMapper';
@@ -20,7 +20,7 @@ import styles from './AlertButton.module.css';
  * @param {string} [props.className]
  */
 export default function AlertButton({ product, type, className = '' }) {
-  const { isAuthenticated } = useAuth();
+  const isAuthenticated = Boolean(useContext(AuthContext)?.isAuthenticated);
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
