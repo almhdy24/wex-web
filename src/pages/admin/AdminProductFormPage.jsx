@@ -22,6 +22,7 @@ import SaveBar from './productForm/SaveBar';
 import LeaveGuard from './productForm/LeaveGuard';
 import useProductData, { useTypeSchema } from './productForm/useProductData';
 import useImageList from './productForm/useImageList';
+import useKeyboardOpen from './productForm/useKeyboardOpen';
 import useLocalDraft from './productForm/useLocalDraft';
 import useProductSave from './productForm/useProductSave';
 import { EMPTY_FORM, TYPE_SLUG, SECTION_IDS, SECTION_LABELS, productToForm, sectionsWithErrors, sectionOfField } from './productForm/payload';
@@ -61,6 +62,7 @@ export default function AdminProductFormPage() {
   const createdRef = useRef(null);
   const serverStatus = useRef(null);
   const editing = Boolean(pid);
+  const kbd = useKeyboardOpen();
 
   const { fields, typeDefs } = useTypeSchema(data.schemas, form.type, form.subcategory);
   const privateKeys = useMemo(() => new Set(fields.filter((f) => f.is_private).map((f) => f.key)), [fields]);
@@ -195,7 +197,7 @@ export default function AdminProductFormPage() {
   const sec = (sid, body) => <FormSection id={sid} title={SECTION_LABELS[sid]} subtitle={SECTION_SUB[sid]} invalid={errSections.has(sid)}>{body}</FormSection>;
 
   return (
-    <Page className={styles.page}>
+    <Page className={styles.page} data-kbd={kbd ? 'true' : 'false'}>
       <LeaveGuard when={dirty || imgs.dirty} message="توجد تغييرات غير محفوظة" />
       <div>
         <Link to="/admin/products" className={styles.back}><ArrowRight size={14} aria-hidden="true" /> العودة إلى المنتجات</Link>
@@ -212,7 +214,7 @@ export default function AdminProductFormPage() {
       ) : null}
       <div className={styles.layout}>
         <div className={styles.rail}>
-          <SectionNav sections={navSections} activeId={active} onSelect={goTo} progress={progress} />
+          <SectionNav className={styles.navWrap} sections={navSections} activeId={active} onSelect={goTo} progress={progress} />
           <PreviewCard form={form} fields={fields} rate={data.rate} cover={imgs.cover} grades={data.grades} />
         </div>
         <div className={styles.main}>

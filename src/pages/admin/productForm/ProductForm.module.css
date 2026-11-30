@@ -405,3 +405,20 @@
   background: var(--wex-ice-light);
   font-size: var(--text-sm);
 }
+
+/* On-screen keyboard open (phones): nothing sticky may cover the focused field. */
+.page[data-kbd='true'] .navWrap {
+  position: static;
+}
+
+.page[data-kbd='true'] :global(.stickyBottomBar) {
+  display: none;
+}
+
+.page[data-kbd='true'] {
+  padding-block-end: var(--space-4);
+}
+
+.input {
+  scroll-margin-block: calc(var(--admin-topbar-h, 56px) + 96px);
+}
