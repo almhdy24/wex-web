@@ -168,18 +168,28 @@ const routes = [];
     const g = line.match(/\$routes->group\(\s*'([^']*)'/);
     if (g) { stack.push(g[1]); continue; }
     if (/^\s*}\);/.test(line)) { stack.pop(); continue; }
-    const r = line.match(/\$routes->(get|post|put|patch|delete)\(\s*'([^']*)'\s*,\s*'([^']+)'/);
-    if (!r) continue;
+    let r = line.match(/\$routes->(get|post|put|patch|delete)\(\s*'([^']*)'\s*,\s*'([^']+)'/);
+    let methods;
+    if (r) {
+      methods = [r[1].toUpperCase()];
+    } else {
+      // $routes->match(['put', 'patch'], 'path', 'Handler::method/$1')
+      const mm = line.match(/\$routes->match\(\s*\[([^\]]*)\]\s*,\s*'([^']*)'\s*,\s*'([^']+)'/);
+      if (!mm) continue;
+      methods = [...mm[1].matchAll(/'(\w+)'/g)].map((x) => x[1].toUpperCase());
+      r = [null, null, mm[2], mm[3]];
+    }
     const segs = [...stack, r[2]].map((x) => x.replace(/^\/+|\/+$/g, '')).filter(Boolean);
     const full = `/${segs.join('/')}`.replace(/\(:(segment|num|any|alpha|alphanum|hash)\)/g, ':param');
     const handler = r[3].split('/')[0];
-    routes.push({ method: r[1].toUpperCase(), path: full.replace(/^\/api\/v1/, '') || '/', handler });
+    for (const method of methods) routes.push({ method, path: full.replace(/^\/api\/v1/, '') || '/', handler });
   }
 }
 
 const phpCache = new Map();
 const readPhp = (f) => { if (!phpCache.has(f)) phpCache.set(f, fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''); return phpCache.get(f); };
 const serviceFiles = walk(path.join(apiRoot, 'app/Services'), ['.php']);
+const validationFiles = walk(path.join(apiRoot, 'app/Validation'), ['.php']);
 
 function phpMethodBody(src, name) {
   const m = new RegExp(`function\\s+${name}\\s*\\(`).exec(src);
@@ -214,6 +224,15 @@ function apiReadKeys(handler) {
   if (!body) return { keys: new Set(), resolved: false };
   const keys = phpReads(body, ['body', 'payload', 'data', 'input', 'json', 'raw'], src);
   let resolved = keys.size > 0;
+  // Controllers delegate to validation classes (Foo\\BarRequest::validated($raw)): their field names count as reads.
+  for (const m of body.matchAll(/([A-Z]\w*Request)::validate[d]?\(/g)) {
+    const f = validationFiles.find((x) => x.endsWith(`/${m[1]}.php`));
+    if (!f) continue;
+    const vsrc = readPhp(f);
+    for (const k of vsrc.matchAll(/\$(?:body|data|raw)\[\s*'(\w+)'\s*\]/g)) keys.add(k[1]);
+    for (const k of vsrc.matchAll(/\$\w+\(\s*'(\w+)'/g)) keys.add(k[1]);
+    for (const k of vsrc.matchAll(/^\s*'(\w+)'\s*=>/gm)) keys.add(k[1]);
+  }
   // Follow the body into service calls: ->svc->method(..., $body|$payload ...)
   for (const m of body.matchAll(/->(\w+)\(([^;]*?\$(?:body|payload|data|raw)\b[^;]*?)\)/g)) {
     for (const sf of serviceFiles) {
