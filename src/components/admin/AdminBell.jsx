@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import { Bell, Package, CreditCard } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import { relativeTimeAr } from '../../utils/relativeTimeAr';
+import useFocusRefresh from '../../hooks/useFocusRefresh';
 import styles from './AdminBell.module.css';
 
-const POLL_MS = 30000;
-
 /**
- * Staff bell. Polls /admin/activity every 30 s with the `since` cursor from the last response,
+ * Staff bell. Loads /admin/activity on mount and when the tab regains focus (at most once a minute, no timer;
+ * hosting budget), using the `since` cursor from the last response,
  * keeps the unread count until the panel is opened, and calls onNew(items) when new items arrive
  * after the first load (the first load is silent).
  */
@@ -39,14 +39,15 @@ export default function AdminBell({ onNew }) {
         onNewRef.current?.(fresh);
       }
     } catch {
-      // Network blips are retried on the next tick.
+      // Retried on the next focus.
     }
   }, []);
 
+  const { markLoaded } = useFocusRefresh(poll);
   useEffect(() => {
     poll();
-    const id = setInterval(poll, POLL_MS);
-    return () => clearInterval(id);
+    markLoaded();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poll]);
 
   useEffect(() => {

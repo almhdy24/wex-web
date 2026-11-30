@@ -1,16 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AlertCircle,
   RefreshCw,
   Package,
   CreditCard,
   TrendingUp,
   Clock,
-  Truck,
-  Store,
-  ChevronLeft,
-  CheckCircle2,
   AlertTriangle,
   AlertOctagon,
   Landmark,
@@ -32,6 +27,10 @@ import { Skeleton } from '../../components/common/Skeleton';
 import StatusChip from '../../components/admin/StatusChip';
 import styles from './AdminDashboardPage.module.css';
 import { formatHoursAr } from '../../utils/arabicDuration';
+import ActionQueue from '../../features/dashboard/ActionQueue';
+import { buildActionQueue } from '../../features/dashboard/dashboardLogic';
+import useFocusRefresh from '../../hooks/useFocusRefresh';
+import { describeApiError } from '../../api/errorMapper';
 import SetupChecklistBanner from '../../components/admin/SetupChecklistBanner';
 
 export default function AdminDashboardPage() {
@@ -41,6 +40,8 @@ export default function AdminDashboardPage() {
   const [hasActiveAccounts, setHasActiveAccounts] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [unpaidPage, setUnpaidPage] = useState(null);
+  const [reviewPage, setReviewPage] = useState(null);
   const [soundMuted, setSoundMuted] = useState(() => {
     try {
       return localStorage.getItem('wex_admin_sound_muted') === 'true';
@@ -87,10 +88,13 @@ export default function AdminDashboardPage() {
     if (!silent) setLoading(true);
     setError(null);
     try {
-      const [dashRes, setRes, payRes] = await Promise.allSettled([
+      // 5 requests at most per load (docs/HOSTING-LIMITS.md); the two order pages are bounded.
+      const [dashRes, setRes, payRes, unpaidRes, reviewRes] = await Promise.allSettled([
         adminApi.getDashboard(),
         adminApi.getSettings(),
         api.get('/admin/payment-accounts'),
+        adminApi.getOrders({ status: 'pending_payment', per_page: 50 }),
+        adminApi.getOrders({ status: 'payment_review', per_page: 50 }),
       ]);
 
       if (dashRes.status === 'fulfilled') {
@@ -102,6 +106,8 @@ export default function AdminDashboardPage() {
       if (setRes.status === 'fulfilled' && setRes.value?.data) {
         setSettingsData(setRes.value.data);
       }
+      setUnpaidPage(unpaidRes.status === 'fulfilled' ? unpaidRes.value.data || [] : null);
+      setReviewPage(reviewRes.status === 'fulfilled' ? reviewRes.value.data || [] : null);
 
       if (payRes.status === 'fulfilled' && Array.isArray(payRes.value?.data)) {
         const activeCount = payRes.value.data.filter((a) => Boolean(a.is_active)).length;
@@ -109,23 +115,22 @@ export default function AdminDashboardPage() {
       } else if (dashRes.value?.data?.has_active_payment_accounts !== undefined) {
         setHasActiveAccounts(Boolean(dashRes.value.data.has_active_payment_accounts));
       }
+      markLoaded();
     } catch (err) {
       if (!silent) {
-        setError(err.message || 'الاتصال ضعيف. حاول مجدداً.');
+        setError(err);
       }
     } finally {
       if (!silent) setLoading(false);
     }
   };
 
+  const { markLoaded } = useFocusRefresh(() => loadDashboard(true));
+
   useEffect(() => {
     loadDashboard();
-    const interval = setInterval(() => {
-      if (typeof document !== 'undefined' && !document.hidden) {
-        loadDashboard(true);
-      }
-    }, 30000);
-    return () => clearInterval(interval);
+    // No polling: refreshed by the button and by focus (at most once a minute).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleQuickRateSubmit = async (e) => {
@@ -172,7 +177,7 @@ export default function AdminDashboardPage() {
   if (error || !data) {
     return (
       <Page className={styles.container}>
-        <ErrorState message={error || adminAr.common.errorTitle} onRetry={() => loadDashboard()} />
+        <ErrorState message={describeApiError(error, adminAr.common.errorTitle).message} onRetry={() => loadDashboard()} />
       </Page>
     );
   }
@@ -186,10 +191,7 @@ export default function AdminDashboardPage() {
     price_lock_hours = 4,
   } = data;
 
-  // Urgent pending counts
-  const toPrepareCount = orders_by_status.confirmed || 0;
-  const readyPickupCount = orders_by_status.ready_for_pickup || 0;
-  const outDeliveryCount = orders_by_status.out_for_delivery || 0;
+  const queue = buildActionQueue({ dash: data, unpaidPage, reviewPage, settings: settingsData || {} });
 
   const isOrdersPaused =
     settingsData?.orders_enabled === false ||
@@ -268,93 +270,11 @@ export default function AdminDashboardPage() {
         </aside>
       )}
 
-      {/* Section: Requires Action (تحتاج إلى إجراء) */}
-      <section className={styles.urgentSection} aria-label="تحتاج إلى إجراء">
-        {/* Pending Payments Review Hero Card */}
-        {pending_reviews_count > 0 ? (
-          <aside className={styles.urgentCard} aria-label="إشعارات بانتظار المراجعة">
-            <div className={styles.urgentHeader}>
-              <div className={styles.urgentIconBox}>
-                <AlertCircle size={24} className={styles.urgentIcon} />
-              </div>
-              <div className={styles.urgentInfo}>
-                <h2 className={styles.urgentTitle}>
-                  {formatCount(pending_reviews_count)} {adminAr.dashboard.pendingReviewsAlert}
-                </h2>
-                <p className={styles.urgentSub}>
-                  قم بمطابقة إشعار التحويل البنكي وتأكيد الطلب قبل انتهاء مهلة تثبيت السعر.
-                </p>
-              </div>
-            </div>
-
-            <Link to="/admin/payments" className={styles.urgentActionBtn}>
-              <Button variant="primary" size="md">
-                <CreditCard size={16} />
-                <span>{adminAr.dashboard.reviewNowCTA}</span>
-              </Button>
-            </Link>
-          </aside>
-        ) : (
-          <div className={styles.allCaughtUpCard}>
-            <CheckCircle2 size={20} className={styles.allCaughtUpIcon} />
-            <span>تمت مراجعة كافة إشعارات التحويل البنكي — لا توجد إشعارات معلقة.</span>
-          </div>
-        )}
-
-        {/* Operational Flow Badges (To Prepare, Ready for Pickup, Out for Delivery) */}
-        <div className={styles.flowBadgesGrid}>
-          <Link to="/admin/orders?status=confirmed" className={styles.flowBadgeCard}>
-            <div className={styles.flowBadgeIconBox}>
-              <Package size={18} />
-            </div>
-            <div className={styles.flowBadgeContent}>
-              <span className={styles.flowBadgeLabel}>تم التأكيد</span>
-              <span className={styles.flowBadgeValue}>{formatCount(toPrepareCount)}</span>
-            </div>
-            <ChevronLeft size={16} className={styles.flowBadgeArrow} />
-          </Link>
-
-          <Link to="/admin/orders?status=ready_for_pickup" className={styles.flowBadgeCard}>
-            <div className={styles.flowBadgeIconBox}>
-              <Store size={18} />
-            </div>
-            <div className={styles.flowBadgeContent}>
-              <span className={styles.flowBadgeLabel}>جاهز للاستلام</span>
-              <span className={styles.flowBadgeValue}>{formatCount(readyPickupCount)}</span>
-            </div>
-            <ChevronLeft size={16} className={styles.flowBadgeArrow} />
-          </Link>
-
-          <Link to="/admin/orders?status=out_for_delivery" className={styles.flowBadgeCard}>
-            <div className={styles.flowBadgeIconBox}>
-              <Truck size={18} />
-            </div>
-            <div className={styles.flowBadgeContent}>
-              <span className={styles.flowBadgeLabel}>خرج للتوصيل</span>
-              <span className={styles.flowBadgeValue}>{formatCount(outDeliveryCount)}</span>
-            </div>
-            <ChevronLeft size={16} className={styles.flowBadgeArrow} />
-          </Link>
-        </div>
-      </section>
+      <ActionQueue queue={queue} revenueText={formatSdg(today_orders.revenue_sdg || 0)} />
 
       {/* Setup prompt after the work queue: the payment-review card is the first thing an
           admin needs, not the browser-permission notice. */}
       <PushPermissionSheet variant="admin" />
-
-      {/* Low Stock Warning Banner if items are low */}
-      {low_stock_products.length > 0 && (
-        <aside className={styles.lowStockBanner} aria-label="تنبيه انخفاض المخزون">
-          <AlertTriangle size={18} className={styles.lowStockBannerIcon} />
-          <div className={styles.lowStockBannerContent}>
-            <strong>مخزون {formatCount(low_stock_products.length)} من المنتجات على وشك النفاد.</strong>
-            <span> يرجى مراجعة المخزون وتحديث الكميات المتوفرة.</span>
-          </div>
-          <Link to="/admin/products" className={styles.lowStockBannerLink}>
-            عرض الأجهزة ←
-          </Link>
-        </aside>
-      )}
 
       {/* Key Metrics Row */}
       <section className={styles.metricsGrid} aria-label="المؤشرات التشغيلية">

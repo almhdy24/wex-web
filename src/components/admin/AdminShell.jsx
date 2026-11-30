@@ -1,3 +1,4 @@
+import useFocusRefresh from '../../hooks/useFocusRefresh';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -179,8 +180,10 @@ export default function AdminShell({ children }) {
     return () => clearInterval(timer);
   }, [isWarning]);
 
-  // S9: Robust background polling without deps thrashing and no chime on first load
+  // S9: badge refresh on load and on focus (no polling, no chime on first load)
   const prevCountRef = useRef(-1);
+  const pollRef = useRef(null);
+  const shellFocus = useFocusRefresh(() => pollRef.current?.());
 
   useEffect(() => {
     const poll = async () => {
@@ -211,20 +214,11 @@ export default function AdminShell({ children }) {
       }
     };
 
+    pollRef.current = poll;
     poll();
-    const interval = setInterval(poll, 30000);
-
-    const onVisibilityChange = () => {
-      if (!document.hidden) {
-        poll();
-      }
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-    };
+    shellFocus.markLoaded();
+    // No timer (docs/HOSTING-LIMITS.md): refreshed on focus, at most once a minute.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playChime]);
 
   // S6: Global Search Execution with keyboard navigation & outside click close
