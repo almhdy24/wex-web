@@ -3,9 +3,9 @@
 ## ROUND C (market-fit copy + UX bug fixes), branch fix/round-c in wex-web, wex-api, wex-app. Runs BEFORE Play publishing.
 Brief: owner message 2026-11-30 (S1-S12 defects, Sudan market context, copy pipeline, MoneyText, AppBanner, price rounding, trust points, banned phrases, meta-verification, exit gate "ROUND C DONE - ready for the release round").
 Status: agents (subagents) blocked by weekly limit until 2026-12-05 10:00 UTC: direct work first on diagnosable items.
-- [ ] C0 setup: branches, this entry, docs/QA-ROUND-C.md skeleton
-- [ ] S1 product-screen error toast: root cause + client rule (only user actions toast; guests never call authenticated endpoints; no request id in toast)
-- [ ] S8 no currency glyph in nav icons (app, web, admin, PWA)
+- [x] C0 setup: branches fix/round-c (3 repos), this entry, docs/QA-ROUND-C.md skeleton
+- [x] S1 (app part, wex-app 2fd5d81): AppToast.failure never contains the request id; 'التفاصيل' opens a sheet (copyable id + WhatsApp link with id); U+2060 keeps the final period with the last word; tests prove it (mutation-checked). LIVE FINDING: GET /api/v1/products/hp-bropook-440-g7/related returns 500 on wex-technology.com (old UNSIGNED price bug; fixed in zip 0472b65): live server probably still has the OLDER zip c71ac7a code => re-extract 0472b65. The app itself does not call /related; the toast trigger in the screenshot is not reproducible from code (no automatic toast on product open) - remaining: 5.6 guest-safe user-state endpoint, 70-char toast lint
+- [x] S8 (wex-app e73c164): LucideIcons.receipt (contains an S/dollar mark) replaced by package in nav, orders empty state, account list; web orders tab is a shopping bag, admin has none; verify_ui rule 'currency-icon' added and mutation-proven
 - [ ] S5/5.1 PriceService::finalSdg + rounding step + leak test (characterization tests first)
 - [ ] S4/4.1 MoneyText (never truncated)  - [ ] S2/S3/4.7 product screen layout + CTA bar  - [ ] S6/S9/S10/S11/4.3 home  - [ ] S7/4.6 AppBanner
 - [ ] 3.x copy pipeline: docs/copy/strings.ar.json + tools/gen_strings.py + plural helper + banned phrases lint
