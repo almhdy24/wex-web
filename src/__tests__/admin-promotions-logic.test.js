@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { validatePromo, isoToLocalInput, localInputToIso, payloadFrom, EMPTY_PROMO, formatKhartoum } from '../pages/admin/promotions/promoLogic';
-import { validateProductForm } from '../pages/admin/productForm/formLogic';
+import { validateProduct, EMPTY_FORM } from '../pages/admin/productForm/payload';
 
 describe('promotion form rules', () => {
   const ok = { ...EMPTY_PROMO, title: 'عرض' };
@@ -34,10 +34,10 @@ describe('promotion form rules', () => {
 });
 
 describe('compare-at price rule on the product form', () => {
-  const base = { name: 'HP ProBook 440', type: 'laptop', category_id: '1', condition: 'new', price_aed: '1000', stock_quantity: 1, specs: {} };
+  const base = { ...EMPTY_FORM, name: 'HP ProBook 440', type: 'laptop', condition: 'new', price_aed: '1000', stock_quantity: 1 };
   it('must be larger than the selling price', () => {
-    expect(validateProductForm({ ...base, compare_at_price: '900' }).compare_at_price).toMatch(/أكبر/);
-    expect(validateProductForm({ ...base, compare_at_price: '1200' }).compare_at_price).toBeUndefined();
-    expect(validateProductForm({ ...base, compare_at_price: '' }).compare_at_price).toBeUndefined();
+    expect(validateProduct({ ...base, compare_at_price: '900' }).compare_at_price).toMatch(/أكبر/);
+    expect(validateProduct({ ...base, compare_at_price: '1200' }).compare_at_price).toBeUndefined();
+    expect(validateProduct({ ...base, compare_at_price: '' }).compare_at_price).toBeUndefined();
   });
 });

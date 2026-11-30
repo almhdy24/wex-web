@@ -1,5 +1,6 @@
 // Pure form <-> API mapping for the product form: empty state, API->form, form->payload,
 // client validation and server error mapping (error.fields), with section routing for scroll/focus.
+import { hasArabic } from './formLogic';
 import { cleanSpecs, validateSpecs, isEmptyValue } from './specModel';
 
 export const TYPE_SLUG = { laptop: 'laptops', phone: 'phones', accessory: 'accessories' };
@@ -32,7 +33,6 @@ export const EMPTY_FORM = {
   status: 'draft', is_featured: false, specs: {},
 };
 
-const hasArabic = (t) => /[؀-ۿ]/.test(String(t || ''));
 const asArray = (v) => {
   if (Array.isArray(v)) return v.map(String);
   if (typeof v === 'string' && v.trim().startsWith('[')) {
