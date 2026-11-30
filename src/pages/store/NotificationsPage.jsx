@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCheck, Package, Clock, CreditCard, Tag, Trash2 } from 'lucide-react';
+import { CheckCheck, Package, Clock, CreditCard, Tag, Trash2, ShieldAlert, BellRing } from 'lucide-react';
 import { notificationsApi } from '../../api/notifications';
 import { relativeTimeAr } from '../../utils/relativeTimeAr';
 import { validateSameOriginUrl } from '../../utils/swPushHelpers';
@@ -36,6 +36,8 @@ function dayBucket(iso, now = new Date()) {
 function TypeIcon({ type }) {
   if (type?.startsWith('payment')) return <CreditCard size={18} aria-hidden="true" />;
   if (type === 'price_lock_expiring') return <Clock size={18} aria-hidden="true" />;
+  if (type?.startsWith('account_deletion')) return <ShieldAlert size={18} aria-hidden="true" />;
+  if (type === 'back_in_stock') return <BellRing size={18} aria-hidden="true" />;
   if (type === 'announcement' || type === 'price_alert') return <Tag size={18} aria-hidden="true" />;
   return <Package size={18} aria-hidden="true" />;
 }
@@ -100,7 +102,9 @@ export default function NotificationsPage() {
     }
     const order = notif.order_number || notif.data?.order_number;
     const link = notif.deep_link || notif.data?.url;
-    if (order) {
+    if (notif.type?.startsWith('account_deletion')) {
+      navigate('/account?tab=security');
+    } else if (order) {
       navigate(`/orders/${order}`);
     } else if (link) {
       const target = validateSameOriginUrl(link, window.location.origin);

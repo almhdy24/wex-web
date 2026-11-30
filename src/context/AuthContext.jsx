@@ -9,6 +9,7 @@ import {
 } from '../api/client';
 import { unsubscribeFromDevice } from '../utils/push';
 import { swrCache } from '../utils/swrCache';
+import { clearPersonalData } from '../utils/privacy';
 
 export const AuthContext = createContext(null);
 
@@ -70,6 +71,8 @@ export function AuthProvider({ children }) {
     // In-memory SWR cache holds per-user data (e.g. 'my_orders'); on a shared device the
     // next account must never be shown the previous account's orders.
     swrCache.clear();
+    // Draft, saved phone and address belong to the person who signed out; the cart stays.
+    clearPersonalData();
 
     if (shouldBroadcast) {
       broadcastAuthEvent({ type: 'LOGOUT' });

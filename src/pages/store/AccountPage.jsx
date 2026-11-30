@@ -34,6 +34,8 @@ import Button from '../../components/common/Button';
 import Tabs from '../../components/common/Tabs';
 import { notificationsApi } from '../../api/notifications';
 import PushPreferencesSection from '../../components/account/PushPreferencesSection';
+import DeleteAccountSection from '../../components/account/DeleteAccountSection';
+import { POLICY_LINKS } from '../../content/policies';
 import { productsApi } from '../../api/products';
 import { shopApi } from '../../api/shop';
 import { normalizeSudanPhone, isValidSudanPhone } from '../../utils/formatters';
@@ -807,6 +809,8 @@ export default function AccountPage() {
               </button>
             </div>
           </div>
+
+          <DeleteAccountSection />
         </div>
       )}
 
@@ -869,11 +873,12 @@ export default function AccountPage() {
                   <div>
                     <h4 className={styles.menuRowTitle}>سياسات المتجر</h4>
                     <p className={styles.menuRowSub}>
-                      <Link to="/returns" className={styles.policyLink}>الاستلام والتسليم</Link>
-                      {' · '}
-                      <Link to="/privacy-policy" className={styles.policyLink}>الخصوصية</Link>
-                      {' · '}
-                      <Link to="/terms" className={styles.policyLink}>شروط الاستخدام</Link>
+                      {POLICY_LINKS.map((l, i) => (
+                        <React.Fragment key={l.to}>
+                          {i > 0 && ' · '}
+                          <Link to={l.to} className={styles.policyLink}>{l.label}</Link>
+                        </React.Fragment>
+                      ))}
                     </p>
                   </div>
                 </div>
