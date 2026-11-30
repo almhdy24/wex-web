@@ -56,6 +56,10 @@ export default function MediaBrowser({
   useEffect(() => { onKnownChange?.(lib.items); }, [lib.items, onKnownChange]);
   useEffect(() => { onMeta?.(lib.meta); }, [lib.meta, onMeta]);
 
+  // Stable handle so the paste listener is not re-bound whenever the upload hook returns new callbacks.
+  const addFilesRef = useRef(upload.addFiles);
+  addFilesRef.current = upload.addFiles;
+
   // Paste images from the clipboard (screenshots, copied photos).
   useEffect(() => {
     if (!active) return undefined;
@@ -63,11 +67,11 @@ export default function MediaBrowser({
       const files = Array.from(e.clipboardData?.files || []).filter((f) => /^image\//.test(f.type));
       if (files.length === 0) return;
       e.preventDefault();
-      upload.addFiles(files);
+      addFilesRef.current(files);
     };
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
-  }, [active, upload.addFiles]);
+  }, [active]);
 
   const onDragEnter = (e) => { if (e.dataTransfer?.types?.includes('Files')) { dragDepth.current += 1; setDragging(true); } };
   const onDragLeave = () => { dragDepth.current = Math.max(0, dragDepth.current - 1); if (dragDepth.current === 0) setDragging(false); };
