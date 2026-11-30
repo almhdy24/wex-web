@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { adminApi } from '../../api/admin';
+import { uiErrorText } from '../../utils/uiError';
 import { useToast } from '../../context/ToastContext';
 import Page from '../../components/common/Page';
 import Button from '../../components/common/Button';
@@ -28,13 +29,14 @@ export default function AdminSpecSchemaPage() {
   const [newType, setNewType] = useState(null);
   const [version, setVersion] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
 
   const category = categories.find((c) => c.slug === slug);
   const catTypes = useMemo(() => types.filter((t) => category && Number(t.category_id) === Number(category.id)), [types, category]);
   const type = catTypes.find((t) => String(t.id) === scope) || null;
   const list = fieldsOfScope(rows, type?.id || null);
   const scopeKey = type ? type.key : SCHEMA_TYPE[slug] || 'accessory';
-  const fail = useCallback((e) => apiError(e, 'تعذر تنفيذ العملية'), [apiError]);
+  const fail = useCallback((e, msg = 'تعذر تنفيذ العملية، أعد المحاولة') => apiError(e, msg), [apiError]);
 
   const reload = useCallback(async () => {
     if (!category) return;
@@ -42,11 +44,17 @@ export default function AdminSpecSchemaPage() {
       const [t, f] = await Promise.all([adminApi.getProductTypes(), adminApi.getSpecFields({ category_id: category.id })]);
       setTypes(t.data || []);
       setRows(f.data || []);
+      setLoadError(null);
       setVersion((v) => v + 1);
-    } catch (e) { fail(e); } finally { setLoading(false); }
-  }, [category, fail]);
+    } catch (e) { setLoadError(uiErrorText(e, 'تعذر تحميل المواصفات')); } finally { setLoading(false); }
+  }, [category]);
 
-  useEffect(() => { adminApi.getCategories().then((r) => setCategories(r.data || [])).catch(fail); }, [fail]);
+  const loadCategories = useCallback(() => {
+    setLoading(true);
+    setLoadError(null);
+    adminApi.getCategories().then((r) => setCategories(r.data || [])).catch((e) => { setLoadError(uiErrorText(e, 'تعذر تحميل الفئات')); setLoading(false); });
+  }, []);
+  useEffect(() => { loadCategories(); }, [loadCategories]);
   useEffect(() => { reload(); }, [reload]);
   useEffect(() => { setScope('common'); }, [slug]);
 
@@ -69,7 +77,7 @@ export default function AdminSpecSchemaPage() {
       setNewType(null);
       await reload();
       setScope(String(res.data?.id));
-    } catch (e) { fail(e); }
+    } catch (e) { fail(e, 'تعذرت إضافة النوع'); }
   };
   const scopeOptions = [{ value: 'common', label: 'حقول مشتركة' }, ...catTypes.map((t) => ({ value: String(t.id), label: Number(t.is_active) ? t.label_ar : `${t.label_ar} (مخفي)` }))];
 
@@ -96,7 +104,7 @@ export default function AdminSpecSchemaPage() {
             <h2 className={styles.h2}>الحقول ({list.length})</h2>
             <Button size="sm" icon={Plus} onClick={() => setEditor({})}>إضافة حقل</Button>
           </div>
-          {loading ? <p className={styles.help}>جارٍ التحميل...</p> : list.length === 0 ? <p className={styles.help}>لا توجد حقول في هذا القسم. أضف أول حقل.</p> : (
+          {loadError ? <p className={styles.err} role="alert">{loadError} <button type="button" className={styles.btnLine} onClick={() => (category ? reload() : loadCategories())}>أعد المحاولة</button></p> : loading ? <p className={styles.help}>جارٍ التحميل...</p> : list.length === 0 ? <p className={styles.help}>لا توجد حقول في هذا القسم. أضف أول حقل.</p> : (
             <ul className={styles.list}>
               {list.map((f, i) => <FieldRow key={f.id} f={f} first={i === 0} last={i === list.length - 1} onMove={onMove} onHide={onHide} onEdit={setEditor} onDelete={setDel} />)}
             </ul>
