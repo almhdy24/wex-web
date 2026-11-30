@@ -19,7 +19,7 @@
 
 @media (hover: hover) {
   .card:hover {
-    border-color: #BCD0F0;
+    border-color: var(--wex-primary);
     box-shadow: var(--shadow-md);
   }
 
@@ -51,7 +51,7 @@
 .imageContainer {
   position: relative;
   aspect-ratio: 4 / 3;
-  background: #F6F8FB;
+  background: var(--wex-ice);
   overflow: hidden;
   display: flex;
   align-items: center;

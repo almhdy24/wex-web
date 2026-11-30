@@ -16,6 +16,7 @@ import { getProductUrl } from '../../utils/productUrl';
 import { pluralAr } from '../../utils/pluralAr';
 import { ProductImage } from '../../components/common';
 import LatinText from '../../components/common/LatinText';
+import { ProductCardSkeleton } from '../../components/common/Skeleton';
 import SpecValue from '../../utils/formatSpecValue';
 import Page from '../../components/common/Page';
 import AppBar from '../../components/common/AppBar';
@@ -24,7 +25,7 @@ import styles from './FavoritesPage.module.css';
 
 export default function FavoritesPage() {
   const navigate = useNavigate();
-  const { favorites, removeFavorite, clearFavorites, moveToCart } = useFavorites();
+  const { favorites, removeFavorite, clearFavorites, moveToCart, syncing } = useFavorites();
   const { addItem } = useCart();
   const { success, info } = useToast();
 
@@ -123,7 +124,11 @@ export default function FavoritesPage() {
       )}
 
       {/* Empty State */}
-      {favorites.length === 0 ? (
+      {favorites.length === 0 && syncing ? (
+        <div className={styles.grid} aria-busy="true" aria-label="جارٍ تحميل المفضلة">
+          {Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)}
+        </div>
+      ) : favorites.length === 0 ? (
         <div className={styles.emptyCard}>
           <div className={styles.emptyIconCircle}>
             <Heart size={44} className={styles.emptyIcon} />
