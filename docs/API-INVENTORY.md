@@ -138,7 +138,7 @@ Conventions
 | PATCH | `/admin/recent-purchases/{id}/toggle-hide` | admin+staff | - | item | admin |
 | PATCH | `/admin/recent-purchases/settings` | admin+staff | `ticker_enabled` | settings | admin |
 | GET | `/admin/hero-slides` | admin+staff | - | list | admin |
-| POST | `/admin/hero-slides` | admin+staff | `title,subtitle,image,button_label,link,sort_order,is_active` | item | admin |
+| POST | `/admin/hero-slides` | admin+staff | `title,subtitle,image,button_label,link,sort_order,is_active` (+ `media_id` from the library: fills image, no URL typing) | item | admin |
 | GET | `/admin/hero-slides/{id}` | admin+staff | - | item | - |
 | PATCH | `/admin/hero-slides/{id}` | admin+staff | same | item | admin |
 | DELETE | `/admin/hero-slides/{id}` | admin+staff | - | null | admin |
@@ -197,8 +197,18 @@ Conventions
 | PATCH | `/admin/brands/{id}` | admin | same | item | admin |
 | DELETE | `/admin/brands/{id}` | admin | - | null | admin |
 | GET | `/admin/settings` | admin | - | key/value settings | admin |
-| PATCH | `/admin/settings` | admin | settings map | settings | admin |
-| GET | `/admin/setup-status` | admin | - | setup checklist | admin |
+| PATCH | `/admin/settings` | admin | settings map (email: email_enabled bool, email_templates_enabled {template:bool} merged, email_daily_limit, email_hourly_limit; hosting: disk_budget_mb, cron_time_budget_seconds, media_max_upload_files, media_max_assets) | settings | admin |
+| GET | `/admin/setup-status` | admin | - | setup checklist (adds non-required `disk_warning` at 80% disk) | admin |
+| GET | `/admin/hosting/status` | admin | - | hosting budget status | - |
+| GET | `/admin/media` | admin+staff | query: limit,cursor,q,tag,usage,sort,trash | items + meta.next_cursor | - |
+| POST | `/admin/media` | admin+staff | multipart `files[]` | {items,errors} | - |
+| GET | `/admin/media/{id}` | admin+staff | - | asset + usage[] | - |
+| PATCH | `/admin/media/{id}` | admin+staff | `alt_ar?, title?, tags?[]` | asset | - |
+| GET | `/admin/media/{id}/usage` | admin+staff | - | [{type,id,label}] | - |
+| DELETE | `/admin/media/{id}` | admin | - | null | - |
+| POST | `/admin/media/{id}/restore` | admin | - | asset | - |
+| GET | `/admin/email/status` | admin | - | quota status (today/hour counters, queue_depth, skipped, last_error) | - |
+| POST | `/admin/email/test` | admin | - | {sent,to} | - |
 | POST | `/admin/push/broadcast` | admin | `title, body, link?, segment, scheduled_at?` | result | admin |
 | GET | `/admin/push/stats` | admin | - | stats | admin |
 | GET | `/admin/push/log` | admin | paging | log | admin |
