@@ -1,0 +1,124 @@
+/**
+ * Audit log presentation. Action and entity names are the ones wex-api actually writes
+ * (OrderService, PaymentProofService, ProductAdminController, SettingService, UserAdminController, ...).
+ */
+import { ORDER_STATUS_LABELS } from '../../utils/orderState';
+
+export const ENTITY_OPTIONS = [
+  { value: 'order', label: 'الطلبات والتحويلات' },
+  { value: 'product', label: 'الأجهزة والمخزون والأسعار' },
+  { value: 'exchange_rates', label: 'سعر الصرف' },
+  { value: 'settings', label: 'إعدادات المتجر' },
+  { value: 'users', label: 'المستخدمون والصلاحيات' },
+  { value: 'coupon', label: 'قسائم الخصم' },
+  { value: 'media', label: 'المكتبة' },
+];
+
+/** What staff most often ask: who changed a price, a status, a stock level. */
+export const ACTION_OPTIONS = [
+  { value: 'order_status_changed', label: 'تغيير حالة طلب' },
+  { value: 'payment_proof_approved', label: 'اعتماد إشعار تحويل' },
+  { value: 'payment_proof_rejected', label: 'رفض إشعار تحويل' },
+  { value: 'product_updated', label: 'تعديل جهاز (يشمل السعر)' },
+  { value: 'product_stock_updated', label: 'تعديل المخزون' },
+  { value: 'product_deleted', label: 'أرشفة جهاز' },
+  { value: 'rate_updated', label: 'تغيير سعر الصرف' },
+  { value: 'update_settings', label: 'تغيير الإعدادات' },
+  { value: 'change_user_role', label: 'تغيير صلاحية مستخدم' },
+  { value: 'change_user_status', label: 'تفعيل أو تعطيل حساب' },
+  { value: 'coupon_create', label: 'إنشاء قسيمة' },
+  { value: 'coupon_update', label: 'تعديل قسيمة' },
+  { value: 'coupon_delete', label: 'حذف قسيمة' },
+];
+
+const LABELS = {
+  order_lock_extended: 'تمديد تثبيت السعر',
+  order_orphan_reset: 'إعادة طلب إلى انتظار التحويل',
+  product_created: 'إضافة جهاز',
+  product_restored: 'استرجاع جهاز',
+  product_accessory_linked: 'ربط ملحق',
+  product_accessory_unlinked: 'فك ربط ملحق',
+  media_uploaded: 'رفع صورة', media_updated: 'تعديل صورة', media_deleted: 'حذف صورة', media_restored: 'استرجاع صورة',
+  email_test: 'رسالة بريد تجريبية',
+  reviewer_login: 'دخول حساب المراجعة', reviewer_login_failed: 'محاولة دخول فاشلة لحساب المراجعة',
+  account_purged: 'حذف نهائي لحساب',
+};
+const FIELD_LABELS = {
+  price_aed: 'السعر (د.إ)', stock_quantity: 'المخزون', is_active: 'العرض', name: 'الاسم', condition: 'الحالة', compare_at_price: 'السعر قبل الخصم',
+  is_featured: 'التمييز', is_draft: 'المسودة', description: 'الوصف', category_id: 'الفئة', brand_id: 'الماركة',
+};
+
+const status = (s) => ORDER_STATUS_LABELS[s] || s || '';
+const fmt = (v) => (v === null || v === undefined || v === '' ? 'فارغ' : typeof v === 'boolean' ? (v ? 'نعم' : 'لا') : String(v));
+
+export function parseDetails(log) {
+  const d = log?.details;
+  if (!d) return {};
+  if (typeof d === 'object') return d;
+  try { return JSON.parse(d) || {}; } catch { return {}; }
+}
+
+export function actorName(log) {
+  return log?.user?.name || log?.user_name || (log?.user?.email ? log.user.email.split('@')[0] : '') || 'النظام';
+}
+
+function changeList(changes) {
+  const keys = Object.keys(changes || {});
+  if (keys.length === 0) return '';
+  const known = keys.filter((k) => FIELD_LABELS[k]).slice(0, 3).map((k) => `${FIELD_LABELS[k]} من ${fmt(changes[k]?.from)} إلى ${fmt(changes[k]?.to)}`);
+  const rest = keys.length - known.length;
+  return [...known, rest > 0 ? `و${rest} حقول أخرى` : ''].filter(Boolean).join('، ');
+}
+
+/** One readable Arabic sentence per entry; unknown actions fall back to a neutral phrase (never raw JSON). */
+export function formatAuditSentence(log) {
+  if (!log) return '';
+  const a = actorName(log);
+  const d = parseDetails(log);
+  const id = log.entity_id ? `#${log.entity_id}` : '';
+  switch (log.action) {
+    case 'order_status_changed':
+      return `${a} غيّر حالة الطلب ${d.order_number || id} من «${status(d.from)}» إلى «${status(d.to)}»${d.note ? `. السبب: ${d.note}` : ''}`;
+    case 'payment_proof_approved':
+      return `${a} اعتمد إشعار التحويل للطلب ${d.order_number || id}`;
+    case 'payment_proof_rejected':
+      return `${a} رفض إشعار التحويل للطلب ${d.order_number || id}${d.note ? `. السبب: ${d.note}` : ''}`;
+    case 'order_lock_extended':
+      return `${a} مدّد تثبيت السعر للطلب ${d.order_number || id}`;
+    case 'order_orphan_reset':
+      return `${a} أعاد الطلب ${d.order_number || id} إلى انتظار التحويل`;
+    case 'product_stock_updated':
+      return `${a} غيّر مخزون الجهاز ${id} من ${fmt(d.from)} إلى ${fmt(d.to)}`;
+    case 'product_updated': {
+      const c = changeList(d.changes);
+      return `${a} عدّل الجهاز ${id}${c ? `: ${c}` : ''}`;
+    }
+    case 'product_created': return `${a} أضاف الجهاز ${id}`;
+    case 'product_deleted': return `${a} أرشف الجهاز ${id}`;
+    case 'product_restored': return `${a} استرجع الجهاز ${id}`;
+    case 'rate_updated':
+      return `${a} غيّر سعر الصرف من ${fmt(d.old_rate_sdg)} إلى ${fmt(d.new_rate_sdg)} ج.س`;
+    case 'update_settings': {
+      const keys = Object.keys(d.new || {});
+      return `${a} غيّر إعدادات المتجر${keys.length ? ` (${keys.length} إعداد)` : ''}`;
+    }
+    case 'change_user_role': return `${a} غيّر صلاحية المستخدم ${id} إلى «${d.new_role === 'admin' ? 'مدير' : d.new_role === 'staff' ? 'موظف' : 'عميل'}»`;
+    case 'change_user_status': return `${a} ${d.new_is_active ? 'فعّل' : 'عطّل'} الحساب ${id}`;
+    case 'coupon_create': return `${a} أنشأ القسيمة ${d.code || id}`;
+    case 'coupon_update': return `${a} عدّل القسيمة ${id}`;
+    case 'coupon_delete': return `${a} حذف القسيمة ${d.code || id}`;
+    default:
+      return `${a}: ${LABELS[log.action] || 'إجراء إداري'} ${id}`.trim();
+  }
+}
+
+export function actionLabel(action) {
+  return ACTION_OPTIONS.find((o) => o.value === action)?.label || LABELS[action] || 'إجراء إداري';
+}
+
+export function auditTone(action = '') {
+  if (/delete|reject|failed|purged/.test(action)) return 'danger';
+  if (/create|approve|restore|upload/.test(action)) return 'success';
+  if (/update|status|change|extend|reset/.test(action)) return 'info';
+  return 'neutral';
+}

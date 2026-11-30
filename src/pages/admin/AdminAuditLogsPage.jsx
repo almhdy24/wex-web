@@ -11,83 +11,9 @@ import DataList from '../../components/admin/DataList';
 import FilterBar from '../../components/admin/FilterBar';
 import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
+import { describeApiError } from '../../api/errorMapper';
+import { ENTITY_OPTIONS, ACTION_OPTIONS, formatAuditSentence, actorName, actionLabel, auditTone, parseDetails } from '../../features/audit/auditLogic';
 import styles from './AdminAuditLogsPage.module.css';
-
-const STATUS_AR = {
-  pending_payment: 'في انتظار التحويل البنكي',
-  payment_review: 'قيد المراجعة',
-  confirmed: 'تم التأكيد',
-  processing: 'قيد التجهيز',
-  ready_for_pickup: 'جاهز للاستلام',
-  out_for_delivery: 'خرج للتوصيل',
-  delivered: 'تم التسليم',
-  completed: 'تم التسليم',
-  cancelled: 'ملغي',
-  expired: 'منتهي الصلاحية',
-};
-const ROLE_AR = { admin: 'مدير النظام', staff: 'طاقم العمل', customer: 'عميل' };
-
-/**
- * Human-readable Arabic sentence generator for audit entries.
- */
-function formatAuditSentence(log) {
-  if (!log) return '';
-  const actor = log.user_name || log.user?.name || 'المدير';
-  let details = {};
-  if (log.details) {
-    try {
-      details = typeof log.details === 'string' ? JSON.parse(log.details) : log.details;
-    } catch {
-      // ignore
-    }
-  }
-
-  const action = log.action || '';
-  const entity = log.entity || log.entity_type || '';
-
-  if (action === 'update_rate' || (entity === 'rates' && action.includes('update'))) {
-    if (details.old_rate && details.new_rate) {
-      return `قام ${actor} بتحديث سعر الصرف من ${details.old_rate} إلى ${details.new_rate} ج.س`;
-    }
-    if (details.rate) {
-      return `قام ${actor} بتحديث سعر الصرف إلى ${details.rate} ج.س`;
-    }
-    return `قام ${actor} بتحديث سعر الصرف`;
-  }
-
-  if (action === 'approve_proof' || action === 'approve_payment') {
-    return `قام ${actor} باعتماد إشعار التحويل البنكي للطلب #${details.order_number || log.entity_id || ''}`;
-  }
-
-  if (action === 'reject_proof' || action === 'reject_payment') {
-    const reason = details.note || details.reason ? ` (${details.note || details.reason})` : '';
-    return `قام ${actor} برفض إشعار التحويل للطلب #${details.order_number || log.entity_id || ''}${reason}`;
-  }
-
-  if (action === 'update_status' || action.includes('status')) {
-    const oldStatus = details.old_status ? `من «${STATUS_AR[details.old_status] || details.old_status}» ` : '';
-    const newStatus = details.new_status ? `إلى «${STATUS_AR[details.new_status] || details.new_status}»` : '';
-    return `قام ${actor} بتعديل مسار الطلب #${details.order_number || log.entity_id || ''} ${oldStatus}${newStatus}`.trim();
-  }
-
-  if (action.includes('create') && entity === 'products') {
-    return `قام ${actor} بإضافة جهاز جديد: ${details.name || `#${log.entity_id}`}`;
-  }
-
-  if (action.includes('update') && entity === 'products') {
-    return `قام ${actor} بتعديل بيانات الجهاز: ${details.name || `#${log.entity_id}`}`;
-  }
-
-  if (action.includes('stock')) {
-    return `قام ${actor} بتعديل مخزون الجهاز #${log.entity_id} إلى ${details.new_stock ?? details.stock_quantity ?? ''}`;
-  }
-
-  if (action.includes('role')) {
-    return `قام ${actor} بتعديل صلاحيات المستخدم #${log.entity_id} إلى صلاحية «${ROLE_AR[details.role || details.new_role] || details.role || details.new_role || ''}»`;
-  }
-
-  return `قام ${actor} بإجراء ${action} على ${entity} #${log.entity_id || ''}`;
-}
 
 export default function AdminAuditLogsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -122,7 +48,7 @@ export default function AdminAuditLogsPage() {
         setMeta(res.meta);
       }
     } catch (err) {
-      setError(err.message || 'فشل في تحميل سجل العمليات');
+      setError(describeApiError(err, 'تعذر تحميل سجل العمليات. حاول مجدداً.'));
     } finally {
       setLoading(false);
     }
@@ -143,12 +69,6 @@ export default function AdminAuditLogsPage() {
     setSearchParams(next);
   };
 
-  const getActionVariant = (action) => {
-    if (action.includes('delete') || action.includes('reject')) return 'danger';
-    if (action.includes('update') || action.includes('status')) return 'info';
-    if (action.includes('create') || action.includes('approve')) return 'success';
-    return 'neutral';
-  };
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
@@ -166,7 +86,7 @@ export default function AdminAuditLogsPage() {
         <div className={styles.sentenceCell}>
           <span className={styles.sentenceText}>{formatAuditSentence(log)}</span>
           <div className={styles.sentenceMeta}>
-            <span>{log.user_name || 'المدير'}</span>
+            <span>{actorName(log)}</span>
             <span>·</span>
             <span>{formatDate(log.created_at)}</span>
           </div>
@@ -176,7 +96,7 @@ export default function AdminAuditLogsPage() {
     {
       key: 'action',
       label: 'الإجراء',
-      render: (log) => <StatusChip variant={getActionVariant(log.action)} label={log.action} />,
+      render: (log) => <StatusChip variant={auditTone(log.action)} label={actionLabel(log.action)} />,
     },
     {
       key: 'entity',
@@ -245,36 +165,19 @@ export default function AdminAuditLogsPage() {
           label="الكيان"
           value={entityFilter}
           onChange={(e) => updateParam('entity', e.target.value)}
-          options={[
-            { value: '', label: 'كافة الكيانات' },
-            { value: 'orders', label: 'الطلبات' },
-            { value: 'payment_proofs', label: 'إشعارات الدفع' },
-            { value: 'products', label: 'الأجهزة والمنتجات' },
-            { value: 'rates', label: 'أسعار الصرف' },
-            { value: 'settings', label: 'إعدادات المتجر' },
-            { value: 'users', label: 'المستخدمين والصلاحيات' },
-            { value: 'shipping_zones', label: 'مناطق التوصيل' },
-          ]}
+          options={[{ value: '', label: 'كافة الكيانات' }, ...ENTITY_OPTIONS]}
         />
         <Select
           label="نوع الإجراء"
           value={actionFilter}
           onChange={(e) => updateParam('action', e.target.value)}
-          options={[
-            { value: '', label: 'كافة الإجراءات' },
-            { value: 'approve_proof', label: 'قبول إشعار' },
-            { value: 'reject_proof', label: 'رفض إشعار' },
-            { value: 'update_status', label: 'تحديث مسار الطلب' },
-            { value: 'update_rate', label: 'تحديث سعر الصرف' },
-            { value: 'update_stock', label: 'تحديث المخزون' },
-            { value: 'update_role', label: 'تعديل الصلاحيات' },
-          ]}
+          options={[{ value: '', label: 'كافة الإجراءات' }, ...ACTION_OPTIONS]}
         />
       </FilterBar>
 
       {/* Main Content */}
       {error && !loading ? (
-        <ErrorState message={error} onRetry={fetchLogs} />
+        <ErrorState message={error.message} onRetry={fetchLogs} />
       ) : (
         <DataList
           columns={columns}
@@ -320,7 +223,7 @@ export default function AdminAuditLogsPage() {
               <div>
                 <span style={{ fontSize: '11px', color: 'var(--color-slate-500)' }}>المستخدم:</span>
                 <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600 }}>
-                  {detailsModal.log.user_name || 'المدير'}
+                  {actorName(detailsModal.log)}
                 </div>
               </div>
               <div>
@@ -333,10 +236,8 @@ export default function AdminAuditLogsPage() {
 
             <div>
               <span style={{ fontSize: '11px', color: 'var(--color-slate-500)' }}>البيانات الفنية (JSON):</span>
-              <pre className={styles.detailsJson}>
-                {typeof detailsModal.log.details === 'string'
-                  ? detailsModal.log.details
-                  : JSON.stringify(detailsModal.log.details, null, 2)}
+              <pre className={styles.detailsJson} dir="ltr">
+                {JSON.stringify(parseDetails(detailsModal.log), null, 2)}
               </pre>
             </div>
           </div>
