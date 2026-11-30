@@ -1,0 +1,170 @@
+[
+ {
+  "id": "R1",
+  "file": "src/pages/store/CheckoutPage.jsx",
+  "line": 143,
+  "severity": "medium",
+  "issue": "Possible request storm: zones/shop effect depends on refreshCartPrices; reloadZones re-fires refreshCartPrices+getShop",
+  "fix": "Call refreshCartPrices once on mount via ref; reloadZones fetches zones only; confirm callback stable in CartContext"
+ },
+ {
+  "id": "R2",
+  "file": "src/utils/idempotency.js",
+  "line": 55,
+  "severity": "medium",
+  "issue": "begin() rotates key when payload signature changes: timeout-after-created + edit notes => second order",
+  "fix": "Keep key after network/timeout failure; show 'تحقق من طلباتي أولًا' with /orders link; rotate only after definitive 4xx"
+ },
+ {
+  "id": "R3",
+  "file": "src/pages/store/CheckoutPage.jsx",
+  "line": 37,
+  "severity": "medium",
+  "issue": "Idempotency session module-level, not reset on sign-out/user switch; blockedCart dead end across accounts",
+  "fix": "reset() on clearPersonalData and user.id change; blocked state exit"
+ },
+ {
+  "id": "R4",
+  "file": "src/pages/store/CheckoutPage.jsx",
+  "line": 320,
+  "severity": "medium",
+  "issue": "Phone in localStorage forever for guests; legacy localStorage address; sessionStorage draft rewritten every keystroke",
+  "fix": "Signed-in only or opt-in 'تذكر رقمي' with expiry; migrate+drop legacy address; debounce saveDraft 400ms"
+ },
+ {
+  "id": "R5",
+  "file": "src/pages/store/CheckoutPage.jsx",
+  "line": 111,
+  "severity": "medium",
+  "issue": "Focus stays on sticky button after step change; no scroll-to-top",
+  "fix": "Focus new section h2 (tabIndex -1) and scroll into view on next/back"
+ },
+ {
+  "id": "R6",
+  "file": "src/pages/store/CheckoutPage.jsx",
+  "line": 414,
+  "severity": "low",
+  "issue": "Notes textarea aria-describedby lacks error id; disabled confirm has no reason",
+  "fix": "Add error id; visible reason on disabled button"
+ },
+ {
+  "id": "R7",
+  "file": "src/pages/store/CheckoutPage.jsx",
+  "line": 566,
+  "severity": "low",
+  "issue": "StickyBar hideOnInput leaves no keyboard route to continue from textareas; double announce (inline + toast)",
+  "fix": "Keep bar reachable or 'تم' action; inline OR toast; offset toasts above bars"
+ },
+ {
+  "id": "R8",
+  "file": "src/pages/store/CheckoutPage.jsx",
+  "line": 178,
+  "severity": "low",
+  "issue": "Quote failure silently falls back to estimated totals and marks key done; coupon shown applied but unverified",
+  "fix": "Inline 'السعر تقديري. تعذر تأكيده الآن' + retry; do not mark done; warn on unverified coupon"
+ },
+ {
+  "id": "R9",
+  "file": "src/pages/store/CheckoutPage.jsx",
+  "line": 205,
+  "severity": "low",
+  "issue": "Lock-hours fallback hard-coded 4; countdown correctness unreviewed",
+  "fix": "Show lock period only from server; countdown from absolute expiry timestamp"
+ },
+ {
+  "id": "R10",
+  "file": "src/pages/store/DeleteAccountPage.jsx",
+  "line": 33,
+  "severity": "medium",
+  "issue": "Enumeration risk: server field error/message shown verbatim; email error routed into code field",
+  "fix": "Fixed message for all 4xx except 429; server text only for 429/5xx"
+ },
+ {
+  "id": "R11",
+  "file": "src/pages/store/DeleteAccountPage.jsx",
+  "line": 119,
+  "severity": "medium",
+  "issue": "Code step dead end: no resend/cooldown/expiry hint; focus not managed; aria-live on whole card; Button may submit",
+  "fix": "'إعادة إرسال الرمز' 60s; focus code field/h2; small status node; type=button"
+ },
+ {
+  "id": "R12",
+  "file": "src/pages/store/DeleteAccountPage.jsx",
+  "line": 74,
+  "severity": "low",
+  "issue": "wipeAllBrowserData clears all localStorage/sessionStorage on shared devices; sign-in link not a path",
+  "fix": "clearPersonalData + cart reset; real sign-in link"
+ },
+ {
+  "id": "R13",
+  "file": "src/utils/deletionFlow.js",
+  "line": 70,
+  "severity": "low",
+  "issue": "Persian digits U+06F0-06F9 not normalized; SCHEDULED without scheduledAt shows null",
+  "fix": "Map Persian digits; refetch /me when date missing"
+ },
+ {
+  "id": "R14",
+  "file": "src/utils/wishlistMerge.js",
+  "line": 26,
+  "severity": "medium",
+  "issue": "Guest->signed-in merge capped at 30, remainder dropped if guest list cleared; partial product objects; caller unverified",
+  "fix": "Keep guest list until adds confirmed; later batches sequentially; message 'تمت إضافة X، تبقّى Y'; server items first"
+ },
+ {
+  "id": "R15",
+  "file": "src/hooks/useCursorList.js",
+  "line": 69,
+  "severity": "medium",
+  "issue": "Stale/expired cursor retry replays same bad cursor forever; seeded branch aborts under StrictMode",
+  "fix": "On invalid-cursor/400 reset via first-page refetch; fix seeded double mount"
+ },
+ {
+  "id": "R16",
+  "file": "src/pages/store/CatalogPage.jsx",
+  "line": 60,
+  "severity": "low",
+  "issue": "setSearchParams pushes history per facet tick",
+  "fix": "replace:true for sort/facet; push for category/search; debounce price"
+ },
+ {
+  "id": "R17",
+  "file": "src/pages/store/CatalogPage.jsx",
+  "line": 51,
+  "severity": "low",
+  "issue": "Local money() duplicates Money; 'عرض 0 نتيجة'; no facets error/offline state in sheet; chip sm <44px",
+  "fix": "Use shared Money; rename button at 0; inline error; offline variant; min-block-size 44px"
+ },
+ {
+  "id": "R18",
+  "file": "src/utils/privacy.js",
+  "line": 6,
+  "severity": "low",
+  "issue": "clearPersonalData leaves module-level state (idempotency, swrCache user entries, wishlist/notification caches)",
+  "fix": "Sign-out resets all"
+ },
+ {
+  "id": "R19",
+  "file": "src/pages/store/CheckoutPage.jsx",
+  "line": 586,
+  "severity": "low",
+  "issue": "AuthSheet onSuccess uses stale render closure and skips validation/blocked checks",
+  "fix": "Route via latestRef.current.confirmOrder()"
+ },
+ {
+  "id": "R20",
+  "file": "src/pages/store/CheckoutPage.jsx",
+  "line": 484,
+  "severity": "low",
+  "issue": "First delivery zone silently preselected; fee changes unnoticed",
+  "fix": "Empty 'اختر المنطقة' option + require choice or announce fee change"
+ },
+ {
+  "id": "R21",
+  "file": "(coverage)",
+  "line": 0,
+  "severity": "medium",
+  "issue": "UNREVIEWED: ProductDetailPage+gallery focus trap, sticky purchase bar vs tab bar, SearchBox keyboard/a11y, compare, OrderDetailPage/orderTimeline vs LOGIC-AUDIT, receipt upload errors, error pages, CheckoutSummary countdown, StickyBar/Sheet/Toast, RTL/logical CSS, token-only colors, text scale",
+  "fix": "Engineer self-reviews these against the same checklist and reports what it changed"
+ }
+]
