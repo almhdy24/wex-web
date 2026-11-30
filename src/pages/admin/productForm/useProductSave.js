@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { adminApi } from '../../../api/admin';
 import { describeApiError } from '../../../api/errorMapper';
 import { useToast } from '../../../context/ToastContext';
+import { shouldAutosave, statusAfterSave } from './autosaveGuard';
 import { buildProductPayload, validateProduct, classifySaveError, firstErrorKey } from './payload';
 
 const AUTOSAVE_MS = 25000;
@@ -11,25 +12,34 @@ const clock = () => new Date().toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'nu
  * Save pipeline: client validation -> create/PATCH -> image sync -> navigate, plus silent server autosave
  * (is_draft) that only ever runs for new products or products that are already drafts (never unpublishes).
  */
-export default function useProductSave({ form, fields, categoryId, privateKeys, pid, setPid, serverStatus, imgs, dirty, markClean, onDone, onFirstError, schemaReload }) {
-  const { success, warning, apiError } = useToast();
+export default function useProductSave({ form, fields, categoryId, privateKeys, pid, setPid, serverStatus, imgs, dirty, markClean, onDone, onFirstError, schemaReload, onStatus }) {
+  const { success, warning } = useToast();
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
   const [errors, setErrors] = useState({});
   const [savedAt, setSavedAt] = useState('');
   const [autosaveNote, setAutosaveNote] = useState('');
   const busy = useRef(false);
+  const queued = useRef(null);
+  const [autoBusy, setAutoBusy] = useState(false);
 
   const persist = useCallback(async (status) => {
     const payload = buildProductPayload(form, { fields, categoryId, status, editing: Boolean(pid) });
     const res = pid ? await adminApi.updateProduct(pid, payload) : await adminApi.createProduct(payload);
     const id = pid || res.data?.id;
     if (id && id !== pid) setPid(id);
+    // keep the recorded server status in sync so autosave can never overwrite a published product
+    serverStatus.current = statusAfterSave(status || form.status);
+    onStatus?.(serverStatus.current);
     return id;
-  }, [form, fields, categoryId, pid, setPid]);
+  }, [form, fields, categoryId, pid, setPid, serverStatus, onStatus]);
 
   const save = useCallback(async (status) => {
-    if (busy.current) return;
+    if (busy.current) { queued.current = status; return; } // an autosave is in flight: run this save right after it
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setSaveError({ message: 'لا يوجد اتصال بالإنترنت. تم الاحتفاظ بالتغييرات على هذا الجهاز، أعد المحاولة عند عودة الاتصال', kind: 'offline' });
+      return;
+    }
     const draft = status === 'draft';
     const clientErrors = validateProduct(form, fields, { draft });
     if (Object.keys(clientErrors).length) {
@@ -61,21 +71,24 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
         setErrors(info.fieldErrors);
         onFirstError(firstErrorKey(info.fieldErrors, privateKeys), info.fieldErrors);
       }
-      apiError(err, 'تعذر حفظ الجهاز');
     } finally {
       busy.current = false;
       setSaving(false);
     }
-  }, [form, fields, privateKeys, persist, imgs, markClean, onDone, onFirstError, success, warning, apiError]);
+  }, [form, fields, privateKeys, persist, imgs, markClean, onDone, onFirstError, success, warning]);
+
+  const saveRef = useRef(save);
+  saveRef.current = save;
 
   // Silent server autosave as draft.
-  const canAuto = dirty && !saving && form.type && form.name.trim().length >= 3 && form.status === 'draft' && (!pid || serverStatus.current === 'draft');
+  const canAuto = shouldAutosave({ dirty, saving, type: form.type, name: form.name, formStatus: form.status, pid, serverStatus: serverStatus.current });
   useEffect(() => {
     if (!canAuto) return undefined;
     const t = window.setTimeout(async () => {
       if (busy.current) return;
       if (Object.keys(validateProduct(form, fields, { draft: true })).length) return;
       busy.current = true;
+      setAutoBusy(true);
       try {
         await persist('draft');
         serverStatus.current = 'draft';
@@ -85,10 +98,14 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
         setAutosaveNote(e?.code === 'SCHEMA_OUTDATED' ? 'يلزم تحديث النموذج' : 'تعذر الحفظ التلقائي');
       } finally {
         busy.current = false;
+        setAutoBusy(false);
+        const q = queued.current;
+        queued.current = null;
+        if (q) window.setTimeout(() => saveRef.current?.(q), 0);
       }
     }, AUTOSAVE_MS);
     return () => window.clearTimeout(t);
   }, [canAuto, form, fields, persist, serverStatus]);
 
-  return { save, saving, saveError, setSaveError, errors, setErrors, savedAt, autosaveNote, schemaReload };
+  return { save, saving: saving || autoBusy, saveError, setSaveError, errors, setErrors, savedAt, autosaveNote, schemaReload };
 }

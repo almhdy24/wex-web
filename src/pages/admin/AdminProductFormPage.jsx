@@ -102,6 +102,7 @@ export default function AdminProductFormPage() {
   const S = useProductSave({
     form, fields, categoryId, privateKeys, pid, setPid, serverStatus, imgs, dirty: dirty || imgs.dirty, markClean, onDone,
     onFirstError: focusError, schemaReload: data.reloadSchema,
+    onStatus: (st) => setForm((f) => (f.status === st ? f : { ...f, status: st })),
   });
   const { errors, setErrors } = S;
 
