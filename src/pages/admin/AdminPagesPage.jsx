@@ -14,6 +14,8 @@ import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import Skeleton from '../../components/common/Skeleton';
 import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
+import FieldError from '../../components/admin/FieldError';
+import useServerErrors from '../../hooks/useServerErrors';
 import styles from './AdminPagesPage.module.css';
 
 export default function AdminPagesPage() {
@@ -30,6 +32,7 @@ export default function AdminPagesPage() {
     body: '',
     is_active: true,
   });
+  const srv = useServerErrors(formData);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [pageToDelete, setPageToDelete] = useState(null);
@@ -90,6 +93,7 @@ export default function AdminPagesPage() {
       setModalOpen(false);
       fetchPages();
     } catch (err) {
+      if (srv.capture(err)) return;
       toastError(err.message || 'فشل حفظ الصفحة');
     }
   };
@@ -212,6 +216,7 @@ export default function AdminPagesPage() {
         title={editingPage ? 'تعديل الصفحة' : 'إنشاء صفحة جديدة'}
       >
         <form onSubmit={handleFormSubmit} className={styles.modalForm}>
+          <FieldError message={srv.errors._form} />
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
               <label className={styles.formLabel}>عنوان الصفحة *</label>
@@ -223,6 +228,7 @@ export default function AdminPagesPage() {
                 placeholder="مثال: سياسة الخصوصية"
                 className={styles.formInput}
               />
+              <FieldError message={srv.errors.title} />
             </div>
 
             <div className={styles.formGroup}>
@@ -250,6 +256,7 @@ export default function AdminPagesPage() {
               placeholder="اكتب نصوص وبنود الصفحة هنا..."
               className={styles.formTextarea}
             />
+            <FieldError message={srv.errors.body} />
           </div>
 
           <div className={styles.checkboxGroup}>

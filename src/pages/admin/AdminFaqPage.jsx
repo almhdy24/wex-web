@@ -15,6 +15,8 @@ import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import Skeleton from '../../components/common/Skeleton';
 import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
+import FieldError from '../../components/admin/FieldError';
+import useServerErrors from '../../hooks/useServerErrors';
 import styles from './AdminFaqPage.module.css';
 
 export default function AdminFaqPage() {
@@ -30,6 +32,7 @@ export default function AdminFaqPage() {
     answer: '',
     is_active: true,
   });
+  const srv = useServerErrors(formData);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [faqToDelete, setFaqToDelete] = useState(null);
@@ -88,6 +91,7 @@ export default function AdminFaqPage() {
       setModalOpen(false);
       fetchFaqs();
     } catch (err) {
+      if (srv.capture(err)) return;
       toastError(err.message || 'فشل حفظ السؤال');
     }
   };
@@ -234,6 +238,7 @@ export default function AdminFaqPage() {
         title={editingFaq ? 'تعديل السؤال' : 'إضافة سؤال جديد'}
       >
         <form onSubmit={handleFormSubmit} className={styles.modalForm}>
+          <FieldError message={srv.errors._form} />
           <div className={styles.formGroup}>
             <label className={styles.formLabel}>نص السؤال *</label>
             <input
@@ -244,6 +249,7 @@ export default function AdminFaqPage() {
               placeholder="مثال: كيف يعمل نظام تثبيت السعر؟"
               className={styles.formInput}
             />
+            <FieldError message={srv.errors.question} />
           </div>
 
           <div className={styles.formGroup}>
@@ -256,6 +262,7 @@ export default function AdminFaqPage() {
               placeholder="نص الإجابة بوضوح وسلاسة..."
               className={styles.formTextarea}
             />
+            <FieldError message={srv.errors.answer} />
           </div>
 
           <div className={styles.checkboxGroup}>

@@ -16,6 +16,8 @@ import Skeleton from '../../components/common/Skeleton';
 import ErrorState from '../../components/common/ErrorState';
 import MediaField from '../../features/media/MediaField';
 import Page from '../../components/common/Page';
+import FieldError from '../../components/admin/FieldError';
+import useServerErrors from '../../hooks/useServerErrors';
 import styles from './AdminHeroSlidesPage.module.css';
 
 export default function AdminHeroSlidesPage() {
@@ -36,6 +38,7 @@ export default function AdminHeroSlidesPage() {
     link: '',
     is_active: true,
   });
+  const srv = useServerErrors(formData);
   const [imageTouched, setImageTouched] = useState(false);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -115,6 +118,7 @@ export default function AdminHeroSlidesPage() {
       setModalOpen(false);
       fetchSlides();
     } catch (err) {
+      if (srv.capture(err)) return;
       apiError(err, 'فشل حفظ الشريحة');
     }
   };
@@ -288,6 +292,7 @@ export default function AdminHeroSlidesPage() {
         title={editingSlide ? 'تعديل الشريحة' : 'إضافة شريحة جديدة'}
       >
         <form onSubmit={handleFormSubmit} className={styles.modalForm}>
+          <FieldError message={srv.errors._form} />
           <div className={styles.formGroup}>
             <label className={styles.formLabel}>عنوان الشريحة الرئيسي *</label>
             <input
@@ -298,6 +303,7 @@ export default function AdminHeroSlidesPage() {
               placeholder="عنوان الشريحة المعروض"
               className={styles.formInput}
             />
+            <FieldError message={srv.errors.title} />
           </div>
 
           <div className={styles.formGroup}>
@@ -309,6 +315,7 @@ export default function AdminHeroSlidesPage() {
               placeholder="تفاصيل العرض أو الميزة..."
               className={styles.formTextarea}
             />
+            <FieldError message={srv.errors.subtitle} />
           </div>
 
           <MediaField
@@ -331,6 +338,7 @@ export default function AdminHeroSlidesPage() {
                 placeholder="مثال: استعرض الأجهزة"
                 className={styles.formInput}
               />
+              <FieldError message={srv.errors.button_label} />
             </div>
             <div className={styles.formGroup}>
               <label className={styles.formLabel}>رابط الزر</label>

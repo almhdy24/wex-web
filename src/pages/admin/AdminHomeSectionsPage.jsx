@@ -14,6 +14,8 @@ import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import Skeleton from '../../components/common/Skeleton';
 import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
+import FieldError from '../../components/admin/FieldError';
+import useServerErrors from '../../hooks/useServerErrors';
 import styles from './AdminHomeSectionsPage.module.css';
 
 export default function AdminHomeSectionsPage() {
@@ -32,6 +34,7 @@ export default function AdminHomeSectionsPage() {
     limit: 8,
     is_active: true,
   });
+  const srv = useServerErrors(formData);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [sectionToDelete, setSectionToDelete] = useState(null);
@@ -96,6 +99,7 @@ export default function AdminHomeSectionsPage() {
       setModalOpen(false);
       fetchSections();
     } catch (err) {
+      if (srv.capture(err)) return;
       toastError(err.message || 'فشل حفظ القسم');
     }
   };
@@ -244,6 +248,7 @@ export default function AdminHomeSectionsPage() {
         title={editingSection ? 'تعديل القسم' : 'إضافة قسم رئيسي جديد'}
       >
         <form onSubmit={handleFormSubmit} className={styles.modalForm}>
+          <FieldError message={srv.errors._form} />
           <div className={styles.formGroup}>
             <label className={styles.formLabel}>عنوان القسم الظاهر للعميل *</label>
             <input
@@ -254,6 +259,7 @@ export default function AdminHomeSectionsPage() {
               placeholder="مثال: أحدث أجهزة اللابتوب"
               className={styles.formInput}
             />
+            <FieldError message={srv.errors.title} />
           </div>
 
           <div className={styles.formRow}>

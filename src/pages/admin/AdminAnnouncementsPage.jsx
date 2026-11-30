@@ -15,6 +15,8 @@ import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import Skeleton from '../../components/common/Skeleton';
 import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
+import FieldError from '../../components/admin/FieldError';
+import useServerErrors from '../../hooks/useServerErrors';
 import styles from './AdminAnnouncementsPage.module.css';
 
 export default function AdminAnnouncementsPage() {
@@ -39,6 +41,7 @@ export default function AdminAnnouncementsPage() {
     is_dismissible: true,
     sort_order: 0,
   });
+  const srv = useServerErrors(formData);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
@@ -114,6 +117,7 @@ export default function AdminAnnouncementsPage() {
       setModalOpen(false);
       fetchItems();
     } catch (err) {
+      if (srv.capture(err)) return;
       toastError(err.message || 'فشل حفظ الإعلان');
     }
   };
@@ -241,6 +245,7 @@ export default function AdminAnnouncementsPage() {
         title={editingItem ? 'تعديل الإعلان' : 'إنشاء إعلان جديد'}
       >
         <form onSubmit={handleFormSubmit} className={styles.modalForm}>
+          <FieldError message={srv.errors._form} />
           <div className={styles.formGroup}>
             <label className={styles.formLabel}>عنوان الإعلان *</label>
             <input
@@ -251,6 +256,7 @@ export default function AdminAnnouncementsPage() {
               placeholder="عنوان الإعلان أو التنبيه"
               className={styles.formInput}
             />
+            <FieldError message={srv.errors.title} />
           </div>
 
           <div className={styles.formGroup}>
@@ -263,6 +269,7 @@ export default function AdminAnnouncementsPage() {
               placeholder="نص الإعلان بالتفصيل..."
               className={styles.formTextarea}
             />
+            <FieldError message={srv.errors.body} />
           </div>
 
           <div className={styles.formRow}>
@@ -324,6 +331,7 @@ export default function AdminAnnouncementsPage() {
                 placeholder="مثال: تصفّح المتجر"
                 className={styles.formInput}
               />
+              <FieldError message={srv.errors.link_label} />
             </div>
             <div className={styles.formGroup}>
               <label className={styles.formLabel}>الرابط (اختياري)</label>
