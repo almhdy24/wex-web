@@ -821,7 +821,7 @@ export default function AdminProductsPage() {
             loadedRows={products}
             total={stockFilter === 'in_stock' || stockFilter === 'low_stock' ? null : meta.total}
             pageSize={50}
-            startPage={1}
+            keyOf={(p) => p.id}
             fetchPage={stockFilter === 'in_stock' || stockFilter === 'low_stock' ? undefined : fetchExportPage}
           />
           <Link to="/admin/products/new">

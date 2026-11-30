@@ -311,7 +311,7 @@ export default function AdminOrdersPage() {
             loadedRows={orders}
             total={queueMode || splitSearch(search).name ? null : meta?.total ?? null}
             pageSize={queueMode ? 50 : PAGE_SIZE}
-            startPage={queueMode ? page + 1 : 1}
+            keyOf={(o) => o.order_number}
             fetchPage={queueMode || splitSearch(search).name ? undefined : fetchExportPage}
           />
           <Button variant="outline" size="sm" onClick={() => { fetchOrders(); loadCounts(); }}>

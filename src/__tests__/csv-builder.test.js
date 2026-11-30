@@ -79,3 +79,14 @@ describe('collectPages', () => {
     expect(requestsNeeded(2000, 2000, 50)).toBe(0);
   });
 });
+
+describe('collectPages overlap (A16)', () => {
+  it('never repeats rows even when pages overlap or the seed overlaps page 1', async () => {
+    const pages = [[{ id: 1 }, { id: 2 }], [{ id: 2 }, { id: 3 }], [{ id: 4 }]];
+    const r = await collectPages({ fetchPage: async (p) => ({ rows: pages[p - 1], hasMore: p < 3 }), startPage: 1, initialRows: [{ id: 1 }], keyOf: (x) => x.id });
+    expect(r.rows.map((x) => x.id)).toEqual([1, 2, 3, 4]);
+  });
+  it('estimate counts all requests from page 1', () => {
+    expect(requestsNeeded(0, 200, 50)).toBe(4);
+  });
+});

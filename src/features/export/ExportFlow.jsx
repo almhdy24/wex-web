@@ -13,10 +13,10 @@ const fmt = (n) => new Intl.NumberFormat('en-US').format(n);
  * 'تصدير' flow. Exports the rows already on screen, or loads the remaining pages first (up to 2000
  * rows, one request at a time, cancellable). Nothing is requested until the user chooses to.
  *
- * props: columns, filename, loadedRows, total (server total or null), pageSize, startPage (next page to
- * fetch), fetchPage(page) -> { rows, hasMore }, className
+ * props: columns, filename, loadedRows, total (server total or null), pageSize, fetchPage(page) -> { rows, hasMore },
+ * keyOf(row) for de-duplication, className
  */
-export default function ExportFlow({ columns, filename, loadedRows, total = null, pageSize = 50, startPage = 2, fetchPage, className = '' }) {
+export default function ExportFlow({ columns, filename, loadedRows, total = null, pageSize = 50, fetchPage, keyOf, className = '' }) {
   const { success, error: toastError } = useToast();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -26,7 +26,8 @@ export default function ExportFlow({ columns, filename, loadedRows, total = null
 
   const target = total ? Math.min(total, EXPORT_ROW_LIMIT) : EXPORT_ROW_LIMIT;
   const canLoadMore = Boolean(fetchPage) && loadedRows.length < target && (total === null || loadedRows.length < total);
-  const reqs = requestsNeeded(loadedRows.length, target, pageSize);
+  // The full export always starts at page 1 with an empty list (on-screen pages use another size), so rows never repeat.
+  const reqs = requestsNeeded(0, target, pageSize);
 
   const finish = (rows, truncated) => {
     downloadCsv(`${filename}-${new Date().toISOString().slice(0, 10)}.csv`, buildCsv(columns, rows));
@@ -39,10 +40,10 @@ export default function ExportFlow({ columns, filename, loadedRows, total = null
   const exportAll = async () => {
     setBusy(true);
     setErrMsg('');
-    setProgress(loadedRows.length);
+    setProgress(0);
     ctl.current = new AbortController();
     try {
-      const res = await collectPages({ fetchPage, startPage, initialRows: loadedRows, signal: ctl.current.signal, onProgress: setProgress });
+      const res = await collectPages({ fetchPage, startPage: 1, initialRows: [], keyOf, signal: ctl.current.signal, onProgress: setProgress });
       if (res.aborted) return;
       finish(res.rows, res.truncated);
     } catch (e) {
