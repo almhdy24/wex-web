@@ -44,6 +44,7 @@ registerRoute(
     return (
       pathname.includes('/admin') ||
       pathname.includes('/me') ||
+      pathname.includes('/account') ||
       pathname.includes('/orders') ||
       pathname.includes('/payment-proof') ||
       pathname.includes('/push/') ||

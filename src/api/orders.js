@@ -25,8 +25,34 @@ export const ordersApi = {
   /**
    * Create new order
    */
-  createOrder(payload) {
-    return api.post('/orders', payload);
+  createOrder(payload, { idempotencyKey } = {}) {
+    return api.post('/orders', payload, idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined);
+  },
+
+  /**
+   * Price preview for the cart (POST /cart/quote, public). coupon_code is optional.
+   * Response: {items, subtotal_sdg, discount_percent, discount_sdg, coupon, coupon_discount_sdg, delivery_fee_sdg, total_sdg}
+   */
+  quote({ items, orderType, zoneId, couponCode }, options = {}) {
+    const body = { items: items.map((i) => ({ product_id: i.id ?? i.product_id, quantity: i.quantity })) };
+    if (orderType) body.delivery_type = orderType;
+    if (orderType === 'delivery' && zoneId) body.shipping_zone_id = Number(zoneId);
+    if (couponCode) body.coupon_code = couponCode;
+    return api.post('/cart/quote', body, options);
+  },
+
+  /**
+   * Server-side coupon check for the signed-in customer (POST /coupons/validate, 20/min).
+   * Failure: 422 with error.fields.coupon_code.
+   */
+  validateCoupon({ code, items, orderType, zoneId }) {
+    const body = {
+      code,
+      items: items.map((i) => ({ product_id: i.id ?? i.product_id, quantity: i.quantity })),
+    };
+    if (orderType) body.order_type = orderType;
+    if (orderType === 'delivery' && zoneId) body.shipping_zone_id = Number(zoneId);
+    return api.post('/coupons/validate', body);
   },
 
   /**
@@ -39,8 +65,12 @@ export const ordersApi = {
   /**
    * Reorder cancelled or expired order
    */
-  reorder(orderNumber) {
-    return api.post(`/orders/${encodeURIComponent(orderNumber)}/reorder`, {});
+  reorder(orderNumber, { idempotencyKey } = {}) {
+    return api.post(
+      `/orders/${encodeURIComponent(orderNumber)}/reorder`,
+      {},
+      idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined,
+    );
   },
 
   /**

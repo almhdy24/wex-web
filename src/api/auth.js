@@ -91,11 +91,4 @@ export const authApi = {
   unlinkGoogle() {
     return api.post('/me/unlink-google', {});
   },
-
-  /**
-   * Soft-delete customer account
-   */
-  deleteMe() {
-    return api.delete('/me');
-  },
 };
