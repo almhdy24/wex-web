@@ -114,7 +114,9 @@ Conventions
 |---|---|---|---|---|---|
 | GET | `/admin/dashboard` | admin+staff | - | KPI counters, queues, low stock | admin |
 | GET | `/admin/activity` | admin+staff | `since, limit<=50` | feed + cursor (bell polling 30s) | admin |
-| GET | `/admin/orders` | admin+staff | `status, delivery_type, q, page` | paginated orders (includes customer name/phone/address) | admin |
+| GET | `/admin/alerts` | admin+staff | `limit<=50, cursor, type` | demand per product: product_id/name/slug, type, waiting_count, oldest_at (no PII); meta next_cursor | admin |
+| GET | `/admin/customers` | admin+staff | `limit<=50, cursor, q, is_active` | customers: id,name,email,phone,orders_count,last_order_at,is_active,created_at; excludes purged; meta total | admin |
+| GET | `/admin/orders` | admin+staff | `status, delivery_type, q (number/phone/name), date_from, date_to (Khartoum days), lock_before (UTC), sla_hours, has_coupon, page/per_page OR cursor/limit<=50` | orders (customer, proofs[].uploaded_at, lock_expires_at); meta.total always, next_cursor/has_more in cursor mode | admin |
 | GET | `/admin/orders/{n}` | admin+staff | - | full order, items, proofs, events | admin |
 | PATCH | `/admin/orders/{n}/status` | admin+staff | `status, note?` | order | admin |
 | POST | `/admin/orders/{n}/notes` (30/60) | admin+staff | `note` | event | admin |
@@ -172,9 +174,9 @@ Conventions
 | PATCH | `/admin/promotions/{id}/toggle` | admin | - | item | admin |
 | POST | `/admin/promotions/{id}/duplicate` | admin | - | item | admin |
 | POST | `/admin/promotions/{id}/image` | admin | multipart `image` | item | admin |
-| GET | `/admin/products` | admin | filters (`q,type,category,is_active,is_draft,needs_review,page`) | paginated | admin |
-| POST | `/admin/products/{id}/restore` | admin | - | product | admin |
-| GET | `/admin/products/counts` | admin | - | counts per state | admin |
+| GET | `/admin/products` | admin | filters (`q,type,category,is_active,is_draft,needs_review,status=published|draft|archived|hidden|out,page`) | paginated; meta.total + meta.status_counts{published,draft,archived} | admin |
+| POST | `/admin/products/{id}/restore` | admin | - | product (undo of a delete; an ARCHIVED product is restored with PATCH `{status:"published"}`) | admin |
+| GET | `/admin/products/counts` | admin | - | counts per state (incl. published, draft, archived) | admin |
 | POST | `/admin/products` | admin | `type,category_id,brand_id,name,slug,short_description,description,condition,price_aed,compare_at_price,specs/spec_data,subcategory,warranty_text,stock_quantity,is_active,is_featured,is_draft` | product | admin |
 | GET | `/admin/products/{id}` | admin | - | product | admin |
 | PATCH | `/admin/products/{id}` | admin | same | product | admin |
@@ -197,7 +199,7 @@ Conventions
 | PATCH | `/admin/brands/{id}` | admin | same | item | admin |
 | DELETE | `/admin/brands/{id}` | admin | - | null | admin |
 | GET | `/admin/settings` | admin | - | key/value settings | admin |
-| PATCH | `/admin/settings` | admin | settings map (email: email_enabled bool, email_templates_enabled {template:bool} merged, email_daily_limit, email_hourly_limit; hosting: disk_budget_mb, cron_time_budget_seconds, media_max_upload_files, media_max_assets) | settings | admin |
+| PATCH | `/admin/settings` | admin | settings map (email: email_enabled bool, email_templates_enabled {template:bool} merged, email_daily_limit, email_hourly_limit; hosting: disk_budget_mb, cron_time_budget_seconds, media_max_upload_files, media_max_assets; orders: review_sla_hours 1-720 default 72, max_open_orders 1-50 default 10) | settings | admin |
 | GET | `/admin/setup-status` | admin | - | setup checklist (adds non-required `disk_warning` at 80% disk) | admin |
 | GET | `/admin/hosting/status` | admin | - | hosting budget status | - |
 | GET | `/admin/media` | admin+staff | query: limit,cursor,q,tag,usage,sort,trash | items + meta.next_cursor | - |
