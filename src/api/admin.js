@@ -101,6 +101,65 @@ export const adminApi = {
     return api.get('/spec-schema');
   },
 
+  // ---- Spec engine (admin): schema incl. private/hidden, product types, fields, options ----
+  getAdminSpecSchema(params = {}) {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
+    return api.get(`/admin/spec-schema${qs ? `?${qs}` : ''}`);
+  },
+  getProductTypes(categoryId) {
+    return api.get(`/admin/product-types${categoryId ? `?category_id=${categoryId}` : ''}`);
+  },
+  createProductType(payload) {
+    return api.post('/admin/product-types', payload);
+  },
+  updateProductType(id, payload) {
+    return api.patch(`/admin/product-types/${id}`, payload);
+  },
+  hideProductType(id, hidden) {
+    return api.patch(`/admin/product-types/${id}/hide`, { hidden: Boolean(hidden) });
+  },
+  reorderProductTypes(ids) {
+    return api.post('/admin/product-types/reorder', { ids });
+  },
+  getSpecFields(params = {}) {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
+    return api.get(`/admin/spec-fields${qs ? `?${qs}` : ''}`);
+  },
+  createSpecField(payload) {
+    return api.post('/admin/spec-fields', payload);
+  },
+  updateSpecField(id, payload) {
+    return api.patch(`/admin/spec-fields/${id}`, payload);
+  },
+  deleteSpecField(id) {
+    return api.delete(`/admin/spec-fields/${id}`);
+  },
+  hideSpecField(id, hidden) {
+    return api.patch(`/admin/spec-fields/${id}/hide`, { hidden: Boolean(hidden) });
+  },
+  reorderSpecFields(ids) {
+    return api.post('/admin/spec-fields/reorder', { ids });
+  },
+  getFieldOptions(fieldId) {
+    return api.get(`/admin/spec-fields/${fieldId}/options`);
+  },
+  /** Inline custom option; idempotent by label (200 = already existed, 201 = created). */
+  addFieldOption(fieldId, labelAr) {
+    return api.post(`/admin/spec-fields/${fieldId}/options`, { label_ar: labelAr });
+  },
+  updateSpecOption(id, payload) {
+    return api.patch(`/admin/spec-options/${id}`, payload);
+  },
+  hideSpecOption(id, hidden) {
+    return api.patch(`/admin/spec-options/${id}/hide`, { hidden: Boolean(hidden) });
+  },
+  deleteSpecOption(id) {
+    return api.delete(`/admin/spec-options/${id}`);
+  },
+  reorderFieldOptions(fieldId, ids) {
+    return api.post(`/admin/spec-fields/${fieldId}/options/reorder`, { ids });
+  },
+
   restoreProduct(id) {
     return api.post(`/admin/products/${id}/restore`, {});
   },
