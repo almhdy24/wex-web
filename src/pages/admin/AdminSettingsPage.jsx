@@ -7,6 +7,8 @@ import AdminPushSection from '../../components/admin/AdminPushSection';
 import EmailCard from '../../features/email/EmailCard';
 import HostingCard from '../../features/hosting/HostingCard';
 import { EMPTY_FORM, mergeApiSettings, validateBank, validateOps } from '../../features/settings/formDefaults';
+import { validateLimits, limitsPayload, LIMIT_RULES } from '../../features/settings/settingsLogic';
+import { fieldErrors } from '../../api/errorMapper';
 import { StoreHoursCard, RetentionCard, ReviewerCard } from '../../features/settings/SettingsExtraCards';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
@@ -72,6 +74,7 @@ export default function AdminSettingsPage() {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+    setValidationErrors((prev) => (prev[name] ? Object.fromEntries(Object.entries(prev).filter(([k]) => k !== name)) : prev));
     setFormData((prev) => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
@@ -185,7 +188,9 @@ export default function AdminSettingsPage() {
   const handleSaveOpsInfo = async (e) => {
     e.preventDefault();
     const ve = validateOps(formData);
-    setValidationErrors(ve);
+    const limitErrors = validateLimits(formData);
+    setValidationErrors({ ...ve, ...limitErrors });
+    if (Object.keys(limitErrors).length && !Object.keys(ve).length) { toastError('راجع حدود التشغيل المميزة بالأحمر.'); return; }
     if (Object.keys(ve).length) { toastError('لم تُحمَّل القيم الحالية. حدّث الصفحة ثم أعد المحاولة.'); return; }
     try {
       setSavingSection((prev) => ({ ...prev, ops: true }));
@@ -194,11 +199,14 @@ export default function AdminSettingsPage() {
         app_discount_percent: Number(formData.app_discount_percent),
         rounding_step_sdg: Number(formData.rounding_step_sdg),
         low_stock_threshold: Number(formData.low_stock_threshold),
+        ...limitsPayload(formData),
       });
       setSavedSection((prev) => ({ ...prev, ops: true }));
       success('تم حفظ تفضيلات التشغيل والتسعير بنجاح');
       setTimeout(() => setSavedSection((prev) => ({ ...prev, ops: false })), 4000);
     } catch (err) {
+      const fe = fieldErrors(err);
+      if (Object.keys(fe).length) setValidationErrors(fe); // server field errors show under their inputs
       apiError(err, 'فشل حفظ تفضيلات التشغيل.');
     } finally {
       setSavingSection((prev) => ({ ...prev, ops: false }));
@@ -677,6 +685,35 @@ export default function AdminSettingsPage() {
                   إظهار تنبيه عند وصول كمية الجهاز إلى هذا الحد أو أقل
                 </span>
               </div>
+            </div>
+
+            <div className={styles.grid2}>
+              <Input
+                label={LIMIT_RULES.review_sla_hours.label}
+                name="review_sla_hours"
+                type="number"
+                inputMode="numeric"
+                value={formData.review_sla_hours}
+                onChange={handleChange}
+                dir="ltr"
+                min={LIMIT_RULES.review_sla_hours.min}
+                max={LIMIT_RULES.review_sla_hours.max}
+                error={validationErrors.review_sla_hours}
+                helperText="بعدها يظهر الطلب في «مراجعات تجاوزت المهلة» (1 إلى 720)"
+              />
+              <Input
+                label={LIMIT_RULES.max_open_orders.label}
+                name="max_open_orders"
+                type="number"
+                inputMode="numeric"
+                value={formData.max_open_orders}
+                onChange={handleChange}
+                dir="ltr"
+                min={LIMIT_RULES.max_open_orders.min}
+                max={LIMIT_RULES.max_open_orders.max}
+                error={validationErrors.max_open_orders}
+                helperText="لا يستطيع العميل إنشاء طلب جديد فوق هذا العدد (1 إلى 50)"
+              />
             </div>
           </div>
           <div className={styles.cardFooter}>

@@ -82,6 +82,26 @@ export function applyQueueFilters(orders, { date, lock, sla } = {}, { slaHours, 
   return out;
 }
 
+/** review_sla_hours from settings (admin) or the dashboard payload (staff), 1-720; 72 only when neither is known. */
+export function resolveSlaHours(settings, dash) {
+  for (const v of [settings?.review_sla_hours, dash?.review_sla_hours]) {
+    const h = Number(v);
+    if (Number.isInteger(h) && h >= 1 && h <= 720) return h;
+  }
+  return DEFAULT_REVIEW_SLA_HOURS;
+}
+
+/**
+ * Exchange rate object to show, or null. The API omits exchange_rate for staff (API 1.12), so a missing
+ * object means 'not allowed': the card and the header chip are hidden instead of calling an admin-only
+ * endpoint. Even for an admin role a missing object hides them.
+ */
+export function visibleExchangeRate(role, dash) {
+  if (role !== 'admin') return null;
+  const r = dash?.exchange_rate;
+  return r && typeof r === 'object' ? r : null;
+}
+
 const n = (v) => {
   const x = Number(v);
   return Number.isFinite(x) && x > 0 ? Math.floor(x) : 0;
@@ -96,11 +116,13 @@ const n = (v) => {
  *   dash: GET /admin/dashboard data; unpaidPage / reviewPage: orders arrays (bounded pages) or null
  *   when that request failed; settings: {review_sla_hours}
  */
-export function buildActionQueue({ dash, unpaidPage = null, reviewPage = null, settings = {}, now = Date.now(), role = 'admin' } = {}) {
+export function buildActionQueue({ dash, unpaidPage = null, reviewPage = null, counts = null, settings = {}, now = Date.now(), role = 'admin' } = {}) {
   const byStatus = dash?.orders_by_status || {};
-  const slaHours = Number(settings?.review_sla_hours) > 0 ? Number(settings.review_sla_hours) : DEFAULT_REVIEW_SLA_HOURS;
-  const lockSoon = unpaidPage ? unpaidPage.filter((o) => isLockExpiringSoon(o, now)).length : null;
-  const overSla = reviewPage ? reviewPage.filter((o) => isReviewOverSla(o, slaHours, now)).length : null;
+  const slaHours = resolveSlaHours(settings, dash);
+  // `counts` are exact server totals (orders list with lock_before / sla_hours, limit 1); the page arrays
+  // are the older bounded-page fallback.
+  const lockSoon = counts ? counts.lockSoon ?? null : unpaidPage ? unpaidPage.filter((o) => isLockExpiringSoon(o, now)).length : null;
+  const overSla = counts ? counts.overSla ?? null : reviewPage ? reviewPage.filter((o) => isReviewOverSla(o, slaHours, now)).length : null;
   const lowStock = Array.isArray(dash?.low_stock_products) ? dash.low_stock_products.length : 0;
 
   const urgent = [
@@ -109,6 +131,7 @@ export function buildActionQueue({ dash, unpaidPage = null, reviewPage = null, s
     { id: 'lock', label: 'تثبيت السعر ينتهي قريباً', hint: `خلال ${LOCK_SOON_MINUTES} دقيقة`, count: lockSoon, to: ordersLink({ status: 'pending_payment', lock: 'soon' }), tone: 'warning' },
     { id: 'prepare', label: 'طلبات مؤكدة للتجهيز', count: n(byStatus.confirmed), to: ordersLink({ status: 'confirmed' }), tone: 'warning' },
     { id: 'expired', label: 'طلبات منتهية الصلاحية بلا دفع', count: n(byStatus.expired), to: ordersLink({ status: 'expired' }), tone: 'neutral' },
+    { id: 'alerts', label: 'طلبات الإشعار عند التوفر', hint: 'منتجات ينتظرها عملاء', count: counts ? counts.alerts ?? null : 0, to: '/admin/alerts', tone: 'neutral' },
     { id: 'stock', label: 'أجهزة على وشك النفاد', count: lowStock, to: '/admin/products?stock=low_stock', tone: 'warning', cap: 'products.manage' },
   ];
 

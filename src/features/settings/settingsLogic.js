@@ -95,3 +95,32 @@ export function reviewerPayload({ enabled, email, code }) {
   if (code) body.code = code;
   return { reviewer_account: body };
 }
+
+// ---- Operating limits (API 1.11): review_sla_hours 1-720, max_open_orders 1-50 ----
+export const LIMIT_RULES = {
+  review_sla_hours: { min: 1, max: 720, label: 'مهلة مراجعة إشعار التحويل (بالساعات)' },
+  max_open_orders: { min: 1, max: 50, label: 'الحد الأقصى للطلبات المفتوحة لكل عميل' },
+};
+
+/** A limit that was never loaded (older server) is skipped; a loaded or edited one must be an integer in range. */
+export function validateLimits(values = {}) {
+  const e = {};
+  Object.entries(LIMIT_RULES).forEach(([k, { min, max }]) => {
+    const raw = values[k];
+    if (raw === '' || raw === null || raw === undefined) return;
+    const s = String(raw).trim();
+    const n = Number(s);
+    if (!/^\d+$/.test(s) || n < min || n > max) e[k] = `أدخل رقماً صحيحاً بين ${min} و${max}.`;
+  });
+  return e;
+}
+
+/** Body part for PATCH /admin/settings: only limits that have a value. */
+export function limitsPayload(values = {}) {
+  const out = {};
+  Object.keys(LIMIT_RULES).forEach((k) => {
+    const raw = values[k];
+    if (raw !== '' && raw !== null && raw !== undefined) out[k] = Number(raw);
+  });
+  return out;
+}

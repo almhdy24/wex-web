@@ -9,7 +9,11 @@ export const TEXT_KEYS = [
 ];
 export const NUMBER_KEYS = ['lock_hours', 'app_discount_percent', 'rounding_step_sdg', 'low_stock_threshold'];
 
+/** Editable since API 1.11: review SLA (hours) and the cap of open orders per customer. */
+export const LIMIT_KEYS = ['review_sla_hours', 'max_open_orders'];
+
 export const EMPTY_FORM = {
+  ...Object.fromEntries(LIMIT_KEYS.map((k) => [k, ''])),
   ...Object.fromEntries(TEXT_KEYS.map((k) => [k, ''])),
   ...Object.fromEntries(NUMBER_KEYS.map((k) => [k, ''])),
   orders_enabled: false,
@@ -20,6 +24,7 @@ export function mergeApiSettings(prev, data) {
   const next = { ...prev };
   TEXT_KEYS.forEach((k) => { if (data && data[k] !== undefined && data[k] !== null) next[k] = String(data[k]); });
   NUMBER_KEYS.forEach((k) => { if (data && data[k] !== undefined && data[k] !== null && data[k] !== '') next[k] = Number(data[k]); });
+  LIMIT_KEYS.forEach((k) => { if (data && data[k] !== undefined && data[k] !== null && data[k] !== '') next[k] = Number(data[k]); });
   if (data && data.orders_enabled !== undefined && data.orders_enabled !== null) {
     next.orders_enabled = [true, 'true', 1, '1'].includes(data.orders_enabled);
   }

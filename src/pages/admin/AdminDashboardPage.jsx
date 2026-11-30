@@ -31,7 +31,8 @@ import styles from './AdminDashboardPage.module.css';
 import { formatHoursAr } from '../../utils/arabicDuration';
 import { dashboardCache } from '../../features/dashboard/sharedDashboard';
 import ActionQueue from '../../features/dashboard/ActionQueue';
-import { buildActionQueue, khartoumDateKey } from '../../features/dashboard/dashboardLogic';
+import { buildActionQueue, khartoumDateKey, resolveSlaHours, visibleExchangeRate } from '../../features/dashboard/dashboardLogic';
+import { lockBeforeIso } from '../../features/orders/orderQuery';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
 import { describeApiError } from '../../api/errorMapper';
 import SetupChecklistBanner from '../../components/admin/SetupChecklistBanner';
@@ -46,8 +47,7 @@ export default function AdminDashboardPage() {
   const [hasActiveAccounts, setHasActiveAccounts] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [unpaidPage, setUnpaidPage] = useState(null);
-  const [reviewPage, setReviewPage] = useState(null);
+  const [queueCounts, setQueueCounts] = useState(null); // exact server totals for the two time-based tiles
   const [soundMuted, setSoundMuted] = useState(() => {
     try {
       return localStorage.getItem('wex_admin_sound_muted') === 'true';
@@ -89,14 +89,13 @@ export default function AdminDashboardPage() {
     if (!silent) setLoading(true);
     setError(null);
     try {
-      // 5 requests at most per load (docs/HOSTING-LIMITS.md); the two order pages are bounded.
-      // Settings and payment accounts are admin-only (403 for staff), so staff do not request them.
-      const [dashRes, setRes, payRes, unpaidRes, reviewRes] = await Promise.allSettled([
+      // 5 requests at most per load (docs/HOSTING-LIMITS.md), in two steps: the SLA hours must be known
+      // before the time-based tiles are counted by the server (limit=1, meta.total only).
+      // Settings are admin-only (403 for staff), so staff do not request them. Payment accounts are only
+      // requested when the dashboard payload does not already say whether one is active.
+      const [dashRes, setRes] = await Promise.allSettled([
         dashboardCache.get({ force }),
         isAdmin ? adminApi.getSettings() : Promise.resolve(null),
-        isAdmin ? api.get('/admin/payment-accounts') : Promise.resolve(null),
-        adminApi.getOrders({ status: 'pending_payment', per_page: 50 }),
-        adminApi.getOrders({ status: 'payment_review', per_page: 50 }),
       ]);
 
       if (dashRes.status === 'fulfilled') {
@@ -105,17 +104,27 @@ export default function AdminDashboardPage() {
         throw dashRes.reason;
       }
 
-      if (setRes.status === 'fulfilled' && setRes.value?.data) {
-        setSettingsData(setRes.value.data);
-      }
-      setUnpaidPage(unpaidRes.status === 'fulfilled' ? unpaidRes.value.data || [] : null);
-      setReviewPage(reviewRes.status === 'fulfilled' ? reviewRes.value.data || [] : null);
+      const dash = dashRes.value.data;
+      const settings = setRes.status === 'fulfilled' ? setRes.value?.data : null;
+      if (settings) setSettingsData(settings);
+      const needAccounts = isAdmin && dash?.has_active_payment_accounts === undefined;
+      const [lockRes, slaRes, alertRes, payRes] = await Promise.allSettled([
+        adminApi.getOrders({ status: 'pending_payment', lock_before: lockBeforeIso(), limit: 1 }),
+        adminApi.getOrders({ status: 'payment_review', sla_hours: resolveSlaHours(settings, dash), limit: 1 }),
+        adminApi.getAlerts({ limit: 50 }),
+        needAccounts ? api.get('/admin/payment-accounts') : Promise.resolve(null),
+      ]);
+      const total = (r) => (r.status === 'fulfilled' && Number.isFinite(Number(r.value?.meta?.total)) ? Number(r.value.meta.total) : null);
+      setQueueCounts({
+        lockSoon: total(lockRes),
+        overSla: total(slaRes),
+        alerts: alertRes.status === 'fulfilled' && Array.isArray(alertRes.value?.data) ? alertRes.value.data.length : null,
+      });
 
       if (payRes.status === 'fulfilled' && Array.isArray(payRes.value?.data)) {
-        const activeCount = payRes.value.data.filter((a) => Boolean(a.is_active)).length;
-        setHasActiveAccounts(activeCount > 0);
-      } else if (dashRes.value?.data?.has_active_payment_accounts !== undefined) {
-        setHasActiveAccounts(Boolean(dashRes.value.data.has_active_payment_accounts));
+        setHasActiveAccounts(payRes.value.data.some((a) => Boolean(a.is_active)));
+      } else if (dash?.has_active_payment_accounts !== undefined) {
+        setHasActiveAccounts(Boolean(dash.has_active_payment_accounts));
       }
       markLoaded();
     } catch (err) {
@@ -189,11 +198,11 @@ export default function AdminDashboardPage() {
     pending_reviews_count = 0,
     today_orders = { count: 0, revenue_sdg: 0 },
     low_stock_products = [],
-    exchange_rate = {},
     price_lock_hours = null,
   } = data;
 
-  const queue = buildActionQueue({ dash: data, unpaidPage, reviewPage, settings: settingsData || {}, role: user?.role });
+  const exchangeRate = visibleExchangeRate(user?.role, data);
+  const queue = buildActionQueue({ dash: data, counts: queueCounts, settings: settingsData || {}, role: user?.role });
 
   const isOrdersPaused =
     settingsData?.orders_enabled === false ||
@@ -305,19 +314,19 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Active Exchange Rate with 1-tap update (admin only) */}
-        {isAdmin ? (
+        {exchangeRate ? (
         <div className={styles.metricCard}>
           <div className={styles.metricHeader}>
             <span className={styles.metricLabel}>{adminAr.dashboard.activeRate}</span>
             <TrendingUp size={18} className={styles.metricIcon} />
           </div>
           <div className={styles.metricValue}>
-            {exchange_rate.rate_sdg ? `${formatCount(exchange_rate.rate_sdg)} ج.س` : 'غير محدد'}
+            {exchangeRate.rate_sdg ? `${formatCount(exchangeRate.rate_sdg)} ج.س` : 'غير محدد'}
           </div>
           <div className={styles.rateCardFooter}>
             <span className={styles.adminOnlyTag}>{adminAr.brand.forAdminOnly}</span>
-            {isRateUpdatedToday(exchange_rate.updated_at) ? (
-              <span className={styles.rateUpdatedChip} title={exchange_rate.updated_at}>
+            {isRateUpdatedToday(exchangeRate.updated_at) ? (
+              <span className={styles.rateUpdatedChip} title={exchangeRate.updated_at}>
                 {adminAr.dashboard.rateUpdatedToday}
               </span>
             ) : (
@@ -330,7 +339,7 @@ export default function AdminDashboardPage() {
               type="button"
               className={styles.quickRateBtn}
               onClick={() => {
-                setNewRateInput(String(exchange_rate.rate_sdg || ''));
+                setNewRateInput(String(exchangeRate.rate_sdg || ''));
                 setRateModalOpen(true);
               }}
             >

@@ -1,3 +1,4 @@
+import { visibleExchangeRate } from '../../features/dashboard/dashboardLogic';
 import { dashboardCache } from '../../features/dashboard/sharedDashboard';
 import { undoStore } from '../../features/undo/undoStore';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
@@ -205,9 +206,7 @@ export default function AdminShell({ children }) {
           prevCountRef.current = count;
           setPendingPaymentsCount(count);
 
-          if (isAdmin && res.data.exchange_rate?.rate_sdg) {
-            setActiveRate(res.data.exchange_rate.rate_sdg);
-          }
+          setActiveRate(visibleExchangeRate(user?.role, res.data)?.rate_sdg || null);
 
           if (typeof document !== 'undefined') {
             document.title =
@@ -226,7 +225,7 @@ export default function AdminShell({ children }) {
     shellFocus.markLoaded();
     // No timer (docs/HOSTING-LIMITS.md): refreshed on focus, at most once a minute.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playChime, isAdmin]);
+  }, [playChime, isAdmin, user?.role]);
 
   // S6: Global Search Execution with keyboard navigation & outside click close
   useEffect(() => {
