@@ -1,0 +1,126 @@
+.nav {
+  position: sticky;
+  inset-block-start: var(--admin-topbar-h, 56px);
+  z-index: var(--z-sticky, 50);
+  background: var(--wex-ice);
+  border-block-end: 1px solid var(--wex-border);
+  padding-block: var(--space-2);
+  margin-inline: calc(-1 * var(--page-padding, 16px));
+  padding-inline: var(--page-padding, 16px);
+}
+
+.progress {
+  position: relative;
+  block-size: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--wex-ice-light);
+  overflow: hidden;
+  margin-block-end: var(--space-2);
+}
+
+.bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--wex-primary);
+  transition: inline-size var(--motion-normal) var(--ease-standard);
+}
+
+.pct {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.list {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  flex: none;
+}
+
+.link {
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-pill);
+  background: var(--wex-white);
+  color: var(--wex-navy);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.num {
+  inline-size: 22px;
+  block-size: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--wex-ice-light);
+  font-size: var(--text-caption);
+}
+
+.active {
+  background: var(--wex-primary);
+  border-color: var(--wex-primary);
+  color: var(--on-dark);
+}
+
+.active .num {
+  background: var(--on-dark);
+  color: var(--wex-primary);
+}
+
+.error {
+  border-color: var(--wex-danger);
+  color: var(--wex-danger);
+}
+
+.active.error {
+  background: var(--wex-danger);
+  color: var(--on-dark);
+}
+
+@media (min-width: 1024px) {
+  .nav {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+
+  .list {
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .link {
+    inline-size: 100%;
+    box-sizing: border-box;
+    border-radius: var(--radius-control);
+  }
+}

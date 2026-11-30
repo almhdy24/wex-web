@@ -1,0 +1,82 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.seg {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-control);
+  background: var(--wex-white);
+  color: var(--wex-navy);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.seg:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.chip {
+  border-radius: var(--radius-pill);
+}
+
+.latin {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.on {
+  background: var(--wex-primary);
+  border-color: var(--wex-primary);
+  color: var(--on-dark);
+}
+
+.addBtn {
+  border-style: dashed;
+  color: var(--wex-primary);
+  background: transparent;
+}
+
+.inlineAdd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  inline-size: 100%;
+}
+
+.inlineAdd input {
+  flex: 1 1 160px;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-control);
+  background: var(--wex-white);
+  color: var(--wex-navy);
+  font: inherit;
+}
+
+.inlineAdd input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.addError {
+  inline-size: 100%;
+  margin: 0;
+  color: var(--wex-danger);
+  font-size: var(--text-caption);
+}
