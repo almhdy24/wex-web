@@ -1,0 +1,102 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  scroll-margin-block: calc(var(--admin-topbar-h, 56px) + 120px);
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--wex-navy);
+}
+
+.req {
+  color: var(--wex-danger);
+  margin-inline-start: var(--space-1);
+}
+
+.input {
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: 48px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-input);
+  background: var(--wex-white);
+  color: var(--wex-navy);
+  font: inherit;
+  font-size: var(--text-body);
+}
+
+.input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.input[aria-invalid='true'],
+.invalid [role='radiogroup'],
+.invalid [role='group'] {
+  border-color: var(--wex-danger);
+}
+
+.numberRow,
+.rangeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.numberRow .input {
+  text-align: center;
+  direction: ltr;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.step {
+  flex: none;
+  inline-size: 48px;
+  block-size: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-control);
+  background: var(--wex-white);
+  color: var(--wex-primary);
+  cursor: pointer;
+}
+
+.step:focus-visible {
+  outline: var(--focus-ring);
+}
+
+.unit {
+  flex: none;
+  color: var(--wex-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.rangeCell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-caption);
+  color: var(--wex-text-secondary);
+}
+
+.addRow {
+  display: flex;
+}
+
+.help {
+  font-size: var(--text-caption);
+  color: var(--wex-text-secondary);
+}
+
+.error {
+  font-size: var(--text-caption);
+  color: var(--wex-danger);
+}
