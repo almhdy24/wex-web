@@ -216,13 +216,76 @@ Conventions
 | PATCH | `/admin/users/{id}/status` | admin | `is_active` | user | admin |
 | GET | `/admin/audit-logs` | admin | `action, user_id, entity, page` | paginated logs (includes ip) | admin |
 
+## 8b. Phase 1 additions (release-v1; paths relative to `/api/v1`)
+
+Client column = who calls it today (wex-web `src`, wex-app `lib`) or the phase that will adopt it. Formal request/response shapes live in `wex-api/docs/openapi.yaml`.
+
+| Method | Path | Auth | Request | Response data | Clients |
+|---|---|---|---|---|---|
+| GET | `/health` | public, throttle 60/60 | - | liveness + schema status | - (ops/uptime; app Phase 4) |
+| GET | `/app-config` | public, throttle 120/60 | - | min app version, maintenance, reviewer flags, support links | - (web Phase 2, app Phase 4) |
+| POST | `/account/deletion-request` | public, throttle 5/3600 | `email` | generic success (emails a code) | - (web /delete-account Phase 2) |
+| POST | `/account/deletion-request/confirm` | public, throttle 10/600 | `email, code` | deletion scheduled | - (web Phase 2) |
+| POST | `/account/deletion-code` | auth, throttle 5/3600 | - | emails a re-auth code | - (web Phase 2, app Phase 4) |
+| DELETE | `/account/request-deletion` | auth, throttle 10/600 | `code` or `id_token` | deletion scheduled (grace period) | - (web Phase 2, app Phase 4) |
+| POST | `/account/cancel-deletion` | auth, throttle 10/600 | - | deletion cancelled | - (Phase 2/4) |
+| GET | `/account/export` | auth, throttle 5/3600 | - | JSON export of own data | - (Phase 2/4) |
+| GET | `/wishlist` | auth, throttle 120/60 | - | `{ids, items}` | - (web favourites are local-only today; Phase 2/4) |
+| POST | `/wishlist` | auth, throttle 120/60 | `product_id` | item (idempotent) | - (Phase 2/4) |
+| DELETE | `/wishlist/{productId}` | auth, throttle 120/60 | - | null | - (Phase 2/4) |
+| GET | `/alerts` | auth, throttle 60/60 | - | own product alerts | - (Phase 2/4) |
+| POST | `/alerts` | auth, throttle 60/60 | `product_id, type, target_price?` | alert | - (Phase 2/4) |
+| DELETE | `/alerts/{id}` | auth, throttle 60/60 | - | null | - (Phase 2/4) |
+| POST | `/coupons/validate` | auth, throttle 20/60 | `code, items, order_type, shipping_zone_id?` | discount preview or rejection reason | - (Phase 2/4) |
+| GET | `/products/facets` | public, throttle 120/60 | catalog filters | facet counts | - (Phase 2) |
+| GET | `/products/compare` | public, throttle 120/60 | `ids` | spec comparison | - (Phase 2) |
+| GET | `/products/{slug}/related` | public | - | related products | - (Phase 2) |
+| GET | `/search/suggestions` | public, throttle 60/60 | `q` | suggestions | - (Phase 2/4) |
+| GET | `/admin/coupons` | admin | paging | coupons | - (admin Phase 3) |
+| POST | `/admin/coupons` | admin | coupon fields | coupon | - (admin Phase 3) |
+| GET | `/admin/coupons/{id}` | admin | - | coupon + redemptions | - (admin Phase 3) |
+| PATCH | `/admin/coupons/{id}` | admin | coupon fields | coupon | - (admin Phase 3) |
+| DELETE | `/admin/coupons/{id}` | admin | - | null | - (admin Phase 3) |
+| GET | `/admin/spec-schema` | admin+staff | - | full spec schema incl. hidden | - (admin Phase 3) |
+| GET | `/admin/product-types` | admin+staff | - | product types | - (admin Phase 3) |
+| POST | `/admin/product-types` | admin | type fields | type | - (admin Phase 3) |
+| POST | `/admin/product-types/reorder` | admin | `ids` | null | - (admin Phase 3) |
+| PUT | `/admin/product-types/{id}` | admin | type fields | type | - (admin Phase 3) |
+| PATCH | `/admin/product-types/{id}` | admin | type fields | type | - (admin Phase 3) |
+| PATCH | `/admin/product-types/{id}/hide` | admin | `hidden` | type | - (admin Phase 3) |
+| DELETE | `/admin/product-types/{id}` | admin | - | null | - (admin Phase 3) |
+| GET | `/admin/spec-fields` | admin+staff | `category_id?` | fields | - (admin Phase 3) |
+| POST | `/admin/spec-fields` | admin | field definition | field | - (admin Phase 3) |
+| POST | `/admin/spec-fields/reorder` | admin | `ids` | null | - (admin Phase 3) |
+| PUT | `/admin/spec-fields/{id}` | admin | field definition | field | - (admin Phase 3) |
+| PATCH | `/admin/spec-fields/{id}` | admin | field definition | field | - (admin Phase 3) |
+| PATCH | `/admin/spec-fields/{id}/hide` | admin | `hidden` | field | - (admin Phase 3) |
+| DELETE | `/admin/spec-fields/{id}` | admin | - | null | - (admin Phase 3) |
+| GET | `/admin/spec-fields/{id}/options` | admin+staff | - | options | - (admin Phase 3) |
+| POST | `/admin/spec-fields/{id}/options` | admin, throttle 30/60 | `value, label` | option (inline add, idempotent) | - (admin Phase 3) |
+| POST | `/admin/spec-fields/{id}/options/reorder` | admin | `ids` | null | - (admin Phase 3) |
+| PUT | `/admin/spec-options/{id}` | admin | option fields | option | - (admin Phase 3) |
+| PATCH | `/admin/spec-options/{id}` | admin | option fields | option | - (admin Phase 3) |
+| PATCH | `/admin/spec-options/{id}/hide` | admin | `hidden` | option | - (admin Phase 3) |
+| DELETE | `/admin/spec-options/{id}` | admin | - | null | - (admin Phase 3) |
+
 ## 9. Server-rendered (non-JSON, outside `/api/v1`)
 
-`GET /`, `/catalog`, `/faq`, `/products/{slug}`, `/pages/{slug}` (SEO meta HTML for crawlers/WhatsApp previews), `/sitemap.xml`, `/robots.txt`. Used by crawlers/browsers, not by API clients.
+SEO meta HTML for crawlers/WhatsApp previews; used by crawlers/browsers, not by API clients.
+
+| Method | Path | Auth | Request | Response | Clients |
+|---|---|---|---|---|---|
+| GET | `/` | public | - | HTML with meta | - (crawlers) |
+| GET | `/catalog` | public | - | HTML with meta | - (crawlers) |
+| GET | `/faq` | public | - | HTML with meta | - (crawlers) |
+| GET | `/products/{slug}` | public | - | HTML with meta | - (crawlers) |
+| GET | `/pages/{slug}` | public | - | HTML with meta | - (crawlers) |
+| GET | `/sitemap.xml` | public | - | XML | - (crawlers) |
+| GET | `/robots.txt` | public | - | text | - (crawlers) |
 
 ## Summary
 
-- Route registrations in Routes.php: **175** (1 installer + 5 ops/ping + 7 auth (1 non-prod) + 6 me + 7 orders + 9 notifications + 8 push + 21 public catalog/content + admin block incl. 2 non-prod fake-log + 7 SEO + 404 override).
+- Route registrations in Routes.php: **223** after Phase 1 (was 175 at Phase 0; section 8b lists the additions; `php wex-api/tools/check_openapi_routes.php` fails if a route is missing here or in openapi.yaml). Phase 0 count: **175** (1 installer + 5 ops/ping + 7 auth (1 non-prod) + 6 me + 7 orders + 9 notifications + 8 push + 21 public catalog/content + admin block incl. 2 non-prod fake-log + 7 SEO + 404 override).
 - Routes with **no client** (excluding ops and SEO): `POST /auth/testing-login` (CI/e2e only), `GET/DELETE /admin/push/fake-log` (e2e only), `POST /notifications/{id}/read` and `POST /notifications/read-all` (aliases), `GET /pages` (alias; web uses `/content/pages`), and admin GET-by-id for announcements, hero-slides, home-sections, faq, pages, payment-accounts (6 routes; admin SPA lists then edits from list data). Ops-only: `/api/install`, `/ping`, `/internal/cron|install|upgrade`.
 - Web-only: logout-all, link/unlink google, DELETE /me, push config/subscriptions list/delete-by-id, announcements, recent-purchases, `/content/*` aliases, all `/admin/*`, `/spec-schema`.
 - App-only: `/cart/quote`, `/hero-slides`, `/home-sections`, `/faq`, `/pages/{slug}` (non-content aliases).
