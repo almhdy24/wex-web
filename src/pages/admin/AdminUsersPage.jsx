@@ -24,7 +24,7 @@ const ROLE_DESCRIPTIONS = {
 
 export default function AdminUsersPage() {
   const { user: currentAdmin, isAdmin } = useAuth();
-  const { success, error: toastError } = useToast();
+  const { success, error: toastError, apiError } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [users, setUsers] = useState([]);
@@ -37,12 +37,6 @@ export default function AdminUsersPage() {
   const roleFilter = searchParams.get('role') || '';
   const activeFilter = searchParams.get('is_active') || '';
   const currentPage = Number(searchParams.get('page')) || 1;
-
-  // Active admins count to prevent locking out the system (U4)
-  const activeAdminCount = useMemo(
-    () => users.filter((u) => u.role === 'admin' && u.is_active).length,
-    [users]
-  );
 
   // Role Change Modal
   const [roleModal, setRoleModal] = useState({
@@ -127,8 +121,18 @@ export default function AdminUsersPage() {
     }, { replace: true });
   }, [setSearchParams]);
 
+  // The server count of active admins (this page only shows one page of users, so a local count is wrong).
+  const onlyActiveAdmin = async () => {
+    try {
+      const r = await adminApi.getUsers({ role: 'admin', is_active: 1, per_page: 1 });
+      return Number(r?.meta?.total ?? 2) <= 1;
+    } catch {
+      return false; // unknown: let the server decide
+    }
+  };
+
   // U4: Block self role change and last admin change
-  const handleOpenRoleModal = (u) => {
+  const handleOpenRoleModal = async (u) => {
     if (!isAdmin) {
       toastError('تعديل الصلاحيات متاح فقط للمدير العام');
       return;
@@ -137,7 +141,7 @@ export default function AdminUsersPage() {
       toastError('لا يمكنك تعديل صلاحيات حسابك الحالي');
       return;
     }
-    if (u.role === 'admin' && u.is_active && activeAdminCount <= 1) {
+    if (u.role === 'admin' && u.is_active && (await onlyActiveAdmin())) {
       toastError('لا يمكن تغيير دور المدير العام الوحيد في النظام');
       return;
     }
@@ -161,13 +165,13 @@ export default function AdminUsersPage() {
         prev.map((u) => (u.id === roleModal.user.id ? { ...u, role: roleModal.newRole } : u))
       );
     } catch (err) {
-      toastError(err.message || 'فشل في تحديث الدور');
+      apiError(err, 'تعذر تحديث الدور.');
       setRoleModal((prev) => ({ ...prev, submitting: false }));
     }
   };
 
   // U4: Block self disable and disabling last admin
-  const handleToggleStatus = (u) => {
+  const handleToggleStatus = async (u) => {
     if (!isAdmin) {
       toastError('تعديل حالة الحساب متاح فقط للمدير العام');
       return;
@@ -176,7 +180,7 @@ export default function AdminUsersPage() {
       toastError('لا يمكنك تعطيل حسابك الحالي');
       return;
     }
-    if (u.is_active && u.role === 'admin' && activeAdminCount <= 1) {
+    if (u.is_active && u.role === 'admin' && (await onlyActiveAdmin())) {
       toastError('لا يمكن تعطيل المدير العام الوحيد في النظام');
       return;
     }
@@ -196,7 +200,7 @@ export default function AdminUsersPage() {
       );
       setStatusConfirm({ open: false, user: null, loading: false });
     } catch (err) {
-      toastError(err.message || 'فشل في تعديل حالة الحساب');
+      apiError(err, 'تعذر تعديل حالة الحساب.');
       setStatusConfirm((prev) => ({ ...prev, loading: false }));
     }
   };
@@ -282,7 +286,7 @@ export default function AdminUsersPage() {
       isActions: true, // D2 & U3: renders in card footer on mobile with >=44px buttons
       render: (u) => {
         const isSelf = u.id === currentAdmin?.id;
-        const isLastAdmin = u.is_active && u.role === 'admin' && activeAdminCount <= 1;
+        const isLastAdmin = false; // checked on the server count when the action is chosen
         const roleDisabled = !isAdmin || isSelf || isLastAdmin;
         const statusDisabled = !isAdmin || isSelf || isLastAdmin;
 
