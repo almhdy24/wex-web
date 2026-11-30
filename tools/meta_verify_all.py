@@ -237,10 +237,10 @@ def build_cases(c):
     # ---- (f) contrast
     add("Contrast (app)", "navy600 lightened to #7EA0E6 in wex-app tokens", ["contrast-app"], [("contrast-app", r"FAIL|failing")],
         lambda: replace(APP / "tokens/tokens.json", '"navy600": "#17356F"', '"navy600": "#7EA0E6"'))
-    add("Contrast (web)", "--v2-navy600 lightened to #7EA0E6 in web tokens.css", ["contrast-web"], [("contrast-web", r"❌|FAIL|fail")],
-        lambda: replace(W / "src/styles/tokens.css", "--v2-navy600: #17356F;", "--v2-navy600: #BFD0F2;"))
-    add("Contrast (web, on-dark pair)", "--wex-ice made dark so navy text on it fails", ["contrast-web"], [("contrast-web", r"❌|FAIL|fail")],
-        lambda: replace(W / "src/styles/tokens.css", "--wex-navy: #0A1A33", "--wex-navy: #5B6B88") if "--wex-navy: #0A1A33" in (W / "src/styles/tokens.css").read_text(encoding="utf-8") else replace(W / "src/styles/tokens.css", "--wex-text-secondary:", "--wex-text-secondary: #CCCCCC; --zz:"))
+    add("Contrast (web)", "--wex-primary lightened to #7EA0E6 (white on primary fails)", ["contrast-web"], [("contrast-web", r"❌|FAIL|fail")],
+        lambda: replace(W / "src/styles/tokens.css", "--wex-primary: #17356F;", "--wex-primary: #7EA0E6;"))
+    add("Contrast (web, secondary text)", "--wex-text-secondary lightened to #CCCCCC", ["contrast-web"], [("contrast-web", r"❌|FAIL|fail")],
+        lambda: replace(W / "src/styles/tokens.css", "--wex-text-secondary: #55627A;", "--wex-text-secondary: #CCCCCC;"))
 
     # ---- (g) manifests / service worker
     add("Manifest without lang", "`\"lang\": \"ar\"` removed from the store manifest", ["manifests"], [("manifests", r"manifest\.webmanifest:\d+: \[manifest-field\] missing field 'lang'")],
