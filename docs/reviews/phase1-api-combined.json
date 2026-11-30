@@ -1,0 +1,170 @@
+[
+ {
+  "id": "R-03",
+  "file": "app/Services/AccountPurgeService.php",
+  "line": 54,
+  "severity": "high",
+  "issue": "Purge anonymises orders in any status: confirmed/ready/out_for_delivery lose address/phone; payment_review proofs deleted and stock stays reserved; reduceExpiredOrders can delete items of never-completed orders",
+  "fix": "Cancel pending_payment/payment_review via OrderService (restore stock, release coupon); defer purge while any order is confirmed/ready/out_for_delivery with clear message; reduceOrders only for completed/cancelled/expired"
+ },
+ {
+  "id": "R-04",
+  "file": "app/Services/OrderStateMachine.php",
+  "line": 26,
+  "severity": "medium",
+  "issue": "PATCH status can confirm payment_review order without proof review; cancel leaves pending proof",
+  "fix": "Require approved proof (or call reviewProof approve in same txn) for payment_review->confirmed; mark pending proofs rejected on cancel/expire"
+ },
+ {
+  "id": "R-05",
+  "file": "app/Services/PaymentProofService.php",
+  "line": 83,
+  "severity": "medium",
+  "issue": "payment_review orders never expire: stock reserved indefinitely",
+  "fix": "Review SLA setting (e.g. 48h) cron: staff reminder then expire/restore; cap open orders per user"
+ },
+ {
+  "id": "R-06",
+  "file": "app/Services/OrderService.php",
+  "line": 175,
+  "severity": "medium",
+  "issue": "Idempotency replay ignores body; reorder has no idempotency",
+  "fix": "Store request hash; 409 IDEMPOTENCY_KEY_REUSED on mismatch; Idempotent-Replayed header; key on /reorder"
+ },
+ {
+  "id": "R-07",
+  "file": "app/Services/OrderService.php",
+  "line": 1081,
+  "severity": "medium",
+  "issue": "Admin status PATCH payload unvalidated (courier fields, note unbounded, arrays -> 500); proof note appends untruncated sender/reference",
+  "fix": "UpdateOrderStatus validation class; use truncated values"
+ },
+ {
+  "id": "R-11",
+  "file": "app/Services/CouponService.php",
+  "line": 76,
+  "severity": "medium",
+  "issue": "Coupon preview reveals not_found vs inactive/expired/exhausted",
+  "fix": "Generic invalid for anonymous; reveal min_total only after valid; stricter per-IP limit"
+ },
+ {
+  "id": "R-14",
+  "file": "app/Services/OtpService.php",
+  "line": 29,
+  "severity": "medium",
+  "issue": "Default OTP secret literal; no purpose label in HMAC",
+  "fix": "Throw at boot without key (non-testing); hash_hmac over purpose|email|code"
+ },
+ {
+  "id": "R-10",
+  "file": "app/Services/AccountPurgeService.php",
+  "line": 62,
+  "severity": "low",
+  "issue": "Files unlinked before commit; audit LIKE '%email%' unindexed and over-matches",
+  "fix": "Commit then unlink; match structured user_id / delimited email"
+ },
+ {
+  "id": "R-12",
+  "file": "app/Services/CouponService.php",
+  "line": 213,
+  "severity": "low",
+  "issue": "Coupon window timezone inconsistency (UTC vs server default)",
+  "fix": "Admin input to UTC explicitly; strtotime(.. ' UTC') in update()"
+ },
+ {
+  "id": "R-13",
+  "file": "app/Controllers/Api/V1/WishlistController.php",
+  "line": 25,
+  "severity": "low",
+  "issue": "Wishlist unpaginated 200 objects; export orders silently capped 500",
+  "fix": "Paginate; meta.truncated"
+ },
+ {
+  "id": "R-15",
+  "file": "app/Filters/CorsFilter.php",
+  "line": 72,
+  "severity": "low",
+  "issue": "Empty prod CORS gives no warning; trailing slash; credentials on all; dev LAN origins with credentials",
+  "fix": "Warn/health flag; normalize slashes; LAN only in development+private IP"
+ },
+ {
+  "id": "R-16",
+  "file": "app/Controllers/Api/V1/AuthController.php",
+  "line": 168,
+  "severity": "low",
+  "issue": "CSRF origin check: add Sec-Fetch-Site; XFP trust",
+  "fix": "Check Sec-Fetch-Site; trust XFP only from proxyIPs"
+ },
+ {
+  "id": "R-17",
+  "file": "app/Services/ReviewerAccountService.php",
+  "line": 62,
+  "severity": "low",
+  "issue": "Reviewer lockout counter non-atomic, DoS, no expiry",
+  "fix": "Atomic counter; per-IP too; expires_at auto-disable"
+ },
+ {
+  "id": "R-18",
+  "file": "app/Services/AccountExportService.php",
+  "line": 19,
+  "severity": "low",
+  "issue": "Export on plain access token; omits notifications/devices/proof names",
+  "fix": "Require fresh code/id_token; add categories or state exclusions"
+ },
+ {
+  "id": "R-19",
+  "file": "migration 2026-12-04-000001",
+  "line": 0,
+  "severity": "low",
+  "issue": "Indexes for purge paths unverified: order_events(actor_user_id), audit_logs(user_id),(entity,entity_id), email_outbox(user_id),(to_email), otp_codes(email), orders(anonymized_at,totals_only_at), users(deletion_scheduled_at,purged_at), coupon_redemptions(order_id),(user_id)",
+  "fix": "Add missing indexes additively with pre-checks"
+ },
+ {
+  "id": "T-01",
+  "file": "tests/feature/InternalEndpointsTest.php",
+  "line": 164,
+  "severity": "medium",
+  "issue": "Stale: setup completeness also needs shop_address/working_hours; test doesn't restore settings",
+  "fix": "Set them in test; restore in tearDown; don't seed fake address"
+ },
+ {
+  "id": "T-02",
+  "file": "tests/feature/SettingsTest.php",
+  "line": 264,
+  "severity": "medium",
+  "issue": "Stale: same shop_address cause",
+  "fix": "Same fix"
+ },
+ {
+  "id": "T-03",
+  "file": "tests/feature/PingTest.php",
+  "line": 38,
+  "severity": "low",
+  "issue": "Stale copy for route_not_found",
+  "fix": "Assert lang key + error.code + request_id"
+ },
+ {
+  "id": "T-04",
+  "file": "tests/feature/OrderTest.php",
+  "line": 130,
+  "severity": "medium",
+  "issue": "Likely test.sqlite pollution (stock left at 2)",
+  "fix": "Per-test product or transaction; reset in tearDown; delete test.sqlite per run"
+ },
+ {
+  "id": "T-05",
+  "file": "tests/feature/SpecEngineTest.php",
+  "line": 505,
+  "severity": "medium",
+  "issue": "Likely pollution: sqlite DDL not rolled back; seeded-count assumptions",
+  "fix": "Isolate DDL test; fresh DB per class/runner"
+ },
+ {
+  "id": "T-06",
+  "file": "tests/feature/SecurityHardeningTest.php",
+  "line": 122,
+  "severity": "medium",
+  "issue": "Throttle tests only assert filter name; no 429 or header-rotation test",
+  "fix": "Add non-testing RuntimeEnv feature test with rotating Authorization"
+ }
+]
