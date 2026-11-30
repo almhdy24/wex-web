@@ -308,8 +308,8 @@ export default function AdminDashboardPage() {
           </span>
         </div>
 
+        {/* Active Exchange Rate with 1-tap update (admin only) */}
         {isAdmin ? (
-        {/* Active Exchange Rate with 1-tap update */}
         <div className={styles.metricCard}>
           <div className={styles.metricHeader}>
             <span className={styles.metricLabel}>{adminAr.dashboard.activeRate}</span>
