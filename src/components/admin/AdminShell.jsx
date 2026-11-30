@@ -200,7 +200,7 @@ export default function AdminShell({ children }) {
           prevCountRef.current = count;
           setPendingPaymentsCount(count);
 
-          if (res.data.exchange_rate?.rate_sdg) {
+          if (isAdmin && res.data.exchange_rate?.rate_sdg) {
             setActiveRate(res.data.exchange_rate.rate_sdg);
           }
 
@@ -221,7 +221,7 @@ export default function AdminShell({ children }) {
     shellFocus.markLoaded();
     // No timer (docs/HOSTING-LIMITS.md): refreshed on focus, at most once a minute.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playChime]);
+  }, [playChime, isAdmin]);
 
   // S6: Global Search Execution with keyboard navigation & outside click close
   useEffect(() => {

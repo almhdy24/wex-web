@@ -17,6 +17,7 @@ import { api } from '../../api/client';
 import { adminAr } from '../../content/admin.ar';
 import PushPermissionSheet from '../../components/common/PushPermissionSheet';
 import { formatSdg } from '../../utils/formatters';
+import { can } from '../../features/staff/permissions';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
@@ -37,6 +38,7 @@ import SetupChecklistBanner from '../../components/admin/SetupChecklistBanner';
 export default function AdminDashboardPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
+  const canManageProducts = can(user?.role, 'products.manage');
   const { success, error: toastError } = useToast();
   const [data, setData] = useState(null);
   const [settingsData, setSettingsData] = useState(null);
@@ -191,8 +193,8 @@ export default function AdminDashboardPage() {
     pending_reviews_count = 0,
     today_orders = { count: 0, revenue_sdg: 0 },
     low_stock_products = [],
-    exchange_rate = { rate_sdg: 650 },
-    price_lock_hours = 4,
+    exchange_rate = {},
+    price_lock_hours = null,
   } = data;
 
   const queue = buildActionQueue({ dash: data, unpaidPage, reviewPage, settings: settingsData || {}, role: user?.role });
@@ -306,6 +308,7 @@ export default function AdminDashboardPage() {
           </span>
         </div>
 
+        {isAdmin ? (
         {/* Active Exchange Rate with 1-tap update */}
         <div className={styles.metricCard}>
           <div className={styles.metricHeader}>
@@ -339,6 +342,7 @@ export default function AdminDashboardPage() {
             </button>
           </div>
         </div>
+        ) : null}
 
         {/* Price Lock Duration */}
         <div className={styles.metricCard}>
@@ -346,7 +350,7 @@ export default function AdminDashboardPage() {
             <span className={styles.metricLabel}>{adminAr.dashboard.priceLockDuration}</span>
             <Clock size={18} className={styles.metricIcon} />
           </div>
-          <div className={styles.metricValue}>{formatHoursAr(price_lock_hours)}</div>
+          <div className={styles.metricValue}>{price_lock_hours ? formatHoursAr(price_lock_hours) : "غير محدد"}</div>
           <span className={styles.metricSub}>مدة تثبيت السعر المتاحة للعميل</span>
         </div>
       </section>
@@ -381,9 +385,11 @@ export default function AdminDashboardPage() {
         <section className={styles.card} aria-label={adminAr.dashboard.lowStockTitle}>
           <div className={styles.cardHeader}>
             <h2 className={styles.cardTitle}>{adminAr.dashboard.lowStockTitle}</h2>
-            <Link to="/admin/products" className={styles.cardHeaderLink}>
-              {adminAr.dashboard.viewAllProducts} ←
-            </Link>
+            {canManageProducts ? (
+              <Link to="/admin/products" className={styles.cardHeaderLink}>
+                {adminAr.dashboard.viewAllProducts} ←
+              </Link>
+            ) : null}
           </div>
           <div className={styles.cardBody}>
             {low_stock_products.length === 0 ? (
@@ -395,9 +401,13 @@ export default function AdminDashboardPage() {
                 {low_stock_products.map((prod) => (
                   <div key={prod.id} className={styles.lowStockItem}>
                     <div className={styles.lowStockDetails}>
-                      <Link to={`/admin/products/${prod.id}/edit`} className={styles.lowStockName}>
-                        {prod.name}
-                      </Link>
+                      {canManageProducts ? (
+                        <Link to={`/admin/products/${prod.id}/edit`} className={styles.lowStockName}>
+                          {prod.name}
+                        </Link>
+                      ) : (
+                        <span className={styles.lowStockName}>{prod.name}</span>
+                      )}
                       <span className={styles.lowStockType}>{prod.type}</span>
                     </div>
                     <span className={styles.lowStockQtyBadge}>
