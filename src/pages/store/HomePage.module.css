@@ -126,7 +126,7 @@
   margin: 6px 0 0;
   font-size: var(--text-sm);
   line-height: 1.5;
-  color: #C9D6EE;
+  color: var(--on-dark-muted);
   position: relative;
   z-index: 2;
   animation: wexRise 400ms both;

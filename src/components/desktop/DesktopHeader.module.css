@@ -598,7 +598,7 @@
   font-size: var(--text-xs, 0.75rem);
   color: var(--wex-gray-600);
   direction: ltr;
-  text-align: right;
+  text-align: start;
 }
 
 .menuLinks {

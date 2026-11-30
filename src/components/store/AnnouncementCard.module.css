@@ -31,17 +31,17 @@
 }
 
 .warning {
-  border-inline-start: 4px solid #f59e0b;
+  border-inline-start: 4px solid var(--v2-sun500);
   background: var(--wex-primary);
 }
 
 .critical {
-  border-inline-start: 4px solid #ef4444;
+  border-inline-start: 4px solid var(--wex-danger);
   background: var(--wex-primary);
 }
 
 .success {
-  border-inline-start: 4px solid #10b981;
+  border-inline-start: 4px solid var(--wex-success);
   background: var(--wex-primary);
 }
 
@@ -62,17 +62,17 @@
 
 .warning .iconBubble {
   background-color: rgba(245, 158, 11, 0.12);
-  color: #d97706;
+  color: var(--v2-sun600);
 }
 
 .critical .iconBubble {
   background-color: rgba(239, 68, 68, 0.12);
-  color: #dc2626;
+  color: var(--wex-danger);
 }
 
 .success .iconBubble {
   background-color: rgba(16, 185, 129, 0.12);
-  color: #059669;
+  color: var(--wex-success);
 }
 
 .content {

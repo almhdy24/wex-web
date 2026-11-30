@@ -95,8 +95,8 @@
 /* Confirmed & Review State Cards */
 .confirmedCard {
   margin: 16px 16px 0;
-  background: #F0FDF4;
-  border: 1px solid #86EFAC;
+  background: var(--wex-success-bg);
+  border: 1px solid var(--wex-border);
   border-radius: var(--radius-card);
   padding: 18px;
   display: flex;
@@ -121,13 +121,13 @@
 .confirmedTitle {
   font-size: var(--text-base);
   font-weight: 800;
-  color: #14532D;
+  color: var(--wex-success);
   margin: 0;
 }
 
 .confirmedSubtitle {
   font-size: var(--text-s);
-  color: #166534;
+  color: var(--wex-success);
   margin: 0;
   line-height: 1.5;
 }
@@ -147,8 +147,8 @@
 
 .reviewCard {
   margin: 16px 16px 0;
-  background: #E6ECF7;
-  border: 1px solid #BFDBFE;
+  background: var(--v2-navy50);
+  border: 1px solid var(--wex-border);
   border-radius: var(--radius-card);
   padding: 18px;
   display: flex;
@@ -928,8 +928,8 @@
   padding-inline: 16px;
   border: 1px solid var(--wex-border);
   border-radius: var(--radius-lg, 14px);
-  background: var(--wex-surface, #fff);
-  color: var(--wex-text, #0b1b3f);
+  background: var(--wex-surface);
+  color: var(--wex-text);
   font-weight: 600;
   text-decoration: none;
 }

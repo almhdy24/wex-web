@@ -43,15 +43,15 @@
 }
 
 .warning {
-  border-inline-start: 4px solid #f59e0b;
+  border-inline-start: 4px solid var(--v2-sun500);
 }
 
 .critical {
-  border-inline-start: 4px solid #ef4444;
+  border-inline-start: 4px solid var(--wex-danger);
 }
 
 .success {
-  border-inline-start: 4px solid #10b981;
+  border-inline-start: 4px solid var(--wex-success);
 }
 
 .icon {
@@ -64,15 +64,15 @@
 }
 
 .warningIcon {
-  color: #f59e0b;
+  color: var(--v2-sun500);
 }
 
 .criticalIcon {
-  color: #ef4444;
+  color: var(--wex-danger);
 }
 
 .successIcon {
-  color: #10b981;
+  color: var(--wex-success);
 }
 
 .content {

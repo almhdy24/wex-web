@@ -33,49 +33,49 @@
 .info {
   background-color: rgba(30, 107, 255, 0.08);
   border: 1px solid rgba(30, 107, 255, 0.25);
-  color: #0b3fa8;
+  color: var(--wex-primary);
 }
 
 :global(.dark) .info {
   background-color: rgba(30, 107, 255, 0.16);
   border-color: rgba(30, 107, 255, 0.35);
-  color: #8ac0ff;
+  color: var(--v2-navy500);
 }
 
 .warning {
   background-color: rgba(245, 158, 11, 0.1);
   border: 1px solid rgba(245, 158, 11, 0.3);
-  color: #92400e;
+  color: var(--wex-warning);
 }
 
 :global(.dark) .warning {
   background-color: rgba(245, 158, 11, 0.18);
   border-color: rgba(245, 158, 11, 0.4);
-  color: #fcd34d;
+  color: var(--v2-sun500);
 }
 
 .critical {
   background-color: rgba(239, 68, 68, 0.1);
   border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #991b1b;
+  color: var(--wex-danger);
 }
 
 :global(.dark) .critical {
   background-color: rgba(239, 68, 68, 0.18);
   border-color: rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
+  color: var(--wex-danger-bg);
 }
 
 .success {
   background-color: rgba(16, 185, 129, 0.1);
   border: 1px solid rgba(16, 185, 129, 0.3);
-  color: #065f46;
+  color: var(--wex-success);
 }
 
 :global(.dark) .success {
   background-color: rgba(16, 185, 129, 0.18);
   border-color: rgba(16, 185, 129, 0.4);
-  color: #6ee7b7;
+  color: var(--wex-success-bg);
 }
 
 .contentRow {

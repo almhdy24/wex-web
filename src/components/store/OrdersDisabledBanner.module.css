@@ -6,7 +6,7 @@
   background-color: rgba(245, 158, 11, 0.12);
   border: 1px solid rgba(245, 158, 11, 0.35);
   border-radius: var(--radius-lg);
-  color: #92400e;
+  color: var(--wex-warning);
   margin-block: var(--space-3);
   width: 100%;
   box-shadow: none;
@@ -17,7 +17,7 @@
 :global(.dark) .banner {
   background-color: rgba(245, 158, 11, 0.2);
   border-color: rgba(245, 158, 11, 0.45);
-  color: #fde68a;
+  color: var(--v2-sun100);
 }
 
 .iconWrap {
@@ -25,11 +25,11 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: #d97706;
+  color: var(--v2-sun600);
 }
 
 :global(.dark) .iconWrap {
-  color: #fbbf24;
+  color: var(--v2-sun500);
 }
 
 .content {

@@ -69,7 +69,7 @@
 
 .productImage {
   aspect-ratio: 4 / 3;
-  background: #F6F8FB;
+  background: var(--wex-ice);
 }
 
 .productInfo {

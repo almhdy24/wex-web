@@ -129,9 +129,9 @@
 }
 
 .clearBtn:hover {
-  background: #FEE8E7;
-  color: #B83232;
-  border-color: #FEE8E7;
+  background: var(--wex-danger-bg);
+  color: var(--wex-danger);
+  border-color: var(--wex-danger-bg);
 }
 
 /* Notice Banner */
@@ -222,7 +222,7 @@
 
 .favToggleBtn:hover {
   transform: scale(1.1);
-  background: #FEE8E7;
+  background: var(--wex-danger-bg);
 }
 
 .favToggleBtn:active {
@@ -310,21 +310,21 @@
 }
 
 .stockIn {
-  background: #E8F5EE;
-  color: #17703D;
-  border: 1px solid #E8F5EE;
+  background: var(--wex-success-bg);
+  color: var(--wex-success);
+  border: 1px solid var(--wex-success-bg);
 }
 
 .stockLow {
-  background: #FEF3E2;
-  color: #7A4B00;
-  border: 1px solid #FEF3E2;
+  background: var(--wex-warning-bg);
+  color: var(--wex-warning);
+  border: 1px solid var(--wex-warning-bg);
 }
 
 .stockOut {
-  background: #FEE8E7;
-  color: #B83232;
-  border: 1px solid #FEE8E7;
+  background: var(--wex-danger-bg);
+  color: var(--wex-danger);
+  border: 1px solid var(--wex-danger-bg);
 }
 
 .nameLink {
@@ -446,9 +446,9 @@
 }
 
 .removeIconBtn:hover {
-  background: #FEE8E7;
-  color: #B83232;
-  border-color: #FEE8E7;
+  background: var(--wex-danger-bg);
+  color: var(--wex-danger);
+  border-color: var(--wex-danger-bg);
 }
 
 /* Empty State Card */
@@ -472,16 +472,16 @@
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: #FEE8E7;
+  background: var(--wex-danger-bg);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #B83232;
+  color: var(--wex-danger);
   margin-bottom: 4px;
 }
 
 .emptyIcon {
-  color: #B83232;
+  color: var(--wex-danger);
 }
 
 .emptyTitle {
@@ -601,8 +601,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #FEE8E7;
-  color: #B83232;
+  background: var(--wex-danger-bg);
+  color: var(--wex-danger);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -647,7 +647,7 @@
 }
 
 .confirmDangerBtn {
-  background: #B83232;
+  background: var(--wex-danger);
   border: none;
   color: var(--wex-white);
   font-family: var(--font-arabic);
@@ -671,7 +671,7 @@
   .imageLink {
     height: auto;
     aspect-ratio: 4 / 3;
-    background: #F6F8FB;
+    background: var(--wex-ice);
   }
 
   .cardBody {
@@ -692,7 +692,7 @@
 }
 
 .imageLink {
-  background: #F6F8FB;
+  background: var(--wex-ice);
 }
 
 /* Two-column mobile: brand/condition and stock stacked into two badge rows. Keep the one

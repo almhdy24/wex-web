@@ -45,7 +45,7 @@
   background: rgba(30, 107, 255, 0.06);
   border: 1px solid rgba(30, 107, 255, 0.2);
   border-radius: var(--radius-lg);
-  color: #0b3fa8;
+  color: var(--wex-primary);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-normal);
 }
@@ -53,7 +53,7 @@
 :global(.dark) .generalNotesCard {
   background: rgba(30, 107, 255, 0.15);
   border-color: rgba(30, 107, 255, 0.3);
-  color: #93c5fd;
+  color: var(--v2-navy500);
 }
 
 .generalNotesIcon {
@@ -198,9 +198,9 @@
 }
 
 .copyBtnActive {
-  background-color: #10b981 !important;
+  background-color: var(--wex-success) !important;
   color: var(--wex-white) !important;
-  border-color: #10b981 !important;
+  border-color: var(--wex-success) !important;
 }
 
 .accountNotes {

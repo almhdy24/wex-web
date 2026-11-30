@@ -88,7 +88,7 @@
 }
 
 .headerBtn:active {
-  background-color: #D9E6F6;
+  background-color: var(--v2-navy50);
   transform: scale(0.95);
 }
 
@@ -190,7 +190,7 @@
   margin-top: 2px;
   font-size: var(--text-s);
   font-weight: 500;
-  color: #C9D6EE;
+  color: var(--on-dark-muted);
 }
 
 .navy .leftSection {

@@ -95,7 +95,7 @@
 .userEmail {
   font-family: var(--font-arabic);
   direction: ltr;
-  text-align: right;
+  text-align: start;
   font-size: var(--text-s);
   color: var(--wex-border);
   word-break: break-all;
@@ -104,7 +104,7 @@
 .userPhone {
   font-family: var(--font-arabic);
   direction: ltr;
-  text-align: right;
+  text-align: start;
   font-size: var(--text-xs);
   color: var(--wex-cyan);
   font-weight: 600;

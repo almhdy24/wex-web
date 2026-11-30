@@ -350,7 +350,7 @@
   align-items: center;
   justify-content: center;
 }
-.deleteBtn:hover { color: var(--wex-danger, #C93B3B); }
+.deleteBtn:hover { color: var(--wex-danger); }
 
 .loadMore {
   align-self: center;
