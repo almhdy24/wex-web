@@ -108,7 +108,9 @@ describe('Cart & Checkout System Unit Tests', () => {
       expect(html).toMatch(/autoComplete="tel"/i);
       expect(html).toContain('ملخص الطلب');
       expect(html).toContain('الإجمالي');
-      expect(html).toContain('بعد التأكيد يُثبَّت السعر لمدة 4 ساعات لتحوّل المبلغ وترفع إشعار التحويل.');
+      expect(html).toContain('بعد التأكيد يُثبَّت السعر لمدة');
+      // the period is shown only once the server has supplied it
+      expect(html).not.toContain('4 ساعات');
     });
 
     it('step 2 shows pickup and delivery options', () => {

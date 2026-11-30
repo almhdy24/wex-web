@@ -254,3 +254,42 @@
 
 .actions { display: flex; gap: var(--space-3); inline-size: 100%; }
 .primaryAction { flex: 1; }
+
+.inlineActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.reason {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--wex-danger-text);
+}
+
+.linkBtn {
+  min-block-size: var(--touch-target, 44px);
+  padding-inline: var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--wex-primary);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sectionHeading:focus-visible {
+  outline: 2px solid var(--wex-primary);
+  outline-offset: 4px;
+}
+
+.barStack {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+}
+
+/* Desktop: the bar is an in-flow card, the duplicate button is not needed. */
+@media (min-width: 1024px) {
+  .inlineActions { display: none; }
+}

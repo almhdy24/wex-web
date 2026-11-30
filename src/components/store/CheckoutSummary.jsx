@@ -19,7 +19,7 @@ import styles from './CheckoutSummary.module.css';
  * @param {{value: string, onChange: (v: string) => void, onApply: () => void, onRemove: () => void, busy: boolean, error: string, applied: boolean, enabled: boolean}} props.coupon
  * @param {boolean} [props.forceOpen] expands the panel (a coupon error must be visible)
  */
-export default function CheckoutSummary({ items, totals, loading, deliveryChosen, lockHours, coupon, forceOpen = false }) {
+export default function CheckoutSummary({ items, totals, loading, deliveryChosen, lockHours, coupon, forceOpen = false, quoteFailed = false, onRetryQuote }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const expanded = open || forceOpen;
@@ -132,11 +132,18 @@ export default function CheckoutSummary({ items, totals, loading, deliveryChosen
         )}
       </div>
       {!totals.exact && !loading && (
-        <p className={styles.estimate}>تقدير قبل التأكيد، ويُحسب المبلغ النهائي عند إنشاء الطلب.</p>
+        <p className={styles.estimate} role={quoteFailed ? 'alert' : undefined}>
+          {quoteFailed
+            ? `السعر تقديري. تعذر تأكيده الآن${totals.couponCode ? '، ورمز الخصم لم يُتحقق منه بعد' : ''}. `
+            : 'تقدير قبل التأكيد، ويُحسب المبلغ النهائي عند إنشاء الطلب.'}
+          {quoteFailed && onRetryQuote && (
+            <button type="button" className={styles.retry} onClick={onRetryQuote}>إعادة المحاولة</button>
+          )}
+        </p>
       )}
 
       <NoticeLine variant="secondary" className={styles.lockLine}>
-        بعد التأكيد يُثبَّت السعر لمدة {formatHoursAr(lockHours)} لتحوّل المبلغ وترفع إشعار التحويل.
+        بعد التأكيد يُثبَّت السعر لمدة {lockHours ? formatHoursAr(lockHours) : 'محددة'} لتحوّل المبلغ وترفع إشعار التحويل.
       </NoticeLine>
     </section>
   );

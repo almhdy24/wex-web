@@ -7,7 +7,6 @@ import { useToast } from '../../context/ToastContext';
 import { productsApi } from '../../api/products';
 import { shopApi } from '../../api/shop';
 import { ordersApi } from '../../api/orders';
-import { buildApiErrorToast } from '../../utils/apiToast';
 import { formatSdg, normalizeSudanPhone, toAsciiDigits } from '../../utils/formatters';
 import { normalizeShopInfo, appDiscountPercent, appDiscountAmount } from '../../utils/shopSettings';
 import AppBar from '../../components/common/AppBar';
@@ -18,7 +17,8 @@ import StickyBar from '../../components/common/StickyBar';
 import AuthSheet from '../../components/auth/AuthSheet';
 import CheckoutSummary from '../../components/store/CheckoutSummary';
 import { swrCache } from '../../utils/swrCache';
-import { createIdempotencySession, cartSignature } from '../../utils/idempotency';
+import { checkoutIdempotency as idempotency, cartSignature } from '../../utils/idempotency';
+import { copyText } from '../../utils/apiToast';
 import { loadDraft, saveDraft, clearDraft, NOTES_MAX } from '../../utils/checkoutDraft';
 import { validateContact, validateDelivery, maxReachableStep } from '../../utils/checkoutValidation';
 import { classifyCheckoutError, couponErrorMessage, firstErrorField, maintenanceState } from '../../utils/checkoutErrors';
@@ -33,8 +33,21 @@ const STEPS = [
   { n: 3, label: 'الدفع' },
 ];
 
-/** Lives for the SPA session: a retry after leaving and re-entering checkout keeps the same key. */
-const idempotency = createIdempotencySession();
+const PHONE_TTL_MS = 90 * 24 * 3600 * 1000;
+
+/** Saved phone: {phone, at}, forgotten after 90 days and on sign-out. Plain legacy strings are dropped. */
+function readSavedPhone() {
+  try {
+    const raw = localStorage.getItem(SAVED_PHONE_KEY);
+    if (!raw) return '';
+    const v = JSON.parse(raw);
+    if (v && typeof v.phone === 'string' && Date.now() - Number(v.at) < PHONE_TTL_MS) return v.phone;
+    localStorage.removeItem(SAVED_PHONE_KEY);
+  } catch {
+    try { localStorage.removeItem(SAVED_PHONE_KEY); } catch { /* storage unavailable */ }
+  }
+  return '';
+}
 
 function readLocal(key) {
   try {
@@ -46,7 +59,7 @@ function readLocal(key) {
 
 function initialDraft(user) {
   const draft = loadDraft();
-  if (!draft.phone) draft.phone = readLocal(SAVED_PHONE_KEY) || user?.phone || '';
+  if (!draft.phone) draft.phone = readSavedPhone() || user?.phone || '';
   if (!draft.address && !draft.zoneId) {
     try {
       const legacy = JSON.parse(readLocal(LEGACY_ADDRESS_KEY) || '{}');
@@ -66,10 +79,11 @@ function FieldError({ id, children }) {
 export default function CheckoutPage({ initialShippingZones = null, initialShopInfo = null } = {}) {
   const { items, clearCart, estimatedSubtotalSdg, refreshCartPrices } = useCart();
   const { user, isAuthenticated } = useAuth();
-  const { success, error: toastError } = useToast();
+  const { success } = useToast();
+  const [refCopied, setRefCopied] = useState(false);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { config } = useAppConfig();
+  const { config, loaded } = useAppConfig();
 
   const [draft, setDraft] = useState(() => initialDraft(user));
   const { orderType, zoneId, address, phone, notes } = draft;
@@ -96,8 +110,19 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
   const [couponError, setCouponError] = useState('');
 
   // Server quote (authoritative totals)
-  const [quote, setQuote] = useState({ loading: false, data: null, key: '' });
+  const [quote, setQuote] = useState({ loading: false, data: null, key: '', failed: false, failedKey: '', failedAttempt: 0 });
+  const [quoteAttempt, setQuoteAttempt] = useState(0);
 
+  // A different account (or none) never inherits the previous attempt's key or blocked state.
+  const userIdRef = useRef(user?.id ?? null);
+  useEffect(() => {
+    if (userIdRef.current !== (user?.id ?? null)) {
+      userIdRef.current = user?.id ?? null;
+      idempotency.reset();
+    }
+  }, [user?.id]);
+
+  const afterAuthRef = useRef(false);
   const submittingRef = useRef(false);
   const successRef = useRef(false);
   const itemsRef = useRef(items);
@@ -114,13 +139,20 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
 
   // Draft survives back navigation and reloads of the tab (sessionStorage, cleared on success).
   useEffect(() => {
-    saveDraft({ ...draft, step, couponCode: appliedCode || '' });
+    const t = setTimeout(() => saveDraft({ ...draft, step, couponCode: appliedCode || '' }), 400);
+    return () => clearTimeout(t);
   }, [draft, step, appliedCode]);
 
-  // Zones and shop
+  // Prices are refreshed once when the page opens, never again by re-renders or retries.
+  const refreshRef = useRef(refreshCartPrices);
+  refreshRef.current = refreshCartPrices;
   useEffect(() => {
-    if (initialShippingZones !== null && initialShopInfo !== null) return undefined;
-    refreshCartPrices?.();
+    if (initialShippingZones === null || initialShopInfo === null) refreshRef.current?.();
+  }, [initialShippingZones, initialShopInfo]);
+
+  // Zones (a retry refetches only these)
+  useEffect(() => {
+    if (initialShippingZones !== null) return undefined;
     const controller = new AbortController();
     let alive = true;
     productsApi.getShippingZones({ signal: controller.signal })
@@ -131,6 +163,14 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
         setZones({ status: 'ready', list });
       })
       .catch((err) => { if (alive && err?.name !== 'AbortError') setZones((z) => ({ ...z, status: 'error' })); });
+    return () => { alive = false; controller.abort(); };
+  }, [initialShippingZones, reloadZones]);
+
+  // Shop details (pickup address, orders switch)
+  useEffect(() => {
+    if (initialShopInfo !== null) return undefined;
+    const controller = new AbortController();
+    let alive = true;
     shopApi.getShop({ signal: controller.signal })
       .then((res) => {
         if (!alive || !res?.data) return;
@@ -140,12 +180,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
       })
       .catch(() => {});
     return () => { alive = false; controller.abort(); };
-  }, [refreshCartPrices, initialShippingZones, initialShopInfo, reloadZones]);
-
-  // Preselect the first zone when delivery is chosen without one.
-  useEffect(() => {
-    if (orderType === 'delivery' && !zoneId && zones.list.length > 0) patch({ zoneId: String(zones.list[0].id) });
-  }, [orderType, zoneId, zones.list, patch]);
+  }, [initialShopInfo]);
 
   useEffect(() => {
     if (user?.phone && !draft.phone) patch({ phone: user.phone });
@@ -160,7 +195,8 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
   const quoteZone = orderType === 'delivery' ? zoneId : '';
   const quoteKey = `${cartSig}|${orderType}|${quoteZone}|${appliedCode || ''}`;
   useEffect(() => {
-    if (itemsRef.current.length === 0 || quote.key === quoteKey) return undefined;
+    if (itemsRef.current.length === 0 || (quote.key === quoteKey && quote.failed === false)) return undefined;
+    if (quote.failed && quote.failedKey === quoteKey && quoteAttempt === quote.failedAttempt) return undefined;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       setQuote((q) => ({ ...q, loading: true }));
@@ -170,18 +206,19 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
           if (appliedCode && data?.coupon && data.coupon.valid === false) {
             setAppliedCode(null);
             setCouponError(data.coupon.message || 'رمز الخصم غير صالح');
-            setQuote({ loading: false, data: null, key: '' });
+            setQuote({ loading: false, data: null, key: '', failed: false });
             return;
           }
-          setQuote({ loading: false, data, key: quoteKey });
+          setQuote({ loading: false, data, key: quoteKey, failed: false });
         })
         .catch((err) => {
           if (err?.name === 'AbortError') return;
-          setQuote({ loading: false, data: null, key: quoteKey });
+          // Not marked done: the totals below are an estimate and the customer can retry.
+          setQuote({ loading: false, data: null, key: '', failed: true, failedKey: quoteKey, failedAttempt: quoteAttempt });
         });
     }, 350);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [quoteKey, quote.key, orderType, quoteZone, appliedCode]);
+  }, [quoteKey, quote.key, quote.failed, quote.failedKey, quote.failedAttempt, quoteAttempt, orderType, quoteZone, appliedCode]);
 
   // Totals: server quote when available, otherwise a labelled estimate.
   const selectedZone = zones.list.find((z) => String(z.id) === String(zoneId));
@@ -202,10 +239,23 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
   }, [quote, quoteKey, appliedCode, estimatedSubtotalSdg, shopInfo, orderType, selectedZone]);
   const unavailable = quote.data?.items?.some((l) => l.available === false) && quote.key === quoteKey;
 
-  const lockHours = config.price_lock_hours || shopInfo?.lockHours || 4;
+  // The period comes from the server only (app-config or the shop payload); unknown means no number is shown.
+  const lockHours = loaded ? config.price_lock_hours : (initialShopInfo?.lock_hours || initialShopInfo?.price_lock_hours || null);
   const maintenance = maintenanceState(config);
   const ordersOff = shopInfo?.orders_enabled === false;
   const blocked = maintenance.enabled || ordersOff;
+
+  // A new step: scroll to it and move focus to its heading (keyboard and screen reader users start there).
+  const prevStepRef = useRef(step);
+  useEffect(() => {
+    if (prevStepRef.current === step) return;
+    prevStepRef.current = step;
+    const h = document.getElementById('checkout-step-heading');
+    if (h) {
+      h.focus({ preventScroll: true });
+      h.scrollIntoView?.({ block: 'start' });
+    }
+  }, [step]);
 
   // Focus the first invalid control once its step is on screen.
   useEffect(() => {
@@ -248,7 +298,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
       setCouponInput(code);
       setAppliedCode(code);
       if (data && data.total_sdg != null) {
-        setQuote({ loading: false, data, key: `${cartSig}|${orderType}|${quoteZone}|${code}` });
+        setQuote({ loading: false, data, key: `${cartSig}|${orderType}|${quoteZone}|${code}`, failed: false });
       }
     } catch (err) {
       setCouponError(couponErrorMessage(err));
@@ -285,6 +335,15 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
     executeOrderCreation();
   };
 
+  // After signing in, the normal confirm path runs again (validation, maintenance and double-submit checks).
+  useEffect(() => {
+    if (isAuthenticated && afterAuthRef.current) {
+      afterAuthRef.current = false;
+      confirmOrder();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
+
   const executeOrderCreation = async () => {
     if (submittingRef.current) return;
     submittingRef.current = true;
@@ -317,7 +376,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
       const number = res?.data?.order_number || res?.data?.id;
       idempotency.reportSuccess();
       successRef.current = true;
-      try { localStorage.setItem(SAVED_PHONE_KEY, cleanPhone); } catch { /* storage unavailable */ }
+      if (isAuthenticated) { try { localStorage.setItem(SAVED_PHONE_KEY, JSON.stringify({ phone: cleanPhone, at: Date.now() })); } catch { /* storage unavailable */ } }
       clearDraft();
       clearCart();
       success('تم إنشاء الطلب. ارفع إشعار التحويل لإتمامه.');
@@ -332,12 +391,14 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
       }
       const fieldErrs = Object.fromEntries(Object.entries(c.fields).filter(([k]) => k !== 'orders'));
       if (Object.keys(fieldErrs).length > 0) showErrors(fieldErrs, 3);
-      if (['server', 'network', 'rate'].includes(c.kind)) toastError(buildApiErrorToast(err, c.message));
       submittingRef.current = false;
       setSubmitting(false);
     }
   };
 
+  const disabledReason = step === 3 && !submitting
+    ? (blocked ? 'تأكيد الطلب متوقف الآن، راجع الرسالة أعلاه.' : unavailable ? 'راجع السلة: بعض الأجهزة غير متوفرة.' : '')
+    : '';
   const zoneLabel = (z) => z.zone_name || z.name || z.state_name_ar || 'منطقة التوصيل';
   const zoneFee = (z) => Number(z.delivery_fee_sdg || z.fee_sdg || 0);
   const stepTitle = STEPS.find((s) => s.n === step)?.label;
@@ -372,8 +433,8 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
         <div className={styles.layout}>
           <form id="checkout-step-form" className={styles.formCol} onSubmit={handleSubmitStep} noValidate>
             {step === 1 && (
-              <section className={styles.sectionCard} aria-labelledby="contact-heading">
-                <h2 id="contact-heading" className={styles.sectionHeading}>التواصل</h2>
+              <section className={styles.sectionCard} aria-labelledby="checkout-step-heading">
+                <h2 id="checkout-step-heading" tabIndex={-1} className={styles.sectionHeading}>التواصل</h2>
                 {isAuthenticated ? (
                   <p className={styles.accountLine} dir="auto">{user?.name || 'حسابك'}{user?.email ? <> · <bdi dir="ltr">{user.email}</bdi></> : null}</p>
                 ) : (
@@ -412,7 +473,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
                     value={notes}
                     onChange={(e) => patch({ notes: e.target.value })}
                     aria-invalid={Boolean(errors.customer_notes)}
-                    aria-describedby="checkout-notes-count"
+                    aria-describedby={errors.customer_notes ? 'checkout-notes-error checkout-notes-count' : 'checkout-notes-count'}
                     placeholder="أي تعليمات إضافية بخصوص الطلب"
                     className={styles.textarea}
                   />
@@ -423,9 +484,9 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
             )}
 
             {step === 2 && (
-              <section className={styles.sectionCard} aria-labelledby="delivery-type-heading">
-                <h2 id="delivery-type-heading" className={styles.sectionHeading}>طريقة الاستلام</h2>
-                <div className={styles.optionsRow} role="radiogroup" aria-labelledby="delivery-type-heading">
+              <section className={styles.sectionCard} aria-labelledby="checkout-step-heading">
+                <h2 id="checkout-step-heading" tabIndex={-1} className={styles.sectionHeading}>طريقة الاستلام</h2>
+                <div className={styles.optionsRow} role="radiogroup" aria-labelledby="checkout-step-heading">
                   {[
                     { value: 'pickup', Icon: Store, title: 'الاستلام من المحل', sub: 'مجانًا', id: 'checkout-type-pickup' },
                     { value: 'delivery', Icon: Truck, title: 'التوصيل', sub: orderType === 'delivery' && selectedZone ? (zoneFee(selectedZone) === 0 ? 'مجانًا' : formatSdg(zoneFee(selectedZone))) : 'حسب المنطقة', id: 'checkout-type-delivery' },
@@ -486,7 +547,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
                           aria-describedby={errors.shipping_zone_id ? 'checkout-zone-error' : undefined}
                           className={styles.select}
                         >
-                          {zones.list.length === 0 && <option value="" disabled>لا تتوفر مناطق توصيل حاليًا</option>}
+                          <option value="">{zones.list.length === 0 ? 'لا تتوفر مناطق توصيل حاليًا' : 'اختر المنطقة'}</option>
                           {zones.list.map((z) => (
                             <option key={z.id} value={z.id}>{zoneLabel(z)} - {zoneFee(z) === 0 ? 'مجانًا' : formatSdg(zoneFee(z))}</option>
                           ))}
@@ -517,8 +578,8 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
             )}
 
             {step === 3 && (
-              <section className={styles.sectionCard} aria-labelledby="payment-heading">
-                <h2 id="payment-heading" className={styles.sectionHeading}>الدفع بالتحويل البنكي</h2>
+              <section className={styles.sectionCard} aria-labelledby="checkout-step-heading">
+                <h2 id="checkout-step-heading" tabIndex={-1} className={styles.sectionHeading}>الدفع بالتحويل البنكي</h2>
                 <ol className={styles.howList}>
                   <li>أكّد الطلب ليُثبَّت السعر.</li>
                   <li>تظهر حسابات التحويل في صفحة الطلب مباشرة، حوّل المبلغ المطلوب.</li>
@@ -538,13 +599,25 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
                 {submitError && (
                   <div className={styles.submitError} role="alert">
                     <p>{submitError.message}</p>
-                    {submitError.requestId && <p className={styles.fieldHelper}>رقم المرجع: <bdi dir="ltr">{submitError.requestId}</bdi></p>}
+                    {submitError.requestId && (
+                      <p className={styles.fieldHelper}>
+                        رقم المرجع: <bdi dir="ltr">{submitError.requestId}</bdi>{' '}
+                        <button type="button" className={styles.linkBtn} onClick={async () => { if (await copyText(submitError.requestId)) setRefCopied(true); }}>
+                          {refCopied ? 'تم النسخ' : 'نسخ رقم المرجع'}
+                        </button>
+                      </p>
+                    )}
                     {submitError.action === 'orders' && <Link to="/orders" className={styles.link}>الانتقال إلى طلباتي</Link>}
                     {submitError.action === 'cart' && <Link to="/cart" className={styles.link}>العودة إلى السلة</Link>}
                   </div>
                 )}
               </section>
             )}
+            <div className={styles.inlineActions}>
+              <Button type="submit" variant="secondary" disabled={submitting || (step === 3 && (blocked || unavailable))}>
+                {step < 3 ? 'متابعة' : 'تأكيد الطلب'}
+              </Button>
+            </div>
           </form>
 
           <aside className={styles.summaryAside} aria-label="ملخص الطلب">
@@ -552,6 +625,8 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
               items={items}
               totals={totals}
               loading={quote.loading}
+              quoteFailed={quote.failed}
+              onRetryQuote={() => setQuoteAttempt((n) => n + 1)}
               deliveryChosen={orderType === 'delivery'}
               lockHours={lockHours}
               forceOpen={Boolean(couponError)}
@@ -564,6 +639,8 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
         </div>
 
         <StickyBar hideOnInput>
+          <div className={styles.barStack}>
+          {disabledReason && <p id="checkout-disabled-reason" className={styles.reason}>{disabledReason}</p>}
           <div className={styles.actions}>
             {step > 1 && (
               <Button variant="secondary" onClick={() => goToStep(step - 1)} disabled={submitting}>السابق</Button>
@@ -574,16 +651,18 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
               variant="primary"
               loading={submitting}
               aria-busy={submitting}
+              aria-describedby={disabledReason ? 'checkout-disabled-reason' : undefined}
               disabled={submitting || items.length === 0 || (step === 3 && (blocked || unavailable))}
               className={styles.primaryAction}
             >
               {step < 3 ? 'متابعة' : submitting ? 'جارٍ إنشاء الطلب...' : 'تأكيد الطلب'}
             </Button>
           </div>
+          </div>
         </StickyBar>
       </Page>
 
-      <AuthSheet isOpen={authOpen} onClose={() => setAuthOpen(false)} onSuccess={() => { setAuthOpen(false); executeOrderCreation(); }} />
+      <AuthSheet isOpen={authOpen} onClose={() => setAuthOpen(false)} onSuccess={() => { setAuthOpen(false); afterAuthRef.current = true; }} />
     </div>
   );
 }

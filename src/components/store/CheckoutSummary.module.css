@@ -263,3 +263,20 @@
 .totalValue {
   font-weight: var(--weight-bold);
 }
+
+.retry {
+  min-block-size: var(--touch-target, 44px);
+  padding-inline: var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--wex-primary);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.retry:focus-visible {
+  outline: 2px solid var(--wex-primary);
+  outline-offset: 2px;
+}
