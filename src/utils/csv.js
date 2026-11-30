@@ -26,7 +26,7 @@ export function csvCell(value, { text = false } = {}) {
 export function buildCsv(columns, rows) {
   const head = columns.map((c) => csvCell(c.header)).join(',');
   const body = (rows || []).map((r) => columns.map((c) => csvCell(c.value(r), { text: Boolean(c.text) })).join(','));
-  return `﻿${[head, ...body].join('\r\n')}\r\n`;
+  return `\uFEFF${[head, ...body].join('\r\n')}\r\n`;
 }
 
 export function capRows(rows, max = EXPORT_ROW_LIMIT) {
