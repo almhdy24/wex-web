@@ -1,7 +1,7 @@
 .bar {
   position: fixed;
   inset-inline: 16px;
-  inset-block-start: var(--toast-top-offset, 72px); /* top: never covers the sticky save bar */
+  inset-block-start: calc(var(--toast-top-offset, 72px) + env(safe-area-inset-top, 0px)); /* top: never covers the sticky save bar */
   max-inline-size: var(--toast-max-inline-size, 440px);
   margin-inline: auto;
   display: flex;
@@ -11,19 +11,20 @@
   padding-block: 12px;
   padding-inline: 16px;
   border-radius: 12px;
-  background: var(--color-navy, #0A1A33);
-  color: #fff;
+  background: var(--wex-navy);
+  color: var(--wex-white);
   font-size: 14px;
   z-index: var(--z-toast, 600);
 }
+.bar button:focus-visible { outline: 2px solid var(--wex-white); outline-offset: 2px; }
 .bar button {
   min-block-size: 44px;
   padding-block: 0;
   padding-inline: 16px;
   border: 0;
   border-radius: 12px;
-  background: #F0A530;
-  color: #0A1A33;
+  background: var(--wex-white);
+  color: var(--wex-navy);
   font: inherit;
   font-weight: 700;
   cursor: pointer;

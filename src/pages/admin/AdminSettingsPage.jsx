@@ -678,7 +678,7 @@ export default function AdminSettingsPage() {
                 dir="ltr"
                 min="1"
                 step="100"
-                helperText="تقريب مبالغ الجنيه السوداني لأقرب مضاعف (مثلاً: 500 ج.س)"
+                helperText="تقريب المبالغ لأقرب مضاعف (مثلاً: 500 ج.س)"
               />
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

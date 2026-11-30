@@ -146,7 +146,7 @@ export const ADMIN_ROUTES = [
   },
   {
     path: '/admin/announcements',
-    title: 'الإعلانات والتنبيهات',
+    title: 'الإعلانات',
     group: 'content',
     icon: 'Megaphone',
     allowedRoles: ['staff', 'admin'],

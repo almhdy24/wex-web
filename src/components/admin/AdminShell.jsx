@@ -595,7 +595,7 @@ export default function AdminShell({ children }) {
 
             {/* Desktop Live Exchange Rate Indicator */}
             {activeRate && (
-              <div className={styles.rateChip} title="سعر الصرف الحالي لحساب الجنيه">
+              <div className={styles.rateChip} title="سعر الصرف الحالي (للإدارة فقط)">
                 <span className={styles.rateChipDot} />
                 <span className={styles.rateChipText}>{activeRate} ج.س / درهم</span>
                 <span className={styles.adminOnlyBadge}>{adminAr.brand.forAdminOnly}</span>

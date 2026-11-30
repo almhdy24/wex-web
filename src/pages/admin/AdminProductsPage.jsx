@@ -671,7 +671,7 @@ export default function AdminProductsPage() {
         {/* Key-Value Rows: Price SDG, Price AED, Stock with Stepper */}
         <div className={styles.mobileKeyValues}>
           <div className={styles.mobileKvRow}>
-            <span className={styles.mobileKvLabel}>السعر بالجنيه:</span>
+            <span className={styles.mobileKvLabel}>السعر (ج.س):</span>
             <span className={styles.mobileKvValueSdg}>{p.price_sdg ? formatSdg(p.price_sdg) : '—'}</span>
           </div>
 

@@ -273,7 +273,7 @@ export default function AdminShippingZonesPage() {
           />
 
           <Input
-            label="رسوم التوصيل بالجنيه السوداني (SDG)"
+            label="رسوم التوصيل (ج.س)"
             type="number"
             placeholder="مثال: 3000"
             min="0"

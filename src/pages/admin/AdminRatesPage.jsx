@@ -298,7 +298,7 @@ export default function AdminRatesPage() {
               <thead>
                 <tr>
                   <th>تاريخ التحديث</th>
-                  <th>سعر الصرف (SDG)</th>
+                  <th>سعر الصرف (ج.س)</th>
                   <th>بواسطة</th>
                 </tr>
               </thead>
@@ -307,7 +307,7 @@ export default function AdminRatesPage() {
                   <tr key={r.id || i}>
                     <td>{formatDate(r.created_at)}</td>
                     <td style={{ fontWeight: 800, color: 'var(--color-navy)' }}>
-                      1 AED = {Number(r.rate_sdg || r.rate).toLocaleString('en-US')} SDG
+                      1 د.إ = {Number(r.rate_sdg || r.rate).toLocaleString("en-US")} ج.س
                     </td>
                     <td>{r.creator_name || r.user_name || 'المدير العام'}</td>
                   </tr>

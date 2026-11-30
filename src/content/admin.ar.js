@@ -34,7 +34,7 @@ export const adminAr = {
     users: 'المستخدمون',
     auditLogs: 'سجل العمليات',
     paymentAccounts: 'حسابات الدفع',
-    announcements: 'الإعلانات والتنبيهات',
+    announcements: 'الإعلانات',
     recentPurchases: 'النشاط الأخير',
     heroSlides: 'الشرائح الرئيسية',
     homeSections: 'أقسام الصفحة الرئيسية',
@@ -340,7 +340,7 @@ export const adminAr = {
   },
 
   announcements: {
-    title: 'إدارة الإعلانات والتنبيهات',
+    title: 'إدارة الإعلانات',
     subtitle: 'نشر الإعلانات والعروض الترويجية والإشعارات الهامة في المتجر',
     addNew: 'إنشاء إعلان جديد',
     edit: 'تعديل الإعلان',

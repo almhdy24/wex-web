@@ -9,13 +9,13 @@ import {
   HOURS_DAYS, parseHours, validateHours, hoursPayload, RETENTION_LIMITS, validateRetention, retentionPayload,
   generateReviewerCode, validateReviewer, reviewerPayload,
 } from './settingsLogic';
-import hosting from '../hosting/hosting.module.css';
+import hc from '../hosting/hosting.module.css';
 import styles from './settings.module.css';
 
 function SaveError({ err }) {
   if (!err) return null;
   return (
-    <p className={hosting.alertBlocked} role="alert">
+    <p className={hc.alertBlocked} role="alert">
       {err.message}
       {err.requestId ? <> رقم المرجع: <bdi dir="ltr">{err.requestId}</bdi></> : null}
     </p>
@@ -70,12 +70,12 @@ export function StoreHoursCard({ settings, onSaved }) {
   };
 
   return (
-    <form id="settings-hours" className={hosting.card} onSubmit={save} noValidate>
-      <div className={hosting.head}>
-        <div className={hosting.titleWrap}><Clock size={18} aria-hidden="true" /><h2 className={hosting.title}>ساعات العمل</h2></div>
+    <form id="settings-hours" className={hc.card} onSubmit={save} noValidate>
+      <div className={hc.head}>
+        <div className={hc.titleWrap}><Clock size={18} aria-hidden="true" /><h2 className={hc.title}>ساعات العمل</h2></div>
       </div>
-      <div className={hosting.body}>
-        <p className={hosting.note}>تظهر في المتجر والتطبيق. الأيام التي لا تحددها لا تُعرض.</p>
+      <div className={hc.body}>
+        <p className={hc.note}>تظهر في المتجر والتطبيق. الأيام التي لا تحددها لا تُعرض.</p>
         {HOURS_DAYS.map(({ key, label }) => {
           const r = rows[key];
           return (
@@ -105,8 +105,8 @@ export function StoreHoursCard({ settings, onSaved }) {
         })}
         <SaveError err={err} />
       </div>
-      <div className={hosting.foot}>
-        <button type="submit" className={`${hosting.btn} ${hosting.btnPrimary}`} disabled={saving}>{saving ? 'جارٍ الحفظ...' : 'حفظ ساعات العمل'}</button>
+      <div className={hc.foot}>
+        <button type="submit" className={`${hc.btn} ${hc.btnPrimary}`} disabled={saving}>{saving ? 'جارٍ الحفظ...' : 'حفظ ساعات العمل'}</button>
       </div>
     </form>
   );
@@ -129,11 +129,11 @@ export function RetentionCard({ settings, onSaved }) {
   };
 
   return (
-    <form id="settings-retention" className={hosting.card} onSubmit={save} noValidate>
-      <div className={hosting.head}>
-        <div className={hosting.titleWrap}><Archive size={18} aria-hidden="true" /><h2 className={hosting.title}>الاحتفاظ بالبيانات</h2></div>
+    <form id="settings-retention" className={hc.card} onSubmit={save} noValidate>
+      <div className={hc.head}>
+        <div className={hc.titleWrap}><Archive size={18} aria-hidden="true" /><h2 className={hc.title}>الاحتفاظ بالبيانات</h2></div>
       </div>
-      <div className={hosting.body}>
+      <div className={hc.body}>
         <div className={styles.grid2}>
           {Object.entries(RETENTION_LIMITS).map(([k, { min, max, label }]) => (
             <div key={k} className={styles.field}>
@@ -144,11 +144,11 @@ export function RetentionCard({ settings, onSaved }) {
             </div>
           ))}
         </div>
-        <p className={hosting.note}>بعد مدة الاحتفاظ تُخفَّض بيانات الطلبات المنتهية. مهلة الحذف هي الوقت الذي يستطيع فيه العميل التراجع عن طلب حذف حسابه. الطلبات الجارية لا تُمسّ.</p>
+        <p className={hc.note}>بعد مدة الاحتفاظ تُخفَّض بيانات الطلبات المنتهية. مهلة الحذف هي الوقت الذي يستطيع فيه العميل التراجع عن طلب حذف حسابه. الطلبات الجارية لا تُمسّ.</p>
         <SaveError err={err} />
       </div>
-      <div className={hosting.foot}>
-        <button type="submit" className={`${hosting.btn} ${hosting.btnPrimary}`} disabled={saving}>{saving ? 'جارٍ الحفظ...' : 'حفظ'}</button>
+      <div className={hc.foot}>
+        <button type="submit" className={`${hc.btn} ${hc.btnPrimary}`} disabled={saving}>{saving ? 'جارٍ الحفظ...' : 'حفظ'}</button>
       </div>
     </form>
   );
@@ -189,13 +189,13 @@ export function ReviewerCard({ settings, onSaved }) {
   };
 
   return (
-    <form id="settings-reviewer" className={hosting.card} onSubmit={submit} noValidate>
-      <div className={hosting.head}>
-        <div className={hosting.titleWrap}><ShieldCheck size={18} aria-hidden="true" /><h2 className={hosting.title}>حساب مراجعة المتجر</h2></div>
-        <span className={hosting.state}>{stored.enabled ? 'مفعّل' : 'متوقف'}</span>
+    <form id="settings-reviewer" className={hc.card} onSubmit={submit} noValidate>
+      <div className={hc.head}>
+        <div className={hc.titleWrap}><ShieldCheck size={18} aria-hidden="true" /><h2 className={hc.title}>حساب مراجعة المتجر</h2></div>
+        <span className={hc.state}>{stored.enabled ? 'مفعّل' : 'متوقف'}</span>
       </div>
-      <div className={hosting.body}>
-        <p className={hosting.alertWarning}>فعّل هذا الحساب فقط أثناء مراجعة المتجر لدى متاجر التطبيقات، وأوقفه بعد انتهائها. يدخل المراجع ببريده والرمز ويعمل كعميل عادي دون صلاحيات إدارية.</p>
+      <div className={hc.body}>
+        <p className={hc.alertWarning}>فعّل هذا الحساب فقط أثناء مراجعة المتجر لدى متاجر التطبيقات، وأوقفه بعد انتهائها. يدخل المراجع ببريده والرمز ويعمل كعميل عادي دون صلاحيات إدارية.</p>
         <label className={styles.check}>
           <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
           <span>تفعيل حساب المراجعة</span>
@@ -209,7 +209,7 @@ export function ReviewerCard({ settings, onSaved }) {
           <label className={styles.label} htmlFor="rev-code">رمز الدخول</label>
           <div className={styles.row}>
             <input id="rev-code" className={`${styles.input} ${errors.code ? styles.bad : ''}`} style={{ flex: '1 1 200px' }} dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} placeholder={codeSet ? 'محفوظ. اكتب رمزاً جديداً لاستبداله' : ''} aria-invalid={Boolean(errors.code)} autoComplete="off" />
-            <button type="button" className={hosting.btn} onClick={() => setCode(generateReviewerCode())}>إنشاء رمز</button>
+            <button type="button" className={hc.btn} onClick={() => setCode(generateReviewerCode())}>إنشاء رمز</button>
           </div>
           {errors.code ? <p className={styles.err} role="alert">{errors.code}</p> : <span className={styles.help}>{codeSet ? 'لا يمكن عرض الرمز المحفوظ. يُحفظ مشفّراً.' : 'يظهر الرمز مرة واحدة بعد الحفظ. انسخه وسلّمه للمراجع.'}</span>}
         </div>
@@ -218,15 +218,15 @@ export function ReviewerCard({ settings, onSaved }) {
             <strong>رمز الدخول (يظهر هذه المرة فقط)</strong>
             <span className={styles.code}>{shownCode}</span>
             <div className={styles.row}>
-              <button type="button" className={hosting.btn} onClick={() => copyText(shownCode)}><Copy size={16} aria-hidden="true" /> نسخ الرمز</button>
-              <button type="button" className={hosting.btn} onClick={() => setShownCode('')}>تم النسخ، إخفاء</button>
+              <button type="button" className={hc.btn} onClick={() => copyText(shownCode)}><Copy size={16} aria-hidden="true" /> نسخ الرمز</button>
+              <button type="button" className={hc.btn} onClick={() => setShownCode('')}>تم النسخ، إخفاء</button>
             </div>
           </div>
         ) : null}
         <SaveError err={err} />
       </div>
-      <div className={hosting.foot}>
-        <button type="submit" className={`${hosting.btn} ${hosting.btnPrimary}`} disabled={saving}>{saving ? 'جارٍ الحفظ...' : 'حفظ'}</button>
+      <div className={hc.foot}>
+        <button type="submit" className={`${hc.btn} ${hc.btnPrimary}`} disabled={saving}>{saving ? 'جارٍ الحفظ...' : 'حفظ'}</button>
       </div>
       <ConfirmDialog
         isOpen={confirmOn}

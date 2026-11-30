@@ -3,7 +3,7 @@ import { adminApi } from '../../api/admin';
 import Page from '../../components/common/Page';
 import MediaBrowser from '../../features/media/MediaBrowser';
 import StorageMeter from '../../features/hosting/StorageMeter';
-import hosting from '../../features/hosting/hosting.module.css';
+import hc from '../../features/hosting/hosting.module.css';
 import media from '../../features/media/media.module.css';
 import styles from './AdminCommon.module.css';
 
@@ -27,8 +27,8 @@ export default function AdminMediaPage() {
         </div>
       </div>
       {disk ? (
-        <div className={hosting.card}>
-          <div className={hosting.body}>
+        <div className={hc.card}>
+          <div className={hc.body}>
             <StorageMeter label="مساحة التخزين" usedText={`${disk.used_mb} م.ب`} limitText={`${disk.budget_mb} م.ب`} percent={disk.percent} state={disk.state} />
           </div>
         </div>
