@@ -119,13 +119,19 @@ export function RetentionCard({ settings, onSaved }) {
   const [errors, setErrors] = useState({});
   useEffect(() => { setVals(pick(settings)); }, [settings?.order_retention_days, settings?.account_deletion_grace_days]); // eslint-disable-line react-hooks/exhaustive-deps
   const { run, saving, err } = useSavePatch(settings, onSaved, 'تم حفظ مدد الاحتفاظ بالبيانات.');
+  const [confirmShort, setConfirmShort] = useState(false);
 
-  const save = async (e) => {
-    e.preventDefault();
+  const save = async (e, confirmShort = false) => {
+    e?.preventDefault();
     const v = validateRetention(vals);
     setErrors(v);
     if (Object.keys(v).length) return;
-    await run(retentionPayload(vals), retentionPayload(pick(settings)));
+    const cur = retentionPayload(pick(settings));
+    const next = retentionPayload(vals);
+    // Shortening the retention is destructive and cannot be undone by a later change: confirm first.
+    if (next.order_retention_days < cur.order_retention_days && !confirmShort) { setConfirmShort(true); return; }
+    setConfirmShort(false);
+    await run(next, null);
   };
 
   return (
@@ -150,6 +156,16 @@ export function RetentionCard({ settings, onSaved }) {
       <div className={hc.foot}>
         <button type="submit" className={`${hc.btn} ${hc.btnPrimary}`} disabled={saving}>{saving ? 'جارٍ الحفظ...' : 'حفظ'}</button>
       </div>
+      <ConfirmDialog
+        isOpen={confirmShort}
+        onClose={() => setConfirmShort(false)}
+        onConfirm={() => save(null, true)}
+        title="تقصير مدة الاحتفاظ"
+        message="سيتم تخفيض بيانات الطلبات المنتهية الأقدم من المدة الجديدة في التشغيل القادم، ولا يمكن استعادتها بالتراجع عن الإعداد."
+        confirmText="تقصير المدة"
+        variant="danger"
+        loading={saving}
+      />
     </form>
   );
 }
