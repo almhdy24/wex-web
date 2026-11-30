@@ -7,13 +7,19 @@ import ExportFlow from '../../features/export/ExportFlow';
 import { dashboardCache } from '../../features/dashboard/sharedDashboard';
 import { buildCsv, downloadCsv } from '../../utils/csv';
 import { ORDER_CSV_COLUMNS } from '../../features/orders/orderCsv';
-import { splitSearch, matchesName, dateRangeFor, inRange } from '../../features/orders/orderLogic';
-import { applyQueueFilters } from '../../features/dashboard/dashboardLogic';
+import { reportExport } from '../../features/export/exportLogic';
+import { DEFAULT_REVIEW_SLA_HOURS } from '../../features/dashboard/dashboardLogic';
+import {
+  buildOrdersQuery, readCursorPage, appendRows, exportFilters, countActiveFilters, validateDateRange, normalizeSla,
+  ORDERS_EXPORT_LIMIT,
+} from '../../features/orders/orderQuery';
+import { useToast } from '../../context/ToastContext';
 import { adminApi } from '../../api/admin';
 import { adminAr } from '../../content/admin.ar';
 import { formatSdg } from '../../utils/formatters';
 import Button from '../../components/common/Button';
 import Select from '../../components/common/Select';
+import Input from '../../components/common/Input';
 import DataList from '../../components/admin/DataList';
 import FilterBar from '../../components/admin/FilterBar';
 import StatusChip from '../../components/admin/StatusChip';
@@ -36,98 +42,102 @@ const STATUS_FILTERS = [
 
 export default function AdminOrdersPage() {
   const navigate = useNavigate();
+  const { apiError } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [rawOrders, setRawOrders] = useState([]);
-  const [meta, setMeta] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [paging, setPaging] = useState({ nextCursor: null, hasMore: false, total: null });
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
   const [selectedOrderNumbers, setSelectedOrderNumbers] = useState([]);
 
-  // Filter States synced with URL
+  // Filter state synced with the URL. Every filter is applied by the server (API 1.11).
   const [status, setStatus] = useState(searchParams.get('status') || '');
   const [deliveryType, setDeliveryType] = useState(searchParams.get('delivery_type') || '');
   const [search, setSearch] = useState(searchParams.get('q') || '');
-  const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
-  // Dashboard deep-link filters. date: today|7d|30d, lock=soon, sla=over (client-side on the loaded page,
-  // because the API only filters by status, delivery_type and q).
   const [datePreset, setDatePreset] = useState(searchParams.get('date') || '');
+  const [dateFrom, setDateFrom] = useState(searchParams.get('date_from') || '');
+  const [dateTo, setDateTo] = useState(searchParams.get('date_to') || '');
+  const [hasCoupon, setHasCoupon] = useState(searchParams.get('has_coupon') || '');
+  // Dashboard deep links: lock=soon (lock_before), sla=over (sla_hours from settings).
   const lock = searchParams.get('lock') || '';
   const sla = searchParams.get('sla') || '';
   const [slaHours, setSlaHours] = useState(null);
-  const queueMode = Boolean(lock || sla || datePreset);
-  const PAGE_SIZE = queueMode ? 50 : 15;
+  const [slaReady, setSlaReady] = useState(!sla);
+  const dateError = validateDateRange(dateFrom, dateTo);
 
-  // Status Counts from Dashboard for the filter chips
+  // Status counts from the dashboard payload for the filter chips
   const [statusCounts, setStatusCounts] = useState({});
 
   const loadCounts = useCallback(() => {
     dashboardCache.get().then((res) => {
-      if (res.data?.orders_by_status) {
-        setStatusCounts(res.data.orders_by_status);
-      }
+      if (res.data?.orders_by_status) setStatusCounts(res.data.orders_by_status);
     }).catch(() => {});
   }, []);
   useEffect(() => {
     loadCounts();
-    if (sla) adminApi.getSettings().then((r) => setSlaHours(Number(r?.data?.review_sla_hours) || null)).catch(() => {});
+    if (sla) {
+      adminApi.getSettings()
+        .then((r) => setSlaHours(normalizeSla(r?.data?.review_sla_hours) || DEFAULT_REVIEW_SLA_HOURS))
+        .catch(() => setSlaHours(DEFAULT_REVIEW_SLA_HOURS))
+        .finally(() => setSlaReady(true));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const filters = useMemo(
+    () => ({ status, deliveryType, search, datePreset, dateFrom, dateTo, lock, sla, slaHours, hasCoupon }),
+    [status, deliveryType, search, datePreset, dateFrom, dateTo, lock, sla, slaHours, hasCoupon]
+  );
+
   const seqRef = useRef(0);
-  const fetchOrders = useCallback(async (silent = false) => {
+  const fetchOrders = useCallback(async ({ silent = false, cursor = '' } = {}) => {
+    if (dateError || !slaReady) return;
     const seq = ++seqRef.current; // the newest request wins (A14)
-    if (!silent) setLoading(true);
+    const more = Boolean(cursor);
+    if (more) setLoadingMore(true);
+    else if (!silent) setLoading(true);
     setError(null);
     try {
-      const params = { page, per_page: PAGE_SIZE };
-      if (status) params.status = status;
-      if (deliveryType) params.delivery_type = deliveryType;
-      if (splitSearch(search).server) params.q = splitSearch(search).server;
-
-      const res = await adminApi.getOrders(params);
+      const res = await adminApi.getOrders(buildOrdersQuery({ ...filters, cursor }));
       if (seq !== seqRef.current) return;
-      setRawOrders(res.data || []);
-      setSelectedOrderNumbers([]); // selection belongs to the page it was made on
-      setMeta(res.meta || null);
+      const page = readCursorPage(res);
+      setOrders((prev) => (more ? appendRows(prev, page.rows) : page.rows));
+      if (!more) setSelectedOrderNumbers([]); // a new filter or refresh starts a new selection
+      setPaging({ nextCursor: page.nextCursor, hasMore: page.hasMore, total: page.total });
 
-      // Update URL query parameters
-      const nextParams = {};
-      if (status) nextParams.status = status;
-      if (deliveryType) nextParams.delivery_type = deliveryType;
-      if (search.trim()) nextParams.q = search.trim();
-      if (datePreset) nextParams.date = datePreset;
-      if (lock) nextParams.lock = lock;
-      if (sla) nextParams.sla = sla;
-      if (page > 1) nextParams.page = String(page);
-      setSearchParams(nextParams, { replace: true });
+      const next = {};
+      if (status) next.status = status;
+      if (deliveryType) next.delivery_type = deliveryType;
+      if (search.trim()) next.q = search.trim();
+      if (datePreset && !dateFrom && !dateTo) next.date = datePreset;
+      if (dateFrom) next.date_from = dateFrom;
+      if (dateTo) next.date_to = dateTo;
+      if (hasCoupon) next.has_coupon = hasCoupon;
+      if (lock) next.lock = lock;
+      if (sla) next.sla = sla;
+      setSearchParams(next, { replace: true });
     } catch (err) {
       if (seq !== seqRef.current) return;
       setError(describeApiError(err, 'تعذر تحميل الطلبات. حاول مجدداً.'));
     } finally {
-      if (seq === seqRef.current) setLoading(false);
+      if (seq === seqRef.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
-  }, [page, status, deliveryType, search, datePreset, lock, sla, PAGE_SIZE, setSearchParams]);
+  }, [filters, dateError, slaReady, status, deliveryType, search, datePreset, dateFrom, dateTo, hasCoupon, lock, sla, setSearchParams]);
 
   useEffect(() => {
     fetchOrders();
   }, [fetchOrders]);
 
-  // No polling: refresh on focus, at most once a minute.
-  useFocusRefresh(() => { fetchOrders(true); loadCounts(); });
-
-  // What the table shows: the fetched page narrowed by the client-side filters.
-  const orders = useMemo(() => {
-    const range = dateRangeFor(datePreset === 'today' || datePreset === '7d' || datePreset === '30d' ? datePreset : '');
-    let rows = rawOrders.filter((o) => inRange(o, range));
-    const { name } = splitSearch(search);
-    if (name) rows = rows.filter((o) => matchesName(o, name));
-    return applyQueueFilters(rows, { lock, sla }, { slaHours });
-  }, [rawOrders, datePreset, search, lock, sla, slaHours]);
+  // No polling: refresh on focus, at most once a minute. Refresh reloads the first page.
+  useFocusRefresh(() => { fetchOrders({ silent: true }); loadCounts(); });
 
   const handleStatusFilterChange = (newStatus) => {
     setStatus(newStatus);
-    setPage(1);
     // The dashboard-only filters belong to the tile that set them; a tab change starts a plain list.
     if (lock || sla) setSearchParams({ ...(newStatus ? { status: newStatus } : {}) }, { replace: true });
   };
@@ -137,27 +147,33 @@ export default function AdminOrdersPage() {
     setDeliveryType('');
     setSearch('');
     setDatePreset('');
-    setPage(1);
+    setDateFrom('');
+    setDateTo('');
+    setHasCoupon('');
     setSearchParams({}, { replace: true });
   };
 
-  const activeFiltersCount = (status ? 1 : 0) + (deliveryType ? 1 : 0) + (search ? 1 : 0) + (datePreset ? 1 : 0) + (lock ? 1 : 0) + (sla ? 1 : 0);
+  const activeFiltersCount = countActiveFilters({ status, deliveryType, search, datePreset, dateFrom, dateTo, lock, sla, hasCoupon });
 
   const allSelected = orders.length > 0 && selectedOrderNumbers.length === orders.length;
+
+  // Audit entry per export; failures only toast (the file is already saved).
+  const auditExport = (rowCount) => {
+    reportExport(adminApi.logExport, 'orders', rowCount, exportFilters(filters), (e) => apiError(e, 'تم التصدير لكن تعذر تسجيله في سجل العمليات.'));
+  };
 
   const handleBulkExport = () => {
     if (selectedOrderNumbers.length === 0) return;
     const selectedOrders = orders.filter((o) => selectedOrderNumbers.includes(o.order_number));
     downloadCsv(`wex-orders-selected-${new Date().toISOString().slice(0, 10)}.csv`, buildCsv(ORDER_CSV_COLUMNS, selectedOrders));
+    auditExport(selectedOrders.length);
   };
 
-  const fetchExportPage = async (p) => {
-    const params = { page: p, per_page: 50 };
-    if (status) params.status = status;
-    if (deliveryType) params.delivery_type = deliveryType;
-    if (splitSearch(search).server) params.q = splitSearch(search).server;
-    const res = await adminApi.getOrders(params);
-    return { rows: res.data || [], hasMore: (res.meta?.page || p) < (res.meta?.total_pages || 0) };
+  // Cursor export: each call continues from the previous cursor (collectPages passes it back).
+  const fetchExportPage = async (_p, cursor) => {
+    const res = await adminApi.getOrders(buildOrdersQuery({ ...filters, cursor: cursor || '', limit: ORDERS_EXPORT_LIMIT }));
+    const page = readCursorPage(res);
+    return { rows: page.rows, hasMore: page.hasMore, nextCursor: page.nextCursor };
   };
 
   // Columns definition for DataList
@@ -171,7 +187,7 @@ export default function AdminOrdersPage() {
             type="checkbox"
             checked={allSelected}
             onChange={() => setSelectedOrderNumbers(allSelected ? [] : orders.map((o) => o.order_number))}
-            aria-label="تحديد كل الطلبات في هذه الصفحة"
+            aria-label="تحديد كل الطلبات المعروضة"
           />
         </label>
       ),
@@ -271,7 +287,7 @@ export default function AdminOrdersPage() {
         <div className={styles.titleInfo}>
           <h1 className={styles.title}>{adminAr.orders.title}</h1>
           <p className={styles.subtitle}>
-            {meta?.total !== undefined ? `إجمالي الطلبات المسجلة: ${meta.total}` : adminAr.orders.subtitle}
+            {paging.total !== null ? `عدد الطلبات المطابقة: ${paging.total}` : adminAr.orders.subtitle}
           </p>
         </div>
 
@@ -281,10 +297,11 @@ export default function AdminOrdersPage() {
             filename="wex-orders"
             pii
             loadedRows={orders}
-            total={queueMode || splitSearch(search).name ? null : meta?.total ?? null}
-            pageSize={queueMode ? 50 : PAGE_SIZE}
+            total={paging.total}
+            pageSize={ORDERS_EXPORT_LIMIT}
             keyOf={(o) => o.order_number}
-            fetchPage={queueMode || splitSearch(search).name ? undefined : fetchExportPage}
+            fetchPage={fetchExportPage}
+            onExported={auditExport}
           />
           <Button variant="outline" size="sm" onClick={() => { fetchOrders(); loadCounts(); }}>
             <RefreshCw size={14} />
@@ -300,7 +317,7 @@ export default function AdminOrdersPage() {
       <div className={styles.statusChipsScroll} role="tablist" aria-label="تصفية بحالة الطلب">
         {STATUS_FILTERS.map((item) => {
           const isActive = status === item.key;
-          const count = item.key ? statusCounts[item.key] : meta?.total;
+          const count = item.key ? statusCounts[item.key] : undefined;
           return (
             <button
               key={item.key}
@@ -322,10 +339,7 @@ export default function AdminOrdersPage() {
       {/* Filter & Search Bar */}
       <FilterBar
         search={search}
-        onSearchChange={(val) => {
-          setSearch(val);
-          setPage(1);
-        }}
+        onSearchChange={(val) => setSearch(val)}
         searchPlaceholder={adminAr.orders.searchPlaceholder}
         filterCount={activeFiltersCount}
         onClearFilters={handleClearFilters}
@@ -336,7 +350,8 @@ export default function AdminOrdersPage() {
             value={datePreset}
             onChange={(e) => {
               setDatePreset(e.target.value);
-              setPage(1);
+              setDateFrom('');
+              setDateTo('');
             }}
             options={[
               { value: '', label: 'كل الفترات' },
@@ -348,31 +363,47 @@ export default function AdminOrdersPage() {
           <Select
             label="طريقة الاستلام"
             value={deliveryType}
-            onChange={(e) => {
-              setDeliveryType(e.target.value);
-              setPage(1);
-            }}
+            onChange={(e) => setDeliveryType(e.target.value)}
             options={[
               { value: '', label: adminAr.orders.deliveryTypeAll },
               { value: 'pickup', label: adminAr.orders.pickup },
               { value: 'delivery', label: adminAr.orders.delivery },
             ]}
           />
+          <Select
+            label="القسيمة"
+            value={hasCoupon}
+            onChange={(e) => setHasCoupon(e.target.value)}
+            options={[
+              { value: '', label: 'الكل' },
+              { value: '1', label: 'بقسيمة خصم' },
+              { value: '0', label: 'بدون قسيمة' },
+            ]}
+          />
+          <Input
+            id="orders-date-from"
+            label="من تاريخ"
+            type="date"
+            value={dateFrom}
+            onChange={(e) => { setDateFrom(e.target.value); setDatePreset(''); }}
+            error={dateError && dateFrom ? dateError : undefined}
+          />
+          <Input
+            id="orders-date-to"
+            label="إلى تاريخ"
+            type="date"
+            value={dateTo}
+            onChange={(e) => { setDateTo(e.target.value); setDatePreset(''); }}
+            error={dateError && dateTo ? dateError : undefined}
+          />
         </div>
       </FilterBar>
-
-      {queueMode || splitSearch(search).name ? (
-        <p className={styles.pageNote} role="note">
-          {splitSearch(search).name ? 'البحث بالاسم يعمل على الصفحة المعروضة فقط. للبحث الشامل استخدم رقم الطلب أو الهاتف. ' : ''}
-          {queueMode ? 'الفترة والتصفية الجاهزة تُطبَّق على الصفحة المعروضة (50 طلباً). انتقل للصفحة التالية لعرض المزيد.' : ''}
-        </p>
-      ) : null}
 
       {/* Bulk Actions Toolbar (Visible when 1 or more orders selected) */}
       {selectedOrderNumbers.length > 0 && (
         <div className={styles.bulkBar} role="region" aria-label="الإجراءات الجماعية للطلبات">
           <div className={styles.bulkInfo}>
-            <span>تم تحديد {selectedOrderNumbers.length} طلب في هذه الصفحة</span>
+            <span>تم تحديد {selectedOrderNumbers.length} طلب</span>
           </div>
           <div className={styles.bulkActions}>
             <Button
@@ -410,17 +441,18 @@ export default function AdminOrdersPage() {
         loading={loading}
         emptyMessage={adminAr.common.noResults}
         onRowClick={(row) => navigate(`/admin/orders/${row.order_number}`)}
-        pagination={
-          meta
-            ? {
-                page: meta.page,
-                totalPages: meta.total_pages,
-                totalItems: meta.total,
-                onPageChange: (newPage) => setPage(newPage),
-              }
-            : null
-        }
       />
+
+      {paging.hasMore ? (
+        <div className={styles.loadMore}>
+          <p className={styles.loadMoreInfo} role="status">
+            المعروض {orders.length}{paging.total !== null ? ` من ${paging.total}` : ''}
+          </p>
+          <Button variant="outline" onClick={() => fetchOrders({ cursor: paging.nextCursor })} disabled={loadingMore}>
+            {loadingMore ? 'جارٍ التحميل...' : 'عرض المزيد'}
+          </Button>
+        </div>
+      ) : null}
     </Page>
   );
 }

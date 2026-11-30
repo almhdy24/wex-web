@@ -1,5 +1,14 @@
 import { api, apiClient } from './client';
 
+function toQuery(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') query.append(k, v);
+  });
+  const qs = query.toString();
+  return qs ? `?${qs}` : '';
+}
+
 export const adminApi = {
   // Operational Dashboard
   getDashboard() {
@@ -372,6 +381,21 @@ export const adminApi = {
 
   updateUserStatus(id, isActive) {
     return api.patch(`/admin/users/${id}/status`, { is_active: Boolean(isActive) });
+  },
+
+  // Read-only customers (admin, staff): cursor, q, is_active
+  getCustomers(params = {}) {
+    return api.get(`/admin/customers${toQuery(params)}`);
+  },
+
+  // Back-in-stock / price-drop demand per product (admin, staff): cursor, type
+  getAlerts(params = {}) {
+    return api.get(`/admin/alerts${toQuery(params)}`);
+  },
+
+  // Audit trail entry for a CSV export (entity: orders|products). No PII is sent.
+  logExport(entity, rowCount, filters = {}) {
+    return api.post('/admin/exports/log', { entity, row_count: rowCount, filters });
   },
 
   // Audit Logs

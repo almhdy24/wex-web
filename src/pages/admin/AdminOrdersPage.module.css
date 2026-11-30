@@ -98,7 +98,10 @@
 }
 
 .filterSelects {
-  min-width: 180px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3);
+  min-inline-size: min(100%, 180px);
 }
 
 /* DataList Custom Column Styles */
@@ -225,4 +228,22 @@
   inline-size: 20px;
   block-size: 20px;
   accent-color: var(--wex-primary);
+}
+
+.loadMore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+}
+
+.loadMore button {
+  min-block-size: 44px;
+}
+
+.loadMoreInfo {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--wex-text-muted, var(--wex-navy));
 }

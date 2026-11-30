@@ -14,9 +14,9 @@ const fmt = (n) => new Intl.NumberFormat('en-US').format(n);
  * rows, one request at a time, cancellable). Nothing is requested until the user chooses to.
  *
  * props: columns, filename, loadedRows, total (server total or null), pageSize, fetchPage(page) -> { rows, hasMore },
- * keyOf(row) for de-duplication, className
+ * keyOf(row) for de-duplication, onExported(rowCount) called after the file is saved (audit log), className
  */
-export default function ExportFlow({ columns, filename, loadedRows, total = null, pageSize = 50, fetchPage, keyOf, pii = false, className = '' }) {
+export default function ExportFlow({ columns, filename, loadedRows, total = null, pageSize = 50, fetchPage, keyOf, pii = false, onExported, className = '' }) {
   const { success, error: toastError } = useToast();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,6 +31,7 @@ export default function ExportFlow({ columns, filename, loadedRows, total = null
 
   const finish = (rows, truncated) => {
     downloadCsv(`${filename}-${new Date().toISOString().slice(0, 10)}.csv`, buildCsv(columns, rows));
+    try { onExported?.(rows.length); } catch { /* the audit call must never break the export */ }
     success(truncated ? `تم تصدير ${fmt(rows.length)} صفاً. هذا الحد الأقصى للتصدير.` : `تم تصدير ${fmt(rows.length)} صفاً.`);
     setOpen(false);
   };
