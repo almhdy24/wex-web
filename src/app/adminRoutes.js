@@ -172,6 +172,15 @@ export const ADMIN_ROUTES = [
     showInNav: true,
   },
   {
+    path: '/admin/settings/specs',
+    title: 'المواصفات',
+    group: 'system',
+    icon: 'ListChecks',
+    allowedRoles: ['admin'],
+    isTopLevel: true,
+    showInNav: true,
+  },
+  {
     path: '/admin/users',
     title: 'المستخدمون',
     group: 'system',

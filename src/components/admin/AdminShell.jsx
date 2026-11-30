@@ -18,6 +18,7 @@ import {
   Truck,
   Settings,
   Users,
+  ListChecks,
   Menu,
   Search,
   ExternalLink,
@@ -64,6 +65,7 @@ const ICON_MAP = {
   Truck,
   Settings,
   Users,
+  ListChecks,
 };
 
 export default function AdminShell({ children }) {
@@ -402,7 +404,7 @@ export default function AdminShell({ children }) {
                   <NavLink
                     key={item.path}
                     to={item.path}
-                    end={item.path === "/admin"}
+                    end={item.path === "/admin" || item.path === "/admin/settings"}
                     title={item.title}
                     aria-label={item.title}
                     className={({ isActive }) =>

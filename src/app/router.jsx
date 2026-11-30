@@ -59,6 +59,7 @@ const AdminCategoriesPage = lazy(() => import('../pages/admin/AdminCategoriesPag
 const AdminBrandsPage = lazy(() => import('../pages/admin/AdminBrandsPage'));
 const AdminRatesPage = lazy(() => import('../pages/admin/AdminRatesPage'));
 const AdminSettingsPage = lazy(() => import('../pages/admin/AdminSettingsPage'));
+const AdminSpecSchemaPage = lazy(() => import('../pages/admin/AdminSpecSchemaPage'));
 const AdminShippingZonesPage = lazy(() => import('../pages/admin/AdminShippingZonesPage'));
 const AdminUsersPage = lazy(() => import('../pages/admin/AdminUsersPage'));
 const AdminAuditLogsPage = lazy(() => import('../pages/admin/AdminAuditLogsPage'));
@@ -296,6 +297,14 @@ export const router = createBrowserRouter([
         element: (
           <RoleGuard allowedRoles={['admin']}>
             {load(AdminSettingsPage)}
+          </RoleGuard>
+        ),
+      },
+      {
+        path: 'settings/specs',
+        element: (
+          <RoleGuard allowedRoles={['admin']}>
+            {load(AdminSpecSchemaPage)}
           </RoleGuard>
         ),
       },
