@@ -12,6 +12,7 @@ import { formatKhartoum } from './promotions/promoLogic';
 import {
   EMPTY_COUPON, validateCoupon, couponPayload, couponToForm, couponStatus, describeValue, normalizeCode,
 } from '../../features/coupons/couponLogic';
+import useMediaQuery from '../../hooks/useMediaQuery';
 import styles from '../../features/coupons/coupons.module.css';
 
 const PAGE_SIZE = 20;
@@ -32,6 +33,8 @@ function Field({ id, label, help, error, children }) {
 /** 'قسائم الخصم': admin-only CRUD over /admin/coupons (page-based list, API has no cursor here). */
 export default function AdminCouponsPage() {
   const { success, apiError } = useToast();
+  const wide = useMediaQuery('(min-width: 768px)', true);
+  const [pending, setPending] = useState(null); // coupon id being toggled
   const [items, setItems] = useState([]);
   const [meta, setMeta] = useState({ page: 1, total_pages: 1, total: 0 });
   const [page, setPage] = useState(1);
@@ -95,12 +98,16 @@ export default function AdminCouponsPage() {
   };
 
   const toggleActive = async (c) => {
+    if (pending) return;
+    setPending(c.id);
     try {
       await adminApi.updateCoupon(c.id, { active: !c.active });
       success(c.active ? 'تم إيقاف القسيمة.' : 'تم تفعيل القسيمة.');
       load(page);
     } catch (err) {
       apiError(err, 'تعذر تغيير حالة القسيمة.');
+    } finally {
+      setPending(null);
     }
   };
 
@@ -122,7 +129,7 @@ export default function AdminCouponsPage() {
   const rowActions = (c) => (
     <div className={styles.rowActions}>
       <button type="button" className={styles.btn} onClick={() => openEdit(c)}>تعديل</button>
-      <button type="button" className={styles.btn} onClick={() => toggleActive(c)}>{c.active ? 'إيقاف' : 'تفعيل'}</button>
+      <button type="button" className={styles.btn} disabled={pending === c.id} onClick={() => toggleActive(c)}>{c.active ? 'إيقاف' : 'تفعيل'}</button>
       <button type="button" className={`${styles.btn} ${styles.btnDanger}`} disabled={c.used_count > 0} title={c.used_count > 0 ? 'استُخدمت في طلبات. أوقفها بدل الحذف.' : undefined} onClick={() => setToDelete(c)}>حذف</button>
     </div>
   );
@@ -151,6 +158,7 @@ export default function AdminCouponsPage() {
 
       {items.length > 0 ? (
         <>
+          {wide ? (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>
@@ -174,6 +182,7 @@ export default function AdminCouponsPage() {
               </tbody>
             </table>
           </div>
+          ) : (
           <ul className={styles.cards}>
             {items.map((c) => {
               const st = couponStatus(c);
@@ -194,6 +203,7 @@ export default function AdminCouponsPage() {
               );
             })}
           </ul>
+          )}
           {meta.total_pages > 1 ? (
             <nav className={styles.pager} aria-label="صفحات القسائم">
               <button type="button" className={styles.btn} disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>السابق</button>
