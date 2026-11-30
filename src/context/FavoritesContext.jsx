@@ -4,15 +4,13 @@ import { CartContext } from './CartContext';
 import { ToastContext } from './ToastContext';
 import LatinText from '../components/common/LatinText';
 import { t } from '../content/ar';
+import { wishlistApi } from '../api/catalog';
+import { planWishlistMerge } from '../utils/wishlistMerge';
 
 export const FavoritesContext = createContext(null);
 
 const GUEST_STORAGE_KEY = 'wex_guest_favorites';
 const LEGACY_STORAGE_KEY = 'wex_favorite_items';
-
-function getUserStorageKey(userId) {
-  return userId ? `wex_user_favorites_${userId}` : GUEST_STORAGE_KEY;
-}
 
 function loadFromStorage(key) {
   if (typeof window === 'undefined') return [];
@@ -33,6 +31,33 @@ function saveToStorage(key, items) {
   }
 }
 
+/** Guest + legacy lists, in storage order (guest wins over legacy for the same id). */
+function loadGuestItems() {
+  const seen = new Set();
+  const out = [];
+  for (const p of [...loadFromStorage(GUEST_STORAGE_KEY), ...loadFromStorage(LEGACY_STORAGE_KEY)]) {
+    if (p && p.id && !seen.has(String(p.id))) {
+      seen.add(String(p.id));
+      out.push(p);
+    }
+  }
+  return out;
+}
+
+function clearGuestStorage() {
+  try {
+    localStorage.removeItem(GUEST_STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Wishlist. Guests: localStorage only. Signed in: the server list (GET /wishlist) is the truth, changes are
+ * optimistic and rolled back on failure. On sign-in the guest list is merged into the account once
+ * (planWishlistMerge caps the number of requests), then the guest storage is cleared.
+ */
 export function FavoritesProvider({ children }) {
   const auth = useContext(AuthContext);
   const cart = useContext(CartContext);
@@ -42,66 +67,63 @@ export function FavoritesProvider({ children }) {
   const addItem = cart?.addItem;
   const success = toast?.success;
   const info = toast?.info;
+  const apiError = toast?.apiError;
 
   const userId = user?.id || null;
-  const prevUserIdRef = useRef(userId);
+  const mergedForRef = useRef(null);
 
-  const [favorites, setFavorites] = useState(() => {
-    // Initial state: check user storage or guest storage
-    const activeKey = getUserStorageKey(userId);
-    const existing = loadFromStorage(activeKey);
-    if (existing.length > 0) return existing;
+  const [favorites, setFavorites] = useState(() => loadGuestItems());
+  const [syncing, setSyncing] = useState(false);
 
-    // Check legacy storage migration
-    const legacy = loadFromStorage(LEGACY_STORAGE_KEY);
-    return legacy;
-  });
-
-  // Handle User Login / Logout / Guest Migration
+  // Sign-in: load the server list, merge the guest list once. Sign-out: back to the guest list.
   useEffect(() => {
-    const prevUserId = prevUserIdRef.current;
-    const currentUserId = userId;
-
-    if (prevUserId !== currentUserId) {
-      prevUserIdRef.current = currentUserId;
-
-      if (currentUserId) {
-        // User logged in: migrate any guest or legacy items into user's wishlist
-        const userKey = getUserStorageKey(currentUserId);
-        const userItems = loadFromStorage(userKey);
-        const guestItems = loadFromStorage(GUEST_STORAGE_KEY);
-        const legacyItems = loadFromStorage(LEGACY_STORAGE_KEY);
-
-        // Merge without duplicates by matching product ID
-        const mergedMap = new Map();
-        userItems.forEach((p) => { if (p && p.id) mergedMap.set(String(p.id), p); });
-        guestItems.forEach((p) => { if (p && p.id) mergedMap.set(String(p.id), p); });
-        legacyItems.forEach((p) => { if (p && p.id) mergedMap.set(String(p.id), p); });
-
-        const mergedList = Array.from(mergedMap.values());
-        setFavorites(mergedList);
-        saveToStorage(userKey, mergedList);
-
-        // Clean up guest and legacy storage keys
-        try {
-          localStorage.removeItem(GUEST_STORAGE_KEY);
-          localStorage.removeItem(LEGACY_STORAGE_KEY);
-        } catch {
-          // ignore
-        }
-      } else {
-        // User logged out: switch to guest storage
-        const guestList = loadFromStorage(GUEST_STORAGE_KEY);
-        setFavorites(guestList);
-      }
+    if (!userId) {
+      mergedForRef.current = null;
+      setFavorites(loadGuestItems());
+      return undefined;
     }
+    if (mergedForRef.current === userId) return undefined;
+    mergedForRef.current = userId;
+    let cancelled = false;
+    let finished = false;
+    setSyncing(true);
+    (async () => {
+      try {
+        const res = await wishlistApi.list();
+        const serverItems = Array.isArray(res?.data?.items) ? res.data.items : [];
+        const plan = planWishlistMerge(serverItems, loadGuestItems());
+        const added = [];
+        let failed = false;
+        for (const p of plan.toAdd) {
+          if (cancelled) return;
+          try {
+            await wishlistApi.add(p.id);
+            added.push(p);
+          } catch {
+            failed = true;
+            break; // stop on the first failure: no request storm, the rest merges on the next sign-in
+          }
+        }
+        if (cancelled) return;
+        setFavorites([...added, ...serverItems]);
+        if (!failed && plan.skipped === 0) clearGuestStorage();
+        else saveToStorage(GUEST_STORAGE_KEY, loadGuestItems().filter((p) => !added.some((a) => a.id === p.id)));
+      } catch (err) {
+        if (cancelled) return;
+        mergedForRef.current = null; // allow a retry on the next mount
+        apiError?.(err, 'تعذر تحميل المفضلة. أعد المحاولة بعد قليل.');
+      } finally {
+        finished = true;
+        if (!cancelled) setSyncing(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (!finished) mergedForRef.current = null; // interrupted (re-mount): sync again
+    };
+  // apiError is stable per provider; only the user decides when to sync.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
-
-  // Persist current favorites whenever they change
-  useEffect(() => {
-    const key = getUserStorageKey(userId);
-    saveToStorage(key, favorites);
-  }, [favorites, userId]);
 
   const isFavorite = useCallback(
     (productId) => {
@@ -111,40 +133,65 @@ export function FavoritesProvider({ children }) {
     [favorites]
   );
 
+  const favoritesRef = useRef(favorites);
+  favoritesRef.current = favorites;
+
+  /** Applies a list change locally (guests persist it) and returns the previous list for rollback. */
+  const applyLocal = useCallback((next) => {
+    const prev = favoritesRef.current;
+    favoritesRef.current = next;
+    setFavorites(next);
+    if (!userId) saveToStorage(GUEST_STORAGE_KEY, next);
+    return prev;
+  }, [userId]);
+
+  const rollback = useCallback((prev) => {
+    favoritesRef.current = prev;
+    setFavorites(prev);
+    if (!userId) saveToStorage(GUEST_STORAGE_KEY, prev);
+  }, [userId]);
+
   const addFavorite = useCallback(
     (product) => {
       if (!product || !product.id) return;
-      setFavorites((prev) => {
-        if (prev.some((p) => String(p.id) === String(product.id))) {
-          return prev;
-        }
-        success({
-          title: t('toast.addedToFavoritesTitle', 'أُضيف إلى المفضلة'),
-          detail: <LatinText>{product.name}</LatinText>,
-          dedupeKey: `fav-${product.id}`,
-        });
-        return [...prev, product];
+      if (favoritesRef.current.some((p) => String(p.id) === String(product.id))) return;
+      const prev = applyLocal([product, ...favoritesRef.current]);
+      success({
+        title: t('toast.addedToFavoritesTitle', 'أُضيف إلى المفضلة'),
+        detail: <LatinText>{product.name}</LatinText>,
+        dedupeKey: `fav-${product.id}`,
       });
+      if (userId) {
+        wishlistApi.add(product.id).catch((err) => {
+          rollback(prev);
+          apiError?.(err, 'تعذر حفظ الجهاز في المفضلة. أعد المحاولة.');
+        });
+      }
     },
-    [success]
+    [success, apiError, applyLocal, rollback, userId]
   );
 
   const removeFavorite = useCallback(
     (productId, silent = false) => {
       if (!productId) return;
-      setFavorites((prev) => {
-        const target = prev.find((p) => String(p.id) === String(productId));
-        if (target && !silent) {
-          info({
-            title: 'أُزيل من المفضلة',
-            detail: <LatinText>{target.name}</LatinText>,
-            dedupeKey: `fav-rem-${productId}`,
-          });
-        }
-        return prev.filter((p) => String(p.id) !== String(productId));
-      });
+      const target = favoritesRef.current.find((p) => String(p.id) === String(productId));
+      if (!target) return;
+      const prev = applyLocal(favoritesRef.current.filter((p) => String(p.id) !== String(productId)));
+      if (!silent) {
+        info({
+          title: 'أُزيل من المفضلة',
+          detail: <LatinText>{target.name}</LatinText>,
+          dedupeKey: `fav-rem-${productId}`,
+        });
+      }
+      if (userId) {
+        wishlistApi.remove(productId).catch((err) => {
+          rollback(prev);
+          apiError?.(err, 'تعذر إزالة الجهاز من المفضلة. أعد المحاولة.');
+        });
+      }
     },
-    [info]
+    [info, apiError, applyLocal, rollback, userId]
   );
 
   const toggleFavorite = useCallback(
@@ -160,11 +207,24 @@ export function FavoritesProvider({ children }) {
   );
 
   const clearFavorites = useCallback(() => {
-    setFavorites([]);
-    const key = getUserStorageKey(userId);
-    saveToStorage(key, []);
+    const ids = favoritesRef.current.map((p) => p.id);
+    const prev = applyLocal([]);
     info('تم إفراغ قائمة الأجهزة المفضلة');
-  }, [userId, info]);
+    if (userId) {
+      // sequential and bounded by the list size (max 200): no parallel burst
+      (async () => {
+        for (const id of ids) {
+          try {
+            await wishlistApi.remove(id);
+          } catch (err) {
+            rollback(prev.filter((p) => ids.indexOf(p.id) >= ids.indexOf(id)));
+            apiError?.(err, 'تعذر إفراغ المفضلة بالكامل. أعد المحاولة.');
+            return;
+          }
+        }
+      })();
+    }
+  }, [applyLocal, rollback, info, apiError, userId]);
 
   // Move a single product from wishlist directly to cart
   const moveToCart = useCallback(
@@ -198,6 +258,7 @@ export function FavoritesProvider({ children }) {
       value={{
         favorites,
         favoriteCount: favorites.length,
+        syncing,
         isFavorite,
         toggleFavorite,
         addFavorite,
