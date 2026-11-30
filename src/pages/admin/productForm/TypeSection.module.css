@@ -56,7 +56,8 @@
 
 .searchIcon {
   position: absolute;
-  inset-block-start: 15px;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
   inset-inline-start: var(--space-3);
   color: var(--wex-text-secondary);
   pointer-events: none;

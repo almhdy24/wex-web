@@ -108,42 +108,42 @@
   --font-display-latin: 'Playfair Display', Georgia, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --text-caption: 12px;
-  --text-small: 14px;
-  --text-body: 16px;
-  --text-title: 18px;
-  --text-heading: 22px;
-  --text-display: 30px;
+  --text-caption: 0.75rem;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-title: 1.125rem;
+  --text-heading: 1.375rem;
+  --text-display: 1.875rem;
   --leading-body: 1.75;
 
   /* Aliases for store modules using --wex-fs-* */
-  --wex-fs-caption: 12px;
-  --wex-fs-small: 14px;
-  --wex-fs-body: 16px;
-  --wex-fs-title: 18px;
-  --wex-fs-heading: 22px;
-  --wex-fs-display: 30px;
+  --wex-fs-caption: 0.75rem;
+  --wex-fs-small: 0.875rem;
+  --wex-fs-body: 1rem;
+  --wex-fs-title: 1.125rem;
+  --wex-fs-heading: 1.375rem;
+  --wex-fs-display: 1.875rem;
 
   /* Canonical type scale (Arabic minimum 12px). Every font-size in modules uses these. */
-  --text-xs: 12px;
-  --text-s: 13px;
-  --text-sm: 14px;
-  --text-md: 15px;
-  --text-base: 16px;
-  --text-lg: 18px;
-  --text-xl: 20px;
-  --text-price: 20px;
-  --text-2xl: 24px;
-  --text-3xl: 28px;
-  --text-4xl: 34px;
+  --text-xs: 0.75rem;
+  --text-s: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-price: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: 2.125rem;
 
-  --font-size-xs: 12px;
-  --font-size-sm: 14px;
-  --font-size-base: 16px;
-  --font-size-lg: 18px;
-  --font-size-xl: 20px;
-  --font-size-2xl: 24px;
-  --font-size-3xl: 28px;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.75rem;
 
   /* Weights: 400, 500, 700, 800 (Tajawal Brand Guide standard: max 800) */
   --weight-regular: 400;

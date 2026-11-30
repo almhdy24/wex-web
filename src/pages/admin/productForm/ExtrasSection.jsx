@@ -23,7 +23,7 @@ function IncludedItems({ value, onChange }) {
         ))}
       </div>
       <div className={styles.copyRow}>
-        <input id="f-included_items" className={styles.input} maxLength={60} value={text} placeholder="مثال: شاحن" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), add())} />
+        <input id="f-included_items" className={styles.input} maxLength={60} value={text} placeholder="مثال: شاحن" onChange={(e) => setText(e.target.value)} onBlur={add} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), add())} />
         <button type="button" className={styles.linkBtn} onClick={add} disabled={!text.trim()}>أضف</button>
       </div>
     </>
