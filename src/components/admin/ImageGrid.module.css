@@ -1,6 +1,6 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -80,6 +80,8 @@
   color: var(--wex-navy);
   font-size: var(--text-sm);
   text-align: center;
+  overflow-y: auto; /* never clip text at large text scale */
+  box-sizing: border-box;
 }
 
 .err {
@@ -104,7 +106,8 @@
 
 .tools {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  justify-content: center;
   padding: var(--space-1);
   border-block-start: 1px solid var(--wex-border);
 }
@@ -144,9 +147,4 @@
 .mini {
   border: 1px solid var(--wex-border);
   padding-inline: var(--space-3);
-}
-
-@media (max-width: 420px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tool { min-inline-size: 36px; }
 }

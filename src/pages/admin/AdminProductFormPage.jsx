@@ -8,6 +8,8 @@ import { copyText } from '../../utils/apiToast';
 import Page from '../../components/common/Page';
 import { Skeleton } from '../../components/common/Skeleton';
 import Button from '../../components/common/Button';
+import ConfirmDialog from '../../components/admin/ConfirmDialog';
+import { describeApiError } from '../../api/errorMapper';
 import SectionNav from '../../components/admin/SectionNav';
 import FormSection from './productForm/FormSection';
 import TypeSection from './productForm/TypeSection';
@@ -53,6 +55,10 @@ export default function AdminProductFormPage() {
   const [nameTouched, setNameTouched] = useState(Boolean(id || copyId));
   const [quick, setQuick] = useState(false);
   const [active, setActive] = useState('type');
+  const [loadError, setLoadError] = useState(null);
+  const [reloadTick, setReloadTick] = useState(0);
+  const [confirmHide, setConfirmHide] = useState(false);
+  const createdRef = useRef(null);
   const serverStatus = useRef(null);
   const editing = Boolean(pid);
 
@@ -64,17 +70,21 @@ export default function AdminProductFormPage() {
   useEffect(() => {
     const src = id || copyId;
     if (!src) return undefined;
+    // just created in this session (draft autosave / first save): keep local state, incl. failed queued uploads
+    if (id && String(id) === String(createdRef.current)) { setLoading(false); return undefined; }
     let live = true;
+    setLoading(true);
+    setLoadError(null);
     adminApi.getProduct(src).then((res) => {
       if (!live) return;
       const p = res.data || {};
       setForm(productToForm(p, { duplicate: !id }));
       if (id) { serverStatus.current = productToForm(p).status; imgs.load(p.images || []); }
       setDirty(!id);
-    }).catch((e) => apiError(e, 'تعذر تحميل بيانات الجهاز')).finally(() => live && setLoading(false));
+    }).catch((e) => { if (live) setLoadError(describeApiError(e, 'تعذر تحميل بيانات الجهاز')); }).finally(() => live && setLoading(false));
     return () => { live = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, copyId]);
+  }, [id, copyId, reloadTick]);
 
   const draft = useLocalDraft(id, { form, nameTouched }, dirty && !loading);
   const clearDraft = draft.clear;
@@ -82,7 +92,7 @@ export default function AdminProductFormPage() {
   const onDone = useCallback(({ id: savedId, stay }) => {
     // delay so the leave guard sees the cleaned (not dirty) state
     window.setTimeout(() => {
-      if (stay) { if (!id && savedId) navigate(`/admin/products/${savedId}/edit`, { replace: true }); return; }
+      if (stay) { if (!id && savedId) { createdRef.current = savedId; navigate(`/admin/products/${savedId}/edit`, { replace: true }); } return; }
       navigate('/admin/products');
     }, 60);
   }, [id, navigate]);
@@ -162,7 +172,24 @@ export default function AdminProductFormPage() {
 
   if (loading) return <Page className={styles.page}><Skeleton height="36px" width="260px" /><Skeleton height="400px" borderRadius="var(--radius-lg)" /></Page>;
 
+  if (loadError) {
+    return (
+      <Page className={styles.page}>
+        <h1 className={styles.title}>تعذر تحميل الجهاز</h1>
+        <div className={styles.banner} role="alert">
+          <span>{loadError.message}{loadError.requestId ? ` · رقم المرجع: ${loadError.requestId}` : ''}</span>
+          <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Button size="sm" onClick={() => setReloadTick((n) => n + 1)}>أعد المحاولة</Button>
+            {loadError.requestId ? <Button size="sm" variant="secondary" onClick={() => copyText(loadError.requestId)}>نسخ رقم المرجع</Button> : null}
+            <Button size="sm" variant="ghost" onClick={() => navigate('/admin/products')}>العودة إلى المنتجات</Button>
+          </span>
+        </div>
+      </Page>
+    );
+  }
+
   const restore = draft.restorable?.form && !dirty;
+  const isPublished = editing && serverStatus.current === 'published';
   const hiddenMode = form.status === 'archived';
   const publishLabel = hiddenMode ? 'حفظ كمخفي' : editing && serverStatus.current === 'published' ? 'حفظ التعديلات' : 'نشر';
   const sec = (sid, body) => <FormSection id={sid} title={SECTION_LABELS[sid]} subtitle={SECTION_SUB[sid]} invalid={errSections.has(sid)}>{body}</FormSection>;
@@ -204,10 +231,20 @@ export default function AdminProductFormPage() {
         error={S.saveError}
         onCopyRef={copyText}
         onDismissError={() => S.setSaveError(null)}
-        onDraft={() => S.save('draft')}
+        draftLabel={isPublished ? 'إخفاء عن المتجر' : 'حفظ كمسودة'}
+        onDraft={() => (isPublished ? setConfirmHide(true) : S.save('draft'))}
         onPublish={() => S.save(hiddenMode ? 'archived' : 'published')}
         publishLabel={publishLabel}
         errorAction={S.saveError?.kind === 'schema_outdated' ? { label: 'إعادة تحميل المواصفات', onClick: data.reloadSchema } : null}
+      />
+      <ConfirmDialog
+        isOpen={confirmHide}
+        title="إخفاء الجهاز عن المتجر"
+        description="سيتحول الجهاز إلى مسودة ولن يظهر للعملاء حتى تنشره مرة أخرى."
+        confirmLabel="إخفاء"
+        variant="warning"
+        onConfirm={() => { setConfirmHide(false); S.save('draft'); }}
+        onClose={() => setConfirmHide(false)}
       />
     </Page>
   );

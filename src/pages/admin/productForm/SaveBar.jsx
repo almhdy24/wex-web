@@ -7,7 +7,7 @@ import styles from './SaveBar.module.css';
  * Sticky bottom action bar. `.stickyBottomBar` sits above the mobile tab bar (offset var) and is safe-area padded;
  * toasts render at the top so they never cover it. The persistent error panel lives INSIDE the bar.
  */
-export default function SaveBar({ dirty, saving, savedAt, autosaveNote, error, onCopyRef, onDismissError, onDraft, onPublish, publishLabel, errorAction }) {
+export default function SaveBar({ dirty, saving, savedAt, autosaveNote, error, onCopyRef, onDismissError, onDraft, draftLabel = 'حفظ كمسودة', onPublish, publishLabel, errorAction }) {
   return (
     <div className={`${styles.stickyBottomBar} stickyBottomBar`} role="region" aria-label="إجراءات الحفظ">
       {error ? (
@@ -30,7 +30,7 @@ export default function SaveBar({ dirty, saving, savedAt, autosaveNote, error, o
           {autosaveNote ? <span className={styles.note}> · {autosaveNote}</span> : null}
         </span>
         <div className={styles.actions}>
-          <Button variant="secondary" onClick={onDraft} disabled={saving}>حفظ كمسودة</Button>
+          <Button variant="secondary" onClick={onDraft} disabled={saving}>{draftLabel}</Button>
           <Button variant="primary" onClick={onPublish} loading={saving}>{publishLabel}</Button>
         </div>
       </div>
