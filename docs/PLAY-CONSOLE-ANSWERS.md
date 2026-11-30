@@ -22,7 +22,7 @@ Global answers
 
 | Data type (Play category) | What exactly | Collected | Shared | Purpose | Optional | Encrypted in transit | Deletable | Data-map rows |
 |---|---|---|---|---|---|---|---|---|
-| Personal info: Name | Account name | Yes | No | Account management, App functionality | Yes (can be empty for Google sign-in only if Google gives none; checkout does not require it) | Yes | Yes | 1 |
+| Personal info: Name | Account name | Yes | No | Account management, App functionality | No (required for a new email signup; Google supplies it) | Yes | Yes | 1 |
 | Personal info: Email address | Login email, order emails | Yes | No (Resend delivers mail for us) | Account management, App functionality | No (login identity) | Yes | Yes | 2 |
 | Personal info: User IDs | Google account id, internal user id | Yes | No | Account management | No | Yes | Yes | 4, 6 |
 | Personal info: Phone number | Required at checkout, optional in profile | Yes | No | App functionality (delivery and payment contact) | Required to place an order; the account works without it | Yes | Yes | 3 |
