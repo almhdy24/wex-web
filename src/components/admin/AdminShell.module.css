@@ -694,7 +694,7 @@
   bottom: 0;
   inset-inline-start: 0;
   inset-inline-end: 0;
-  height: var(--admin-tabbar-h, calc(56px + env(safe-area-inset-bottom, 0px)));
+  height: var(--admin-tabbar-h, var(--admin-tab-bar-height, calc(56px + env(safe-area-inset-bottom, 0px))));
   min-height: 56px;
   background-color: var(--color-white);
   border-top: 1px solid var(--color-border);
