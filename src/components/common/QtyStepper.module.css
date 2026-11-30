@@ -1,0 +1,27 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-control);
+  background: var(--wex-white);
+}
+.btn {
+  inline-size: 44px;
+  block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--wex-navy);
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+.btn:disabled { color: var(--wex-disabled); cursor: not-allowed; }
+.btn:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.value {
+  min-inline-size: 32px;
+  text-align: center;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
