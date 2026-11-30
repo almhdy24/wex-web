@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   getOrderActions, validateActionInput, statusPayload, buildOrderTimeline, whatsappTemplates, whatsappHref,
-  validateLockHours, splitSearch, dateRangeFor, inRange, matchesName,
+  validateLockHours, isProofReviewable, splitSearch, dateRangeFor, inRange, matchesName,
 } from '../features/orders/orderLogic';
 import { ALLOWED_TRANSITIONS } from '../utils/orderState';
 
@@ -122,5 +122,20 @@ describe('list helpers', () => {
     expect(inRange({ created_at: '2026-11-30T22:30:00Z' }, r)).toBe(true);
     expect(inRange({ created_at: '2026-11-30T21:30:00Z' }, r)).toBe(false);
     expect(dateRangeFor('', now)).toBeNull();
+  });
+});
+
+describe('receipt decisions (A02)', () => {
+  it('only a pending proof on a payment_review order is reviewable', () => {
+    expect(isProofReviewable({ status: 'payment_review' }, { status: 'pending' })).toBe(true);
+    expect(isProofReviewable({ status: 'payment_review' }, { status: 'approved' })).toBe(false);
+    expect(isProofReviewable({ status: 'confirmed' }, { status: 'pending' })).toBe(false);
+    expect(isProofReviewable({ status: 'payment_review' }, null)).toBe(false);
+  });
+  it('a rejected proof of a cancelled/expired/completed order offers no review action', () => {
+    ['cancelled', 'expired', 'completed'].forEach((st) => {
+      const a = getOrderActions({ order_number: 'X', status: st, delivery_type: 'pickup', proofs: [{ id: 1, status: 'pending' }] });
+      expect(a.primary).toBeNull();
+    });
   });
 });

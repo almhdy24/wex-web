@@ -25,7 +25,7 @@ import OrderNumber, { formatOrderNumber } from '../../components/common/OrderNum
 import OrderDate from '../../components/common/OrderDate';
 import { ORDER_STATUS_LABELS } from '../../utils/orderState';
 import { describeApiError } from '../../api/errorMapper';
-import { getOrderActions, statusPayload, REJECT_REASONS } from '../../features/orders/orderLogic';
+import { isProofReviewable, getOrderActions, statusPayload, REJECT_REASONS } from '../../features/orders/orderLogic';
 import OrderTimeline from '../../features/orders/OrderTimeline';
 import OrderActionSheet from '../../features/orders/OrderActionSheet';
 import OrderActionBar from '../../features/orders/OrderActionBar';
@@ -35,7 +35,7 @@ import flow from '../../features/orders/orders.module.css';
 import styles from './AdminOrderDetailPage.module.css';
 import { formatHoursAr } from '../../utils/arabicDuration';
 
-function ProofThumbnailItem({ proof, orderNumber, onOpen }) {
+function ProofThumbnailItem({ proof, orderNumber, onOpen, reviewable }) {
   const [blobUrl, setBlobUrl] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -67,15 +67,7 @@ function ProofThumbnailItem({ proof, orderNumber, onOpen }) {
   }, [orderNumber, proof.id]);
 
   return (
-    <div
-      className={styles.proofHistoryItem}
-      onClick={() => onOpen('approve')}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') onOpen('approve');
-      }}
-    >
+    <div className={styles.proofHistoryItem}>
       <div className={styles.proofThumbnailBox}>
         {loading ? (
           <Skeleton width="48px" height="48px" borderRadius="var(--radius-sm)" />
@@ -97,16 +89,9 @@ function ProofThumbnailItem({ proof, orderNumber, onOpen }) {
         <span className={styles.proofRef}>الرقم: {proof.reference_number || '—'}</span>
       </div>
 
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={(e) => {
-          e.stopPropagation();
-          onOpen('approve');
-        }}
-      >
+      <Button variant="outline" size="sm" onClick={() => onOpen()} aria-label={`${reviewable ? 'مراجعة' : 'معاينة'} إشعار التحويل ${proof.reference_number || ''}`.trim()}>
         <Eye size={14} />
-        <span>معاينة</span>
+        <span>{reviewable ? 'مراجعة' : 'معاينة'}</span>
       </Button>
     </div>
   );
@@ -129,6 +114,10 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
   const [selectedProof, setSelectedProof] = useState(null);
   const [proofImageBlobUrl, setProofImageBlobUrl] = useState(null);
   const [loadingProofImage, setLoadingProofImage] = useState(false);
+  const [proofImageFailed, setProofImageFailed] = useState(false);
+  const [ackNoImage, setAckNoImage] = useState(false);
+  const proofCache = useRef(new Map()); // proof.id -> object URL
+  const proofSeq = useRef(0);
   const [reviewAction, setReviewAction] = useState('approve');
   const [reviewNote, setReviewNote] = useState('');
   const [reviewingProof, setReviewingProof] = useState(false);
@@ -174,12 +163,11 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
   // No polling: re-read the order when the tab regains focus (at most once a minute).
   useFocusRefresh(() => { if (!activeAction && !proofModalOpen) loadOrder(false); }, { enabled: initialOrder === null });
 
-  // Clean up blob URL on unmount
+  // Revoke every cached receipt URL when leaving the page.
   useEffect(() => {
-    return () => {
-      if (proofImageBlobUrl) URL.revokeObjectURL(proofImageBlobUrl);
-    };
-  }, [proofImageBlobUrl]);
+    const cache = proofCache.current;
+    return () => { cache.forEach((u) => URL.revokeObjectURL(u)); cache.clear(); };
+  }, []);
 
   // Staff-only note (never shown to the customer)
   const [noteText, setNoteText] = useState('');
@@ -227,31 +215,54 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     setActiveAction(action);
   };
 
-  // Proof Review Modal Open
-  const openProofReview = async (proof, action = 'approve') => {
+  // Receipt image: latest request wins, cached per proof id, retry-able.
+  const loadProofImage = async (proof) => {
+    const seq = ++proofSeq.current;
+    setProofImageFailed(false);
+    const cached = proofCache.current.get(proof.id);
+    if (cached) {
+      setProofImageBlobUrl(cached);
+      setLoadingProofImage(false);
+      return;
+    }
+    setProofImageBlobUrl(null);
+    setLoadingProofImage(true);
+    try {
+      const blob = await adminApi.getPaymentProofImage(orderNumber, proof.id);
+      if (seq !== proofSeq.current) return;
+      const url = URL.createObjectURL(blob);
+      proofCache.current.set(proof.id, url);
+      setProofImageBlobUrl(url);
+    } catch {
+      if (seq !== proofSeq.current) return;
+      setProofImageFailed(true);
+    } finally {
+      if (seq === proofSeq.current) setLoadingProofImage(false);
+    }
+  };
+
+  // Decisions exist only for a pending proof on a payment_review order; anything else is read-only.
+  const proofIsReviewable = (proof) => isProofReviewable(order, proof);
+
+  const openProofReview = (proof, action = 'approve') => {
     setSelectedProof(proof);
     setReviewAction(action);
     setReviewNote('');
     setReviewError(null);
+    setAckNoImage(false);
     setProofModalOpen(true);
-    setLoadingProofImage(true);
-    if (proofImageBlobUrl) URL.revokeObjectURL(proofImageBlobUrl);
-    setProofImageBlobUrl(null);
-
-    try {
-      const blob = await adminApi.getPaymentProofImage(orderNumber, proof.id);
-      const url = URL.createObjectURL(blob);
-      setProofImageBlobUrl(url);
-    } catch (err2) {
-      apiError(err2, 'تعذر تحميل صورة الإشعار');
-    } finally {
-      setLoadingProofImage(false);
-    }
+    loadProofImage(proof);
   };
+
+  const closeProofModal = () => { proofSeq.current += 1; setProofModalOpen(false); };
 
   const handleProofDecision = async (e) => {
     if (e) e.preventDefault();
-    if (!selectedProof) return;
+    if (!selectedProof || !proofIsReviewable(selectedProof)) return;
+    if (reviewAction === 'approve' && !proofImageBlobUrl && !ackNoImage) {
+      setReviewError({ message: 'تعذر عرض الصورة. أعد المحاولة أو أكّد أنك تحققت من الإشعار بطريقة أخرى.', requestId: null });
+      return;
+    }
 
     if (reviewAction === 'reject' && !reviewNote.trim()) {
       setReviewError({ message: adminAr.payments.rejectReasonRequired, requestId: null });
@@ -267,7 +278,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
         note: reviewNote.trim() || undefined,
       });
       success(reviewAction === 'approve' ? 'تم اعتماد التحويل وتأكيد الطلب' : 'تم رفض الإشعار');
-      setProofModalOpen(false);
+      closeProofModal();
       loadOrder(false);
     } catch (err) {
       setReviewError(describeApiError(err, 'تعذر تنفيذ القرار. حاول مجدداً.'));
@@ -560,7 +571,8 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
                         key={proof.id}
                         proof={proof}
                         orderNumber={orderNumber}
-                        onOpen={(action) => openProofReview(proof, action)}
+                        reviewable={isProofReviewable(order, proof)}
+                        onOpen={() => openProofReview(proof, 'approve')}
                       />
                     ))}
                   </div>
@@ -641,7 +653,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
       {/* Payment Proof Review Modal */}
       <Modal
         isOpen={proofModalOpen}
-        onClose={() => setProofModalOpen(false)}
+        onClose={closeProofModal}
         title="معاينة إشعار الدفع البنكي"
       >
         <div className={styles.modalForm}>
@@ -653,14 +665,16 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '12px', padding: '24px', background: 'var(--color-slate-100)', borderRadius: 'var(--radius-md)' }}>
                 <AlertTriangle size={32} color="var(--color-warning)" />
-                <p style={{ margin: 0, fontWeight: 'bold', color: 'var(--color-navy)' }}>تعذر عرض صورة الإشعار (الملف مفقود أو غير قابل للقراءة)</p>
+                <p role="alert" style={{ margin: 0, fontWeight: 'bold', color: 'var(--color-navy)' }}>تعذر عرض الصورة</p>
                 <p style={{ margin: 0, fontSize: '13px', color: 'var(--color-slate-600)', textAlign: 'center' }}>
-                  يمكنك رفض الإشعار أدناه مع كتابة ملاحظة للعميل لرفع إشعار جديد.
+                  يمكنك إعادة المحاولة، أو رفض الإشعار مع سبب للعميل. الاعتماد يحتاج رؤية الصورة.
                 </p>
+                <Button variant="outline" size="sm" onClick={() => selectedProof && loadProofImage(selectedProof)}>إعادة المحاولة</Button>
               </div>
             )}
           </div>
 
+          {proofIsReviewable(selectedProof) ? (
           <div className={styles.proofDecisionBox}>
             <div className={styles.decisionTypeRow}>
               <label>
@@ -706,18 +720,28 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
                 {reviewError.requestId ? <span className={flow.errRef}>رقم المرجع: <bdi>{reviewError.requestId}</bdi></span> : null}
               </div>
             ) : null}
+            {reviewAction === 'approve' && proofImageFailed && !proofImageBlobUrl ? (
+              <label className={styles.ackRow}>
+                <input type="checkbox" checked={ackNoImage} onChange={(e) => setAckNoImage(e.target.checked)} />
+                <span>أؤكد أنني تحققت من التحويل بطريقة أخرى دون الصورة</span>
+              </label>
+            ) : null}
           </div>
+          ) : <p className={flow.confirm}>هذا الإشعار للعرض فقط. لا يمكن اتخاذ قرار عليه في حالة الطلب الحالية.</p>}
 
           <div className={styles.modalActions}>
+            {proofIsReviewable(selectedProof) ? (
             <Button
               variant={reviewAction === 'approve' ? 'primary' : 'danger'}
               size="md"
               onClick={handleProofDecision}
               loading={reviewingProof}
+              disabled={reviewAction === 'approve' && loadingProofImage}
             >
               تأكيد القرار
             </Button>
-            <Button variant="outline" size="md" onClick={() => setProofModalOpen(false)}>
+            ) : null}
+            <Button variant="outline" size="md" onClick={closeProofModal}>
               إغلاق
             </Button>
           </div>

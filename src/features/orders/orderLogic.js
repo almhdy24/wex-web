@@ -65,6 +65,11 @@ export function getOrderActions(order) {
   return out;
 }
 
+/** A decision on a receipt exists only for a pending proof of a payment_review order (A02). */
+export function isProofReviewable(order, proof) {
+  return Boolean(proof) && proof.status === 'pending' && order?.status === 'payment_review';
+}
+
 export const LOCK_HOURS_MIN = 1;
 export const LOCK_HOURS_MAX = 72; // API: 1 to 72 hours
 

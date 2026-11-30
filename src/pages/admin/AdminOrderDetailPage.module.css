@@ -722,3 +722,11 @@
 .screenView {
   padding-block-end: calc(var(--savebar-h, 0px) + var(--space-4));
 }
+
+.ackRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 44px;
+  font-size: var(--text-small);
+}
