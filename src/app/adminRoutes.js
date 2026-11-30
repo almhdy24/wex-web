@@ -145,6 +145,15 @@ export const ADMIN_ROUTES = [
     showInNav: true,
   },
   {
+    path: '/admin/media',
+    title: 'المكتبة',
+    group: 'content',
+    icon: 'Images',
+    allowedRoles: ['staff', 'admin'],
+    isTopLevel: true,
+    showInNav: true,
+  },
+  {
     path: '/admin/faq',
     title: 'الأسئلة',
     group: 'content',

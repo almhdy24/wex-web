@@ -1,0 +1,40 @@
+.card { background: var(--wex-white); border: 1px solid var(--wex-border); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-4); background: var(--wex-ice-light); border-bottom: 1px solid var(--wex-border); }
+.titleWrap { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+.title { margin: 0; font-size: var(--text-title); font-weight: 700; color: var(--wex-navy); }
+.body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+.foot { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--wex-border); display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.sec { display: flex; flex-direction: column; gap: var(--space-2); }
+.secTitle { margin: 0; font-size: var(--text-small); font-weight: 700; color: var(--wex-navy); }
+.note { margin: 0; font-size: var(--text-caption); color: var(--wex-text-secondary); line-height: var(--wex-lh-body); }
+.line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); font-size: var(--text-small); color: var(--wex-navy); }
+.num { direction: ltr; unicode-bidi: isolate; }
+.meter { block-size: 10px; background: var(--wex-gray-100); border-radius: var(--radius-full); overflow: hidden; }
+.fill { block-size: 100%; background: var(--wex-primary); }
+.fillWarning { background: var(--wex-warning); }
+.fillBlocked { background: var(--wex-danger); }
+.alert { margin: 0; padding: var(--space-3); border-radius: var(--radius-control); font-size: var(--text-small); line-height: var(--wex-lh-body); }
+.alertWarning { background: var(--wex-warning-bg); color: var(--wex-navy); }
+.alertBlocked { background: var(--wex-danger-bg); color: var(--wex-danger-text); }
+.alertInfo { background: var(--wex-info-bg); color: var(--wex-navy); }
+.btn { min-block-size: 44px; min-inline-size: 44px; padding-inline: var(--space-4); border-radius: var(--radius-control); border: 1px solid var(--wex-primary); background: var(--wex-white); color: var(--wex-primary); font: inherit; font-size: var(--text-small); font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.btnPrimary { background: var(--wex-primary); color: var(--wex-white); }
+.btnDanger { border-color: var(--wex-danger); color: var(--wex-danger-text); }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.btn:focus-visible, .switch:focus-visible { outline: 2px solid var(--wex-primary); outline-offset: 2px; }
+.dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); font-size: var(--text-small); }
+.dl dt { color: var(--wex-text-secondary); }
+.dl dd { margin: 0; color: var(--wex-navy); }
+.group { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
+.legend { padding: 0; font-size: var(--text-small); font-weight: 700; color: var(--wex-navy); margin-block-end: var(--space-2); }
+.toggleRow { display: flex; align-items: flex-start; gap: var(--space-3); min-block-size: 44px; padding: var(--space-2) 0; border-block-end: 1px solid var(--wex-gray-100); }
+.toggleText { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.toggleName { font-size: var(--text-small); font-weight: 600; color: var(--wex-navy); }
+.switch { position: relative; flex: 0 0 auto; inline-size: 52px; block-size: 44px; border: 0; background: transparent; cursor: pointer; padding: 0; }
+.switch::before { content: ''; position: absolute; inset-inline: 0; inset-block: 8px; border-radius: var(--radius-full); background: var(--wex-gray-300); }
+.switch::after { content: ''; position: absolute; inset-block-start: 12px; inset-inline-start: 4px; inline-size: 20px; block-size: 20px; border-radius: var(--radius-full); background: var(--wex-white); transition: inset-inline-start var(--motion-fast, 120ms) ease; }
+.switchOn::before { background: var(--wex-primary); }
+.switchOn::after { inset-inline-start: 28px; }
+.switch[disabled] { opacity: 0.5; cursor: not-allowed; }
+.state { font-size: var(--text-caption); color: var(--wex-text-secondary); }
+@media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }

@@ -30,6 +30,7 @@ import {
   ChevronRight,
   X,
   Tag,
+  Images,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { adminApi } from '../../api/admin';
@@ -66,6 +67,7 @@ const ICON_MAP = {
   Settings,
   Users,
   ListChecks,
+  Images,
 };
 
 export default function AdminShell({ children }) {

@@ -277,6 +277,45 @@ export const adminApi = {
     return api.patch('/admin/settings', payload);
   },
 
+  // Media library (cursor list, multipart upload, soft delete with 409 usage list, restore)
+  listMedia(params = {}) {
+    const q = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') q.set(k, String(v));
+    });
+    const qs = q.toString();
+    return api.get(`/admin/media${qs ? `?${qs}` : ''}`);
+  },
+  uploadMedia(formData) {
+    return api.post('/admin/media', formData);
+  },
+  getMedia(id) {
+    return api.get(`/admin/media/${id}`);
+  },
+  updateMedia(id, payload) {
+    return api.patch(`/admin/media/${id}`, payload);
+  },
+  deleteMedia(id) {
+    return api.delete(`/admin/media/${id}`);
+  },
+  restoreMedia(id) {
+    return api.post(`/admin/media/${id}/restore`, {});
+  },
+  attachProductMedia(productId, mediaIds) {
+    return api.post(`/admin/products/${productId}/images`, { media_ids: mediaIds });
+  },
+
+  // Email controls and hosting budget (docs/HOSTING-LIMITS.md)
+  getEmailStatus() {
+    return api.get('/admin/email/status');
+  },
+  sendTestEmail() {
+    return api.post('/admin/email/test', {});
+  },
+  getHostingStatus() {
+    return api.get('/admin/hosting/status');
+  },
+
   // Shipping Zones CRUD
   getShippingZones() {
     return api.get('/admin/shipping-zones');
