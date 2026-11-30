@@ -365,6 +365,7 @@ export default function ImageViewer({
       {/* Viewport Canvas */}
       <div
         ref={viewportRef}
+        style={{ touchAction: scale > 1 ? "none" : "pan-y" }}
         className={`${styles.viewport} ${scale > 1 ? styles.canDrag : ''} ${isDragging ? styles.dragging : ''}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}

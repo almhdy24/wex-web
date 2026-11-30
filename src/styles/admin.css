@@ -1,5 +1,8 @@
 /* Isolated Admin Foundation (.admin-root) */
 .admin-root {
+  /* Single source for the mobile tab bar: 56px + the bottom safe area (A10). Sticky bars sit on top of this. */
+  --admin-tab-bar-height: calc(56px + env(safe-area-inset-bottom, 0px));
+  --admin-tabbar-h: var(--admin-tab-bar-height);
   --adm-space-1: 4px;
   --adm-space-2: 8px;
   --adm-space-3: 12px;

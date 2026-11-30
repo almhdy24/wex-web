@@ -39,14 +39,14 @@
 }
 
 .errorIcon {
-  color: #F87171;
+  color: var(--wex-danger-bg);
 }
 
 .errorTitle {
   font-size: var(--text-sm);
   font-weight: 600;
   margin: 0;
-  color: #FCA5A5;
+  color: var(--wex-danger-bg);
 }
 
 .errorActions {
@@ -75,10 +75,10 @@
   z-index: var(--z-sticky, 50);
   display: flex;
   gap: var(--space-1);
-  background-color: rgba(6, 26, 85, 0.85);
+  background-color: var(--wex-navy);
   padding: 4px;
   border-radius: var(--radius-full);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--wex-border);
   box-shadow: var(--shadow-md);
 }
 
@@ -109,11 +109,11 @@
 }
 
 .toolBtn:hover:not(:disabled) {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: var(--wex-primary);
 }
 
 .toolBtn:active:not(:disabled) {
-  background-color: rgba(255, 255, 255, 0.35);
+  background-color: var(--wex-primary-hover, var(--wex-primary));
   transform: scale(0.96);
 }
 

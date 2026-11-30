@@ -262,7 +262,7 @@
 
 .stickyBottomBar {
   position: fixed;
-  bottom: calc(var(--admin-tab-bar-height, 56px) + env(safe-area-inset-bottom, 0px));
+  bottom: var(--admin-tab-bar-height, 56px);
   inset-inline-start: 0;
   inset-inline-end: 0;
   background: var(--color-white);
