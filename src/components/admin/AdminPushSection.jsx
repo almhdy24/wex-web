@@ -1,11 +1,14 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Bell, Send, Power, RefreshCw, Megaphone } from 'lucide-react';
 import { pushApi } from '../../api/push';
 import { usePush } from '../../context/PushContext';
 import { useToast } from '../../context/ToastContext';
+import { describeApiError } from '../../api/errorMapper';
 import ConfirmDialog from './ConfirmDialog';
 import { validateBroadcast, SEGMENTS } from '../../features/email/pushComposer';
 import styles from './AdminPushSection.module.css';
+
+const STATUS_AR = { sent: 'تم الإرسال', failed: 'فشل', pending: 'في الانتظار', queued: 'في الانتظار', expired: 'منتهي', skipped: 'تم التخطي' };
 
 export default function AdminPushSection() {
   const push = usePush();
@@ -24,6 +27,8 @@ export default function AdminPushSection() {
   const [broadcasting, setBroadcasting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [fieldErrs, setFieldErrs] = useState({});
+  const [loadError, setLoadError] = useState(null);
+  const lastSent = useRef({ sig: '', at: 0 });
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -34,8 +39,9 @@ export default function AdminPushSection() {
       ]);
       if (statsRes?.data) setStats(statsRes.data);
       if (Array.isArray(logRes?.data)) setLogs(logRes.data);
-    } catch {
-      // ignore
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(describeApiError(err, 'تعذر تحميل إحصائيات الإشعارات.'));
     } finally {
       setLoading(false);
     }
@@ -77,6 +83,9 @@ export default function AdminPushSection() {
   const handleBroadcast = (e) => {
     e.preventDefault();
     const v = validateBroadcast({ title, body, link });
+    // The API has no idempotency key for broadcasts: block an identical resend within a minute.
+    const sig = `${segment}|${title.trim()}|${body.trim()}`;
+    if (lastSent.current.sig === sig && Date.now() - lastSent.current.at < 60000) v.title = 'أُرسل هذا الإشعار قبل لحظات. انتظر دقيقة أو عدّل النص.';
     setFieldErrs(v);
     if (Object.keys(v).length === 0) setConfirmOpen(true);
   };
@@ -93,6 +102,7 @@ export default function AdminPushSection() {
         segment,
       });
       const targeted = res?.data?.targeted_users ?? 0;
+      lastSent.current = { sig: `${segment}|${title.trim()}|${body.trim()}`, at: Date.now() };
       success(`تم إرسال الإشعار الجماعي إلى ${targeted} مستخدم`);
       setTitle('');
       setBody('');
@@ -142,6 +152,13 @@ export default function AdminPushSection() {
           </button>
         </div>
       </div>
+
+      {loadError ? (
+        <p role="alert" className={styles.fieldErr}>
+          {loadError.message}{loadError.requestId ? ` رقم المرجع: ${loadError.requestId}` : ''}{' '}
+          <button type="button" className={styles.secondaryBtn} onClick={loadData}>إعادة المحاولة</button>
+        </p>
+      ) : null}
 
       {stats && (
         <div className={styles.statsGrid}>
@@ -244,7 +261,7 @@ export default function AdminPushSection() {
                 <div className={styles.logTop}>
                   <span className={styles.logType}>{item.title || item.type || 'إشعار'}</span>
                   <span className={`${styles.logStatus} ${styles[`status_${item.status}`] || ''}`}>
-                    {item.status}
+                    {STATUS_AR[item.status] || 'غير معروف'}
                   </span>
                 </div>
                 {item.error && <div className={styles.logError}>{item.error}</div>}
@@ -259,7 +276,7 @@ export default function AdminPushSection() {
         onClose={() => setConfirmOpen(false)}
         onConfirm={sendBroadcast}
         title="تأكيد إرسال الإشعار"
-        message={`سيصل «${title.trim()}» إلى: ${SEGMENTS[segment]}${stats ? ` (المشتركون النشطون حالياً ${stats.active_subscribers})` : ''}. لا يمكن سحب الإشعار بعد إرساله.`}
+        message={`سيصل «${title.trim()}» — ${body.trim().slice(0, 120)} — إلى: ${SEGMENTS[segment]}${stats ? ` (المشتركون النشطون حالياً ${stats.active_subscribers})` : ''}. لا يمكن سحب الإشعار بعد إرساله.`}
         confirmText="إرسال"
         variant="warning"
         loading={broadcasting}
