@@ -107,7 +107,7 @@ export function buildActionQueue({ dash, unpaidPage = null, reviewPage = null, s
     { id: 'lock', label: 'تثبيت السعر ينتهي قريباً', hint: `خلال ${LOCK_SOON_MINUTES} دقيقة`, count: lockSoon, to: ordersLink({ status: 'pending_payment', lock: 'soon' }), tone: 'warning' },
     { id: 'prepare', label: 'طلبات مؤكدة للتجهيز', count: n(byStatus.confirmed), to: ordersLink({ status: 'confirmed' }), tone: 'warning' },
     { id: 'expired', label: 'طلبات منتهية الصلاحية بلا دفع', count: n(byStatus.expired), to: ordersLink({ status: 'expired' }), tone: 'neutral' },
-    { id: 'stock', label: 'أجهزة على وشك النفاد', count: lowStock, to: '/admin/products?stock=low', tone: 'warning' },
+    { id: 'stock', label: 'أجهزة على وشك النفاد', count: lowStock, to: '/admin/products?stock=low_stock', tone: 'warning' },
   ];
 
   const info = [

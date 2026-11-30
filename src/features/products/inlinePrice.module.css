@@ -1,0 +1,8 @@
+.show { display: inline-flex; align-items: center; gap: var(--space-1-5, 6px); min-block-size: 44px; padding-inline: var(--space-2); border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; border-radius: var(--radius-control); }
+.show:hover { background: var(--wex-ice-light); }
+.show:focus-visible, .input:focus-visible { outline: 2px solid var(--wex-primary); outline-offset: 2px; }
+.num { direction: ltr; unicode-bidi: isolate; }
+.wrap { display: inline-flex; flex-direction: column; gap: 2px; }
+.input { inline-size: 7.5rem; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--wex-primary); border-radius: var(--radius-control); font: inherit; background: var(--wex-white); color: var(--wex-navy); box-sizing: border-box; }
+.bad { border-color: var(--wex-danger); }
+.err { font-size: var(--text-caption); color: var(--wex-danger-text); max-inline-size: 14rem; }

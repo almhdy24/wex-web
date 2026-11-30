@@ -132,7 +132,7 @@
 
 .bulkPrice { display: inline-flex; align-items: center; gap: 6px; }
 .bulkPriceInput {
-  min-height: 40px;
+  min-height: 44px;
   width: 130px;
   padding: 0 var(--space-3);
   border: 1.5px solid var(--color-slate-200);
@@ -161,7 +161,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-md);

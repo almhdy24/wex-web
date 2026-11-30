@@ -31,6 +31,10 @@ import Stepper from '../../components/admin/Stepper';
 import Page from '../../components/common/Page';
 import ProductImage from '../../components/common/ProductImage';
 import EmptyState from '../../components/common/EmptyState';
+import ExportFlow from '../../features/export/ExportFlow';
+import InlinePrice from '../../features/products/InlinePrice';
+import { PRODUCT_CSV_COLUMNS, parsePriceInput } from '../../features/products/productCsv';
+import { describeApiError } from '../../api/errorMapper';
 import styles from './AdminProductsPage.module.css';
 import l from './AdminProductsList.module.css';
 
@@ -83,7 +87,7 @@ function StatusPill({ product }) {
 export default function AdminProductsPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { success, error: toastError } = useToast();
+  const { success, error: toastError, apiError } = useToast();
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -95,6 +99,7 @@ export default function AdminProductsPage() {
   // Selected products for bulk actions
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkProcessing, setBulkProcessing] = useState(false);
+  const [bulkVisibility, setBulkVisibility] = useState(null); // true = publish, false = hide, null = closed
 
   // Single delete modal
   const [deleteDialog, setDeleteDialog] = useState({ open: false, product: null, loading: false });
@@ -182,11 +187,28 @@ export default function AdminProductsPage() {
         setMeta(res.meta);
       }
     } catch (err) {
-      setError(err.message || 'تعذر تحميل المنتجات');
+      setError(describeApiError(err, 'تعذر تحميل المنتجات. حاول مجدداً.').message);
     } finally {
       setLoading(false);
     }
   }, [searchQuery, categoryFilter, typeFilter, activeFilter, conditionFilter, brandFilter, stockFilter, statusFilter, sortFilter, currentPage]);
+
+  // Same filters as the list, 50 per page, used only by the explicit export flow.
+  const fetchExportPage = async (page) => {
+    const params = { page, per_page: 50 };
+    if (searchQuery.trim()) params.q = searchQuery.trim();
+    if (categoryFilter) params.category_id = categoryFilter;
+    if (typeFilter) params.type = typeFilter;
+    if (activeFilter !== '') params.is_active = activeFilter;
+    if (brandFilter) params.brand_id = brandFilter;
+    if (conditionFilter) params.condition = conditionFilter;
+    if (sortFilter) params.sort = sortFilter;
+    if (statusFilter === 'review') params.needs_review = 1;
+    else if (statusFilter) params.status = statusFilter;
+    if (stockFilter === 'out_of_stock') params.out_of_stock = 1;
+    const res = await adminApi.getProducts(params);
+    return { rows: res.data || [], hasMore: (res.meta?.page || page) < (res.meta?.total_pages || 0) };
+  };
 
   const loadCounts = useCallback(() => {
     try {
@@ -220,6 +242,7 @@ export default function AdminProductsPage() {
 
   // Stock Quick Stepper Update
   const handleStockChange = async (productId, newQuantity) => {
+    const before = products.find((p) => p.id === productId);
     try {
       // Optimistic update
       setProducts((prev) =>
@@ -227,8 +250,11 @@ export default function AdminProductsPage() {
       );
       await adminApi.updateStock(productId, newQuantity);
       success(adminAr.products.stockUpdated);
+      if (before && Number(before.stock_quantity) !== Number(newQuantity)) {
+        showUndo(`مخزون «${before.name}»`, () => adminApi.updateStock(productId, Number(before.stock_quantity)));
+      }
     } catch (err) {
-      toastError(err.message || 'فشل تحديث المخزون');
+      apiError(err, 'تعذر تحديث المخزون.');
       fetchProducts();
     }
   };
@@ -274,24 +300,42 @@ export default function AdminProductsPage() {
     loadCounts();
   };
 
+  // One undo bar for every reversible change: { label, run } where run() puts things back.
   const undoTimer = React.useRef(null);
-  const showUndo = (ids, label) => {
-    setUndo({ ids, label });
+  const showUndo = (label, run) => {
+    setUndo({ label, run });
     window.clearTimeout(undoTimer.current);
     undoTimer.current = window.setTimeout(() => setUndo(null), 8000);
   };
   const handleUndo = async () => {
     if (!undo) return;
-    const { ids } = undo;
+    const { run } = undo;
     window.clearTimeout(undoTimer.current);
     setUndo(null);
     try {
-      await Promise.all(ids.map((pid) => adminApi.restoreProduct(pid)));
-      success('تم استرجاع المنتجات');
+      await run();
+      success('تم التراجع');
       fetchProducts();
       loadCounts();
-    } catch {
-      toastError('تعذر استرجاع بعض المنتجات');
+    } catch (err) {
+      apiError(err, 'تعذر التراجع. حدّث الصفحة وتحقق من الحالة.');
+    }
+  };
+  const restoreIds = (ids) => () => Promise.all(ids.map((pid) => adminApi.restoreProduct(pid)));
+
+  // Inline price (AED): saved on Enter or blur, undo restores the previous value.
+  const handlePriceChange = async (product, raw) => {
+    const price = parsePriceInput(raw);
+    if (!price) return 'أدخل سعراً صحيحاً أكبر من صفر.';
+    if (price === Number(product.price_aed)) return '';
+    const prev = Number(product.price_aed);
+    try {
+      await adminApi.updateProduct(product.id, { price_aed: price });
+      setProducts((rows) => rows.map((r) => (r.id === product.id ? { ...r, price_aed: price, price_sdg: undefined } : r)));
+      showUndo(`سعر «${product.name}»`, () => adminApi.updateProduct(product.id, { price_aed: prev }));
+      return '';
+    } catch (err) {
+      return describeApiError(err, 'تعذر حفظ السعر.').message;
     }
   };
 
@@ -322,12 +366,12 @@ export default function AdminProductsPage() {
     try {
       setDeleteDialog((prev) => ({ ...prev, loading: true }));
       await adminApi.deleteProduct(deleteDialog.product.id);
-      showUndo([deleteDialog.product.id], deleteDialog.product.name);
+      showUndo(`أرشفة «${deleteDialog.product.name}»`, restoreIds([deleteDialog.product.id]));
       setDeleteDialog({ open: false, product: null, loading: false });
       setSelectedIds((prev) => prev.filter((id) => id !== deleteDialog.product.id));
       fetchProducts();
     } catch (err) {
-      toastError(err.message || 'فشل حذف المنتج');
+      apiError(err, 'تعذرت أرشفة المنتج.');
       setDeleteDialog((prev) => ({ ...prev, loading: false }));
     }
   };
@@ -347,17 +391,22 @@ export default function AdminProductsPage() {
     );
   };
 
-  const handleBulkActivate = async (activeState) => {
+  const handleBulkVisibility = async () => {
+    const activeState = bulkVisibility;
+    const rows = products.filter((p) => selectedIds.includes(p.id));
+    const before = rows.map((p) => ({ id: p.id, was: Number(p.is_active) === 1 ? 1 : 0 }));
     try {
       setBulkProcessing(true);
-      await Promise.all(
-        selectedIds.map((id) => adminApi.updateProduct(id, { is_active: activeState ? 1 : 0 }))
-      );
-      success(activeState ? 'تم تفعيل الأجهزة المحددة بنجاح' : 'تم إخفاء الأجهزة المحددة');
+      await Promise.all(rows.map((p) => adminApi.updateProduct(p.id, { is_active: activeState ? 1 : 0 })));
+      success(activeState ? 'تم نشر الأجهزة المحددة' : 'تم إخفاء الأجهزة المحددة');
+      showUndo(activeState ? `نشر ${rows.length} أجهزة` : `إخفاء ${rows.length} أجهزة`, () => Promise.all(before.map((b) => adminApi.updateProduct(b.id, { is_active: b.was }))));
       setSelectedIds([]);
+      setBulkVisibility(null);
       fetchProducts();
     } catch (err) {
-      toastError(err.message || 'فشل تحديث حالة الأجهزة المحددة');
+      apiError(err, 'تعذر تحديث بعض الأجهزة المحددة. حدّث الصفحة وتحقق.');
+      setBulkVisibility(null);
+      fetchProducts();
     } finally {
       setBulkProcessing(false);
     }
@@ -367,12 +416,12 @@ export default function AdminProductsPage() {
     try {
       setBulkProcessing(true);
       await Promise.all(selectedIds.map((id) => adminApi.deleteProduct(id)));
-      showUndo(selectedIds, `المنتجات المحددة (${selectedIds.length})`);
+      showUndo(`أرشفة ${selectedIds.length} منتجات`, restoreIds(selectedIds));
       setSelectedIds([]);
       setBulkDeleteDialog(false);
       fetchProducts();
     } catch (err) {
-      toastError(err.message || 'فشل حذف بعض الأجهزة');
+      apiError(err, 'تعذرت أرشفة بعض الأجهزة.');
     } finally {
       setBulkProcessing(false);
     }
@@ -470,7 +519,7 @@ export default function AdminProductsPage() {
       render: (p) => (
         <div className={styles.priceCol}>
           <div className={styles.priceAed}>
-            <span>{formatAed(p.price_aed)}</span>
+            <InlinePrice value={p.price_aed} label={`سعر ${p.name} (د.إ)`} display={formatAed(p.price_aed)} onSave={(v) => handlePriceChange(p, v)} />
             {p.compare_at_price ? <s style={{ opacity: 0.6, fontSize: 12 }}>{formatAed(p.compare_at_price)}</s> : null}
             <span className={styles.adminBadge}>للإدارة فقط</span>
           </div>
@@ -628,7 +677,7 @@ export default function AdminProductsPage() {
 
           <div className={styles.mobileKvRow}>
             <span className={styles.mobileKvLabel}>
-              السعر بالدرهم <span className={styles.adminOnlyTag}>(للإدارة)</span>:
+              السعر (د.إ) <span className={styles.adminOnlyTag}>(للإدارة)</span>:
             </span>
             <span className={styles.mobileKvValueAed}>{formatAed(p.price_aed)}</span>
           </div>
@@ -766,6 +815,15 @@ export default function AdminProductsPage() {
           <p className={styles.subtitle}>{adminAr.products.subtitle}</p>
         </div>
         <div className={styles.addNewBtnWrapper}>
+          <ExportFlow
+            columns={PRODUCT_CSV_COLUMNS}
+            filename="wex-products"
+            loadedRows={products}
+            total={stockFilter === 'in_stock' || stockFilter === 'low_stock' ? null : meta.total}
+            pageSize={50}
+            startPage={1}
+            fetchPage={stockFilter === 'in_stock' || stockFilter === 'low_stock' ? undefined : fetchExportPage}
+          />
           <Link to="/admin/products/new">
             <Button variant="primary" size="md" fullWidth>
               <Plus size={16} />
@@ -891,7 +949,7 @@ export default function AdminProductsPage() {
               variant="outline"
               size="sm"
               loading={bulkProcessing}
-              onClick={() => handleBulkActivate(true)}
+              onClick={() => setBulkVisibility(true)}
             >
               <Eye size={14} />
               <span>{adminAr.products.bulkActivate}</span>
@@ -900,7 +958,7 @@ export default function AdminProductsPage() {
               variant="outline"
               size="sm"
               loading={bulkProcessing}
-              onClick={() => handleBulkActivate(false)}
+              onClick={() => setBulkVisibility(false)}
             >
               <EyeOff size={14} />
               <span>{adminAr.products.bulkDeactivate}</span>
@@ -913,8 +971,8 @@ export default function AdminProductsPage() {
                   dir="ltr"
                   value={bulkPrice}
                   onChange={(e) => setBulkPrice(e.target.value.replace(/[^\d]/g, ''))}
-                  placeholder="السعر بالدرهم"
-                  aria-label="السعر الجديد بالدرهم"
+                  placeholder="السعر (د.إ)"
+                  aria-label="السعر الجديد (د.إ)"
                 />
                 <Button variant="primary" size="sm" loading={bulkProcessing} onClick={handleBulkPrice}>تطبيق</Button>
               </span>
@@ -984,7 +1042,7 @@ export default function AdminProductsPage() {
 
       {undo ? (
         <div className={l.undoBar} role="status" aria-live="polite">
-          <span>تم حذف «{undo.label}»</span>
+          <span>{undo.label}</span>
           <button type="button" className={l.undoBtn} onClick={handleUndo}>
             <Undo2 size={16} />
             <span>تراجع</span>
@@ -997,11 +1055,23 @@ export default function AdminProductsPage() {
         isOpen={deleteDialog.open}
         onClose={() => setDeleteDialog({ open: false, product: null, loading: false })}
         onConfirm={handleDeleteConfirm}
-        title={adminAr.products.deleteConfirmTitle}
-        message={`هل أنت متأكد من رغبتك في حذف الجهاز "${deleteDialog.product?.name}"؟ سيتم حذفه وصوره نهائياً من المتجر.`}
-        confirmText="تأكيد الحذف"
+        title="أرشفة الجهاز"
+        message={`سيُخفى «${deleteDialog.product?.name}» من المتجر وتُنقل بياناته إلى الأرشيف. يمكنك التراجع فوراً بعد الأرشفة.`}
+        confirmText="أرشفة"
         variant="danger"
         loading={deleteDialog.loading}
+      />
+
+      {/* Bulk publish / hide confirmation */}
+      <ConfirmDialog
+        isOpen={bulkVisibility !== null}
+        onClose={() => setBulkVisibility(null)}
+        onConfirm={handleBulkVisibility}
+        title={bulkVisibility ? 'نشر الأجهزة المحددة' : 'إخفاء الأجهزة المحددة'}
+        message={bulkVisibility ? `ستظهر ${selectedIds.length} أجهزة في المتجر فوراً.` : `ستختفي ${selectedIds.length} أجهزة من المتجر. يمكنك التراجع بعد الإخفاء.`}
+        confirmText={bulkVisibility ? 'نشر' : 'إخفاء'}
+        variant={bulkVisibility ? 'info' : 'danger'}
+        loading={bulkProcessing}
       />
 
       {/* Bulk Delete Confirmation Dialog */}
@@ -1009,9 +1079,9 @@ export default function AdminProductsPage() {
         isOpen={bulkDeleteDialog}
         onClose={() => setBulkDeleteDialog(false)}
         onConfirm={handleBulkDeleteConfirm}
-        title="تأكيد حذف المنتجات المحددة"
-        message={`حذف المنتجات المحددة (${selectedIds.length}) من المتجر؟ لا يمكن التراجع عن هذا الإجراء.`}
-        confirmText="تأكيد الحذف الجماعي"
+        title="أرشفة المنتجات المحددة"
+        message={`ستُخفى ${selectedIds.length} منتجات من المتجر. يمكنك التراجع فوراً بعد الأرشفة.`}
+        confirmText="أرشفة الكل"
         variant="danger"
         loading={bulkProcessing}
       />
