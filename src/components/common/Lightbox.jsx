@@ -58,11 +58,40 @@ export default function Lightbox({
     setCurrentIndex((prev) => (prev < total - 1 ? prev + 1 : 0));
   }, [total]);
 
+  // Focus: move into the dialog, keep Tab inside it, give focus back to the opener on close.
+  const overlayRef = useRef(null);
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const opener = document.activeElement;
+    const t = setTimeout(() => {
+      const first = overlayRef.current?.querySelector('button');
+      first?.focus();
+    }, 0);
+    return () => {
+      clearTimeout(t);
+      if (opener && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();
+    };
+  }, [isOpen]);
+
   // Keyboard navigation
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e) => {
+      if (e.key === 'Tab' && overlayRef.current) {
+        const nodes = overlayRef.current.querySelectorAll('button:not([disabled])');
+        if (nodes.length === 0) return;
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !overlayRef.current.contains(document.activeElement))) {
+          e.preventDefault();
+          first.focus();
+        }
+        return;
+      }
       if (e.key === 'Escape') {
         onClose();
       } else if (e.key === 'ArrowRight') {
@@ -134,6 +163,7 @@ export default function Lightbox({
   // page instead of the screen and the image was centred far off-screen.
   return createPortal(
     <div
+      ref={overlayRef}
       className={styles.overlay}
       role="dialog"
       aria-modal="true"
