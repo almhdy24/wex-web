@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { pushLayer, popLayer, isTopLayer } from '../../utils/layerStack';
 import styles from './Modal.module.css';
 
 const FOCUSABLE_SELECTOR =
@@ -31,6 +32,8 @@ export default function Modal({
       return;
     }
 
+    const layer = {};
+    pushLayer(layer);
     triggerRef.current = document.activeElement;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -47,6 +50,7 @@ export default function Modal({
     }
 
     const handleKeyDown = (e) => {
+      if (!isTopLayer(layer)) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         onCloseRef.current?.();
@@ -82,6 +86,7 @@ export default function Modal({
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      popLayer(layer);
       document.body.style.overflow = originalOverflow;
       if (triggerRef.current && typeof triggerRef.current.focus === 'function') {
         triggerRef.current.focus();
