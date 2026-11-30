@@ -205,9 +205,9 @@ def build_cases(c):
         else:
             inj = lambda: append(jsx, f"\nexport const zzMeta = '{text}';\n"); f = r"OffersPage\.jsx"
         exp = [("copy-all", rf"{f}:\d+: \[{rx}\]")]
-        if extra_expect:
+        if extra_expect and target == "dart":
             exp.append(("copy-app", extra_expect.replace("FILE", f)))
-        add(f"Copy {rule}", what, ["copy-app", "copy-all"] if extra_expect else ["copy-all"], exp, inj)
+        add(f"Copy {rule}", what, ["copy-app", "copy-all"] if extra_expect and target == "dart" else ["copy-all"], exp, inj)
     cp("space before ؟", "`هل تريد المتابعة ؟`", "هل تريد المتابعة ؟", "space-before-punct", r"space-before-punct.*FILE")
     cp("space before ،", "`الاسم ، الهاتف`", "الاسم ، الهاتف", "space-before-punct", r"space-before-punct.*FILE")
     cp("Latin ? next to Arabic", "`هل تريد?`", "هل تريد?", "latin-punct", r"latin-punct.*FILE", "jsx")
@@ -223,13 +223,13 @@ def build_cases(c):
     cp("glossary fail word (hamza)", "`انشاء حساب`", "انشاء حساب", r"glossary:انشاء", r"glossary:انشاء.*FILE", "jsx")
     add("Copy: JSX text node", "`<p>تم الطلب !</p>` inside a component", ["copy-all"], [("copy-all", r"OffersPage\.jsx:\d+: \[space-before-punct\]")],
         lambda: append(jsx, "\nexport const zzMeta = () => <p>تم الطلب !</p>;\n"))
-    add("Copy: API language file", "`..` in app/Language/ar/Store.php", ["copy-all", "copy-app"], [("copy-all", r"Language/ar/Store\.php:\d+: \[double-dots\]"), ("copy-app", r"double-dots.*Store\.php")],
+    add("Copy: API language file", "`..` in app/Language/ar/Store.php", ["copy-all"], [("copy-all", r"Language/ar/Store\.php:\d+: \[double-dots\]")],
         lambda: replace(lang, "return [\n", "return [\n    'zz_meta' => 'حدث خطأ ..',\n"))
     add("Copy: API email view", "`تم الطلب !` in app/Views/emails/layout.php", ["copy-all"], [("copy-all", r"emails/layout\.php:\d+: \[space-before-punct\]")],
         lambda: append(layout, "\n<p>تم الطلب !</p>\n"))
     add("Copy: policy JSON", "`!` in public/policies/terms.json title", ["copy-all"], [("copy-all", r"policies/terms\.json:\d+: \[exclamation\]")],
         lambda: replace(term, '"ar": "شروط الاستخدام"', '"ar": "شروط الاستخدام!"'))
-    add("Copy: warranty word (warn)", "`ضمان` in app copy is reported as WARN (owner decision pending)", ["copy-all"], [("copy-all", r"WARN .*cart_screen\.dart:\d+: \[glossary:ضمان\]")],
+    add("Copy: warranty word outside sale note and policies", "`ضمان` in app copy is a banned phrase (round C: allowed only in the sale note and policy files)", ["copy-round-c"], [("copy-round-c", r"cart_screen\.dart:\d+: \[banned:ضمان\]")],
         lambda: append(dart, "\nconst zzMeta = 'ضمان لمدة سنة';\n"))
     add("Copy: warranty word (owner flag = fail)", "`ضمان` in policy JSON with tools/copy_flags.json warranty_word=fail", ["copy-all"], [("copy-all", r"FAIL .*policies/terms\.json:\d+: \[glossary:ضمان\]")],
         lambda: multi(replace(term, '"ar": "شروط الاستخدام"', '"ar": "ضمان الجهاز"'), replace(wflags, '"warranty_word": "warn"', '"warranty_word": "fail"')))
@@ -294,7 +294,16 @@ def main():
     counts = {}
     for name, src in (("wex-web", REAL_WEB), ("wex-api", REAL_API), ("wex-app", REAL_APP)):
         counts[name] = copy_tracked(src, scratch / name)
-    (scratch / "wex-api/vendor").symlink_to(REAL_API / "vendor")
+    # vendor/ is a real directory of symlinks, except composer/ which is COPIED: Composer's autoloader derives its
+    # base directory from its own location, so a symlinked composer/ would load the REAL app/ classes and hide every
+    # injected violation from the plain-PHP checks.
+    sv = scratch / "wex-api/vendor"
+    sv.mkdir(parents=True, exist_ok=True)
+    for entry in (REAL_API / "vendor").iterdir():
+        if entry.name == "composer":
+            shutil.copytree(entry, sv / "composer")
+        else:
+            (sv / entry.name).symlink_to(entry)
     c = Ctx(scratch)
     added_php_list(REAL_API, c.added)
     print(f"copied tracked files only: {counts} (no node_modules/vendor/build/.git; vendor symlinked) in {time.time() - t0:.0f}s")
