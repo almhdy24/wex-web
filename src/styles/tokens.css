@@ -329,7 +329,9 @@
   --z-modal-backdrop: 490;
   --z-modal: 500;
   --z-popover: 550;
-  --z-toast: 600;
+  --z-toast: 600; /* toasts sit at the TOP, so they never cover bottom bars (z-sticky-action 350, tabbar 300) */
+  --toast-top-offset: calc(var(--header-height) + 8px + env(safe-area-inset-top, 0px));
+  --toast-max-inline-size: 440px;
   --z-tooltip: 700;
 
   /* Admin Layout Heights & Clearances */

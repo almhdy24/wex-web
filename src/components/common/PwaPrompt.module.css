@@ -25,7 +25,7 @@
   border-radius: var(--radius-card);
   padding: var(--space-3) var(--space-4);
   box-shadow: var(--shadow-toast);
-  z-index: var(--z-toast, 600);
+  z-index: var(--z-tabbar, 300);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -119,7 +119,7 @@
   border-radius: var(--radius-card, 16px);
   padding: var(--space-3, 12px) var(--space-4, 16px);
   box-shadow: var(--shadow-toast);
-  z-index: var(--z-toast, 600);
+  z-index: var(--z-tabbar, 300);
   display: flex;
   align-items: center;
   justify-content: space-between;

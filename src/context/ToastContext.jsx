@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 import { ToastContainer } from '../components/common/Toast';
+import { buildApiErrorToast } from '../utils/apiToast';
 
 export const ToastContext = createContext(null);
 
@@ -7,11 +8,13 @@ const DEDUPE_WINDOW_MS = 2000;
 const MAX_VISIBLE = 1;
 const DEFAULT_DURATION_MS = 4000;
 const ACTION_DURATION_MS = 6000;
-const ERROR_DURATION_MS = 8000;
+const ERROR_DURATION_MS = 6000;
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const recentDispatchesRef = useRef(new Map());
+  const toastsRef = useRef([]);
+  toastsRef.current = toasts;
 
   const removeToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -51,8 +54,9 @@ export function ToastProvider({ children }) {
     const now = Date.now();
     const lastDispatched = recentDispatchesRef.current.get(dedupeKey);
 
-    // If within dedupe window of 2 seconds
-    if (lastDispatched && now - lastDispatched.timestamp < DEDUPE_WINDOW_MS) {
+    // Identical toast: still visible, or fired within the dedupe window -> update in place.
+    const stillVisible = toastsRef.current.some((t) => t.dedupeKey === dedupeKey);
+    if (lastDispatched && (stillVisible || now - lastDispatched.timestamp < DEDUPE_WINDOW_MS)) {
       recentDispatchesRef.current.set(dedupeKey, { id: lastDispatched.id, timestamp: now });
       // Update existing toast in place instead of creating another
       setToasts((prev) => {
@@ -142,6 +146,9 @@ export function ToastProvider({ children }) {
     return addToast(msg, 'info', duration, action);
   }, [addToast]);
 
+  /** Error toast from an ApiError: server message first, plus a copy-reference button for 5xx. */
+  const apiError = useCallback((err, fallback) => addToast(buildApiErrorToast(err, fallback)), [addToast]);
+
   const clearAll = useCallback(() => {
     setToasts([]);
   }, []);
@@ -158,6 +165,7 @@ export function ToastProvider({ children }) {
         warning,
         info,
         actionToast,
+        apiError,
         clearAll,
       }}
     >
@@ -180,6 +188,7 @@ export function useToast() {
       warning: () => {},
       info: () => {},
       actionToast: () => {},
+      apiError: () => {},
       clearAll: () => {},
     };
   }

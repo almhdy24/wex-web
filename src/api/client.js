@@ -5,6 +5,8 @@
  * deduplication, error normalization with Arabic messages, and multipart FormData handling.
  */
 
+import { parseErrorBody, TERMINAL_AUTH_CODES } from './errorMapper';
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
 
 // In-memory access token storage (never stored in localStorage/sessionStorage)
@@ -76,14 +78,31 @@ export function setOnAuthFailed(callback) {
   onAuthFailedCallback = callback;
 }
 
+/**
+ * @param {string} message server message when known
+ * @param {number} status HTTP status (0 = network)
+ * @param {object|null} errors legacy field map (alias of fields)
+ * @param {object|null} data
+ * @param {{code?: string|null, fields?: object|null, requestId?: string|null, retryAfter?: number|null}} [meta]
+ */
 export class ApiError extends Error {
-  constructor(message, status, errors = null, data = null) {
+  constructor(message, status, errors = null, data = null, meta = {}) {
     super(message || 'حدث خطأ في الاتصال بالخدمة');
     this.name = 'ApiError';
     this.status = status;
-    this.errors = errors;
+    this.code = meta.code || null;
+    this.fields = meta.fields || errors || null;
+    this.errors = this.fields;
+    this.requestId = meta.requestId || null;
+    this.retryAfter = meta.retryAfter ?? null;
     this.data = data;
   }
+}
+
+/** Builds an ApiError from a failed response body, supporting the {error:{...}} contract and legacy keys. */
+function apiErrorFromBody(json, response, fallbackMessage) {
+  const p = parseErrorBody(json, response.headers);
+  return new ApiError(p.message || fallbackMessage, response.status, null, json?.data || null, p);
 }
 
 /**
@@ -173,16 +192,16 @@ export async function performTokenRefresh(optionalRefreshToken = null) {
             onAuthFailedCallback(401);
           }
           broadcastAuthEvent({ type: 'LOGOUT' });
-          throw new ApiError(envelope?.message || 'انتهت صلاحية جلسة الدخول، يرجى تسجيل الدخول مجدداً', 401);
+          throw apiErrorFromBody(envelope, response, 'انتهت صلاحية جلسة الدخول، يرجى تسجيل الدخول مجدداً');
         }
 
         // Temporary 5xx server errors or 429 rate limit: preserve session
         if (response.status >= 500 || response.status === 429) {
-          throw new ApiError(envelope?.message || 'حدث خطأ مؤقت في الخادم، يرجى المحاولة لاحقاً', response.status);
+          throw apiErrorFromBody(envelope, response, 'حدث خطأ مؤقت في الخادم، يرجى المحاولة لاحقاً');
         }
 
         if (!response.ok || !envelope?.success) {
-          throw new ApiError(envelope?.message || 'تعذر تحديث جلسة الدخول', response.status);
+          throw apiErrorFromBody(envelope, response, 'تعذر تحديث جلسة الدخول');
         }
 
         const { access_token, refresh_token: newReturnedRefreshToken } = envelope.data;
@@ -268,6 +287,18 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
       // Ignore header parsing errors
     }
 
+    // ACCOUNT_INACTIVE is terminal: refreshing cannot help, end the session and surface the server message.
+    if ((response.status === 401 || response.status === 403) && !url.includes('/auth/refresh')) {
+      const peek = typeof response.clone === 'function' ? await response.clone().json().catch(() => null) : null;
+      const parsed = parseErrorBody(peek, response.headers);
+      if (TERMINAL_AUTH_CODES.includes(parsed.code)) {
+        memoryAccessToken = null;
+        if (typeof onAuthFailedCallback === 'function') onAuthFailedCallback(response.status);
+        broadcastAuthEvent({ type: 'LOGOUT' });
+        throw apiErrorFromBody(peek, response, 'الحساب غير نشط، اتصل بالمحل');
+      }
+    }
+
     // Handle 401 Unauthorized for authenticated endpoints
     if (response.status === 401 && retryOn401 && !url.includes('/auth/refresh') && !url.includes('/auth/email/verify')) {
       try {
@@ -298,7 +329,7 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
     const contentType = response.headers.get('content-type') || '';
     if (contentType.includes('image/') || contentType.includes('application/octet-stream')) {
       if (!response.ok) {
-        throw new ApiError('تعذر تحميل الصورة المطلوبة', response.status);
+        throw apiErrorFromBody(null, response, 'تعذر تحميل الصورة المطلوبة');
       }
       return response.blob();
     }
@@ -309,16 +340,15 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
       json = await response.json();
     } catch {
       if (!response.ok) {
-        throw new ApiError('حدث خطأ غير متوقع في الخادم', response.status);
+        throw apiErrorFromBody(null, response, 'حدث خطأ في الخادم، يرجى المحاولة لاحقاً');
       }
       return { success: true, data: null, message: '' };
     }
 
     if (!response.ok || (json && json.success === false)) {
-      const message = json?.message || (response.status >= 500
+      throw apiErrorFromBody(json, response, response.status >= 500
         ? 'حدث خطأ في الخادم، يرجى المحاولة لاحقاً'
         : 'تعذر إتمام العملية المطلوبة');
-      throw new ApiError(message, response.status, json?.errors || null, json?.data || null);
     }
 
     return json;
@@ -376,4 +406,4 @@ export const api = {
   delete: (endpoint, options) => apiClient(endpoint, { ...options, method: 'DELETE' }),
 };
 
-export { mapApiError } from './errorMapper';
+export { mapApiError, describeApiError, fieldErrors } from './errorMapper';

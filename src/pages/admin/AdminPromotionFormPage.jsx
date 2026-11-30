@@ -62,7 +62,7 @@ export default function AdminPromotionFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
-  const { success, error: toastError } = useToast();
+  const { success, error: toastError, apiError } = useToast();
   const [form, setForm] = useState(EMPTY_PROMO);
   const [imageUrl, setImageUrl] = useState(null);
   const [file, setFile] = useState(null);
@@ -147,7 +147,7 @@ export default function AdminPromotionFormPage() {
         setErrors(mapped);
         toastError('تحقق من الحقول المظللة بالأحمر');
       } else {
-        toastError(hasArabic(err?.message) ? err.message : 'تعذر حفظ العرض');
+        apiError(err, 'تعذر حفظ العرض');
       }
     } finally {
       setSaving(false);

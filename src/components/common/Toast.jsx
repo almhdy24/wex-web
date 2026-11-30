@@ -10,6 +10,8 @@ const ICONS = {
   info: Info,
 };
 
+const SWIPE_DISMISS_PX = 60;
+
 export default function Toast({ toast, onDismiss }) {
   const Icon = ICONS[toast.type] || ICONS.info;
   const duration = toast.duration || 4000;
@@ -97,7 +99,7 @@ export default function Toast({ toast, onDismiss }) {
   const handleTouchEnd = () => {
     setIsPaused(false);
     lastTickRef.current = Date.now();
-    if (Math.abs(swipeOffset) > 60) {
+    if (Math.abs(swipeOffset) > SWIPE_DISMISS_PX) {
       onDismiss(toast.id);
     } else {
       setSwipeOffset(0);
@@ -125,6 +127,11 @@ export default function Toast({ toast, onDismiss }) {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
+      onClick={(e) => {
+        // Click anywhere on the toast dismisses it; inner buttons handle themselves.
+        if (e.target.closest('button')) return;
+        onDismiss(toast.id);
+      }}
     >
       <div className={styles.iconWrapper}>
         <Icon size={20} strokeWidth={2.25} aria-hidden="true" />
@@ -146,7 +153,8 @@ export default function Toast({ toast, onDismiss }) {
         <button
           type="button"
           className={styles.actionBtn}
-          onClick={() => {
+          onClick={(e) => {
+            e.stopPropagation();
             if (toast.action.onClick) toast.action.onClick();
             onDismiss(toast.id);
           }}
@@ -158,7 +166,10 @@ export default function Toast({ toast, onDismiss }) {
       <button
         type="button"
         className={styles.closeBtn}
-        onClick={() => onDismiss(toast.id)}
+        onClick={(e) => {
+          e.stopPropagation();
+          onDismiss(toast.id);
+        }}
         aria-label="إغلاق التنبيه"
         title="إغلاق"
       >

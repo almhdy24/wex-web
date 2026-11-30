@@ -406,7 +406,7 @@ def render_admin_screen(route, vp_name, w, h):
         draw.rounded_rectangle([content_x0, s_y, content_x0 + content_w, s_y + 110], radius=10, fill="#FFFFFF", outline="#E2E8F0")
         draw.text((content_x0 + content_w - 20, s_y + 24), "استقبال الطلبات في المتجر", fill="#0A1A33", font=f_title, anchor="ra")
         draw.text((content_x0 + content_w - 20, s_y + 50), "استقبال الطلبات مفعّل حالياً في واجهة المتجر.", fill="#64748B", font=f_sm, anchor="ra")
-        # Switch in RTL (active royal blue, knob at inline end)
+        # Switch in RTL (active primary, knob at inline end)
         draw.rounded_rectangle([content_x0 + 20, s_y + 32, content_x0 + 64, s_y + 56], radius=12, fill="#17356F")
         draw.ellipse([content_x0 + 23, s_y + 35, content_x0 + 41, s_y + 53], fill="#FFFFFF")
 

@@ -34,7 +34,6 @@ import {
   digitsOnly,
   cleanSpecs,
   specLineFromSchema,
-  hasArabic,
 } from './productForm/formLogic';
 import styles from './AdminProductFormPage.module.css';
 import w from './productForm/ProductWizard.module.css';
@@ -87,7 +86,7 @@ export default function AdminProductFormPage() {
   const [searchParams] = useSearchParams();
   const copyId = searchParams.get('copy');
   const presetType = searchParams.get('type');
-  const { success, error: toastError } = useToast();
+  const { success, error: toastError, apiError } = useToast();
 
   const [loading, setLoading] = useState(isEditMode || Boolean(copyId));
   const [submitting, setSubmitting] = useState(false);
@@ -213,13 +212,13 @@ export default function AdminProductFormPage() {
         }
         setIsDirty(dup);
       } catch (err) {
-        toastError(hasArabic(err?.message) ? err.message : 'تعذر تحميل بيانات الجهاز');
+        apiError(err, 'تعذر تحميل بيانات الجهاز');
       } finally {
         if (mounted) setLoading(false);
       }
     })();
     return () => { mounted = false; };
-  }, [id, copyId, toastError]);
+  }, [id, copyId, apiError]);
 
   useEffect(() => {
     if (!isEditMode) return undefined;
@@ -408,7 +407,7 @@ export default function AdminProductFormPage() {
         showErrors(serverErrors);
       } else {
         // Never surface raw English server text.
-        toastError(hasArabic(err && err.message) ? err.message : 'تعذّر حفظ الجهاز. حاول مرة أخرى.');
+        apiError(err, 'تعذّر حفظ الجهاز. حاول مرة أخرى.');
       }
     } finally {
       setSubmitting(false);
@@ -441,7 +440,7 @@ export default function AdminProductFormPage() {
       setAccessories(prodRes.data?.accessories || []);
       setSelectedAccessoryId('');
     } catch (err) {
-      toastError(hasArabic(err?.message) ? err.message : 'فشل ربط الملحق');
+      apiError(err, 'فشل ربط الملحق');
     } finally {
       setLinkingAccessory(false);
     }
@@ -453,7 +452,7 @@ export default function AdminProductFormPage() {
       success('تم إلغاء ربط الملحق');
       setAccessories((prev) => prev.filter((a) => a.id !== accessoryId));
     } catch (err) {
-      toastError(hasArabic(err?.message) ? err.message : 'فشل إلغاء ربط الملحق');
+      apiError(err, 'فشل إلغاء ربط الملحق');
     }
   };
 

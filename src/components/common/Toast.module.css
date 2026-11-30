@@ -1,27 +1,15 @@
 .container {
   position: fixed;
-  bottom: calc(var(--bottom-offset, var(--tabbar-h, 56px)) + 12px + env(safe-area-inset-bottom, 0px));
-  left: 50%;
-  transform: translateX(-50%);
+  inset-block-start: var(--toast-top-offset, 72px);
+  inset-inline: 0;
+  margin-inline: auto;
   z-index: var(--z-toast, 600);
   display: flex;
   flex-direction: column;
   gap: var(--space-2, 8px);
-  width: calc(100vw - 32px);
-  max-width: calc(var(--app-shell-max-width, 480px) - 32px);
+  inline-size: calc(100% - 2 * var(--space-4, 16px));
+  max-inline-size: var(--toast-max-inline-size, 440px);
   pointer-events: none;
-}
-
-@media (min-width: 1024px) {
-  .container {
-    bottom: var(--space-5, 24px);
-    left: auto;
-    right: auto;
-    inset-inline-start: var(--space-5, 24px);
-    transform: none;
-    width: 100%;
-    max-width: 400px;
-  }
 }
 
 .toast {
@@ -37,6 +25,8 @@
   box-shadow: var(--shadow-md);
   pointer-events: auto;
   user-select: none;
+  cursor: pointer;
+  touch-action: pan-y;
   font-family: inherit;
   transition: transform 200ms ease, opacity 200ms ease;
   animation: slideFadeIn 200ms ease;
@@ -45,7 +35,7 @@
 @keyframes slideFadeIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, -10px, 0);
   }
   to {
     opacity: 1;
@@ -78,7 +68,7 @@
 
 .content {
   flex: 1;
-  min-width: 0;
+  min-inline-size: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -101,15 +91,15 @@
 .detail {
   font-size: var(--text-caption, 12px);
   color: var(--wex-text-secondary);
-  margin-top: 2px;
+  margin-block-start: 2px;
 }
 
 .countBadge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 18px;
+  min-inline-size: 18px;
+  block-size: 18px;
   padding-inline: 4px;
   font-size: var(--text-caption, 12px);
   font-weight: 700;
@@ -133,7 +123,8 @@
   color: var(--wex-primary);
   font-size: var(--text-small, 14px);
   font-weight: 700;
-  padding: 4px 8px;
+  padding-block: 4px;
+  padding-inline: 8px;
   border-radius: var(--radius-control, 12px);
   cursor: pointer;
   white-space: nowrap;
@@ -150,10 +141,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
+  inline-size: 44px;
+  block-size: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
   background: none;
   border: none;
   color: var(--wex-text-secondary);
@@ -164,25 +155,25 @@
 
 .closeBtn:hover {
   color: var(--wex-navy);
-  background-color: var(--color-ice, rgba(11, 63, 191, 0.08));
+  background-color: var(--color-ice, var(--wex-ice-light));
 }
 
 .progressBar,
 .progressBarContainer {
   position: absolute;
-  bottom: 0;
+  inset-block-end: 0;
   inset-inline-start: 0;
   inset-inline-end: 0;
-  height: 3px;
+  block-size: 3px;
   background-color: var(--wex-border);
 }
 
 .progressFill,
 .progressBarFill {
-  height: 100%;
-  width: var(--progress-width, 100%);
+  block-size: 100%;
+  inline-size: var(--progress-width, 100%);
   background-color: var(--wex-primary);
-  transition: width 50ms linear;
+  transition: inline-size 50ms linear;
 }
 
 @media (prefers-reduced-motion: reduce) {

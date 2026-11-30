@@ -1,0 +1,138 @@
+[
+ {
+  "id": "SEC-01",
+  "file": "app/Filters/ThrottleFilter.php",
+  "line": 35,
+  "severity": "high",
+  "issue": "Rate limits bypassable: bucket key includes sha256 of unverified Authorization header; junk header per request = fresh bucket (defeats otp, deletion, coupon, order, proof limits)",
+  "fix": "Key unauthenticated by IP only; user id only after verified JWT; add outer per-IP bucket ignoring Authorization"
+ },
+ {
+  "id": "SEC-02",
+  "file": "app/Controllers/Api/V1/MeController.php",
+  "line": 179,
+  "severity": "high",
+  "issue": "Legacy DELETE /me purges immediately with only an access token; no re-auth/grace/throttle; admins can be purged",
+  "fix": "Remove route or alias to AccountDeletionService (re-auth + grace); assertCustomer; throttle; migrate web client"
+ },
+ {
+  "id": "SEC-03",
+  "file": "app/Services/AuthService.php",
+  "line": 137,
+  "severity": "medium",
+  "issue": "verifyEmailOtp reveals whether email exists (name required 422 before OTP check)",
+  "fix": "Verify OTP first / generic otp_invalid"
+ },
+ {
+  "id": "SEC-04",
+  "file": "app/Services/AccountDeletionService.php",
+  "line": 87,
+  "severity": "medium",
+  "issue": "Public deletion-request timing differs for existing accounts; mail spam + burns victim's pending code",
+  "fix": "Async via email_outbox, same work for unknown emails, real per-IP limit"
+ },
+ {
+  "id": "SEC-05",
+  "file": "app/Services/TokenService.php",
+  "line": 37,
+  "severity": "medium",
+  "issue": "Hardcoded fallback JWT secret outside production; OtpService default secret; .env.example CI_ENVIRONMENT=development",
+  "fix": "Fail closed unless testing; remove OTP default; example must not default to development"
+ },
+ {
+  "id": "SEC-06",
+  "file": "app/Config/Exceptions.php",
+  "line": 25,
+  "severity": "medium",
+  "issue": "CI core logs raw exception messages (SQL with bound PII) before handler; other log_message pass raw getMessage",
+  "fix": "Exceptions::$log=false or route all through LogRedactor; fill sensitiveDataInTrace; test"
+ },
+ {
+  "id": "SEC-07",
+  "file": "app/Services/MailService.php",
+  "line": 212,
+  "severity": "medium",
+  "issue": "MAIL_DRIVER=log default writes non-OTP mails in plaintext 0644 without retention; OTP redaction only when env==production",
+  "fix": "Refuse log driver in production; redact when driver=log and not local; 0600; cron cleanup; unbounded scrub"
+ },
+ {
+  "id": "SEC-08",
+  "file": "app/Services/CronRunner.php",
+  "line": 23,
+  "severity": "medium",
+  "issue": "No retention for refresh_tokens, otp_codes, email_outbox, push_outbox, subscriptions, notifications, audit ip; purge depends on cron being configured",
+  "fix": "retention:sweep cron task with settings; warn in setup-status when accounts:purge stale"
+ },
+ {
+  "id": "SEC-09",
+  "file": "app/Controllers/Api/V1/PaymentProofController.php",
+  "line": 95,
+  "severity": "low",
+  "issue": "403 vs 404 order existence oracle; proof read fully into memory",
+  "fix": "404 for non-owner; stream; Content-Disposition"
+ },
+ {
+  "id": "SEC-10",
+  "file": "app/Controllers/Api/V1/Admin/ProductImageAdminController.php",
+  "line": 207,
+  "severity": "low",
+  "issue": "Image deletion unlink without realpath containment",
+  "fix": "Shared safeUnlink helper"
+ },
+ {
+  "id": "SEC-11",
+  "file": "app/Services/AccountPurgeService.php",
+  "line": 62,
+  "severity": "low",
+  "issue": "Files unlinked before DB commit; tombstone keeps last_login_at; order audit notes not scrubbed; export incomplete",
+  "fix": "Unlink after commit; null last_login_at; scrub order audit details; document retained fields; extend export"
+ },
+ {
+  "id": "SEC-12",
+  "file": "app/Controllers/Api/V1/AuthController.php",
+  "line": 328,
+  "severity": "low",
+  "issue": "return_refresh_token in body for any client (XSS exfil); X-Forwarded-Proto trusted; no iss validation",
+  "fix": "Body token only for native without Origin; trust XFP only from proxyIPs; validate iss"
+ },
+ {
+  "id": "SEC-13",
+  "file": "app/Config/App.php",
+  "line": 183,
+  "severity": "low",
+  "issue": "proxyIPs empty: shared bucket/logs show proxy IP",
+  "fix": "Set proxyIPs; document"
+ },
+ {
+  "id": "SEC-14",
+  "file": "app/Controllers/Api/V1/PingController.php",
+  "line": 20,
+  "severity": "low",
+  "issue": "/ping exposes env/version; name unbounded in OTP signup/PATCH /me",
+  "fix": "Drop env; cap+sanitize name"
+ },
+ {
+  "id": "SEC-15",
+  "file": "app/Controllers/Api/V1/Admin/UserAdminController.php",
+  "line": 213,
+  "severity": "low",
+  "issue": "Admin can reactivate/change role of purged tombstone; no token revoke on deactivation/downgrade",
+  "fix": "Reject on purged; revoke refresh tokens"
+ },
+ {
+  "id": "SEC-16",
+  "file": "app/Services/ReviewerAccountService.php",
+  "line": 56,
+  "severity": "low",
+  "issue": "Reviewer failure counter in file cache; static code no expiry; lockout DoS",
+  "fix": "Durable counter; optional expires_at auto-disable; setup-status warning"
+ },
+ {
+  "id": "SEC-17",
+  "file": "app/Controllers/Api/V1/InternalController.php",
+  "line": 27,
+  "severity": "low",
+  "issue": "Cron query token shared with /internal/upgrade",
+  "fix": "Separate tokens; header-based cron"
+ }
+]
