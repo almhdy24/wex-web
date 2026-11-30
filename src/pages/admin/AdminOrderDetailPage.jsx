@@ -205,6 +205,22 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     loadOrder(false);
   };
 
+  // A 409/422 means someone else changed the order: reload it and say so (A05).
+  const runActionSafe = async (action, input) => {
+    try {
+      await runAction(action, input);
+    } catch (e) {
+      if (e?.status === 409 || e?.status === 422) {
+        loadOrder(false);
+        const m = new Error('تغيّرت حالة الطلب. حُدّثت الصفحة، راجع الحالة ثم أعد المحاولة.');
+        m.status = e.status;
+        m.requestId = e.requestId;
+        throw m;
+      }
+      throw e;
+    }
+  };
+
   // Review actions open the receipt viewer (image + decision); every other action opens its confirm sheet.
   const handleAction = (action) => {
     if (action.kind === 'review') {
@@ -281,7 +297,12 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
       closeProofModal();
       loadOrder(false);
     } catch (err) {
-      setReviewError(describeApiError(err, 'تعذر تنفيذ القرار. حاول مجدداً.'));
+      if (err?.status === 409 || err?.status === 422) {
+        loadOrder(false);
+        setReviewError({ message: 'تغيّرت حالة الطلب. حُدّثت الصفحة، راجع الحالة ثم أعد المحاولة.', requestId: err.requestId || null });
+      } else {
+        setReviewError(describeApiError(err, 'تعذر تنفيذ القرار. حاول مجدداً.'));
+      }
     } finally {
       setReviewingProof(false);
     }
@@ -311,7 +332,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     );
   }
 
-  if (error || !order) {
+  if (!order) {
     return (
       <Page className={styles.container}>
         <ErrorState message={(error && error.message) || 'تعذر تحميل بيانات الطلب'} onRetry={() => loadOrder(true)} />
@@ -382,6 +403,13 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
 
       {/* Screen View */}
       <div className={styles.screenView}>
+        {error ? (
+          <div className={flow.errPanel} role="alert">
+            <span>تعذر تحديث بيانات الطلب. المعروض آخر نسخة محمّلة. {error.message}</span>
+            {error.requestId ? <span className={flow.errRef}>رقم المرجع: <bdi>{error.requestId}</bdi></span> : null}
+            <Button variant="outline" size="sm" onClick={() => loadOrder(false)}>إعادة المحاولة</Button>
+          </div>
+        ) : null}
         <header className={styles.header}>
           <div className={styles.titleGroup}>
             <div className={styles.titleRow}>
@@ -646,7 +674,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
 
       </div>
 
-      <OrderActionSheet action={activeAction} onClose={() => setActiveAction(null)} onSubmit={(input) => runAction(activeAction, input)} />
+      <OrderActionSheet action={activeAction} onClose={() => setActiveAction(null)} onSubmit={(input) => runActionSafe(activeAction, input)} />
 
       <OrderActionBar actions={barActions} hint={barHint} busy={reviewingProof} onAction={handleAction} />
 

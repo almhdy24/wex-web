@@ -1,5 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Button from '../../components/common/Button';
+import Sheet from '../../components/common/Sheet';
+import useMediaQuery from '../../hooks/useMediaQuery';
 import styles from './orders.module.css';
 
 /**
@@ -8,6 +10,8 @@ import styles from './orders.module.css';
  */
 export default function OrderActionBar({ actions, hint, busy, onAction }) {
   const ref = useRef(null);
+  const wide = useMediaQuery('(min-width: 768px)', true);
+  const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
@@ -24,12 +28,21 @@ export default function OrderActionBar({ actions, hint, busy, onAction }) {
       {hint ? <p className={styles.barHint}>{hint}</p> : null}
       <div className={styles.barRow}>
         <div className={styles.barActions}>
-          {secondary.map((a) => (
+          {wide ? secondary.map((a) => (
             <Button key={a.id} variant={a.tone === 'danger' ? 'danger' : 'secondary'} onClick={() => onAction(a)} disabled={busy}>{a.label}</Button>
-          ))}
+          )) : (secondary.length > 0 ? <Button variant="secondary" onClick={() => setMoreOpen(true)} disabled={busy}>المزيد</Button> : null)}
           {primary ? <Button variant="primary" onClick={() => onAction(primary)} disabled={busy}>{primary.label}</Button> : null}
         </div>
       </div>
+      {!wide ? (
+        <Sheet isOpen={moreOpen} onClose={() => setMoreOpen(false)} title="إجراءات أخرى">
+          <div className={styles.barActions} style={{ flexDirection: 'column', maxInlineSize: 'none' }}>
+            {secondary.map((a) => (
+              <Button key={a.id} variant={a.tone === 'danger' ? 'danger' : 'secondary'} onClick={() => { setMoreOpen(false); onAction(a); }} disabled={busy}>{a.label}</Button>
+            ))}
+          </div>
+        </Sheet>
+      ) : null}
     </div>
   );
 }
