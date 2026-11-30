@@ -6,6 +6,7 @@ import { adminAr } from '../../content/admin.ar';
 import AdminPushSection from '../../components/admin/AdminPushSection';
 import EmailCard from '../../features/email/EmailCard';
 import HostingCard from '../../features/hosting/HostingCard';
+import { EMPTY_FORM, mergeApiSettings, validateBank, validateOps } from '../../features/settings/formDefaults';
 import { StoreHoursCard, RetentionCard, ReviewerCard } from '../../features/settings/SettingsExtraCards';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
@@ -25,43 +26,8 @@ export default function AdminSettingsPage() {
   const [rawSettings, setRawSettings] = useState(null);
 
   // Form Data
-  const [formData, setFormData] = useState({
-    // Shop details
-    shop_name: 'ويكس تكنولوجي',
-    shop_address: '',
-    shop_phone: '',
-    shop_whatsapp: '',
-    working_hours: '',
-    shop_map_link: '',
-    social_facebook: '',
-    social_instagram: '',
-    footer_text: '',
-    delivery_notes: '',
-
-    // Orders control
-    orders_enabled: true,
-    orders_disabled_message: 'استقبال الطلبات متوقف مؤقتاً. حاول لاحقاً أو اتصل بالمحل.',
-
-    // Store policies (Inspection, Hand-off & Warranty clarification)
-    policy_inspection_title: 'المعاينة والاستلام',
-    policy_inspection: 'أجهزة مستوردة؛ يعاين العميل الجهاز بنفسه عند الاستلام في المتجر.',
-    policy_pickup: 'يمكنك استلام الجهاز من المحل بعد تأكيد الطلب.',
-    policy_return: '',
-    inspection_note: '',
-    returns_note: '',
-    extra_delivery_note: '',
-
-    // Bank account
-    bank_name: 'بنك الخرطوم (تطبيق بنكك)',
-    bank_account_name: '',
-    bank_account_number: '1234567',
-
-    // Ops & pricing
-    lock_hours: 4,
-    app_discount_percent: 3,
-    rounding_step_sdg: 500,
-    low_stock_threshold: 2,
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [validationErrors, setValidationErrors] = useState({});
 
   // Independent Saving States
   const [savingSection, setSavingSection] = useState({
@@ -87,15 +53,7 @@ export default function AdminSettingsPage() {
       const res = await adminApi.getSettings();
       if (res.data) {
         setRawSettings(res.data);
-        setFormData((prev) => ({
-          ...prev,
-          ...res.data,
-          orders_enabled: res.data.orders_enabled === undefined || res.data.orders_enabled === null
-            ? true
-            : (res.data.orders_enabled === true || res.data.orders_enabled === 'true' || res.data.orders_enabled === 1 || res.data.orders_enabled === '1'),
-          inspection_note: res.data.inspection_note ?? res.data.policy_inspection ?? prev.inspection_note,
-          returns_note: res.data.returns_note ?? res.data.policy_return ?? prev.returns_note,
-        }));
+        setFormData((prev) => mergeApiSettings(prev, res.data));
       }
     } catch (err) {
       setError(err.message || 'فشل في تحميل الإعدادات');
@@ -149,7 +107,7 @@ export default function AdminSettingsPage() {
     try {
       setSavingSection((prev) => ({ ...prev, policies: true }));
       await adminApi.updateSettings({
-        policy_inspection_title: formData.policy_inspection_title || 'معاينة الأجهزة',
+        policy_inspection_title: formData.policy_inspection_title || '',
         policy_inspection: formData.inspection_note || formData.policy_inspection || '',
         policy_pickup: formData.policy_pickup || '',
         policy_return: formData.returns_note || formData.policy_return || '',
@@ -170,6 +128,9 @@ export default function AdminSettingsPage() {
   // 2. Save Bank Account Section
   const handleSaveBankInfo = async (e) => {
     e.preventDefault();
+    const ve = validateBank(formData);
+    setValidationErrors(ve);
+    if (Object.keys(ve).length) { toastError('أكمل بيانات الحساب البنكي قبل الحفظ.'); return; }
     try {
       setSavingSection((prev) => ({ ...prev, bank: true }));
       await adminApi.updateSettings({
@@ -209,6 +170,9 @@ export default function AdminSettingsPage() {
   // 4. Save Operations & Pricing Section
   const handleSaveOpsInfo = async (e) => {
     e.preventDefault();
+    const ve = validateOps(formData);
+    setValidationErrors(ve);
+    if (Object.keys(ve).length) { toastError('لم تُحمَّل القيم الحالية. حدّث الصفحة ثم أعد المحاولة.'); return; }
     try {
       setSavingSection((prev) => ({ ...prev, ops: true }));
       await adminApi.updateSettings({
@@ -586,14 +550,16 @@ export default function AdminSettingsPage() {
                 value={formData.bank_name}
                 onChange={handleChange}
                 required
-              />
+              error={validationErrors.bank_name}
+                />
               <Input
                 label={adminAr.settings.bankAccountName}
                 name="bank_account_name"
                 value={formData.bank_account_name}
                 onChange={handleChange}
                 required
-              />
+              error={validationErrors.bank_account_name}
+                />
               <Input
                 label={adminAr.settings.bankAccountNumber}
                 name="bank_account_number"
@@ -601,7 +567,8 @@ export default function AdminSettingsPage() {
                 onChange={handleChange}
                 dir="ltr"
                 required
-              />
+              error={validationErrors.bank_account_number}
+                />
             </div>
           </div>
           <div className={styles.cardFooter}>
