@@ -37,11 +37,11 @@ describe('Phase 4: Products List & Multi-Section Product Form Unit Tests', () =>
     expect(html).toContain('إضافة منتج جديد');
   });
 
-  it('AdminProductFormPage starts with the category-first step and renders the stepper once a type is chosen', () => {
-    const render = (entry) => renderToStaticMarkup(
+  it('AdminProductFormPage renders the single-page form with all five sections and the save bar', () => {
+    const html = renderToStaticMarkup(
       <AuthContext.Provider value={mockAuthAdmin}>
         <ToastContext.Provider value={mockToast}>
-          <MemoryRouter initialEntries={[entry]}>
+          <MemoryRouter initialEntries={['/admin/products/new']}>
             <Routes>
               <Route path="/admin/products/new" element={<AdminProductFormPage />} />
             </Routes>
@@ -49,16 +49,10 @@ describe('Phase 4: Products List & Multi-Section Product Form Unit Tests', () =>
         </ToastContext.Provider>
       </AuthContext.Provider>
     );
-
-    const step0 = render('/admin/products/new');
-    expect(step0).toContain('ماذا تريد أن تضيف؟');
-    ['حاسوب', 'هاتف', 'ملحق'].forEach((l) => expect(step0).toContain(l));
-
-    const html = render('/admin/products/new?type=laptop');
-    ['التصنيف', 'الصور', 'المعلومات الأساسية', 'المواصفات', 'السعر والمخزون', 'المراجعة والنشر'].forEach((l) => {
-      expect(html).toContain(l);
-    });
+    expect(html).toContain('إضافة جهاز جديد');
+    ['نوع المنتج', 'المعلومات الأساسية', 'الصور', 'المواصفات', 'إضافات', 'كما سيظهر للعميل'].forEach((l) => expect(html).toContain(l));
+    ['حواسيب', 'هواتف', 'ملحقات'].forEach((l) => expect(html).toContain(l));
     expect(html).toContain('حفظ كمسودة');
-    expect(html).toContain('نشر');
+    expect(html).toContain('لا تظهر للعملاء');
   });
 });

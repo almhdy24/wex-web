@@ -1,35 +1,15 @@
 import React from 'react';
-import PropTypes from 'prop-types';
-import { Check, ChevronDown } from 'lucide-react';
-import w from './ProductWizard.module.css';
+import styles from './ProductForm.module.css';
 
-/** Collapsible stepper section: number / check / red dot, title and a one-line summary. */
-export default function FormSection({ id, index, title, summary, open, onToggle, done, invalid, children }) {
+/** One always-open section of the single-page form (anchor target of the section nav). */
+export default function FormSection({ id, title, subtitle, children, invalid = false }) {
   return (
-    <section id={`sec-${id}`} className={`${w.section} ${invalid ? w.sectionError : ''}`}>
-      <button type="button" className={w.sectionHead} onClick={() => onToggle(id)} aria-expanded={open}>
-        <span className={`${w.badge} ${done ? w.badgeDone : ''} ${invalid ? w.badgeError : ''}`}>
-          {done && !invalid ? <Check size={16} /> : index}
-        </span>
-        <span className={w.headText}>
-          <span className={w.headTitle}>{title}</span>
-          {!open && summary ? <span className={w.headSummary}>{summary}</span> : null}
-        </span>
-        <ChevronDown size={18} className={`${w.chev} ${open ? w.chevOpen : ''}`} aria-hidden="true" />
-      </button>
-      {open ? <div className={w.sectionBody}>{children}</div> : null}
+    <section id={`sec-${id}`} className={`${styles.section} ${invalid ? styles.sectionInvalid : ''}`} aria-labelledby={`sec-${id}-h`}>
+      <header className={styles.sectionHead}>
+        <h2 id={`sec-${id}-h`} className={styles.sectionTitle}>{title}</h2>
+        {subtitle ? <p className={styles.sectionSub}>{subtitle}</p> : null}
+      </header>
+      <div className={styles.sectionBody}>{children}</div>
     </section>
   );
 }
-
-FormSection.propTypes = {
-  id: PropTypes.string.isRequired,
-  index: PropTypes.number.isRequired,
-  title: PropTypes.string.isRequired,
-  summary: PropTypes.string,
-  open: PropTypes.bool,
-  onToggle: PropTypes.func.isRequired,
-  done: PropTypes.bool,
-  invalid: PropTypes.bool,
-  children: PropTypes.node,
-};

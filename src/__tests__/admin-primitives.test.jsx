@@ -196,7 +196,7 @@ describe('Admin Primitives Unit Tests', () => {
     const { resolve } = await import('node:path');
 
     const formStylesheets = [
-      'src/pages/admin/AdminProductFormPage.module.css',
+      'src/pages/admin/productForm/SaveBar.module.css',
       'src/pages/admin/AdminHeroSlidesPage.module.css',
       'src/pages/admin/AdminSettingsPage.module.css',
       'src/pages/admin/AdminRatesPage.module.css',

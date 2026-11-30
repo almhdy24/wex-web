@@ -1,0 +1,144 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+.small {
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+}
+
+.card {
+  min-block-size: 104px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-card);
+  background: var(--wex-white);
+  color: var(--wex-navy);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.small .card {
+  min-block-size: 88px;
+  border-radius: var(--radius-control);
+}
+
+.card:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.on {
+  background: var(--wex-primary);
+  border-color: var(--wex-primary);
+  color: var(--on-dark);
+}
+
+.add {
+  border-style: dashed;
+  color: var(--wex-primary);
+  background: transparent;
+}
+
+.searchRow {
+  position: relative;
+}
+
+.searchIcon {
+  position: absolute;
+  inset-block-start: 15px;
+  inset-inline-start: var(--space-3);
+  color: var(--wex-text-secondary);
+  pointer-events: none;
+}
+
+.search {
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: 48px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-input);
+  background: var(--wex-white);
+  color: var(--wex-navy);
+  font: inherit;
+}
+
+.searchRow .search {
+  padding-inline-start: 40px;
+}
+
+.search:focus-visible {
+  outline: var(--focus-ring);
+}
+
+.addRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.addRow .search {
+  flex: 1 1 180px;
+}
+
+.primary,
+.ghost {
+  min-block-size: 48px;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--wex-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--wex-primary);
+  color: var(--on-dark);
+}
+
+.primary:disabled {
+  background: var(--wex-disabled);
+  border-color: var(--wex-disabled);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--wex-primary);
+  border-color: var(--wex-border);
+}
+
+.empty,
+.errMsg {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--wex-text-secondary);
+  inline-size: 100%;
+}
+
+.errMsg {
+  color: var(--wex-danger);
+}
+
+.quick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  font-size: var(--text-sm);
+}
+
+.quick input {
+  inline-size: 20px;
+  block-size: 20px;
+}

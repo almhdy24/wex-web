@@ -1,0 +1,39 @@
+import React from 'react';
+import { Copy, X } from 'lucide-react';
+import Button from '../../../components/common/Button';
+import styles from './SaveBar.module.css';
+
+/**
+ * Sticky bottom action bar. `.stickyBottomBar` sits above the mobile tab bar (offset var) and is safe-area padded;
+ * toasts render at the top so they never cover it. The persistent error panel lives INSIDE the bar.
+ */
+export default function SaveBar({ dirty, saving, savedAt, autosaveNote, error, onCopyRef, onDismissError, onDraft, onPublish, publishLabel, errorAction }) {
+  return (
+    <div className={`${styles.stickyBottomBar} stickyBottomBar`} role="region" aria-label="إجراءات الحفظ">
+      {error ? (
+        <div className={styles.error} role="alert">
+          <p className={styles.errMsg}>{error.message}</p>
+          <div className={styles.errActions}>
+            {error.requestId ? (
+              <button type="button" className={styles.errBtn} onClick={() => onCopyRef(error.requestId)}>
+                <Copy size={14} aria-hidden="true" /> نسخ رقم المرجع
+              </button>
+            ) : null}
+            {errorAction ? <button type="button" className={styles.errBtn} onClick={errorAction.onClick}>{errorAction.label}</button> : null}
+            <button type="button" className={styles.errBtn} aria-label="إغلاق" onClick={onDismissError}><X size={14} aria-hidden="true" /></button>
+          </div>
+        </div>
+      ) : null}
+      <div className={styles.row}>
+        <span className={styles.status} aria-live="polite">
+          {dirty ? <><span className={styles.dot} aria-hidden="true" /> تغييرات غير محفوظة</> : savedAt ? `تم الحفظ ${savedAt}` : ''}
+          {autosaveNote ? <span className={styles.note}> · {autosaveNote}</span> : null}
+        </span>
+        <div className={styles.actions}>
+          <Button variant="secondary" onClick={onDraft} disabled={saving}>حفظ كمسودة</Button>
+          <Button variant="primary" onClick={onPublish} loading={saving}>{publishLabel}</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
