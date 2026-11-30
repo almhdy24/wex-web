@@ -1,0 +1,370 @@
+[
+ {
+  "id": "A01",
+  "file": "components/admin/ImageViewer.jsx",
+  "line": 125,
+  "severity": "high",
+  "issue": "window keydown handler preventDefault on - _ + = r R 0: swallows typing in reject-reason/note inputs in same modal; Escape double-fires",
+  "fix": "Scope shortcuts to viewport container or ignore INPUT/TEXTAREA/SELECT/contentEditable targets"
+ },
+ {
+  "id": "A02",
+  "file": "pages/admin/AdminOrderDetailPage.jsx",
+  "line": 69,
+  "severity": "high",
+  "issue": "Proof history row (role=button, Enter-only) with nested Button always opens 'approve' even for non-pending proofs => illegal action reachable; double open; no Space",
+  "fix": "One real button per row; read-only mode unless proof pending AND order payment_review; default decision from action bar"
+ },
+ {
+  "id": "A03",
+  "file": "pages/admin/AdminOrderDetailPage.jsx",
+  "line": 252,
+  "severity": "high",
+  "issue": "Approve allowed while receipt image failed/not loaded (irreversible)",
+  "fix": "Disable approve until image loaded or explicit checkbox; reject stays; retry fetch"
+ },
+ {
+  "id": "A04",
+  "file": "pages/admin/AdminOrderDetailPage.jsx",
+  "line": 160,
+  "severity": "medium",
+  "issue": "Background refresh failure replaces whole detail with ErrorState, wiping notes/action bar",
+  "fix": "Keep loaded order, non-blocking banner with retry+request id"
+ },
+ {
+  "id": "A05",
+  "file": "pages/admin/AdminOrderDetailPage.jsx",
+  "line": 205,
+  "severity": "medium",
+  "issue": "409/422 illegal transition does not reload order; stale actions repeatable",
+  "fix": "loadOrder(false) on 409/422 and message 'تغيّرت حالة الطلب'"
+ },
+ {
+  "id": "A06",
+  "file": "pages/admin/AdminOrderDetailPage.jsx",
+  "line": 231,
+  "severity": "medium",
+  "issue": "openProofReview no sequence guard: slower A overwrites B (decide on wrong receipt); blob URL leaks; double fetch",
+  "fix": "Request-id ref, revoke URLs on close, cache by proof.id"
+ },
+ {
+  "id": "A07",
+  "file": "pages/admin/AdminOrderDetailPage.jsx",
+  "line": 574,
+  "severity": "low",
+  "issue": "Two timelines (honest + legacy) can disagree; skipped steps marked done",
+  "fix": "Merge; mark never-occurred steps skipped; stable keys"
+ },
+ {
+  "id": "A08",
+  "file": "pages/admin/AdminOrderDetailPage.jsx",
+  "line": 283,
+  "severity": "low",
+  "issue": "clipboard.writeText unguarded, false success toast",
+  "fix": "Shared copyText helper with fallback"
+ },
+ {
+  "id": "A09",
+  "file": "pages/admin/AdminOrderDetailPage.module.css",
+  "line": 1,
+  "severity": "medium",
+  "issue": "No bottom padding to clear OrderActionBar + tab bar; bar covers half viewport at large font scale",
+  "fix": "padding-block-end with --savebar-h + tab bar + safe area; collapse bar to primary + 'المزيد' sheet at large scale"
+ },
+ {
+  "id": "A10",
+  "file": "components/admin/AdminShell.module.css",
+  "line": 697,
+  "severity": "medium",
+  "issue": "Tab bar height 56px incl safe-area leaves ~22px: clipped; labels truncate at 2.0; bars ignore safe-area growth",
+  "fix": "--admin-tabbar-h = 56px + safe-area everywhere, min-height; hide inactive labels at large scale"
+ },
+ {
+  "id": "A11",
+  "file": "components/admin/ImageViewer.module.css",
+  "line": 60,
+  "severity": "medium",
+  "issue": "Error state light-on-light (invisible link, failing contrast), hex colors, touch-action none blocks scroll",
+  "fix": "Dark tokens, touch-action pan-y at scale 1, tokens"
+ },
+ {
+  "id": "A12",
+  "file": "components/admin/ImageViewer.jsx",
+  "line": 270,
+  "severity": "low",
+  "issue": "Retry doesn't reload; transition ignores reduced motion; arrow panning not RTL",
+  "fix": "Cache-bust/key retry; reduced motion; RTL"
+ },
+ {
+  "id": "A13",
+  "file": "pages/admin/AdminOrdersPage.jsx",
+  "line": 161,
+  "severity": "medium",
+  "issue": "Row/select-all checkboxes are span role=button 16px no aria-checked; selection survives page/filter change",
+  "fix": "Real checkbox in 44px label; clear/scope selection; show off-screen count"
+ },
+ {
+  "id": "A14",
+  "file": "pages/admin/AdminOrdersPage.jsx",
+  "line": 76,
+  "severity": "medium",
+  "issue": "fetchOrders no abort/seq; focus refresh blanks table; error as emptyMessage no retry/request id",
+  "fix": "Seq/AbortController; silent refresh; ErrorState with retry + requestId"
+ },
+ {
+  "id": "A15",
+  "file": "pages/admin/AdminOrdersPage.jsx",
+  "line": 122,
+  "severity": "low",
+  "issue": "Status change keeps lock/sla params => empty list unexplained; counts misleading",
+  "fix": "Clear or show removable chips; label 'على هذه الصفحة'"
+ },
+ {
+  "id": "A16",
+  "file": "features/export/ExportFlow.jsx",
+  "line": 39,
+  "severity": "high",
+  "issue": "Fetch-all seeds initialRows with on-screen rows but starts page 1 per_page 50: duplicate rows in CSV, wrong estimate",
+  "fix": "Start empty, dedupe by id/order_number, or compute startPage; unit test collectPages overlap"
+ },
+ {
+  "id": "A17",
+  "file": "utils/csv.js",
+  "line": 6,
+  "severity": "medium",
+  "issue": "Guard prefixes ' to +249 phones; leading-whitespace formulas uncovered; PII export no warning/audit",
+  "fix": "Text-force phone columns, strip leading whitespace before test, PII notice, audit 'orders_exported'"
+ },
+ {
+  "id": "A18",
+  "file": "hooks/useFocusRefresh.js",
+  "line": 17,
+  "severity": "medium",
+  "issue": "lastRef starts 0: first focus after mount refetches; orders/detail/users never markLoaded => double loads",
+  "fix": "lastRef=Date.now() on mount; skip when offline"
+ },
+ {
+  "id": "A19",
+  "file": "pages/admin/AdminDashboardPage.jsx",
+  "line": 96,
+  "severity": "medium",
+  "issue": "/admin load >= 8 requests; /admin/dashboard fetched twice + on every focus",
+  "fix": "Shared dashboard store owned by shell; defer banner/SLA pages"
+ },
+ {
+  "id": "A20",
+  "file": "pages/admin/AdminDashboardPage.jsx",
+  "line": 309,
+  "severity": "high",
+  "issue": "Rate card + quick update shown to staff (403); shell rate chip; low-stock/edit links forbidden for staff",
+  "fix": "Gate with can(role,..) everywhere; API should omit exchange_rate for staff (report to API)"
+ },
+ {
+  "id": "A21",
+  "file": "pages/admin/AdminDashboardPage.jsx",
+  "line": 78,
+  "severity": "low",
+  "issue": "isRateUpdatedToday uses UTC; fallback 650 invented; silent refresh failure invisible",
+  "fix": "khartoumDateKey; 'غير محدد'; last-updated + failure banner"
+ },
+ {
+  "id": "A22",
+  "file": "pages/admin/AdminDashboardPage.jsx",
+  "line": 48,
+  "severity": "low",
+  "issue": "Two sound controls, dashboard one does nothing; quick-rate errors raw",
+  "fix": "Single shell toggle persisted; apiError"
+ },
+ {
+  "id": "A23",
+  "file": "components/admin/AdminBell.jsx",
+  "line": 106,
+  "severity": "medium",
+  "issue": "Footer link to admin-only /admin/settings for staff; dialog no focus/Esc/return; aria-label lost; /orders/undefined",
+  "fix": "Gate link; Escape + focus return; stable aria-label with count; filter items without order_number"
+ },
+ {
+  "id": "A24",
+  "file": "components/admin/AdminShell.jsx",
+  "line": 637,
+  "severity": "medium",
+  "issue": "Mobile search overlay: no trap/layerStack, global Escape, unlabeled input, out-of-order results, listbox semantics, misleading placeholder",
+  "fix": "Use Sheet/Modal; aria-label+enterKeyHint; seq guard; staff placeholder"
+ },
+ {
+  "id": "A25",
+  "file": "pages/admin/AdminProductsPage.jsx",
+  "line": 1017,
+  "severity": "high",
+  "issue": "Grid view has no pagination: only first 20 products reachable; no archive/price inline",
+  "fix": "Same pager or 'تحميل المزيد'"
+ },
+ {
+  "id": "A26",
+  "file": "pages/admin/AdminProductsPage.jsx",
+  "line": 342,
+  "severity": "high",
+  "issue": "Bulk price change applies immediately: no confirm/undo/preview, Promise.all, generic partial failure",
+  "fix": "ConfirmDialog with count+price; undo with previous prices; sequential batches; per-item results"
+ },
+ {
+  "id": "A27",
+  "file": "pages/admin/AdminProductsPage.jsx",
+  "line": 303,
+  "severity": "high",
+  "issue": "Single-slot 8s undo, lost on navigation, restores stale values, parallel restores partial",
+  "fix": "Shared undo stack/provider surviving routes, clear on logout; disable when value changed; 10-15s pause on hover/focus; per-product partial report"
+ },
+ {
+  "id": "A28",
+  "file": "pages/admin/AdminProductsPage.jsx",
+  "line": 415,
+  "severity": "medium",
+  "issue": "selectedIds persists across pages/filters; bulk archive vs visibility act on different sets; partial failure not undoable",
+  "fix": "Clear selection on change; one target list; undo for succeeded ids"
+ },
+ {
+  "id": "A29",
+  "file": "pages/admin/AdminProductsPage.jsx",
+  "line": 244,
+  "severity": "medium",
+  "issue": "Stepper PATCH per click (storm, out-of-order); 'تحديد كنفد' no confirm; mobile checkbox unpublishes on tap; err.message",
+  "fix": "Debounce 500ms last-write-wins one undo per burst; switch+undo for visibility; apiError"
+ },
+ {
+  "id": "A30",
+  "file": "features/products/InlinePrice.jsx",
+  "line": 15,
+  "severity": "medium",
+  "issue": "skipBlur stuck after Escape swallows next save; failed save refires on blur; price_sdg undefined after save",
+  "fix": "Reset in open(); no auto-commit while err; recompute/refetch SDG"
+ },
+ {
+  "id": "A31",
+  "file": "pages/admin/AdminProductsList.module.css",
+  "line": 57,
+  "severity": "medium",
+  "issue": "Targets <44px (36/40), hard-coded hex, undo bar offset ignores keyboard/desktop, 'حذف الجهاز' vs 'أرشفة'",
+  "fix": "44px, tokens, shared --admin-tabbar-h + padding, rename buttons"
+ },
+ {
+  "id": "A32",
+  "file": "pages/admin/AdminProductsPage.jsx",
+  "line": 218,
+  "severity": "low",
+  "issue": "loadCounts reruns on products.length; q search pushes history; no seq guard",
+  "fix": "Counts on mount/after mutations; replace:true; seq"
+ },
+ {
+  "id": "A33",
+  "file": "pages/admin/AdminCouponsPage.jsx",
+  "line": 107,
+  "severity": "medium",
+  "issue": "Deleting last coupon on page N>1 leaves empty page, pager hidden; no pending guard; table+cards both in DOM",
+  "fix": "Go to page-1; render pager when total_pages>1; disable while pending; render one layout"
+ },
+ {
+  "id": "A34",
+  "file": "pages/admin/AdminUsersPage.jsx",
+  "line": 42,
+  "severity": "medium",
+  "issue": "activeAdminCount from loaded page; err.message; no confirm when promoting to admin",
+  "fix": "Server count or rely on 409; apiError; danger confirm"
+ },
+ {
+  "id": "A35",
+  "file": "pages/admin/AdminAuditLogsPage.jsx",
+  "line": 237,
+  "severity": "medium",
+  "issue": "Details modal dumps raw JSON incl settings old/new (bank numbers, reviewer secrets); English entity names; missing actions; no date range",
+  "fix": "Redact secret|code|token|password|key|hash and mask bank numbers (and on API); Arabic entities; add actions + date filter"
+ },
+ {
+  "id": "A36",
+  "file": "pages/admin/AdminSettingsPage.jsx",
+  "line": 57,
+  "severity": "high",
+  "issue": "Form seeded with fake production-looking defaults (bank 1234567, 'بنك الخرطوم', policy texts); omitted API keys keep fake values; saving writes them live",
+  "fix": "Init all to '' with placeholders; block saving bank section when empty/missing; 'غير محدد' in summary"
+ },
+ {
+  "id": "A37",
+  "file": "pages/admin/AdminSettingsPage.jsx",
+  "line": 276,
+  "severity": "medium",
+  "issue": "Pausing order intake saves without confirm/undo; err.message w/o request id; nav links lack targets; Email/Hosting not in nav; no aria-live",
+  "fix": "ConfirmDialog+undo; useSavePatch/apiError; fix anchors + scroll-margin; role=status"
+ },
+ {
+  "id": "A38",
+  "file": "features/settings/SettingsExtraCards.jsx",
+  "line": 123,
+  "severity": "medium",
+  "issue": "Lowering order_retention_days saves without confirm though cron purges; 'تراجع' falsely reassuring; stale undo",
+  "fix": "Confirm with effect; no undo or relabel; compare to server value"
+ },
+ {
+  "id": "A39",
+  "file": "features/email/EmailCard.jsx",
+  "line": 113,
+  "severity": "low",
+  "issue": "Hard-coded 'نحو 50 رسالة' contradicts 40/day, 8/hour; no request id; HOSTING-LIMITS row stale",
+  "fix": "Use limitsSentence(status); requestId; update doc row to resend_api"
+ },
+ {
+  "id": "A40",
+  "file": "components/admin/AdminPushSection.jsx",
+  "line": 48,
+  "severity": "medium",
+  "issue": "Push kill switch one tap no confirm; confirm shows total subscribers not segment, only title; no idempotency => double broadcast; swallowed load errors; English statuses",
+  "fix": "Confirm+undo; segment count + body; Idempotency-Key + disable resend; error state; Arabic statuses"
+ },
+ {
+  "id": "A41",
+  "file": "features/media/MediaBrowser.jsx",
+  "line": 109,
+  "severity": "medium",
+  "issue": "Delete-unused loops all loaded assets no cap/progress/cancel; upload queue dropped on picker unmount; no abort/byte progress",
+  "fix": "Cap 50/run with progress+cancel; warn or keep queue on close; count of ignored files"
+ },
+ {
+  "id": "A42",
+  "file": "components/common/Sheet.jsx",
+  "line": 152,
+  "severity": "low",
+  "issue": "Constant sheet-title id duplicate; backdrop tap loses typed text; focus on close button; overflow restore out-of-order",
+  "fix": "useId; ignore backdrop when dirty; focus first field; layer counter"
+ },
+ {
+  "id": "A43",
+  "file": "public/manifest.webmanifest",
+  "line": 8,
+  "severity": "low",
+  "issue": "Store-oriented manifest for admin: orientation lock, start_url, no id, autoUpdate reload drops drafts",
+  "fix": "orientation any, id, admin shortcuts, prompt-style updates for admin or save drafts in sessionStorage"
+ },
+ {
+  "id": "A44",
+  "file": "api/admin.js",
+  "line": 57,
+  "severity": "medium",
+  "issue": "getPaymentProofImage uses customer endpoint; API now 404 for non-owners: staff may see every receipt fail",
+  "fix": "Verify in openapi that admin/staff allowed or add /admin/orders/{no}/proofs/{id}/image; contract test; if API route missing report to coordinator"
+ },
+ {
+  "id": "A45",
+  "file": "docs/copy-glossary.json",
+  "line": 107,
+  "severity": "low",
+  "issue": "'جنيه' not in fail list; COPY-GUIDE lists 'قيد التجهيز' though no preparing status; 'ضمان' vs warranty wording",
+  "fix": "Add 'جنيه','جنية' to fail; fix guide; add verbs 'تراجع','أرشفة'"
+ },
+ {
+  "id": "A46",
+  "file": "app/adminRoutes.js",
+  "line": 33,
+  "severity": "low",
+  "issue": "Dead badgeKeys; specs route has no back button; router guards duplicate allowedRoles",
+  "fix": "Generate guards from ADMIN_ROUTES or test equality; parentPath for specs; remove unused keys"
+ }
+]
