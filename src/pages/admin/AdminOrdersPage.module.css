@@ -211,3 +211,18 @@
   font-size: var(--text-caption);
   line-height: var(--wex-lh-body);
 }
+
+.checkLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  cursor: pointer;
+}
+
+.checkLabel input {
+  inline-size: 20px;
+  block-size: 20px;
+  accent-color: var(--wex-primary);
+}

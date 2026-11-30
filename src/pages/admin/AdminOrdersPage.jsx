@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { RefreshCw, Truck, Store, ExternalLink, CheckSquare, Square, Download } from 'lucide-react';
+import { RefreshCw, Truck, Store, ExternalLink, Download } from 'lucide-react';
 import { describeApiError } from '../../api/errorMapper';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
 import ExportFlow from '../../features/export/ExportFlow';
@@ -73,8 +73,10 @@ export default function AdminOrdersPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const fetchOrders = useCallback(async () => {
-    setLoading(true);
+  const seqRef = useRef(0);
+  const fetchOrders = useCallback(async (silent = false) => {
+    const seq = ++seqRef.current; // the newest request wins (A14)
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const params = { page, per_page: PAGE_SIZE };
@@ -83,7 +85,9 @@ export default function AdminOrdersPage() {
       if (splitSearch(search).server) params.q = splitSearch(search).server;
 
       const res = await adminApi.getOrders(params);
+      if (seq !== seqRef.current) return;
       setRawOrders(res.data || []);
+      setSelectedOrderNumbers([]); // selection belongs to the page it was made on
       setMeta(res.meta || null);
 
       // Update URL query parameters
@@ -97,9 +101,10 @@ export default function AdminOrdersPage() {
       if (page > 1) nextParams.page = String(page);
       setSearchParams(nextParams, { replace: true });
     } catch (err) {
-      setError(describeApiError(err, 'تعذر تحميل الطلبات. حاول مجدداً.').message);
+      if (seq !== seqRef.current) return;
+      setError(describeApiError(err, 'تعذر تحميل الطلبات. حاول مجدداً.'));
     } finally {
-      setLoading(false);
+      if (seq === seqRef.current) setLoading(false);
     }
   }, [page, status, deliveryType, search, datePreset, lock, sla, PAGE_SIZE, setSearchParams]);
 
@@ -108,7 +113,7 @@ export default function AdminOrdersPage() {
   }, [fetchOrders]);
 
   // No polling: refresh on focus, at most once a minute.
-  useFocusRefresh(() => { fetchOrders(); loadCounts(); });
+  useFocusRefresh(() => { fetchOrders(true); loadCounts(); });
 
   // What the table shows: the fetched page narrowed by the client-side filters.
   const orders = useMemo(() => {
@@ -158,62 +163,25 @@ export default function AdminOrdersPage() {
       key: 'select',
       isSelect: true,
       label: (
-        <span
-          role="button"
-          tabIndex={0}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (allSelected) {
-              setSelectedOrderNumbers([]);
-            } else {
-              setSelectedOrderNumbers(orders.map((o) => o.order_number));
-            }
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              e.stopPropagation();
-              if (allSelected) {
-                setSelectedOrderNumbers([]);
-              } else {
-                setSelectedOrderNumbers(orders.map((o) => o.order_number));
-              }
-            }
-          }}
-          style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-          aria-label={allSelected ? 'إلغاء تحديد الكل' : 'تحديد الكل'}
-        >
-          {allSelected ? <CheckSquare size={16} /> : <Square size={16} />}
-        </span>
+        <label className={styles.checkLabel}>
+          <input
+            type="checkbox"
+            checked={allSelected}
+            onChange={() => setSelectedOrderNumbers(allSelected ? [] : orders.map((o) => o.order_number))}
+            aria-label="تحديد كل الطلبات في هذه الصفحة"
+          />
+        </label>
       ),
-      render: (row) => {
-        const isSelected = selectedOrderNumbers.includes(row.order_number);
-        return (
-          <span
-            role="button"
-            tabIndex={0}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedOrderNumbers((prev) =>
-                isSelected ? prev.filter((id) => id !== row.order_number) : [...prev, row.order_number]
-              );
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                e.stopPropagation();
-                setSelectedOrderNumbers((prev) =>
-                  isSelected ? prev.filter((id) => id !== row.order_number) : [...prev, row.order_number]
-                );
-              }
-            }}
-            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-            aria-label={isSelected ? `إلغاء تحديد الطلب ${row.order_number}` : `تحديد الطلب ${row.order_number}`}
-          >
-            {isSelected ? <CheckSquare size={16} /> : <Square size={16} />}
-          </span>
-        );
-      },
+      render: (row) => (
+        <label className={styles.checkLabel} onClick={(e) => e.stopPropagation()}>
+          <input
+            type="checkbox"
+            checked={selectedOrderNumbers.includes(row.order_number)}
+            onChange={() => setSelectedOrderNumbers((prev) => (prev.includes(row.order_number) ? prev.filter((id) => id !== row.order_number) : [...prev, row.order_number]))}
+            aria-label={`تحديد الطلب ${row.order_number}`}
+          />
+        </label>
+      ),
     },
     {
       key: 'order_number',
@@ -401,7 +369,7 @@ export default function AdminOrdersPage() {
       {selectedOrderNumbers.length > 0 && (
         <div className={styles.bulkBar} role="region" aria-label="الإجراءات الجماعية للطلبات">
           <div className={styles.bulkInfo}>
-            <span>تم تحديد {selectedOrderNumbers.length} طلب</span>
+            <span>تم تحديد {selectedOrderNumbers.length} طلب في هذه الصفحة</span>
           </div>
           <div className={styles.bulkActions}>
             <Button
@@ -423,13 +391,21 @@ export default function AdminOrdersPage() {
         </div>
       )}
 
+      {error ? (
+        <div role="alert" className={styles.pageNote}>
+          <span>{error.message}</span>
+          {error.requestId ? <span> رقم المرجع: <bdi dir="ltr">{error.requestId}</bdi></span> : null}
+          <Button variant="outline" size="sm" onClick={() => fetchOrders()}>إعادة المحاولة</Button>
+        </div>
+      ) : null}
+
       {/* DataList Table / Cards View */}
       <DataList
         columns={columns}
         data={orders}
         keyField="order_number"
         loading={loading}
-        emptyMessage={error || adminAr.common.noResults}
+        emptyMessage={adminAr.common.noResults}
         onRowClick={(row) => navigate(`/admin/orders/${row.order_number}`)}
         pagination={
           meta
