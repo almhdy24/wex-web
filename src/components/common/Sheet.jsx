@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { ar } from '../../content/ar';
@@ -17,6 +17,7 @@ export default function Sheet({
   className = '',
   elevated = false, // open above modals (a picker launched from a form dialog); toasts stay above
 }) {
+  const titleId = useId();
   const sheetRef = useRef(null);
   const triggerRef = useRef(null);
   const onCloseRef = useRef(onClose);
@@ -135,7 +136,7 @@ export default function Sheet({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={title ? 'sheet-title' : undefined}
+        aria-labelledby={title ? titleId : undefined}
       >
         <div
           className={styles.handleWrapper}
@@ -149,7 +150,7 @@ export default function Sheet({
 
         {title && (
           <div className={styles.header}>
-            <h2 id="sheet-title" className={styles.title}>
+            <h2 id={titleId} className={styles.title}>
               {title}
             </h2>
             <button

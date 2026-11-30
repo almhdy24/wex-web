@@ -23,6 +23,7 @@ import Page from '../../components/common/Page';
 import ProductImage from '../../components/common/ProductImage';
 import OrderNumber, { formatOrderNumber } from '../../components/common/OrderNumber';
 import OrderDate from '../../components/common/OrderDate';
+import { copyText } from '../../utils/apiToast';
 import { ORDER_STATUS_LABELS } from '../../utils/orderState';
 import { describeApiError } from '../../api/errorMapper';
 import { isProofReviewable, getOrderActions, statusPayload, REJECT_REASONS } from '../../features/orders/orderLogic';
@@ -312,8 +313,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     if (!order) return;
     const orderNum = formatOrderNumber(order.order_number);
     const summary = `طلب رقم ${orderNum}\nالعميل: ${order.customer_name || '—'} (${order.customer_phone || '—'})\nالمبلغ الإجمالي: ${formatSdg(order.total_sdg)}\nالحالة: ${ORDER_STATUS_LABELS[order.status] || order.status}\nطريقة الاستلام: ${order.delivery_type === 'delivery' ? 'توصيل' : 'استلام من المحل'}`;
-    navigator.clipboard.writeText(summary);
-    success('تم نسخ ملخص الطلب إلى الحافظة');
+    copyText(summary).then((ok) => { if (ok) success('تم نسخ ملخص الطلب إلى الحافظة'); else apiError(null, 'تعذر النسخ. انسخ النص يدوياً.'); });
   };
 
   const handlePrintSlip = () => {

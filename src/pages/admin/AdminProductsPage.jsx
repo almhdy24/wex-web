@@ -215,7 +215,7 @@ export default function AdminProductsPage() {
       Promise.resolve(adminApi.getProductCounts?.()).then((r) => setCounts(r?.data || null)).catch(() => {});
     } catch { /* counts are optional */ }
   }, []);
-  useEffect(() => { loadCounts(); }, [loadCounts, products.length]);
+  useEffect(() => { loadCounts(); }, [loadCounts]);
 
   const changeView = (v) => {
     setView(v);
@@ -238,7 +238,7 @@ export default function AdminProductsPage() {
     if (key !== 'page') {
       next.delete('page');
     }
-    setSearchParams(next);
+    setSearchParams(next, { replace: key === 'q' || key === 'page' });
   };
 
   // Stock Quick Stepper Update
@@ -379,6 +379,7 @@ export default function AdminProductsPage() {
       setDeleteDialog({ open: false, product: null, loading: false });
       setSelectedIds((prev) => prev.filter((id) => id !== deleteDialog.product.id));
       fetchProducts();
+      loadCounts();
     } catch (err) {
       apiError(err, 'تعذرت أرشفة المنتج.');
       setDeleteDialog((prev) => ({ ...prev, loading: false }));
@@ -418,6 +419,7 @@ export default function AdminProductsPage() {
     setSelectedIds([]);
     setBulkVisibility(null);
     fetchProducts();
+    loadCounts();
   };
 
   const handleBulkDeleteConfirm = async () => {
@@ -429,6 +431,7 @@ export default function AdminProductsPage() {
     setSelectedIds([]);
     setBulkDeleteDialog(false);
     fetchProducts();
+    loadCounts();
   };
 
   const activeFiltersCount = useMemo(() => {

@@ -110,7 +110,7 @@ export default function EmailCard() {
         {status ? (
           <>
             <p className={`${styles.alert} ${styles.alertInfo}`}>
-              الاستضافة الحالية تسمح بنحو 50 رسالة في اليوم. لذلك تعمل رسائل قليلة افتراضياً، ويمكنك تفعيل غيرها بحسب حاجتك. {limitsSentence(status)}
+              الاستضافة تحدّ عدد الرسائل اليومية. لذلك تعمل رسائل قليلة افتراضياً، ويمكنك تفعيل غيرها بحسب حاجتك. {limitsSentence(status)}
             </p>
 
             <div className={styles.toggleRow}>

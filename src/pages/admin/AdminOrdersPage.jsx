@@ -128,6 +128,8 @@ export default function AdminOrdersPage() {
   const handleStatusFilterChange = (newStatus) => {
     setStatus(newStatus);
     setPage(1);
+    // The dashboard-only filters belong to the tile that set them; a tab change starts a plain list.
+    if (lock || sla) setSearchParams({ ...(newStatus ? { status: newStatus } : {}) }, { replace: true });
   };
 
   const handleClearFilters = () => {

@@ -102,6 +102,16 @@
       "bad": "التنبيهات",
       "good": "الإشعارات",
       "note": "customer notifications; admin announcement banners use 'الإعلانات'"
+    },
+    {
+      "bad": "جنيه",
+      "good": "ج.س",
+      "note": "currency label is ج.س"
+    },
+    {
+      "bad": "جنية",
+      "good": "ج.س",
+      "note": "currency label is ج.س"
     }
   ],
   "warn": [

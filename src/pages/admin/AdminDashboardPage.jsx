@@ -31,7 +31,7 @@ import styles from './AdminDashboardPage.module.css';
 import { formatHoursAr } from '../../utils/arabicDuration';
 import { dashboardCache } from '../../features/dashboard/sharedDashboard';
 import ActionQueue from '../../features/dashboard/ActionQueue';
-import { buildActionQueue } from '../../features/dashboard/dashboardLogic';
+import { buildActionQueue, khartoumDateKey } from '../../features/dashboard/dashboardLogic';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
 import { describeApiError } from '../../api/errorMapper';
 import SetupChecklistBanner from '../../components/admin/SetupChecklistBanner';
@@ -82,12 +82,7 @@ export default function AdminDashboardPage() {
     if (!updatedAt) return false;
     const d = new Date(updatedAt);
     if (isNaN(d.getTime())) return false;
-    const now = new Date();
-    return (
-      d.getUTCFullYear() === now.getUTCFullYear() &&
-      d.getUTCMonth() === now.getUTCMonth() &&
-      d.getUTCDate() === now.getUTCDate()
-    );
+    return khartoumDateKey(d) === khartoumDateKey(new Date());
   };
 
   const loadDashboard = async (silent = false, force = false) => {
