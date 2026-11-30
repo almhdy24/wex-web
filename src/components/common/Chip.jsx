@@ -4,7 +4,7 @@ import styles from './Chip.module.css';
 
 /**
  * Design System Chip
- * - Outline neutral: border #D5E2F7, white bg, navy text
+ * - Outline neutral: border #E1E5EC, white bg, navy text
  * - Selected: solid primary (var(--wex-primary)) + white text (#FFFFFF)
  * - Radius 999px
  */

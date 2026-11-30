@@ -100,7 +100,7 @@
 .prefLabel {
   font-size: var(--text-s);
   font-weight: 700;
-  color: #0f172a;
+  color: #0A1A33;
 }
 
 .prefDesc {
@@ -151,7 +151,7 @@
   margin: 0 0 8px;
   font-size: var(--text-s);
   font-weight: 700;
-  color: #0f172a;
+  color: #0A1A33;
 }
 
 .emptyDevices {
@@ -190,7 +190,7 @@
 .deviceLabel {
   font-size: var(--text-s);
   font-weight: 600;
-  color: #0f172a;
+  color: #0A1A33;
 }
 
 .deviceMeta {

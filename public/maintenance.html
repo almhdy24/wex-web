@@ -4,31 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#17356F">
 <title>المتجر قيد الصيانة | ويكس تكنولوجي</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
+  /* Navy tokens (tokens/tokens.json): ink900 #0A1A33, navy600 #17356F, navy50 #E6ECF7, paper #F5F6F9, line #E1E5EC, muted #55627A */
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-         padding: 24px; background: #EAF3FF; color: #061A55;
-         font-family: Tajawal, "Segoe UI", Tahoma, Arial, sans-serif; text-align: center; }
-  main { max-width: 420px; background: #fff; border: 1px solid #D5E2F7; border-radius: 16px; padding: 32px 24px; }
-  .mark { width: 88px; height: 88px; margin: 0 auto 20px; border-radius: 50%; background: #EAF3FF;
+  body { margin: 0; min-block-size: 100vh; display: flex; align-items: center; justify-content: center;
+         padding: 24px; background: #F5F6F9; color: #0A1A33;
+         font-family: "IBM Plex Sans Arabic", Tajawal, system-ui, "Segoe UI", Tahoma, sans-serif; text-align: center; }
+  main { max-inline-size: 420px; inline-size: 100%; background: #FFFFFF; border: 1px solid #E1E5EC; border-radius: 20px; padding: 32px 24px; }
+  .mark { inline-size: 80px; block-size: 80px; margin-inline: auto; margin-block-end: 20px; border-radius: 50%; background: #E6ECF7;
           display: flex; align-items: center; justify-content: center; }
-  h1 { font-size: 22px; margin: 0 0 10px; }
-  p { margin: 0 0 24px; line-height: 1.8; color: #4B5B85; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px;
-         border-radius: 10px; background: #0B3FBF; color: #fff; font-weight: 700; text-decoration: none; }
+  h1 { font-size: 22px; margin: 0; margin-block-end: 8px; }
+  p { margin: 0; margin-block-end: 24px; line-height: 1.8; color: #55627A; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-block-size: 48px; padding-inline: 24px;
+         border: 0; border-radius: 12px; background: #17356F; color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn:focus-visible { outline: 2px solid #17356F; outline-offset: 2px; }
 </style>
 </head>
 <body>
 <main>
   <div class="mark" aria-hidden="true">
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0B3FBF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#17356F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
   </div>
   <h1>المتجر قيد الصيانة</h1>
-  <p>نُجري تحديثًا قصيرًا على المتجر. يرجى المحاولة بعد قليل. شكرًا لصبرك.</p>
-  <a class="btn" href="/">تحديث الصفحة</a>
+  <p>نجري تحديثًا قصيرًا على المتجر. أعد المحاولة بعد قليل.</p>
+  <button type="button" class="btn" onclick="location.reload()">إعادة المحاولة</button>
 </main>
 </body>
 </html>

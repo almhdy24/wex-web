@@ -64,7 +64,7 @@
 .secondaryBtn,
 .iconBtn {
   background: #f8fafc;
-  color: #0f172a;
+  color: #0A1A33;
   border-color: rgba(15, 23, 42, 0.12);
 }
 
@@ -197,7 +197,7 @@
   margin: 0 0 8px;
   font-size: var(--text-sm);
   font-weight: 700;
-  color: #0f172a;
+  color: #0A1A33;
 }
 
 .emptyLog {
@@ -228,7 +228,7 @@
 .logType {
   font-size: var(--text-s);
   font-weight: 600;
-  color: #0f172a;
+  color: #0A1A33;
 }
 
 .logStatus {

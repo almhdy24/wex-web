@@ -3,7 +3,7 @@ import styles from './Card.module.css';
 
 /**
  * Design System Card
- * - White surface, 1px border (#D5E2F7), radius 16, no shadow
+ * - White surface, 1px border (#E1E5EC), radius 16, no shadow
  */
 export default function Card({
   children,

@@ -13,7 +13,7 @@ export default function OfflinePage() {
       <div className={styles.iconBox} aria-hidden="true">
         <WifiOff size={44} strokeWidth={1.6} />
       </div>
-      <h1 className={styles.title}>لا يوجد اتصال بالشبكة</h1>
+      <h1 className={styles.title}>لا يوجد اتصال</h1>
       <p className={styles.message}>
         تعذّر الاتصال. يلزم الاتصال بالشبكة لعرض الأجهزة وتحديث الأسعار ومتابعة الطلبات.
       </p>

@@ -3,7 +3,7 @@ import styles from './DarkCard.module.css';
 
 /**
  * Design System DarkCard
- * - Navy (#0A1A33) surface, text uses --on-dark (#FFFFFF) and --on-dark-muted (#C9D6F5)
+ * - Navy (#0A1A33) surface, text uses --on-dark (#FFFFFF) and --on-dark-muted (#C9D6EE)
  * - Radius 16, 1px border (#0A1A33), no shadow
  * - Max ONE dark card per screen
  * - Optional gradient (primary to navy) for payment amount card

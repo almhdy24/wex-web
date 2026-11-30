@@ -257,14 +257,14 @@
   --wex-text-disabled: var(--wex-disabled);
   --wex-text-muted: var(--wex-text-secondary);
 
-  --wex-gray-100: #F4F8FE;
+  --wex-gray-100: #F5F6F9;
   --wex-gray-200: var(--wex-border);
   --wex-gray-300: var(--wex-border);
   --wex-gray-400: var(--wex-disabled);
   --wex-gray-600: var(--wex-text-secondary);
   --wex-gray-800: var(--wex-navy);
-  --color-slate-50: #F4F8FE;
-  --color-slate-100: #F4F8FE;
+  --color-slate-50: #F5F6F9;
+  --color-slate-100: #F5F6F9;
   --color-slate-200: var(--wex-border);
   --color-slate-300: var(--wex-border);
   --color-slate-400: var(--wex-disabled);
