@@ -181,6 +181,12 @@ async function main() {
     // one more copy per route (each failure printed N times by the Nth route).
     let consoleErrors = [];
     // Name the failing URL: 'Failed to load resource' alone is not diagnosable.
+    // Chrome's console message for a failed resource has no URL: log every 4xx/5xx response so a
+    // 'Failed to load resource: 401' can be traced to the request that caused it.
+    page.on('response', (res) => {
+      const st = res.status();
+      if (st >= 400) console.log(`   ↳ HTTP ${st} ${res.request().method()} ${res.url()}`);
+    });
     page.on('requestfailed', (req) => console.log(`   ↳ request failed: ${req.method()} ${req.url()} (${req.failure()?.errorText})`));
     // Requests still open when networkidle times out: which, what type, for how long.
     const inflight = new Map();
