@@ -80,3 +80,20 @@
     padding: var(--space-8);
   }
 }
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: 0;
+}
+
+.hint {
+  margin: 0;
+  color: var(--wex-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}

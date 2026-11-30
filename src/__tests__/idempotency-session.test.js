@@ -18,7 +18,7 @@ describe('idempotency key lifecycle', () => {
     const s = createIdempotencySession(counter());
     const a = s.begin({ a: 1 }, 'c1');
     expect(s.reportError({ code: 'IDEMPOTENCY_KEY_REUSED' }, 'c1')).toBe(true);
-    expect(s.begin({ a: 1 }, 'c1')).toEqual({ blocked: true, key: null });
+    expect(s.begin({ a: 1 }, 'c1')).toMatchObject({ blocked: true, key: null });
     expect(s.begin({ a: 2 }, 'c1').blocked).toBe(true);
     const c = s.begin({ a: 3 }, 'c2');
     expect(c.blocked).toBe(false);

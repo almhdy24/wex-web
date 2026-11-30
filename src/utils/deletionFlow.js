@@ -68,10 +68,28 @@ export function deletionReducer(state, action) {
 
 /** The six digits as typed: digits only, Latin, at most 6. */
 export function normalizeDeletionCode(input) {
-  const map = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
-  return String(input ?? '').replace(/[٠-٩]/g, (d) => map[d]).replace(/\D/g, '').slice(0, 6);
+  const ar = '٠١٢٣٤٥٦٧٨٩';
+  const fa = '۰۱۲۳۴۵۶۷۸۹';
+  const latin = String(input ?? '').replace(/[٠-٩۰-۹]/g, (d) => String(ar.includes(d) ? ar.indexOf(d) : fa.indexOf(d)));
+  return latin.replace(/\D/g, '').slice(0, 6);
 }
 
 export function isDeletionCode(code) {
   return /^\d{6}$/.test(code);
+}
+
+/**
+ * Public /delete-account errors. A 4xx always reads the same, whatever the server said, so the page cannot be used
+ * to find out which emails have accounts. Server text is shown only for throttling and server failures.
+ * @param {{status?: number, message?: string, code?: string}|null} error
+ * @param {'email'|'code'} step
+ */
+export function publicDeletionErrorMessage(error, step) {
+  const status = error?.status;
+  if (status === 429) return error?.message || 'تجاوزت الحد المسموح من المحاولات. انتظر قليلًا ثم أعد المحاولة.';
+  if (status === 0) return 'تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.';
+  if (typeof status === 'number' && status >= 500) return 'حدث خطأ في الخادم. أعد المحاولة بعد قليل.';
+  return step === 'code'
+    ? 'الرمز غير صحيح أو انتهت صلاحيته. أعد المحاولة أو اطلب رمزًا جديدًا.'
+    : 'تعذر إتمام الطلب. تحقق من البريد الإلكتروني وأعد المحاولة.';
 }

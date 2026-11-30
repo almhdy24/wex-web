@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import AppBar from '../../components/common/AppBar';
@@ -8,9 +8,8 @@ import Input from '../../components/common/Input';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { accountApi } from '../../api/account';
-import { describeApiError, fieldErrors } from '../../api/errorMapper';
-import { normalizeDeletionCode, isDeletionCode } from '../../utils/deletionFlow';
-import { wipeAllBrowserData } from '../../utils/privacy';
+import { normalizeDeletionCode, isDeletionCode, publicDeletionErrorMessage, RESEND_SECONDS } from '../../utils/deletionFlow';
+import { clearPersonalData } from '../../utils/privacy';
 import styles from './DeleteAccountPage.module.css';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,6 +22,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function DeleteAccountPage() {
   const { isAuthenticated } = useAuth();
   const { error: toastError } = useToast();
+  const [resendAt, setResendAt] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   const [step, setStep] = useState('email'); // email | code | done
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -30,12 +31,33 @@ export default function DeleteAccountPage() {
   const [fieldError, setFieldError] = useState('');
   const focusId = (id) => document.getElementById(id)?.focus();
 
-  const fail = (err, id) => {
-    const info = describeApiError(err, 'تعذر إتمام الطلب، أعد المحاولة بعد قليل');
-    const msg = fieldErrors(err).code || fieldErrors(err).email || info.message;
-    setFieldError(msg);
-    if (info.showReference) toastError(`${info.message} رقم المرجع: ${info.requestId}`);
+  // Fixed text for 4xx (no account enumeration); the server's words only for throttling and 5xx.
+  const fail = (err, id, which) => {
+    setFieldError(publicDeletionErrorMessage(err, which));
+    if (err?.status >= 500 && err?.requestId) toastError(`رقم المرجع: ${err.requestId}`);
     focusId(id);
+  };
+
+  useEffect(() => {
+    if (step !== 'code') return undefined;
+    focusId('delete-code');
+    const t = setInterval(() => setNow(Date.now()), 1000); // local clock only, no requests
+    return () => clearInterval(t);
+  }, [step]);
+
+  const resend = async () => {
+    if (busy || Date.now() < resendAt) return;
+    setBusy(true);
+    setFieldError('');
+    try {
+      await accountApi.publicDeletionRequest(email.trim());
+      setResendAt(Date.now() + RESEND_SECONDS * 1000);
+      setNow(Date.now());
+    } catch (err) {
+      fail(err, 'delete-code', 'email');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const submitEmail = async (e) => {
@@ -51,9 +73,10 @@ export default function DeleteAccountPage() {
     setFieldError('');
     try {
       await accountApi.publicDeletionRequest(clean);
+      setResendAt(Date.now() + RESEND_SECONDS * 1000);
       setStep('code');
     } catch (err) {
-      fail(err, 'delete-email');
+      fail(err, 'delete-email', 'email');
     } finally {
       setBusy(false);
     }
@@ -71,10 +94,10 @@ export default function DeleteAccountPage() {
     setFieldError('');
     try {
       await accountApi.publicDeletionConfirm({ email: email.trim(), code });
-      wipeAllBrowserData();
+      clearPersonalData();
       setStep('done');
     } catch (err) {
-      fail(err, 'delete-code');
+      fail(err, 'delete-code', 'code');
     } finally {
       setBusy(false);
     }
@@ -84,7 +107,8 @@ export default function DeleteAccountPage() {
     <div className={styles.pageWrapper}>
       <AppBar tone="navy" title="حذف الحساب" showBack backTo="/" showCart={false} />
       <Page className={styles.container}>
-        <section className={styles.card} aria-live="polite">
+        <section className={styles.card}>
+          <p className={styles.srOnly} role="status">{step === 'code' ? 'أُرسل الرمز إن كان الحساب موجودًا' : step === 'done' ? 'تم استلام الطلب' : ''}</p>
           {isAuthenticated && (
             <>
               <p className={styles.text}>أنت مسجّل الدخول. يتم حذف الحساب من صفحة حسابي بعد تأكيد الرمز.</p>
@@ -135,7 +159,11 @@ export default function DeleteAccountPage() {
                 maxLength={6}
               />
               <Button type="submit" variant="danger" fullWidth loading={busy}>تأكيد طلب الحذف</Button>
-              <Button variant="tertiary" onClick={() => { setStep('email'); setCode(''); setFieldError(''); }}>
+              <p className={styles.hint}>ينتهي الرمز بعد وقت قصير. إن لم يصلك فتحقق من البريد غير المرغوب فيه.</p>
+              <Button type="button" variant="tertiary" onClick={resend} disabled={busy || now < resendAt}>
+                {now < resendAt ? `إعادة إرسال الرمز بعد ${Math.ceil((resendAt - now) / 1000)} ثانية` : 'إعادة إرسال الرمز'}
+              </Button>
+              <Button type="button" variant="tertiary" onClick={() => { setStep('email'); setCode(''); setFieldError(''); }}>
                 تغيير البريد
               </Button>
             </form>
@@ -148,6 +176,7 @@ export default function DeleteAccountPage() {
               <p className={styles.text}>
                 إن كان الحساب موجودًا فسيُحذف بعد مهلة الحذف، ويمكنك إلغاء الطلب بتسجيل الدخول خلالها.
               </p>
+              <Link to="/login" className={styles.linkBtn}>تسجيل الدخول لإلغاء الطلب</Link>
               <Link to="/" className={styles.linkBtn}>العودة إلى المتجر</Link>
             </div>
           )}

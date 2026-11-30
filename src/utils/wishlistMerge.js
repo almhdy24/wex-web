@@ -24,5 +24,13 @@ export function planWishlistMerge(serverItems, guestItems) {
   }
   const room = Math.max(0, WISHLIST_MAX - serverItems.length);
   const toAdd = toAddAll.slice(0, Math.min(room, MERGE_BATCH_MAX));
-  return { merged: [...toAdd, ...serverItems], toAdd, skipped: toAddAll.length - toAdd.length };
+  const skipped = toAddAll.length - toAdd.length;
+  // Server items first: they are the truth, guest additions follow.
+  return { merged: [...serverItems, ...toAdd], toAdd, skipped, remaining: skipped };
+}
+
+/** Toast text after a merge. */
+export function mergeSummary({ added, remaining }) {
+  if (remaining > 0) return `تمت إضافة ${added}، تبقّى ${remaining}`;
+  return `تمت إضافة ${added} إلى المفضلة`;
 }

@@ -45,43 +45,64 @@ export function createIdempotencySession(makeKey = randomKey) {
   let current = null;
   /** @type {string|null} cart signature that was rejected as reused */
   let blockedCart = null;
+  /** The last attempt may have reached the server (timeout, network drop, 5xx): its key must be kept. */
+  let ambiguous = false;
 
   return {
     /**
      * @param {object} payload the exact request body
      * @param {string} cartSignature identifies the cart lines only (ids + quantities)
-     * @returns {{blocked: false, key: string}|{blocked: true, key: null}}
+     * @returns {{blocked: false, key: string, ambiguous: boolean}|{blocked: true, key: null, ambiguous: boolean}}
      */
     begin(payload, cartSignature) {
       if (blockedCart !== null) {
-        if (blockedCart === cartSignature) return { blocked: true, key: null };
+        if (blockedCart === cartSignature) return { blocked: true, key: null, ambiguous };
         blockedCart = null;
         current = null;
+        ambiguous = false;
       }
       const signature = JSON.stringify(payload);
-      if (!current || current.signature !== signature) {
+      // After an ambiguous failure the first order may already exist: never mint a second key for it.
+      if (!current || (current.signature !== signature && !ambiguous)) {
         current = { signature, key: makeKey() };
       }
-      return { blocked: false, key: current.key };
+      return { blocked: false, key: current.key, ambiguous };
     },
     /** Call with the caught error; returns true when it was a reused-key conflict. */
     reportError(error, cartSignature) {
       if (error?.code === 'IDEMPOTENCY_KEY_REUSED') {
         blockedCart = cartSignature;
+        ambiguous = false;
         return true;
       }
+      const status = error?.status;
+      ambiguous = status === 0 || status === 408 || status === 504 || (typeof status === 'number' && status >= 500);
+      if (!ambiguous && typeof status === 'number' && status >= 400) current = null; // definitive: the next attempt is new
       return false;
     },
     /** The order exists: the next attempt is a different order. */
     reportSuccess() {
       current = null;
       blockedCart = null;
+      ambiguous = false;
+    },
+    /** Sign-out or a different user: nothing of the previous attempt may carry over. */
+    reset() {
+      current = null;
+      blockedCart = null;
+      ambiguous = false;
     },
     isBlocked(cartSignature) {
       return blockedCart !== null && blockedCart === cartSignature;
     },
+    isAmbiguous() {
+      return ambiguous;
+    },
   };
 }
+
+/** The checkout page's session: it outlives the page (back navigation keeps the key) but not the user. */
+export const checkoutIdempotency = createIdempotencySession();
 
 /** Stable identity of the cart lines (order and duplicates do not matter). */
 export function cartSignature(items) {

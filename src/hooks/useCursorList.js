@@ -27,7 +27,9 @@ export function useCursorList(fetchPage, resetKey, { initial = null } = {}) {
     nextCursor: initial?.nextCursor ?? null, hasMore: Boolean(initial?.hasMore && initial?.nextCursor),
     loading: !initial, loadingMore: false, error: null, loadMoreError: null,
   });
-  const seededRef = useRef(Boolean(initial));
+  // The seeded page stands for the first key only; compared by key so a StrictMode double mount cannot consume it.
+  const seedKeyRef = useRef(initial ? resetKey : null);
+  const staleCursorRef = useRef(false);
   const fetchRef = useRef(fetchPage);
   fetchRef.current = fetchPage;
   const controllerRef = useRef(null);
@@ -36,11 +38,12 @@ export function useCursorList(fetchPage, resetKey, { initial = null } = {}) {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (seededRef.current) {
-      seededRef.current = false; // the seeded first page stands for the first key
+    if (seedKeyRef.current !== null && seedKeyRef.current === resetKey && attempt === 0) {
       controllerRef.current = new AbortController();
       return () => controllerRef.current?.abort();
     }
+    seedKeyRef.current = null;
+    staleCursorRef.current = false;
     const controller = new AbortController();
     controllerRef.current?.abort();
     controllerRef.current = controller;
@@ -67,6 +70,12 @@ export function useCursorList(fetchPage, resetKey, { initial = null } = {}) {
   }, [resetKey, attempt]);
 
   const loadMore = useCallback(() => {
+    // A cursor the server rejected (expired, invalid) is never replayed: start again from the first page.
+    if (staleCursorRef.current && !busyRef.current) {
+      staleCursorRef.current = false;
+      setAttempt((n) => n + 1);
+      return;
+    }
     if (busyRef.current || !cursorRef.current) return;
     const controller = controllerRef.current;
     if (!controller || controller.signal.aborted) return;
@@ -84,6 +93,7 @@ export function useCursorList(fetchPage, resetKey, { initial = null } = {}) {
       })
       .catch((err) => {
         if (controller.signal.aborted || err?.name === 'AbortError') return;
+        if ([400, 404, 410, 422].includes(err?.status)) staleCursorRef.current = true;
         setState((s) => ({ ...s, loadingMore: false, loadMoreError: err }));
       })
       .finally(() => {
