@@ -38,8 +38,8 @@
 }
 .viewToggle { margin-inline-start: auto; display: inline-flex; gap: 4px; padding-inline-start: var(--space-2); }
 .viewBtn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 1px solid var(--color-slate-200);
@@ -48,13 +48,13 @@
   color: var(--color-slate-500);
   cursor: pointer;
 }
-.viewBtnOn { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.viewBtnOn { background: var(--color-primary); border-color: var(--color-primary); color: var(--wex-white); }
 
 .chipsRow { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .chipsRow::-webkit-scrollbar { display: none; }
 .statusChip {
   flex: 0 0 auto;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 var(--space-3);
   border: 1.5px solid var(--color-slate-200);
   border-radius: 999px;
@@ -68,7 +68,7 @@
   align-items: center;
   gap: 6px;
 }
-.statusChipOn { background: var(--color-navy); border-color: var(--color-navy); color: #fff; }
+.statusChipOn { background: var(--color-navy); border-color: var(--color-navy); color: var(--wex-white); }
 .chipCount { font-size: 11px; opacity: 0.85; }
 
 .pill {
@@ -82,11 +82,11 @@
   font-weight: 800;
   white-space: nowrap;
 }
-.pillPublished { background: #e7f6ef; color: #17703D; }
-.pillDraft { background: #eef0fb; color: var(--wex-primary); }
-.pillHidden { background: #f1f2f6; color: #6b7090; }
-.pillOut { background: #fdecea; color: #B83232; }
-.reviewDot { width: 8px; height: 8px; border-radius: 50%; background: #7A4B00; }
+.pillPublished { background: var(--wex-success-bg); color: var(--wex-navy); }
+.pillDraft { background: var(--wex-info-bg); color: var(--wex-primary); }
+.pillHidden { background: var(--wex-gray-100); color: var(--wex-text-secondary); }
+.pillOut { background: var(--wex-danger-bg); color: var(--wex-danger-text); }
+.reviewDot { width: 8px; height: 8px; border-radius: 50%; background: var(--wex-warning); }
 
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 @media (min-width: 768px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -105,11 +105,11 @@
   top: 6px;
   inset-inline-start: 6px;
   z-index: 2;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--wex-white);
   border-radius: 10px;
 }
 .gridThumbLink { display: block; aspect-ratio: 1 / 1; background: var(--color-ice); }
@@ -140,43 +140,5 @@
   font: inherit;
 }
 
-.undoBar {
-  position: fixed;
-  inset-inline: var(--space-4);
-  bottom: calc(var(--admin-tab-bar-height, 56px) + var(--space-4));
-  z-index: var(--z-sticky-action);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--color-navy);
-  color: #fff;
-  font-size: var(--text-sm);
-  animation: undoIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
 @keyframes undoIn { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
-.undoBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-@media (prefers-reduced-motion: reduce) { .undoBar { animation: none; } }
-
-.gridPager {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  margin-block-start: var(--space-4);
-}
+@media (prefers-reduced-motion: reduce) { 
