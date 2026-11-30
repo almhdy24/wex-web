@@ -5,7 +5,7 @@ import { usePush } from '../../context/PushContext';
 import { useToast } from '../../context/ToastContext';
 import { describeApiError } from '../../api/errorMapper';
 import ConfirmDialog from './ConfirmDialog';
-import { validateBroadcast, SEGMENTS } from '../../features/email/pushComposer';
+import { validateBroadcast, createBroadcastSession, broadcastPayload, broadcastErrorMessage, readDryRun, broadcastConfirmText } from '../../features/email/pushComposer';
 import styles from './AdminPushSection.module.css';
 
 const STATUS_AR = { sent: 'تم الإرسال', failed: 'فشل', pending: 'في الانتظار', queued: 'في الانتظار', expired: 'منتهي', skipped: 'تم التخطي' };
@@ -29,6 +29,9 @@ export default function AdminPushSection() {
   const [fieldErrs, setFieldErrs] = useState({});
   const [loadError, setLoadError] = useState(null);
   const lastSent = useRef({ sig: '', at: 0 });
+  const session = useRef(createBroadcastSession()); // one Idempotency-Key per composition, reused on retry
+  const [previewing, setPreviewing] = useState(false);
+  const [summary, setSummary] = useState(null); // dry run: { targeted, reachable }
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -79,38 +82,49 @@ export default function AdminPushSection() {
     }
   };
 
-  // Step 1: validate and open the confirm dialog (nothing is sent yet).
-  const handleBroadcast = (e) => {
+  // Step 1: validate, ask the server for recipient counts (?dry_run=1, sends nothing), then open the confirm dialog.
+  const handleBroadcast = async (e) => {
     e.preventDefault();
+    if (previewing || broadcasting) return;
     const v = validateBroadcast({ title, body, link });
-    // The API has no idempotency key for broadcasts: block an identical resend within a minute.
+    // Fast guard on top of the server idempotency: an identical resend within a minute needs a changed text.
     const sig = `${segment}|${title.trim()}|${body.trim()}`;
     if (lastSent.current.sig === sig && Date.now() - lastSent.current.at < 60000) v.title = 'أُرسل هذا الإشعار قبل لحظات. انتظر دقيقة أو عدّل النص.';
     setFieldErrs(v);
-    if (Object.keys(v).length === 0) setConfirmOpen(true);
+    if (Object.keys(v).length) return;
+    setPreviewing(true);
+    try {
+      const res = await pushApi.adminBroadcast(broadcastPayload({ title, body, link, segment }), { dryRun: true });
+      setSummary(readDryRun(res));
+      setConfirmOpen(true);
+    } catch (err) {
+      apiError(err, 'تعذر حساب عدد المستلمين. لم يُرسَل شيء.');
+    } finally {
+      setPreviewing(false);
+    }
   };
 
-  // Step 2: send once; the button is blocked while the request runs.
+  // Step 2: send once with the composition's key; the button is blocked while the request runs.
   const sendBroadcast = async () => {
     if (broadcasting) return;
     setBroadcasting(true);
+    const payload = broadcastPayload({ title, body, link, segment });
     try {
-      const res = await pushApi.adminBroadcast({
-        title: title.trim(),
-        body: body.trim(),
-        link: link.trim() || '/notifications',
-        segment,
-      });
+      const res = await pushApi.adminBroadcast(payload, { idempotencyKey: session.current.begin(payload) });
+      session.current.reportSuccess();
       const targeted = res?.data?.targeted_users ?? 0;
       lastSent.current = { sig: `${segment}|${title.trim()}|${body.trim()}`, at: Date.now() };
       success(`تم إرسال الإشعار الجماعي إلى ${targeted} مستخدم`);
       setTitle('');
       setBody('');
+      setSummary(null);
       setConfirmOpen(false);
       loadData();
     } catch (err) {
       setConfirmOpen(false);
-      apiError(err, 'تعذر إرسال الإشعار الجماعي.');
+      const custom = broadcastErrorMessage(session.current.reportError(err));
+      if (custom) toastError(custom);
+      else apiError(err, 'تعذر إرسال الإشعار الجماعي.');
     } finally {
       setBroadcasting(false);
     }
@@ -244,9 +258,9 @@ export default function AdminPushSection() {
           </div>
         )}
 
-        <button type="submit" className={styles.submitBtn} disabled={broadcasting}>
+        <button type="submit" className={styles.submitBtn} disabled={broadcasting || previewing}>
           <Send size={15} />
-          <span>{broadcasting ? 'جارٍ الإرسال...' : 'مراجعة وإرسال'}</span>
+          <span>{broadcasting ? 'جارٍ الإرسال...' : previewing ? 'جارٍ حساب المستلمين...' : 'مراجعة وإرسال'}</span>
         </button>
       </form>
 
@@ -276,7 +290,7 @@ export default function AdminPushSection() {
         onClose={() => setConfirmOpen(false)}
         onConfirm={sendBroadcast}
         title="تأكيد إرسال الإشعار"
-        message={`سيصل «${title.trim()}» — ${body.trim().slice(0, 120)} — إلى: ${SEGMENTS[segment]}${stats ? ` (المشتركون النشطون حالياً ${stats.active_subscribers})` : ''}. لا يمكن سحب الإشعار بعد إرساله.`}
+        message={broadcastConfirmText({ title: title.trim(), body: body.trim(), segment }, summary)}
         confirmText="إرسال"
         variant="warning"
         loading={broadcasting}

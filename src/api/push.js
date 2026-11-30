@@ -45,8 +45,16 @@ export const pushApi = {
     return api.get(`/admin/push/log${q ? `?${q}` : ''}`);
   },
 
-  adminBroadcast(payload) {
-    return api.post('/admin/push/broadcast', payload);
+  /**
+   * Broadcast (admin). `dryRun` previews recipient counts and sends nothing (the key is not used then).
+   * A real send carries an Idempotency-Key (8-64 chars): same key + same body replays the first result.
+   */
+  adminBroadcast(payload, { idempotencyKey = '', dryRun = false } = {}) {
+    return api.post(
+      `/admin/push/broadcast${dryRun ? '?dry_run=1' : ''}`,
+      payload,
+      idempotencyKey && !dryRun ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined
+    );
   },
 
   adminUpdateSettings(payload) {
