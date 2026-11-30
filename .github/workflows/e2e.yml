@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: almhdy24/wex-api
-          ref: feat/navy-v3  # TEMP: API changes live on this branch until merged; restore to stabilize on merge
+          ref: feat/release-v1  # TEMP: API changes live on this branch until merged; restore to stabilize on merge
           path: wex-api
 
       - name: Setup PHP 8.3
@@ -57,6 +57,8 @@ jobs:
           database.tests.DBDriver = SQLite3
           database.tests.database = wex_ci.sqlite
           wex.jwtSecret = 'ci-super-secret-key-32-chars-testing-environment-wex'
+          JWT_SECRET = 'ci-super-secret-key-32-chars-testing-environment-wex'
+          encryption.key = 'ci-encryption-key-testing-only-not-a-secret-0001'
           wex.corsAllowedOrigins = 'http://127.0.0.1:4173,http://localhost:4173'
           TESTING_LOGIN_ENABLED = true
           PUSH_PROVIDER = 'fake'
