@@ -344,7 +344,7 @@ describe('Phase 4: Payment States & Consistency Tests', () => {
       expect(html).not.toContain('الفاتورة');
     });
 
-    it('Evidence 5: Next step card has single primary CTA button with distinct hint (never repeats same sentence)', () => {
+    it('Evidence 5: action bar offers approve as the single primary decision, reject and cancel as secondary', () => {
       const order = {
         id: 303,
         order_number: 'WEX-261121-C1A96',
@@ -362,9 +362,11 @@ describe('Phase 4: Payment States & Consistency Tests', () => {
       };
 
       const html = renderAdminOrder(order);
-      // Primary button text and hint text must be distinct
-      expect(html).toContain('مراجعة إشعار التحويل');
-      expect(html).toContain('التحقق من إشعار التحويل البنكي وتأكيد استلام المبلغ');
+      // Sticky action bar: one primary decision (approve) plus reject and cancel as secondary
+      expect(html).toContain('إجراءات الطلب');
+      expect(html).toContain('اعتماد التحويل');
+      expect(html).toContain('رفض الإشعار');
+      expect(html).toContain('إلغاء الطلب');
     });
 
     it('Evidence 1 & Phase 2.4: Deadlock prevention - orphan order shows warning and reset button', () => {

@@ -717,3 +717,8 @@
   margin-top: 4px;
   display: inline-block;
 }
+
+/* Room for the sticky action bar (its height is published as --savebar-h). */
+.screenView {
+  padding-block-end: calc(var(--savebar-h, 0px) + var(--space-4));
+}

@@ -1,0 +1,10 @@
+.body { display: flex; flex-direction: column; gap: var(--space-3); }
+.note { margin: 0; font-size: var(--text-small); color: var(--wex-navy); line-height: var(--wex-lh-body); }
+.muted { margin: 0; font-size: var(--text-caption); color: var(--wex-text-secondary); line-height: var(--wex-lh-body); }
+.progress { inline-size: 100%; block-size: 10px; accent-color: var(--wex-primary); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.btn { min-block-size: 44px; min-inline-size: 44px; padding-inline: var(--space-4); border-radius: var(--radius-control); border: 1px solid var(--wex-primary); background: var(--wex-white); color: var(--wex-primary); font: inherit; font-size: var(--text-small); font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.primary { background: var(--wex-primary); color: var(--wex-white); }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.btn:focus-visible { outline: 2px solid var(--wex-primary); outline-offset: 2px; }
+.err { margin: 0; padding: var(--space-3); border-radius: var(--radius-control); background: var(--wex-danger-bg); color: var(--wex-danger-text); font-size: var(--text-small); }
