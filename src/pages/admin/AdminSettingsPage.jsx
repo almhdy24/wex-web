@@ -4,6 +4,8 @@ import { Store, CreditCard, Sliders, Check, ShoppingBag, Landmark, FileText } fr
 import { adminApi } from '../../api/admin';
 import { adminAr } from '../../content/admin.ar';
 import AdminPushSection from '../../components/admin/AdminPushSection';
+import EmailCard from '../../features/email/EmailCard';
+import HostingCard from '../../features/hosting/HostingCard';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
@@ -714,6 +716,14 @@ export default function AdminSettingsPage() {
 
       <div id="settings-push" className={styles.anchorTarget}>
         <AdminPushSection />
+      </div>
+
+      <div className={styles.anchorTarget}>
+        <EmailCard />
+      </div>
+
+      <div className={styles.anchorTarget}>
+        <HostingCard />
       </div>
     </Page>
   );
