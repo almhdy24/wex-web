@@ -2,33 +2,33 @@
 
 Based only on code in wex-api (migrations, entities, services), wex-web (`src`), wex-app (`pubspec.yaml`, `AndroidManifest.xml`, `lib`). Branch feat/release-v1. Not legal advice; "Retention" is what code does, and "none in code" means no purge/cron exists.
 
-Cron tasks that exist (`CronRunner`): `orders:expire`, `push:work`, `push:reminders`, `mail:send`, `integrity:check`. **None purge personal data.** No retention job exists for any table below.
+Cron tasks (`CronRunner`): `orders:expire`, `push:work`, `push:reminders`, `alerts:sweep`, `search:reindex`, `accounts:purge`, `mail:send`, `integrity:check`. Since Phase 1.5 `accounts:purge` removes personal data of accounts past the deletion grace period (the `Deletion path` column below describes the state after Phase 1.5; section 4 keeps the original gap list with its resolution).
 
 ## 1. Data inventory
 
 | # | Data | Collected where | Stored (table.column / path) | Purpose | Who can access | Retention | Deletion path today |
 |---|---|---|---|---|---|---|---|
-| 1 | Name | Google profile (`name`), email-OTP signup (`name?`), `PATCH /me` | `users.name` | Account, order contact | Self (`GET /me`); admin (`/admin/users`, orders) | Until account delete | `DELETE /me` overwrites with "حساب محذوف" |
-| 2 | Email | Google profile, OTP login | `users.email`; copies in `otp_codes.email`, `email_outbox.to_email` | Login identity, OTP and order emails | Self; admin | Until account delete (users); other tables forever | users: replaced with `deleted+{id}@deleted.invalid`. **otp_codes and email_outbox keep the real email** |
-| 3 | Phone | `PATCH /me`, checkout `contact_phone` | `users.phone`; `orders.delivery_phone`; web localStorage `wex_saved_contact_phone` | Delivery contact | Self; admin/staff (order views, users) | Order phone forever | users.phone nulled; **orders.delivery_phone kept** (code comment: "for accounting") |
-| 4 | Google ID | Google sign-in/link | `users.google_id` | Login | Backend only | Until delete/unlink | Nulled on delete; `POST /me/unlink-google` (web only) |
-| 5 | Avatar URL (Google picture) | Google token payload `picture` | `users.avatar_url` (URL only, image stays at Google) | UI | Self; admin | Until delete | Nulled on delete |
-| 6 | Role, active flag, last_login_at, email_notifications, price_lock, timestamps | Server | `users.*` | Access control, prefs | Admin | Until delete | users row soft-deleted (`deleted_at`), row remains |
-| 7 | Delivery address | Checkout (delivery type) | `orders.delivery_address` (TEXT); order_items snapshot | Fulfilment | Owner; admin/staff | Forever | **Not deleted by `DELETE /me`** |
-| 8 | Customer note | Checkout `customer_notes` (<=500) | `orders.customer_note` | Fulfilment | Owner; staff | Forever | **Not deleted** |
-| 9 | Order history (items, totals, status, order number, idempotency key, courier name/phone set by staff) | Checkout, admin | `orders`, `order_items`, `order_events` (incl. `note`, `meta`, `actor_user_id`) | Service, accounting | Owner; staff | Forever | **Not deleted** (kept by user_id) |
-| 10 | Payment proof image (transfer receipt, may show bank/account/name) | Customer upload `proof_image` (web file input, app gallery via `image_picker`) | File: `wex-api/writable/uploads/proofs/*` (private, GD re-encoded); `payment_proofs.file_path` | Manual payment verification | Owner and staff via authenticated stream endpoint | Forever | **Not deleted** (file and row remain after `DELETE /me`); files only unlinked on failed upload |
-| 11 | Sender name, reference number | Proof upload form | `payment_proofs.sender_name`, `.reference_number`, `review_note`, `reviewed_by` | Verify payment | Owner; staff | Forever | **Not deleted** |
-| 12 | Refresh-token metadata: IP (<=45), user agent (<=255), token hash | Auth endpoints | `refresh_tokens.ip`, `.user_agent`, `.token_hash`, `revoke_reason`, timestamps | Session security, rotation | Backend | No purge of expired/revoked rows | Tokens revoked on delete/logout-all; **rows (with IP/UA) remain** |
-| 13 | Refresh token (client side) | Server sets HttpOnly cookie (web); body for non-cookie clients | Web: cookie; `localStorage wex_refresh_token_fallback` / `wex_refresh_token` when cookie unavailable; App: `flutter_secure_storage` | Stay signed in | Device owner | Until logout/expiry (30d default) | Logout clears; account delete revokes server side |
-| 14 | OTP records: email, code hash, attempts, IP | `/auth/email/request` | `otp_codes.email/.code_hash/.ip` | Email login | Backend | No purge | **Not deleted** |
-| 15 | OTP code in clear in email subject and body | Mail send | Mail provider/recipient inbox; with `MAIL_DRIVER=log` also `writable/logs/emails/` (plaintext) | Deliver code | Recipient; server operators | Log files: no rotation in code | n/a. Risk: plaintext codes in log mode |
-| 16 | Email outbox (recipient, subject, template, payload JSON, status, error) | Order/notification emails | `email_outbox.*` | Async email | Backend | Forever | **Not deleted** (payload can hold order data) |
-| 17 | Notifications (title/body mention order numbers) | Server events | `notifications.*` (user_id, order_id, read_at) | In-app centre | Owner | Forever; user can `DELETE /notifications/{id}` | **Not deleted by `DELETE /me`** |
-| 18 | Push subscriptions: FCM token or Web Push endpoint + keys, device label, UA, locale, app version, topics | `POST /push/subscriptions` | `push_subscriptions.endpoint_or_token/.endpoint_hash/.keys_json/.device_label/.user_agent/.locale/.app_version/.topics_json`, failure stats | Push delivery | Owner (`GET /push/subscriptions`); backend | Until unsubscribe | Unsubscribe route deletes; **`DELETE /me` only sets `is_active=0`, token/keys/UA stay** |
-| 19 | Notification preferences | Prefs endpoints | `notification_preferences.*` (order/payment updates, price_alerts, announcements, price_lock...) | Respect opt-ins | Owner | Forever | **Not deleted** |
-| 20 | Push outbox payloads | Server | `push_outbox.payload_json/.subscription_id/.error` | Delivery queue | Backend | No purge | **Not deleted** |
-| 21 | Audit log (staff actions): actor user_id, action, entity, details JSON, IP | Admin actions via `AdminAudit` | `audit_logs.*` | Accountability | Admin (`/admin/audit-logs`) | Forever | n/a (staff/admin data; not touched by delete) |
+| 1 | Name | Google profile (`name`), email-OTP signup (`name?`), `PATCH /me` | `users.name` | Account, order contact | Self (`GET /me`); admin (`/admin/users`, orders) | Until account delete | Purged: user row anonymised to a PII-free tombstone (kept only while retained orders reference it; removed when none). Request `DELETE /account/request-deletion` (grace period) or legacy `DELETE /me` (immediate) |
+| 2 | Email | Google profile, OTP login | `users.email`; copies in `otp_codes.email`, `email_outbox.to_email` | Login identity, OTP and order emails | Self; admin | Until account delete (users); other tables forever | Purged by `accounts:purge`: users.email anonymised; `otp_codes` (incl. `delete:` codes), `email_outbox` rows and log-driver mail files for that email removed |
+| 3 | Phone | `PATCH /me`, checkout `contact_phone` | `users.phone`; `orders.delivery_phone`; web localStorage `wex_saved_contact_phone` | Delivery contact | Self; admin/staff (order views, users) | Order phone forever | users.phone nulled; `orders.delivery_phone` blanked on the retained order (anonymised) |
+| 4 | Google ID | Google sign-in/link | `users.google_id` | Login | Backend only | Until delete/unlink | Nulled by purge; `POST /me/unlink-google` (web only) |
+| 5 | Avatar URL (Google picture) | Google token payload `picture` | `users.avatar_url` (URL only, image stays at Google) | UI | Self; admin | Until delete | Nulled by purge |
+| 6 | Role, active flag, last_login_at, email_notifications, price_lock, timestamps | Server | `users.*` | Access control, prefs | Admin | Until delete | Purge sets `purged_at`/`deleted_at`; row deleted entirely when the user has no orders |
+| 7 | Delivery address | Checkout (delivery type) | `orders.delivery_address` (TEXT); order_items snapshot | Fulfilment | Owner; admin/staff | Forever | Set to NULL by purge (order kept as anonymised accounting record) |
+| 8 | Customer note | Checkout `customer_notes` (<=500) | `orders.customer_note` | Fulfilment | Owner; staff | Forever | Set to NULL by purge |
+| 9 | Order history (items, totals, status, order number, idempotency key, courier name/phone set by staff) | Checkout, admin | `orders`, `order_items`, `order_events` (incl. `note`, `meta`, `actor_user_id`) | Service, accounting | Owner; staff | Forever | Anonymised by purge (name/phone/address/note/courier/idempotency key stripped; order_no, totals, status, dates, items kept); after `order_retention_days` reduced to totals only (items/events removed) |
+| 10 | Payment proof image (transfer receipt, may show bank/account/name) | Customer upload `proof_image` (web file input, app gallery via `image_picker`) | File: `wex-api/writable/uploads/proofs/*` (private, GD re-encoded); `payment_proofs.file_path` | Manual payment verification | Owner and staff via authenticated stream endpoint | Forever | File unlinked from disk and row deleted by purge |
+| 11 | Sender name, reference number | Proof upload form | `payment_proofs.sender_name`, `.reference_number`, `review_note`, `reviewed_by` | Verify payment | Owner; staff | Forever | Deleted with the payment proof row by purge |
+| 12 | Refresh-token metadata: IP (<=45), user agent (<=255), token hash | Auth endpoints | `refresh_tokens.ip`, `.user_agent`, `.token_hash`, `revoke_reason`, timestamps | Session security, rotation | Backend | No purge of expired/revoked rows | Revoked at deletion request; rows (IP/UA) deleted by purge |
+| 13 | Refresh token (client side) | Server sets HttpOnly cookie (web); body for non-cookie clients | Web: cookie; `localStorage wex_refresh_token_fallback` / `wex_refresh_token` when cookie unavailable; App: `flutter_secure_storage` | Stay signed in | Device owner | Until logout/expiry (30d default) | Logout clears; deletion request revokes server side |
+| 14 | OTP records: email, code hash, attempts, IP | `/auth/email/request` | `otp_codes.email/.code_hash/.ip` | Email login | Backend | No purge | Deleted by purge (email and `delete:`+email keys) |
+| 15 | OTP code in clear in email subject and body | Mail send | Mail provider/recipient inbox; with `MAIL_DRIVER=log` also `writable/logs/emails/` (plaintext) | Deliver code | Recipient; server operators | Log files: no rotation in code | OTP codes are no longer in subjects; log driver writes a redacted body in production (dev log keeps the body) |
+| 16 | Email outbox (recipient, subject, template, payload JSON, status, error) | Order/notification emails | `email_outbox.*` | Async email | Backend | Forever | Deleted by purge (by user id and by recipient email) |
+| 17 | Notifications (title/body mention order numbers) | Server events | `notifications.*` (user_id, order_id, read_at) | In-app centre | Owner | Forever; user can `DELETE /notifications/{id}` | Deleted by purge; user can `DELETE /notifications/{id}` |
+| 18 | Push subscriptions: FCM token or Web Push endpoint + keys, device label, UA, locale, app version, topics | `POST /push/subscriptions` | `push_subscriptions.endpoint_or_token/.endpoint_hash/.keys_json/.device_label/.user_agent/.locale/.app_version/.topics_json`, failure stats | Push delivery | Owner (`GET /push/subscriptions`); backend | Until unsubscribe | Deleted by purge (token/endpoint/keys/UA); unsubscribe route deletes one |
+| 19 | Notification preferences | Prefs endpoints | `notification_preferences.*` (order/payment updates, price_alerts, announcements, price_lock...) | Respect opt-ins | Owner | Forever | Deleted by purge |
+| 20 | Push outbox payloads | Server | `push_outbox.payload_json/.subscription_id/.error` | Delivery queue | Backend | No purge | Deleted by purge (with the user's notifications and subscriptions) |
+| 21 | Audit log (staff actions): actor user_id, action, entity, details JSON, IP | Admin actions via `AdminAudit` | `audit_logs.*` | Accountability | Admin (`/admin/audit-logs`) | Forever | Actor id and IP cleared for the purged user; entries mentioning the user/email blanked (staff data otherwise untouched) |
 | 22 | Rate-limit keys (md5 of IP) | `ThrottleFilter` | CI4 cache (writable/cache) | Abuse protection | Backend | Cache TTL | Expires by TTL |
 | 23 | Public ticker | `/recent-purchases` | derived from orders | Social proof | Public | 30-day window | Anonymised (product, thumbnail, time only; no PII) |
 | 24 | Promotion views/clicks | `POST /promotions/{id}/events` | `promotions.views/.clicks` aggregates | Marketing stats | Admin | Forever | No personal data (counters only) |
@@ -56,17 +56,17 @@ Cron tasks that exist (`CronRunner`): `orders:expire`, `push:work`, `push:remind
 - Analytics/crash SDKs present: **none**.
 - Web runtime deps: `react`, `react-dom`, `react-router-dom`, `lucide-react`, `@fontsource/tajawal`; service worker `sw.js` (Web Push; caches network responses with short fallback); PWA plugin.
 
-## 4. Deletion gap summary (`DELETE /me`, web only)
+## 4. Deletion gap summary and resolution (Phase 1.5)
 
-Done: revoke all refresh tokens; deactivate push subscriptions; null phone/google_id/avatar; name -> "حساب محذوف"; email -> `deleted+{id}@deleted.invalid`; soft-delete user row (`deleted_at`).
+Flow: `DELETE /account/request-deletion` (fresh emailed code via `POST /account/deletion-code`, or Google `id_token`) sets `deletion_requested_at` and `deletion_scheduled_at = now + account_deletion_grace_days` (default 14), revokes all sessions. Signing in or `POST /account/cancel-deletion` cancels (login also notifies by in-app notification and email). Public pair for users without the app: `POST /account/deletion-request` {email} then `/confirm` {email, code}; the first step answers identically whether or not the email exists. `php spark accounts:purge` (cron task `accounts:purge`) purges accounts past the grace period. Legacy `DELETE /me` now runs the same purge immediately. `GET /account/export` returns the user's own data.
 
-NOT deleted or anonymised:
-1. `orders.delivery_address`, `orders.delivery_phone`, `orders.customer_note`, order items/events (kept by user_id, rationale in code: accounting).
-2. Payment proof image files in `writable/uploads/proofs/` and `payment_proofs` rows (sender name, reference number).
-3. `push_subscriptions` rows: only deactivated, FCM token / endpoint / keys / UA / device label remain.
-4. `notifications`, `notification_preferences`, `push_outbox` rows.
-5. `refresh_tokens` rows (IP, user agent), `otp_codes` (email, IP), `email_outbox` (real email + payload), `audit_logs` entries.
-6. `writable/logs/emails/` plaintext emails if `MAIL_DRIVER=log`.
-7. Client-side: web localStorage/sessionStorage (cached `wex_user`, checkout draft, saved phone, favorites), app shared_preferences cart.
-8. No in-app deletion entry point in the Flutter app (API route exists, app never calls it). No data export endpoint. No retention/purge cron for any table. No privacy-consent record stored.
-9. Admin-side deactivation (`PATCH /admin/users/{id}/status`) does not erase anything.
+Original gaps and status:
+1. Order address/phone/note/courier/idempotency key: FIXED (orders anonymised; order_no, totals, status, dates, items kept; after `order_retention_days` items/events removed, totals kept).
+2. Payment proof files and rows: FIXED (file unlinked, row deleted).
+3. `push_subscriptions`: FIXED (rows deleted, not just deactivated).
+4. `notifications`, `notification_preferences`, `push_outbox`: FIXED.
+5. `refresh_tokens`, `otp_codes`, `email_outbox`, `audit_logs`: FIXED (audit: actor id/IP cleared, mentions blanked).
+6. `writable/logs/emails/` plaintext mails: FIXED for the purged email (files removed); production log driver no longer writes OTP mails.
+7. Client-side local data (web localStorage/sessionStorage, app shared_preferences): OPEN, clients must clear on deletion request/sign-out (Phase 2/4).
+8. App deletion entry point: OPEN (Phase 4). Data export endpoint: FIXED (`GET /account/export`). No retention job: FIXED (`accounts:purge`). Privacy-consent record: OPEN.
+9. Admin deactivation (`PATCH /admin/users/{id}/status`) erases nothing: unchanged by design (deactivation is not deletion).
