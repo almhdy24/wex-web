@@ -58,6 +58,7 @@ export default function useMediaUpload({ onUploaded, onIgnored } = {}) {
     const r = enqueueFiles(queueRef.current, files, seq.current);
     seq.current = r.nextSeq;
     if (r.ignored > 0) cb.current.onIgnored?.(r.ignored);
+    if (r.capped > 0) cb.current.onCapped?.(r.capped);
     commit(r.list);
     pump();
   }, [commit, pump]);

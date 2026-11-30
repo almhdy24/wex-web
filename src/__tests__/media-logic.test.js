@@ -108,3 +108,15 @@ describe('product form library items', () => {
     expect(plan.toAttach.map((i) => i.mediaId)).toEqual([5, 6]);
   });
 });
+
+import { enqueueFiles as enq, MAX_QUEUE } from '../features/media/mediaLogic';
+describe('upload queue cap (A41)', () => {
+  it('accepts at most 50 waiting files and reports the rest', () => {
+    const files = Array.from({ length: 60 }, (_, i) => ({ name: `a${i}.jpg`, type: 'image/jpeg', size: 10 }));
+    const r = enq([], files, 1);
+    expect(r.list).toHaveLength(MAX_QUEUE);
+    expect(r.capped).toBe(10);
+    const r2 = enq(r.list, [{ name: 'x.jpg', type: 'image/jpeg', size: 1 }], 100);
+    expect(r2.capped).toBe(1);
+  });
+});

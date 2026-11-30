@@ -88,11 +88,15 @@ export function makeQueueItem(file, seq) {
 }
 
 /** Splits dropped/picked files into queue items and a count of ignored non-images. */
+export const MAX_QUEUE = 50; // hosting budget: at most 50 files waiting or uploading at a time (A41)
+
 export function enqueueFiles(list, files, startSeq = 1) {
   const arr = Array.from(files || []);
   const images = arr.filter(isImageFile);
-  const items = images.map((f, i) => makeQueueItem(f, startSeq + i));
-  return { list: [...list, ...items], ignored: arr.length - images.length, nextSeq: startSeq + images.length };
+  const room = Math.max(0, MAX_QUEUE - list.filter((i) => i.status === 'queued' || i.status === 'uploading').length);
+  const accepted = images.slice(0, room);
+  const items = accepted.map((f, i) => makeQueueItem(f, startSeq + i));
+  return { list: [...list, ...items], ignored: arr.length - images.length, capped: images.length - accepted.length, nextSeq: startSeq + accepted.length };
 }
 
 export const patchQueue = (list, key, changes) => list.map((i) => (i.key === key ? { ...i, ...changes } : i));
