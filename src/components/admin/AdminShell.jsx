@@ -1,3 +1,4 @@
+import { undoStore } from '../../features/undo/undoStore';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
@@ -152,11 +153,13 @@ export default function AdminShell({ children }) {
   const [idleCountdown, setIdleCountdown] = useState(120);
 
   const handleLogout = useCallback(async () => {
+    undoStore.clear();
     await logout();
     navigate('/login');
   }, [logout, navigate]);
 
   const handleIdleTimeout = useCallback(async () => {
+    undoStore.clear();
     await logout();
     navigate('/login?reason=idle');
   }, [logout, navigate]);

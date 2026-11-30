@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
 import AdminShell from '../components/admin/AdminShell';
+import UndoBar from '../features/undo/UndoBar';
 import UpdateToast from '../components/admin/UpdateToast';
 import '../styles/admin.css';
 
@@ -14,6 +15,7 @@ export default function AdminLayout() {
       <AdminShell>
         <Outlet />
       </AdminShell>
+      <UndoBar />
       <UpdateToast />
     </div>
   );

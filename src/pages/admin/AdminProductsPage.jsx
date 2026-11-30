@@ -14,7 +14,6 @@ import {
   LayoutGrid,
   List as ListIcon,
   PackageX,
-  Undo2,
 } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import { adminAr } from '../../content/admin.ar';
@@ -34,6 +33,7 @@ import EmptyState from '../../components/common/EmptyState';
 import ExportFlow from '../../features/export/ExportFlow';
 import InlinePrice from '../../features/products/InlinePrice';
 import { PRODUCT_CSV_COLUMNS, parsePriceInput } from '../../features/products/productCsv';
+import { undoStore, runSequential } from '../../features/undo/undoStore';
 import { describeApiError } from '../../api/errorMapper';
 import styles from './AdminProductsPage.module.css';
 import l from './AdminProductsList.module.css';
@@ -114,7 +114,7 @@ export default function AdminProductsPage() {
   });
   const [priceMode, setPriceMode] = useState(false);
   const [bulkPrice, setBulkPrice] = useState('');
-  const [undo, setUndo] = useState(null); // { ids: number[], label: string }
+  const [priceDialog, setPriceDialog] = useState(null); // { price } while the bulk price confirm is open
 
 
   // Read URL search params
@@ -224,6 +224,7 @@ export default function AdminProductsPage() {
 
   useEffect(() => {
     fetchProducts();
+    setSelectedIds([]); // a selection never survives a page or filter change
   }, [fetchProducts]);
 
   // Update query params helper
@@ -251,7 +252,7 @@ export default function AdminProductsPage() {
       await adminApi.updateStock(productId, newQuantity);
       success(adminAr.products.stockUpdated);
       if (before && Number(before.stock_quantity) !== Number(newQuantity)) {
-        showUndo(`مخزون «${before.name}»`, () => adminApi.updateStock(productId, Number(before.stock_quantity)));
+        showUndo(`مخزون «${before.name}»`, () => adminApi.updateStock(productId, Number(before.stock_quantity)), `stock:${productId}`);
       }
     } catch (err) {
       apiError(err, 'تعذر تحديث المخزون.');
@@ -300,28 +301,18 @@ export default function AdminProductsPage() {
     loadCounts();
   };
 
-  // One undo bar for every reversible change: { label, run } where run() puts things back.
-  const undoTimer = React.useRef(null);
-  const showUndo = (label, run) => {
-    setUndo({ label, run });
-    window.clearTimeout(undoTimer.current);
-    undoTimer.current = window.setTimeout(() => setUndo(null), 8000);
+  // Every reversible change goes to the shared undo stack (survives navigation, cleared on logout).
+  const showUndo = (label, run, key = null) => undoStore.push({ label, run, key });
+  const restoreIds = (ids) => async () => {
+    const r = await runSequential(ids, (pid) => adminApi.restoreProduct(pid));
+    fetchProducts();
+    loadCounts();
+    return { failed: r.failed.length };
   };
-  const handleUndo = async () => {
-    if (!undo) return;
-    const { run } = undo;
-    window.clearTimeout(undoTimer.current);
-    setUndo(null);
-    try {
-      await run();
-      success('تم التراجع');
-      fetchProducts();
-      loadCounts();
-    } catch (err) {
-      apiError(err, 'تعذر التراجع. حدّث الصفحة وتحقق من الحالة.');
-    }
+  const reportPartial = (r, doneText) => {
+    if (r.failed.length === 0) success(doneText);
+    else apiError(r.failed[0].error, `تم تنفيذ ${r.ok.length} وتعذر تنفيذ ${r.failed.length}. راجع القائمة.`);
   };
-  const restoreIds = (ids) => () => Promise.all(ids.map((pid) => adminApi.restoreProduct(pid)));
 
   // Inline price (AED): saved on Enter or blur, undo restores the previous value.
   const handlePriceChange = async (product, raw) => {
@@ -332,32 +323,44 @@ export default function AdminProductsPage() {
     try {
       await adminApi.updateProduct(product.id, { price_aed: price });
       setProducts((rows) => rows.map((r) => (r.id === product.id ? { ...r, price_aed: price, price_sdg: undefined } : r)));
-      showUndo(`سعر «${product.name}»`, () => adminApi.updateProduct(product.id, { price_aed: prev }));
+      showUndo(`سعر «${product.name}»`, () => adminApi.updateProduct(product.id, { price_aed: prev }), `price:${product.id}`);
       return '';
     } catch (err) {
       return describeApiError(err, 'تعذر حفظ السعر.').message;
     }
   };
 
-  const handleBulkPrice = async () => {
-    const price = Number(String(bulkPrice).replace(/[^\d]/g, ''));
-    if (!price || price <= 0) {
+  // Step 1: validate and open the confirm (count + price). Nothing is written yet.
+  const handleBulkPrice = () => {
+    const price = parsePriceInput(bulkPrice);
+    if (!price) {
       toastError('أدخل سعراً صحيحاً أكبر من صفر');
       return;
     }
-    try {
-      setBulkProcessing(true);
-      await Promise.all(selectedIds.map((pid) => adminApi.updateProduct(pid, { price_aed: price })));
-      success('تم تحديث سعر المنتجات المحددة');
-      setSelectedIds([]);
-      setPriceMode(false);
-      setBulkPrice('');
-      fetchProducts();
-    } catch {
-      toastError('تعذر تحديث سعر بعض المنتجات');
-    } finally {
-      setBulkProcessing(false);
+    setPriceDialog({ price });
+  };
+
+  // Step 2: sequential writes, per-item result, undo restores the previous prices of the succeeded rows.
+  const confirmBulkPrice = async () => {
+    const { price } = priceDialog;
+    const rows = products.filter((p) => selectedIds.includes(p.id));
+    const previous = Object.fromEntries(rows.map((p) => [p.id, Number(p.price_aed)]));
+    setBulkProcessing(true);
+    const r = await runSequential(rows, (p) => adminApi.updateProduct(p.id, { price_aed: price }));
+    setBulkProcessing(false);
+    reportPartial(r, 'تم تحديث سعر المنتجات المحددة');
+    if (r.ok.length) {
+      showUndo(`سعر ${r.ok.length} منتجات`, async () => {
+        const u = await runSequential(r.ok, (p) => adminApi.updateProduct(p.id, { price_aed: previous[p.id] }));
+        fetchProducts();
+        return { failed: u.failed.length };
+      });
     }
+    setPriceDialog(null);
+    setSelectedIds([]);
+    setPriceMode(false);
+    setBulkPrice('');
+    fetchProducts();
   };
 
   // Delete Product Confirmed
@@ -394,37 +397,32 @@ export default function AdminProductsPage() {
   const handleBulkVisibility = async () => {
     const activeState = bulkVisibility;
     const rows = products.filter((p) => selectedIds.includes(p.id));
-    const before = rows.map((p) => ({ id: p.id, was: Number(p.is_active) === 1 ? 1 : 0 }));
-    try {
-      setBulkProcessing(true);
-      await Promise.all(rows.map((p) => adminApi.updateProduct(p.id, { is_active: activeState ? 1 : 0 })));
-      success(activeState ? 'تم نشر الأجهزة المحددة' : 'تم إخفاء الأجهزة المحددة');
-      showUndo(activeState ? `نشر ${rows.length} أجهزة` : `إخفاء ${rows.length} أجهزة`, () => Promise.all(before.map((b) => adminApi.updateProduct(b.id, { is_active: b.was }))));
-      setSelectedIds([]);
-      setBulkVisibility(null);
-      fetchProducts();
-    } catch (err) {
-      apiError(err, 'تعذر تحديث بعض الأجهزة المحددة. حدّث الصفحة وتحقق.');
-      setBulkVisibility(null);
-      fetchProducts();
-    } finally {
-      setBulkProcessing(false);
+    const was = Object.fromEntries(rows.map((p) => [p.id, Number(p.is_active) === 1 ? 1 : 0]));
+    setBulkProcessing(true);
+    const r = await runSequential(rows, (p) => adminApi.updateProduct(p.id, { is_active: activeState ? 1 : 0 }));
+    setBulkProcessing(false);
+    reportPartial(r, activeState ? 'تم نشر الأجهزة المحددة' : 'تم إخفاء الأجهزة المحددة');
+    if (r.ok.length) {
+      showUndo(activeState ? `نشر ${r.ok.length} أجهزة` : `إخفاء ${r.ok.length} أجهزة`, async () => {
+        const u = await runSequential(r.ok, (p) => adminApi.updateProduct(p.id, { is_active: was[p.id] }));
+        fetchProducts();
+        return { failed: u.failed.length };
+      });
     }
+    setSelectedIds([]);
+    setBulkVisibility(null);
+    fetchProducts();
   };
 
   const handleBulkDeleteConfirm = async () => {
-    try {
-      setBulkProcessing(true);
-      await Promise.all(selectedIds.map((id) => adminApi.deleteProduct(id)));
-      showUndo(`أرشفة ${selectedIds.length} منتجات`, restoreIds(selectedIds));
-      setSelectedIds([]);
-      setBulkDeleteDialog(false);
-      fetchProducts();
-    } catch (err) {
-      apiError(err, 'تعذرت أرشفة بعض الأجهزة.');
-    } finally {
-      setBulkProcessing(false);
-    }
+    setBulkProcessing(true);
+    const r = await runSequential(selectedIds, (id) => adminApi.deleteProduct(id));
+    setBulkProcessing(false);
+    reportPartial(r, 'تمت الأرشفة.');
+    if (r.ok.length) showUndo(`أرشفة ${r.ok.length} منتجات`, restoreIds(r.ok));
+    setSelectedIds([]);
+    setBulkDeleteDialog(false);
+    fetchProducts();
   };
 
   const activeFiltersCount = useMemo(() => {
@@ -1018,7 +1016,16 @@ export default function AdminProductsPage() {
         products.length === 0 ? (
           <EmptyState title="لا توجد نتائج مطابقة" description="جرّب تغيير الفلاتر أو البحث." />
         ) : (
-          <div className={l.grid}>{products.map(renderGridCard)}</div>
+          <>
+            <div className={l.grid}>{products.map(renderGridCard)}</div>
+            {meta.total_pages > 1 ? (
+              <nav className={l.gridPager} aria-label="صفحات المنتجات">
+                <Button variant="outline" size="sm" disabled={meta.page <= 1} onClick={() => updateParam('page', meta.page - 1)}>السابق</Button>
+                <span aria-live="polite">{meta.page} من {meta.total_pages}</span>
+                <Button variant="outline" size="sm" disabled={meta.page >= meta.total_pages} onClick={() => updateParam('page', meta.page + 1)}>التالي</Button>
+              </nav>
+            ) : null}
+          </>
         )
       ) : (
         <DataList
@@ -1040,16 +1047,6 @@ export default function AdminProductsPage() {
         />
       )}
 
-      {undo ? (
-        <div className={l.undoBar} role="status" aria-live="polite">
-          <span>{undo.label}</span>
-          <button type="button" className={l.undoBtn} onClick={handleUndo}>
-            <Undo2 size={16} />
-            <span>تراجع</span>
-          </button>
-        </div>
-      ) : null}
-
       {/* Single Delete Confirmation Dialog */}
       <ConfirmDialog
         isOpen={deleteDialog.open}
@@ -1060,6 +1057,18 @@ export default function AdminProductsPage() {
         confirmText="أرشفة"
         variant="danger"
         loading={deleteDialog.loading}
+      />
+
+      {/* Bulk price confirmation */}
+      <ConfirmDialog
+        isOpen={Boolean(priceDialog)}
+        onClose={() => setPriceDialog(null)}
+        onConfirm={confirmBulkPrice}
+        title="تغيير سعر الأجهزة المحددة"
+        message={`سيصبح سعر ${selectedIds.length} أجهزة ${priceDialog ? new Intl.NumberFormat('en-US').format(priceDialog.price) : ''} د.إ لكل جهاز، وتتغير أسعار المتجر (ج.س) تبعاً لسعر الصرف. يمكنك التراجع بعد التطبيق.`}
+        confirmText="تطبيق السعر"
+        variant="warning"
+        loading={bulkProcessing}
       />
 
       {/* Bulk publish / hide confirmation */}

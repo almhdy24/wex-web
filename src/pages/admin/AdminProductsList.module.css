@@ -172,3 +172,11 @@
   cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) { .undoBar { animation: none; } }
+
+.gridPager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+}
