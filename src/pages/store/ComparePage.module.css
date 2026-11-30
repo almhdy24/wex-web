@@ -1,480 +1,302 @@
 .pageWrapper {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-block-size: 100dvh;
   background-color: var(--wex-ice);
 }
-
 .container {
-  width: 100%;
-  max-width: var(--desktop-max-width, 1240px);
-  margin: 0 auto;
-  padding: 16px 14px var(--tabbar-clearance-v2);
+  padding-block-end: var(--tabbar-clearance-v2);
 }
-
 .pageHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
+  margin-block-end: var(--space-3);
 }
-
 .title {
-  margin: 0 0 6px;
-  font-size: var(--text-2xl, 1.5rem);
-  font-weight: 800;
-  color: var(--color-navy);
-}
-
-.subtitle {
   margin: 0;
-  font-size: var(--text-sm, 0.875rem);
-  color: var(--color-slate-600);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-black);
+  color: var(--wex-navy);
 }
-
+.subtitle {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--wex-text-secondary);
+}
 .controlsBar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
-  padding: 12px 16px;
-  background-color: var(--color-white);
-  border: 1px solid var(--color-slate-200);
-  border-radius: var(--radius-md, 14px);
-  box-shadow: var(--shadow-md);
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
 }
-
 .diffToggleLabel {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: var(--text-s);
-  font-weight: 700;
-  color: var(--color-navy);
+  gap: var(--space-2);
+  min-block-size: 44px;
   cursor: pointer;
-  user-select: none;
+  color: var(--wex-navy);
+  font-weight: var(--weight-bold);
 }
-
 .toggleInput {
-  width: 18px;
-  height: 18px;
+  inline-size: 20px;
+  block-size: 20px;
   accent-color: var(--wex-primary);
-  cursor: pointer;
 }
-
 .headerActions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
 }
-
-.clearBtn {
-  min-height: 36px;
-  padding: 6px 14px;
-  border-radius: var(--radius-sm, 8px);
-  background: var(--wex-ice);
-  border: 1px solid rgba(11, 63, 191, 0.12);
-  color: var(--wex-primary);
-  font-size: var(--text-s);
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color var(--motion-fast, 150ms) ease;
-}
-
-.clearBtn:hover {
-  background: rgba(11, 63, 191, 0.15);
-  color: var(--color-danger);
-}
-
+.clearBtn,
 .addMoreBtn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 14px;
-  border-radius: var(--radius-sm, 8px);
-  background: var(--gradient-brand-cta);
-  color: var(--wex-white);
+  gap: var(--space-1);
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-control);
+  background: var(--wex-white);
+  color: var(--wex-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   text-decoration: none;
-  font-size: var(--text-s);
-  font-weight: 700;
+  cursor: pointer;
+}
+.clearBtn:focus-visible,
+.addMoreBtn:focus-visible,
+.removeBtn:focus-visible,
+.addCartBtn:focus-visible,
+.addSlotCard:focus-visible,
+.productLink:focus-visible,
+.browseBtn:focus-visible,
+.tableWrapper:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 
-/* Empty State */
-.emptyBox {
+/* The wrapper scrolls both ways so the header row and the label column can stay in view. */
+.tableWrapper {
+  overflow: auto;
+  max-block-size: calc(100dvh - 160px);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-card);
   background: var(--wex-white);
-  border-radius: var(--radius-card, 16px);
-  border: 1px solid var(--color-slate-200);
-  padding: 60px 24px;
-  text-align: center;
+}
+.compareTable {
+  inline-size: 100%;
+  min-inline-size: 520px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.specHeaderCell,
+.productHeaderCell,
+.emptySlotCell {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  background: var(--wex-white);
+  border-block-end: 1px solid var(--wex-border);
+  padding: var(--space-2);
+  vertical-align: top;
+  font-weight: var(--weight-regular);
+}
+.specHeaderCell {
+  inset-inline-start: 0;
+  z-index: 4;
+  inline-size: 104px;
+  text-align: start;
+  font-size: var(--text-sm);
+  color: var(--wex-text-secondary);
+}
+.productHeaderCard {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  box-shadow: var(--shadow-lg);
+  align-items: flex-start;
+  gap: var(--space-2);
 }
-
-.emptyIconCircle {
-  width: 80px;
-  height: 80px;
-  border-radius: var(--radius-full, 9999px);
+.removeBtn {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  inline-size: 44px;
+  block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--wex-text-secondary);
+  cursor: pointer;
+}
+.thumbBox {
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-control);
   background: var(--wex-ice);
-  color: var(--wex-primary);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 20px;
 }
-
-.emptyIcon {
-  color: var(--wex-primary);
+.thumbImg {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
 }
-
-.emptyTitle {
-  margin: 0 0 10px;
-  font-size: var(--text-xl, 1.25rem);
-  font-weight: 800;
-  color: var(--color-navy);
+.productName {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
-
-.emptyDesc {
-  margin: 0 0 28px;
-  font-size: var(--text-sm, 0.875rem);
-  color: var(--color-slate-600);
-  max-width: 440px;
-  line-height: var(--leading-relaxed, 1.7);
+.productLink {
+  color: var(--wex-navy);
+  text-decoration: none;
 }
-
-.browseBtn {
+.addCartBtn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 24px;
-  border-radius: var(--radius-button, 10px);
-  background: var(--gradient-brand-cta);
-  color: var(--wex-white);
-  text-decoration: none;
-  font-weight: 700;
-  font-size: var(--text-sm, 0.875rem);
-  box-shadow: none;
-}
-
-/* Table Wrapper */
-.tableWrapper {
+  justify-content: center;
+  gap: var(--space-1);
+  inline-size: 100%;
+  min-block-size: 44px;
+  border: 1px solid var(--wex-primary);
+  border-radius: var(--radius-control);
   background: var(--wex-white);
-  border-radius: var(--radius-card, 16px);
-  border: 1px solid var(--color-slate-200);
-  box-shadow: var(--shadow-lg);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
+  color: var(--wex-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
 }
-
-.compareTable {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 600px;
-  text-align: right;
+.addCartBtn:disabled {
+  color: var(--wex-disabled);
+  border-color: var(--wex-border);
+  cursor: not-allowed;
 }
-
-.specHeaderCell {
-  position: sticky;
-  inset-inline-start: 0;
-  z-index: 5;
-  width: 180px;
-  min-width: 140px;
-  padding: 20px 16px;
-  font-size: var(--text-base, 1rem);
-  font-weight: 800;
-  color: var(--color-navy);
-  border-bottom: 2px solid var(--color-slate-200);
-  background-color: var(--wex-ice-light);
-  box-shadow: none;
-}
-
-.productHeaderCell {
-  padding: 20px 16px;
-  border-bottom: 2px solid var(--color-slate-200);
-  border-inline-start: 1px solid var(--color-slate-200);
-  vertical-align: top;
-  width: 220px;
-  min-width: 200px;
-  scroll-snap-align: start;
-}
-
-.emptySlotCell {
-  padding: 20px 16px;
-  border-bottom: 2px solid var(--color-slate-200);
-  border-inline-start: 1px solid var(--color-slate-200);
-  vertical-align: middle;
-  text-align: center;
-  width: 200px;
-}
-
 .addSlotCard {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 180px;
-  border: 2px dashed var(--color-slate-300);
-  border-radius: var(--radius-md, 14px);
-  padding: 16px;
-  text-decoration: none;
-  color: var(--color-slate-600);
-  transition: border-color var(--motion-fast, 150ms) ease,
-              background-color var(--motion-fast, 150ms) ease;
-}
-
-.addSlotCard:hover {
-  border-color: var(--wex-primary);
-  background-color: var(--wex-ice);
+  gap: var(--space-2);
+  min-block-size: 140px;
+  border: 1px dashed var(--wex-border);
+  border-radius: var(--radius-control);
   color: var(--wex-primary);
+  text-decoration: none;
 }
-
 .addSlotIcon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-full, 9999px);
-  background-color: var(--color-slate-100);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 8px;
-  font-size: var(--text-xl);
-  font-weight: 700;
+  font-size: var(--text-2xl);
+  line-height: 1;
 }
-
 .addSlotLabel {
-  font-size: var(--text-s);
-  font-weight: 700;
-}
-
-.productHeaderCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.removeBtn {
-  position: absolute;
-  top: 0;
-  inset-inline-start: 0;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border-radius: var(--radius-full, 9999px);
-  border: none;
-  background: transparent;
-  color: var(--color-slate-400);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: color var(--motion-fast, 150ms) ease;
-}
-
-.removeBtn:hover {
-  color: var(--color-danger);
-}
-
-.thumbBox {
-  width: 90px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 10px;
-}
-
-.thumbBox svg {
-  width: 56px;
-  height: auto;
-}
-
-.thumbImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.productName {
-  margin: 0 0 6px;
   font-size: var(--text-sm);
-  font-weight: 700;
-  line-height: var(--leading-tight, 1.3);
+  font-weight: var(--weight-bold);
 }
-
-.productLink {
-  color: var(--color-navy);
-  text-decoration: none;
+.groupRow {
+  padding: var(--space-2) var(--space-3);
+  background: var(--wex-ice-light);
+  text-align: start;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-black);
+  color: var(--wex-navy);
 }
-
-.productLink:hover {
-  color: var(--wex-primary);
-}
-
-.conditionBadge {
-  display: inline-block;
-  padding: 2px 8px;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  border-radius: var(--radius-xs, 4px);
-  background-color: var(--color-slate-100);
-  color: var(--color-slate-700);
-  margin-bottom: 6px;
-}
-
-.productPrice {
-  font-size: var(--text-md);
-  font-weight: 800;
-  color: var(--wex-primary);
-  font-variant-numeric: tabular-nums;
-  margin-bottom: 6px;
-}
-
-.lowestPriceBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  border-radius: var(--radius-full, 9999px);
-  background-color: #E8F5EE;
-  color: #17703D;
-  border: 1px solid #E8F5EE;
-  margin-bottom: 10px;
-}
-
-.addCartBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 38px;
-  padding: 6px 14px;
-  border-radius: var(--radius-sm, 8px);
-  background: var(--wex-ice);
-  color: var(--wex-primary);
-  border: 1px solid rgba(11, 63, 191, 0.15);
-  font-size: var(--text-s);
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform var(--motion-fast, 150ms) ease,
-              background-color var(--motion-fast, 150ms) ease,
-              color var(--motion-fast, 150ms) ease;
-}
-
-.addCartBtn:hover {
-  background: var(--wex-primary);
-  color: var(--wex-white);
-}
-
-/* Rows */
 .specLabelCell {
   position: sticky;
   inset-inline-start: 0;
-  z-index: 4;
-  padding: 14px 16px;
-  font-size: var(--text-s);
-  font-weight: 700;
-  color: var(--color-navy);
-  border-bottom: 1px solid var(--color-slate-200);
-  background-color: var(--wex-ice-light);
-  box-shadow: none;
+  z-index: 2;
+  background: var(--wex-white);
+  padding: var(--space-3) var(--space-2);
+  border-block-end: 1px solid var(--wex-border);
+  text-align: start;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--wex-text-secondary);
+  vertical-align: top;
+  overflow-wrap: anywhere;
 }
-
 .labelWithTag {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
 }
-
-.diffTag {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  color: #7A4B00;
-  background: #FEF3E2;
-  padding: 2px 6px;
-  border-radius: var(--radius-xs, 4px);
-}
-
 .specValCell {
-  padding: 14px 16px;
-  font-size: var(--text-s);
-  font-weight: 500;
-  color: var(--color-slate-800);
-  border-bottom: 1px solid var(--color-slate-200);
-  border-inline-start: 1px solid var(--color-slate-200);
-  scroll-snap-align: start;
-}
-
-.differRow {
-  background-color: rgba(245, 158, 11, 0.05);
-}
-
-.differRow .specValCell {
-  background-color: rgba(245, 158, 11, 0.03);
-}
-
-.noDiffNotice {
-  padding: 24px;
-  text-align: center;
+  padding: var(--space-3) var(--space-2);
+  border-block-end: 1px solid var(--wex-border);
   font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-slate-500);
+  color: var(--wex-navy);
+  vertical-align: top;
+  overflow-wrap: anywhere;
 }
-
-/* Sticky label cells need a surface: values scrolled visibly underneath them. */
-.specLabelCell {
-  background: var(--wex-ice-light);
-  box-shadow: none;
+/* Differing rows: tinted background plus the "مختلف" tag (never colour alone). */
+.differRow .specLabelCell,
+.differRow .specValCell {
+  background: var(--wex-ice);
 }
-
-.tableWrapper {
-  scroll-snap-type: none;
+.differRow .specValCell {
+  font-weight: var(--weight-bold);
 }
-
-/* 360px: two products side by side next to the label column (was 140px + 200px per
-   product, which clipped the second product mid-word). */
-@media (max-width: 480px) {
-  .compareTable {
-    min-width: 0;
-    table-layout: fixed;
-  }
-
-  .specHeaderCell,
-  .specLabelCell {
-    width: 96px;
-    min-width: 96px;
-    padding: 12px 10px;
-    font-size: var(--text-xs);
-  }
-
-  .productHeaderCell,
-  .emptySlotCell {
-    width: 116px;
-    min-width: 116px;
-    padding: 12px 8px;
-  }
-
-  .specValCell {
-    padding: 12px 8px;
-    font-size: var(--text-xs);
-    overflow-wrap: anywhere;
-  }
-
-  .thumbBox {
-    width: 72px;
-    height: 52px;
-  }
+.note {
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+  color: var(--wex-text-secondary);
+  font-size: var(--text-sm);
+}
+.emptyBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  background: var(--wex-white);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-panel);
+}
+.emptyIconCircle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 88px;
+  block-size: 88px;
+  border-radius: var(--radius-pill);
+  background: var(--wex-ice);
+}
+.emptyIcon {
+  color: var(--wex-primary);
+}
+.emptyTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--wex-navy);
+}
+.emptyDesc {
+  margin: 0;
+  color: var(--wex-text-secondary);
+  font-size: var(--text-sm);
+  max-inline-size: 360px;
+}
+.browseBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-control);
+  background: var(--wex-primary);
+  color: var(--wex-white);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+@media (min-width: 768px) {
+  .specHeaderCell { inline-size: 160px; }
 }
