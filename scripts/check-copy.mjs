@@ -86,6 +86,7 @@ if (api) {
 const ALLOW = [
   ['src/content/common/breadcrumbs.js', /سعر الصرف/u],        // /admin/rates breadcrumb
   ['app/Language/ar/Api.php', /سعر الصرف/u],                  // admin rate-update message
+  ['src/features/audit/auditLogic.js', /سعر الصرف/u],         // admin audit log only (rate-change entries)
 ];
 const allowed = (f, text) => ALLOW.some(([p, re]) => f.endsWith(p) && re.test(text));
 
