@@ -11,3 +11,5 @@ Placeholders for business facts. UI that depends on these stays hidden behind a 
 - [ ] Hosting email quota: assumed HelioHost Tommy 50/day, 10/hour (forum-sourced, unverified). Confirm in your HelioHost dashboard or request a raise on HelioNet Escalated Requests; then set email_daily_limit/email_hourly_limit.
 - [ ] Hosting cron: confirm how many cron jobs you can run; the API has an external-pinger endpoint /internal/cron as fallback.
 - [ ] Hosting storage: ~1000 MB assumed; media library will show a usage meter.
+- [ ] Resend: create account, verify your sending domain, create API key; put RESEND_API_KEY, MAIL_FROM (address on the verified domain) in production .env.
+- [ ] Create the mailbox or alias unsubscribe@<your domain> (the email footer tells customers to write there).
