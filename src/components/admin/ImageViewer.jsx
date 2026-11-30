@@ -124,6 +124,10 @@ export default function ImageViewer({
   // I9: Keyboard controls
   useEffect(() => {
     const onKeyDown = (e) => {
+      // Never swallow typing: ignore keys aimed at form fields, buttons or links (A01).
+      const t = e.target;
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName || ''))) return;
       if (e.key === '+' || e.key === '=') {
         e.preventDefault();
         handleZoomIn();
