@@ -1,0 +1,146 @@
+[
+ {
+  "id": "P13-01",
+  "file": "ProductService/CatalogIndexService",
+  "line": 822,
+  "severity": "high",
+  "issue": "Search/facet index stale: no reindex on brand/category rename, option label rename, field is_private/searchable/filterable change; q=<imei> matches old values after field made private",
+  "fix": "Targeted reindex (deferred/cron for large sets) on admin brand/category/spec option/field changes; test toggling is_private then q=value returns nothing"
+ },
+ {
+  "id": "P13-02",
+  "file": "ProductService",
+  "line": 603,
+  "severity": "medium",
+  "issue": "Reindex failure after commit turns successful save into 500; concurrent saves interleave; no retry marker",
+  "fix": "Catch+log, set search_text NULL for cron repair, or reindex in same transaction"
+ },
+ {
+  "id": "P13-03",
+  "file": "app/Libraries/HttpCache.php",
+  "line": 18,
+  "severity": "medium",
+  "issue": "Vary lacks Accept-Language; ETag emitted with Authorization w/o Cache-Control private; CORS doesn't expose ETag / allow If-None-Match",
+  "fix": "Vary Accept-Language if locale negotiated; Authorization -> private,no-cache; add ETag to Expose-Headers and If-None-Match to Allow-Headers; document public-only"
+ },
+ {
+  "id": "P13-04",
+  "file": "app/Services/ImageService.php",
+  "line": 338,
+  "severity": "medium",
+  "issue": "40MP cap -> GD OOM fatal on shared host; 7 decodes per upload",
+  "fix": "Cap ~20-24MP or check w*h*5 vs memory_limit with 422; decode once and derive variants"
+ },
+ {
+  "id": "P13-05",
+  "file": "app/Services/ImageService.php",
+  "line": 327,
+  "severity": "medium",
+  "issue": "EXIF orientation not applied before strip: sideways phone photos",
+  "fix": "Apply orientation via exif_read_data+imagerotate for JPEG"
+ },
+ {
+  "id": "P13-06",
+  "file": "app/Services/ImageService.php",
+  "line": 130,
+  "severity": "medium",
+  "issue": "applyFocalPoint on non-backfilled image writes partial variants map and backfill skips it; focal values stored unclamped",
+  "fix": "Regenerate full variants when empty; store clamped, 422 outside 0..1"
+ },
+ {
+  "id": "P13-07",
+  "file": "app/Services/ImageService.php",
+  "line": 57,
+  "severity": "low",
+  "issue": "Extension from client name not real mime; w480 key for narrower sources; card upscales",
+  "fix": "Extension from mime; skip/name by actual width"
+ },
+ {
+  "id": "P13-08",
+  "file": "app/Services/CatalogService.php",
+  "line": 94,
+  "severity": "medium",
+  "issue": "counts() LIMIT 2000 no ORDER BY truncates number/range facets silently; COUNT(DISTINCT) cost",
+  "fix": "Aggregate numbers in SQL (MIN/MAX/bucket COUNT); limit only select fields; ensure indexes spec_index(field_key,value,product_id),(product_id,field_key), products(is_active,deleted_at,category_id)"
+ },
+ {
+  "id": "P13-09",
+  "file": "app/Services/ProductService.php",
+  "line": 177,
+  "severity": "low",
+  "issue": "Repeated category/brand/rate lookups per facet call; LIKE scans; /products and /related unthrottled",
+  "fix": "Memoise per request; light throttle"
+ },
+ {
+  "id": "P13-10",
+  "file": "app/Services/CatalogService.php",
+  "line": 195,
+  "severity": "medium",
+  "issue": "Suggestions: file cache never GC'd (inode fill); brand lookup raw like no normalization/inactive filter; NULL search_text rows never suggested",
+  "fix": "Cache only non-empty; daily purge in cron; normalized brand match + is_active; NULL fallback like applySearch"
+ },
+ {
+  "id": "P13-11",
+  "file": "app/Services/ProductService.php",
+  "line": 177,
+  "severity": "low",
+  "issue": "Unknown type silently ignored; numeric category skips category-scoped spec validation; old client params outside BASE_KEYS dropped silently",
+  "fix": "422 unknown type; resolve numeric category; diff old web/app params vs BASE_KEYS"
+ },
+ {
+  "id": "P13-12",
+  "file": "app/Libraries/CatalogCursor.php",
+  "line": 49,
+  "severity": "low",
+  "issue": "Cursor secret falls back to constant; no expiry; re-reads row sort values",
+  "fix": "Fail closed in production without key; optionally sign sort values+expiry"
+ },
+ {
+  "id": "P13-13",
+  "file": "app/Services/CatalogService.php",
+  "line": 296,
+  "severity": "low",
+  "issue": "compare(): 'other' value yields different=false though displayed text differs",
+  "fix": "Use display text for diff"
+ },
+ {
+  "id": "P13-14",
+  "file": "app/Language/ar/Catalog.php",
+  "line": 55,
+  "severity": "low",
+  "issue": "Technical Arabic (المؤشر, معرّفات, فلتر), hardcoded controller strings",
+  "fix": "Plain wording per COPY-GUIDE, move to lang"
+ },
+ {
+  "id": "P13-15",
+  "file": "tests/unit/ArabicNormalizationTest.php",
+  "line": 34,
+  "severity": "medium",
+  "issue": "@dataProvider annotation (PHPUnit 10+ deprecated); vacuous pass on empty tokens",
+  "fix": "Use attribute; assert non-empty"
+ },
+ {
+  "id": "P13-16",
+  "file": "tests/feature/CatalogApiTest.php",
+  "line": 313,
+  "severity": "medium",
+  "issue": "CORS part of 304 test can't fail; missing tests: Authorization cache headers, Accept-Language, suggestions throttle, rename staleness, private-field q, cursor row deactivated, price_asc ties, >2000 facet values; brittle shared sqlite",
+  "fix": "Add tests; transactions/refresh per test"
+ },
+ {
+  "id": "P13-17",
+  "file": "tests/unit/ImageVariantsTest.php",
+  "line": 11,
+  "severity": "low",
+  "issue": "Thin: no storeProductImage e2e, over-cap, orphan files, EXIF, focal, backfill idempotency; silent skip without GD",
+  "fix": "Add cases; fail on CI instead of skip"
+ },
+ {
+  "id": "P13-18",
+  "file": "(migrations 2026-12-01-*, commands)",
+  "line": 0,
+  "severity": "low",
+  "issue": "Unreviewed: migrations indexes/down; ImagesVariants no lock; openapi.yaml missing (task 1.7)",
+  "fix": "Confirm indexes on spec_index and search_text; down() only new objects; lock for cron; add routes to openapi in 1.7"
+ }
+]
