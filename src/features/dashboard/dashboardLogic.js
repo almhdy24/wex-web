@@ -9,6 +9,8 @@
  *   status, q, delivery_type, date=today, lock=soon, sla=over
  */
 
+import { filterByCapability } from '../staff/permissions';
+
 export const LOCK_SOON_MINUTES = 60;
 export const DEFAULT_REVIEW_SLA_HOURS = 72;
 /** Server timezone shown to staff; stored values stay UTC. */
@@ -94,7 +96,7 @@ const n = (v) => {
  *   dash: GET /admin/dashboard data; unpaidPage / reviewPage: orders arrays (bounded pages) or null
  *   when that request failed; settings: {review_sla_hours}
  */
-export function buildActionQueue({ dash, unpaidPage = null, reviewPage = null, settings = {}, now = Date.now() } = {}) {
+export function buildActionQueue({ dash, unpaidPage = null, reviewPage = null, settings = {}, now = Date.now(), role = 'admin' } = {}) {
   const byStatus = dash?.orders_by_status || {};
   const slaHours = Number(settings?.review_sla_hours) > 0 ? Number(settings.review_sla_hours) : DEFAULT_REVIEW_SLA_HOURS;
   const lockSoon = unpaidPage ? unpaidPage.filter((o) => isLockExpiringSoon(o, now)).length : null;
@@ -107,7 +109,7 @@ export function buildActionQueue({ dash, unpaidPage = null, reviewPage = null, s
     { id: 'lock', label: 'تثبيت السعر ينتهي قريباً', hint: `خلال ${LOCK_SOON_MINUTES} دقيقة`, count: lockSoon, to: ordersLink({ status: 'pending_payment', lock: 'soon' }), tone: 'warning' },
     { id: 'prepare', label: 'طلبات مؤكدة للتجهيز', count: n(byStatus.confirmed), to: ordersLink({ status: 'confirmed' }), tone: 'warning' },
     { id: 'expired', label: 'طلبات منتهية الصلاحية بلا دفع', count: n(byStatus.expired), to: ordersLink({ status: 'expired' }), tone: 'neutral' },
-    { id: 'stock', label: 'أجهزة على وشك النفاد', count: lowStock, to: '/admin/products?stock=low_stock', tone: 'warning' },
+    { id: 'stock', label: 'أجهزة على وشك النفاد', count: lowStock, to: '/admin/products?stock=low_stock', tone: 'warning', cap: 'products.manage' },
   ];
 
   const info = [
@@ -116,7 +118,7 @@ export function buildActionQueue({ dash, unpaidPage = null, reviewPage = null, s
     { id: 'delivery', label: 'خرجت للتوصيل', count: n(byStatus.out_for_delivery), to: ordersLink({ status: 'out_for_delivery' }) },
   ];
 
-  return { urgent, info, slaHours };
+  return { urgent: filterByCapability(urgent, role), info, slaHours };
 }
 
 /** Tiles to show first: those with a count above zero; null counts (failed request) stay visible. */

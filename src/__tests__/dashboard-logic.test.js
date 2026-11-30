@@ -47,6 +47,14 @@ describe('time based tiles', () => {
   });
 });
 
+describe('buildActionQueue roles', () => {
+  it('hides the stock tile (admin-only page) from staff', () => {
+    const dash = { low_stock_products: [{}] };
+    expect(buildActionQueue({ dash, role: 'staff' }).urgent.some((t) => t.id === 'stock')).toBe(false);
+    expect(buildActionQueue({ dash, role: 'admin' }).urgent.some((t) => t.id === 'stock')).toBe(true);
+  });
+});
+
 describe('buildActionQueue', () => {
   const dash = { orders_by_status: { confirmed: 3, expired: 2, ready_for_pickup: 1 }, pending_reviews_count: 4, low_stock_products: [{}, {}], today_orders: { count: 5 } };
   it('builds tiles with deep links and counts', () => {

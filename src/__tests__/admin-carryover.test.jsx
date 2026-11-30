@@ -10,6 +10,7 @@ import AdminSettingsPage from '../pages/admin/AdminSettingsPage';
 import AdminOrderDetailPage from '../pages/admin/AdminOrderDetailPage';
 import { adminApi } from '../api/admin';
 import { ToastContext } from '../context/ToastContext';
+import { AuthContext } from '../context/AuthContext';
 
 // Mock adminApi
 vi.mock('../api/admin', () => ({
@@ -178,11 +179,13 @@ describe('AdminOrderDetailPage: Printable Slip Phone Number', () => {
 
     render(
       <MemoryRouter initialEntries={['/admin/orders/9988']}>
-        <ToastContext.Provider value={mockToast}>
-          <Routes>
-            <Route path="/admin/orders/:orderNumber" element={<AdminOrderDetailPage />} />
-          </Routes>
-        </ToastContext.Provider>
+        <AuthContext.Provider value={{ user: { role: 'admin' } }}>
+          <ToastContext.Provider value={mockToast}>
+            <Routes>
+              <Route path="/admin/orders/:orderNumber" element={<AdminOrderDetailPage />} />
+            </Routes>
+          </ToastContext.Provider>
+        </AuthContext.Provider>
       </MemoryRouter>
     );
 

@@ -3,11 +3,13 @@ import { Bell, Send, Power, RefreshCw, Megaphone } from 'lucide-react';
 import { pushApi } from '../../api/push';
 import { usePush } from '../../context/PushContext';
 import { useToast } from '../../context/ToastContext';
+import ConfirmDialog from './ConfirmDialog';
+import { validateBroadcast, SEGMENTS } from '../../features/email/pushComposer';
 import styles from './AdminPushSection.module.css';
 
 export default function AdminPushSection() {
   const push = usePush();
-  const { success, error: toastError } = useToast();
+  const { success, error: toastError, apiError } = useToast();
 
   const [stats, setStats] = useState(null);
   const [logs, setLogs] = useState([]);
@@ -20,6 +22,8 @@ export default function AdminPushSection() {
   const [link, setLink] = useState('/notifications');
   const [segment, setSegment] = useState('customers');
   const [broadcasting, setBroadcasting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [fieldErrs, setFieldErrs] = useState({});
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -69,12 +73,17 @@ export default function AdminPushSection() {
     }
   };
 
-  const handleBroadcast = async (e) => {
+  // Step 1: validate and open the confirm dialog (nothing is sent yet).
+  const handleBroadcast = (e) => {
     e.preventDefault();
-    if (!title.trim() || !body.trim()) {
-      toastError('يرجى إدخال عنوان ونص الإشعار');
-      return;
-    }
+    const v = validateBroadcast({ title, body, link });
+    setFieldErrs(v);
+    if (Object.keys(v).length === 0) setConfirmOpen(true);
+  };
+
+  // Step 2: send once; the button is blocked while the request runs.
+  const sendBroadcast = async () => {
+    if (broadcasting) return;
     setBroadcasting(true);
     try {
       const res = await pushApi.adminBroadcast({
@@ -87,9 +96,11 @@ export default function AdminPushSection() {
       success(`تم إرسال الإشعار الجماعي إلى ${targeted} مستخدم`);
       setTitle('');
       setBody('');
+      setConfirmOpen(false);
       loadData();
     } catch (err) {
-      toastError(err?.message || 'تعذر إرسال الإشعار الجماعي');
+      setConfirmOpen(false);
+      apiError(err, 'تعذر إرسال الإشعار الجماعي.');
     } finally {
       setBroadcasting(false);
     }
@@ -152,7 +163,7 @@ export default function AdminPushSection() {
         </div>
       )}
 
-      <form className={styles.broadcastForm} onSubmit={handleBroadcast}>
+      <form className={styles.broadcastForm} onSubmit={handleBroadcast} noValidate>
         <div className={styles.formHeader}>
           <Megaphone size={16} />
           <h3>إرسال إشعار جماعي</h3>
@@ -167,7 +178,9 @@ export default function AdminPushSection() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="مثال: وصول شحنة أجهزة جديدة"
+              aria-invalid={Boolean(fieldErrs.title)}
             />
+            {fieldErrs.title ? <span role="alert" className={styles.fieldErr}>{fieldErrs.title}</span> : null}
           </label>
 
           <label className={styles.field}>
@@ -188,7 +201,9 @@ export default function AdminPushSection() {
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder="نص قصير وواضح باللغة العربية الفصحى..."
+            aria-invalid={Boolean(fieldErrs.body)}
           />
+          {fieldErrs.body ? <span role="alert" className={styles.fieldErr}>{fieldErrs.body}</span> : null}
         </label>
 
         <label className={styles.field}>
@@ -199,7 +214,9 @@ export default function AdminPushSection() {
             value={link}
             onChange={(e) => setLink(e.target.value)}
             placeholder="/notifications"
+            aria-invalid={Boolean(fieldErrs.link)}
           />
+          {fieldErrs.link ? <span role="alert" className={styles.fieldErr}>{fieldErrs.link}</span> : null}
         </label>
 
         {(title || body) && (
@@ -212,7 +229,7 @@ export default function AdminPushSection() {
 
         <button type="submit" className={styles.submitBtn} disabled={broadcasting}>
           <Send size={15} />
-          <span>{broadcasting ? 'جارٍ الإرسال...' : 'إرسال الآن'}</span>
+          <span>{broadcasting ? 'جارٍ الإرسال...' : 'مراجعة وإرسال'}</span>
         </button>
       </form>
 
@@ -236,6 +253,17 @@ export default function AdminPushSection() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={sendBroadcast}
+        title="تأكيد إرسال الإشعار"
+        message={`سيصل «${title.trim()}» إلى: ${SEGMENTS[segment]}${stats ? ` (المشتركون النشطون حالياً ${stats.active_subscribers})` : ''}. لا يمكن سحب الإشعار بعد إرساله.`}
+        confirmText="إرسال"
+        variant="warning"
+        loading={broadcasting}
+      />
     </section>
   );
 }

@@ -10,6 +10,7 @@ import {
 import { adminApi } from '../../api/admin';
 import { adminAr } from '../../content/admin.ar';
 import { formatSdg, formatRelativeTime, resolveImageUrl } from '../../utils/formatters';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
@@ -113,6 +114,7 @@ function ProofThumbnailItem({ proof, orderNumber, onOpen }) {
 
 export default function AdminOrderDetailPage({ initialOrder = null, initialLoading = false } = {}) {
   const { orderNumber } = useParams();
+  const { user } = useAuth();
   const { success, apiError } = useToast();
 
   const [order, setOrder] = useState(initialOrder);
@@ -134,13 +136,14 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
   const [shopSettings, setShopSettings] = useState(null);
 
   useEffect(() => {
+    if (user?.role !== 'admin') return; // settings are admin-only; staff print without the shop header
     adminApi
       .getSettings()
       .then((res) => {
         if (res?.data) setShopSettings(res.data);
       })
       .catch(() => {});
-  }, []);
+  }, [user?.role]);
 
   // Latest-request guard: when orderNumber changes (or a poll overlaps a reload) an older,
   // slower response must not overwrite the newer order on screen.

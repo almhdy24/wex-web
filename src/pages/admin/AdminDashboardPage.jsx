@@ -17,6 +17,7 @@ import { api } from '../../api/client';
 import { adminAr } from '../../content/admin.ar';
 import PushPermissionSheet from '../../components/common/PushPermissionSheet';
 import { formatSdg } from '../../utils/formatters';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
@@ -34,6 +35,8 @@ import { describeApiError } from '../../api/errorMapper';
 import SetupChecklistBanner from '../../components/admin/SetupChecklistBanner';
 
 export default function AdminDashboardPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const { success, error: toastError } = useToast();
   const [data, setData] = useState(null);
   const [settingsData, setSettingsData] = useState(null);
@@ -89,10 +92,11 @@ export default function AdminDashboardPage() {
     setError(null);
     try {
       // 5 requests at most per load (docs/HOSTING-LIMITS.md); the two order pages are bounded.
+      // Settings and payment accounts are admin-only (403 for staff), so staff do not request them.
       const [dashRes, setRes, payRes, unpaidRes, reviewRes] = await Promise.allSettled([
         adminApi.getDashboard(),
-        adminApi.getSettings(),
-        api.get('/admin/payment-accounts'),
+        isAdmin ? adminApi.getSettings() : Promise.resolve(null),
+        isAdmin ? api.get('/admin/payment-accounts') : Promise.resolve(null),
         adminApi.getOrders({ status: 'pending_payment', per_page: 50 }),
         adminApi.getOrders({ status: 'payment_review', per_page: 50 }),
       ]);
@@ -191,7 +195,7 @@ export default function AdminDashboardPage() {
     price_lock_hours = 4,
   } = data;
 
-  const queue = buildActionQueue({ dash: data, unpaidPage, reviewPage, settings: settingsData || {} });
+  const queue = buildActionQueue({ dash: data, unpaidPage, reviewPage, settings: settingsData || {}, role: user?.role });
 
   const isOrdersPaused =
     settingsData?.orders_enabled === false ||

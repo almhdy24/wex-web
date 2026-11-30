@@ -256,3 +256,8 @@
   font-size: var(--text-xs);
   color: #b91c1c;
 }
+
+.fieldErr {
+  font-size: var(--text-caption);
+  color: var(--wex-danger-text);
+}
