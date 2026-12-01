@@ -365,7 +365,7 @@ describe('Phase 4: Payment States & Consistency Tests', () => {
       // Sticky action bar: one primary decision (approve) plus reject and cancel as secondary
       expect(html).toContain('إجراءات الطلب');
       expect(html).toContain('اعتماد التحويل');
-      expect(html).toContain('رفض الإشعار');
+      expect(html).toContain('رفض التحويل');
       expect(html).toContain('إلغاء الطلب');
     });
 
