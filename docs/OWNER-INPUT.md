@@ -52,3 +52,13 @@ Play Console and release (never written in the repo):
   Upload key SHA-256 (public): 97:E2:34:69:7D:D9:41:CA:86:ED:A8:96:FD:03:D8:A4:2B:C1:B2:88:84:ED:E4:71:BC:66:0F:F1:00:B8:69:34
   GitHub Actions secrets: SET on almhdy24/wex-app on 2026-11-30 (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD). Original list: wex-app repo (values from ~/.wex-secrets): ANDROID_KEYSTORE_BASE64 (file wex-upload.jks.base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS=wex-upload, ANDROID_KEY_PASSWORD (same as store password).
 - [ ] assetlinks.json (App Links) needs the APP SIGNING key SHA-256 shown in Play Console > App integrity after you enable Play App Signing (NOT the upload key above). Add it to the web /.well-known/assetlinks.json.
+
+## Round C: please confirm (nothing is invented; each has a hidden-by-default flag or a safe default)
+- [ ] Condition grade explainers (shown on the product page): ممتازة = "بدون خدوش ظاهرة"; جيدة جدًا = "خدوش خفيفة لا تؤثر على الاستخدام"; جيدة = "آثار استخدام واضحة، والتفاصيل في ملاحظات الحالة".
+- [ ] The sale note text: "تُباع الأجهزة بالحالة الموضحة في هذه الصفحة. لا يوجد ضمان إلا إذا ذُكر في بيانات الجهاز."
+- [ ] Shop address (short form for the trust strip and pickup section), opening hours, WhatsApp number (Settings).
+- [ ] price_rounding_step (default 5000 ج.س) and price_lock_hours.
+- [ ] Trust points (3 defaults: السعر بالجنيه / الدفع بالتحويل / الاستلام والتوصيل). Edit in Admin > Settings if the wording should change.
+- [ ] Bank and wallet names for transfers (Bankak, Fawry, OCash): enter only in Admin payment accounts.
+- [ ] Per-device fields to fill when relevant: warranty_days, condition notes, included items.
+- [ ] Production steps: run migrations 2026-12-10-000001/2, then `php spark prices:recompute --all` (or let the cron task do it).
