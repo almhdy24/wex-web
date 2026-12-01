@@ -6,3 +6,6 @@ app/Libraries/ArabicSearch.php|banned:دي|search synonym table (SSD/DDR transli
 app/Libraries/SpecSchema.php|banned:دي|search synonym table (SSD/DDR/HDMI transliterations), not UI text|
 lib/core/strings.dart|banned:ضمان|the sale note (no warranty unless the device data says so) is the owner's text|لا يوجد ضمان إلا
 app/Database/Migrations/|banned:أجهزة مستوردة|historic migration text already applied; later migrations blank it, never edited|
+app/Database/Migrations/2026-12-12-000002_UpdateHeroBannerTexts.php|banned:أجهزة مستوردة بأسعار واضحة|the migration matches the OLD seeded banner text to replace it; never shown|
+app/Database/Migrations/2026-12-12-000002_UpdateHeroBannerTexts.php|banned:نثبّت لك السعر|the migration matches the OLD seeded banner text to replace it; never shown|
+app/Database/Migrations/2026-12-12-000003_UpdateTrustPointsDefaults.php|banned:السعر بالجنيه|the migration matches the OLD default trust point to replace it; never shown|

@@ -5,7 +5,8 @@
 GET api/install|browser installer: 404 unless INSTALL_TOKEN is configured
 POST api/install|browser installer: 404 unless INSTALL_TOKEN is configured
 GET api/v1/ping|liveness probe, no data
-GET api/v1/health|health probe, throttled, no private data
+GET api/v1/health|reachability probe 204, no DB, throttled
+GET api/v1/health/status|health status (one DB round trip), throttled, no private data
 GET api/v1/app-config|public app configuration (store url, policy urls, version gate), throttled
 GET api/v1/internal/cron|shared-hosting cron entrypoint: 404 unless CRON_TOKEN configured, token checked in controller
 POST api/v1/internal/cron|shared-hosting cron entrypoint: 404 unless CRON_TOKEN configured, token checked in controller

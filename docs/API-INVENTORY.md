@@ -236,7 +236,8 @@ Client column = who calls it today (wex-web `src`, wex-app `lib`) or the phase t
 
 | Method | Path | Auth | Request | Response data | Clients |
 |---|---|---|---|---|---|
-| GET | `/health` | public, throttle 60/60 | - | liveness + schema status | - (ops/uptime; app Phase 4) |
+| GET | `/health` | public, throttle 120/60 | - | 204 empty, no auth, no DB (app reachability probe) | app |
+| GET | `/health/status` | public, throttle 60/60 | - | `{status:ok}` or 503 `{status:degraded}`, one DB round trip | ops/uptime |
 | GET | `/app-config` | public, throttle 120/60 | - | min app version, maintenance, flags, `store_url` (empty = hide update button), `policy_urls` (privacy, terms, returns, delivery, delete_account, contact; default web pages, settings `policy_url_*` override); Round C: `trust_points` (<=3 active, each `{icon,title<=18,sub<=30,active}`), `store_address`, `price_lock_hours`; never the rounding step or rate | - (web Phase 2, app Phase 4) |
 | POST | `/account/deletion-request` | public, throttle 5/3600 | `email` | generic success (emails a code) | - (web /delete-account Phase 2) |
 | POST | `/account/deletion-request/confirm` | public, throttle 10/600 | `email, code` | deletion scheduled | - (web Phase 2) |

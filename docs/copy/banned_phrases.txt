@@ -33,3 +33,6 @@ word|ياخي|dialect: remove
 phrase|أجهزة مستوردة|trust-strip slogan: trust points come from /app-config trust_points, else hidden
 phrase|استلام أو توصيل|trust-strip slogan: trust points come from /app-config trust_points, else hidden
 phrase|تثبيت السعر 4 ساعات|trust-strip slogan with a hard-coded duration: use the lock_hours setting
+phrase|أجهزة مستوردة بأسعار واضحة|hollow slogan: state the device, spec and price itself
+phrase|نثبّت لك السعر|slogan: say what the price lock actually does (price fixed for N hours)
+phrase|السعر بالجنيه|slogan: prices are in SDG everywhere, nothing to announce
