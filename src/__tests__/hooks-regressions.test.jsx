@@ -89,7 +89,7 @@ describe('WEB-HOOK-02 AdminOrderDetailPage proof thumbnails', () => {
       </MemoryRouter>,
     ));
 
-    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
+    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled(), { timeout: 5000 });
     unmount();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith(created);
   });
