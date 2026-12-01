@@ -2,7 +2,7 @@
  * ONE map: order event type (and order status) -> { label, icon, color }.
  * Mirrors wex-api app/Libraries/OrderEventTypes.php (CANONICAL, LEGACY, STATUS_TYPE). The test
  * src/__tests__/order-event-types.test.js parses that file when the sibling repo exists, so adding a type on
- * the API side without a label here fails the test. An unknown type never shows 'غير محدد': it renders the raw
+ * the API side without a label here fails the test. An unknown type never shows a generic 'unknown' label: it renders the raw
  * type in a neutral chip and logs a console warning.
  * color is a StatusChip variant: success | warning | info | danger | neutral | primary.
  */
