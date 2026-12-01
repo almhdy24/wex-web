@@ -1,0 +1,81 @@
+.credit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-block: 16px 24px;
+  padding: 16px;
+  background: var(--wex-white);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-card);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.logo {
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 6px;
+  border-radius: var(--radius-card);
+  background: var(--wex-ice);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.label {
+  font-size: var(--text-sm);
+  color: var(--wex-text-muted, var(--wex-navy));
+  opacity: 0.8;
+}
+
+.name {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--wex-navy);
+}
+
+.brand {
+  font-size: var(--text-sm);
+  color: var(--wex-navy);
+  opacity: 0.8;
+  text-align: start;
+}
+
+.tagline {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  color: var(--wex-navy);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-block-size: 44px;
+  padding-inline: 20px;
+  border-radius: var(--radius-card);
+  background: var(--wex-navy);
+  color: var(--wex-white);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.identity:focus-visible,
+.cta:focus-visible {
+  outline: 2px solid var(--wex-primary);
+  outline-offset: 2px;
+}

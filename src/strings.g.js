@@ -80,6 +80,12 @@ export const STRINGS = {
   "compare.addToCart": "أضف للسلة",
   "compare.remove": "إزالة من المقارنة",
   "compare.missing": "—",
+  "about.dev.label": "تطوير وتصميم",
+  "about.dev.name": "المهدي عبدالله",
+  "about.dev.brand": "Elmahdi Dev",
+  "about.dev.tagline": "مطوّر مستقل يبني تطبيقات الجوال وأنظمة الكاشير والمخزون للمتاجر والمشاريع، بواجهات عربية سريعة وواضحة.",
+  "about.dev.cta": "اطلب نظامك",
+  "about.dev.logoAlt": "شعار Elmahdi Dev",
 };
 
 export const PLURAL_NOUNS = {

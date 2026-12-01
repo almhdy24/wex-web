@@ -5,6 +5,7 @@ import AppBar from '../../components/common/AppBar';
 import Page from '../../components/common/Page';
 import Skeleton from '../../components/common/Skeleton';
 import Button from '../../components/common/Button';
+import DeveloperCredit from '../../components/common/DeveloperCredit';
 import { productsApi } from '../../api/products';
 import { renderLockDuration } from '../../utils/arabicDuration';
 import { normalizeShopInfo } from '../../utils/shopSettings';
@@ -75,6 +76,8 @@ export default function ContentPage({ slug: slugProp = null }) {
             </Link>
           </div>
         )}
+
+        {slug === 'about' && <DeveloperCredit />}
       </Page>
     </div>
   );
