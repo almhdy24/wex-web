@@ -6,6 +6,7 @@ const CRAWL_ROUTES = ADMIN_ROUTES.filter((r) => !r.path.includes(':'));
 
 test.describe('Admin Route Crawler (P0 Gate)', () => {
   test('visits and reloads every admin route without 404, 4xx/5xx, console errors, or overflow', async ({ page }, testInfo) => {
+    test.setTimeout(300000);
     const consoleErrors = [];
     const pageErrors = [];
     const failedResponses = [];

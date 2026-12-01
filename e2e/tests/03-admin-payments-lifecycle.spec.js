@@ -14,7 +14,7 @@ test.describe('03: Admin Panel & Order Lifecycle (FEAT-014 - FEAT-017)', () => {
     // Verify admin layout is loaded
     await expect(page.locator('h1:has-text("لوحة")').first()).toBeVisible({ timeout: 10000 });
 
-    await page.screenshot({ path: `e2e/test-results/feat-014-admin-dashboard-${page.viewportSize().width}.png` });
+    await page.screenshot({ path: `test-results/feat-014-admin-dashboard-${page.viewportSize().width}.png` });
   });
 
   test('FEAT-015 to FEAT-017: Admin orders list & detail lifecycle', async ({ page }) => {
@@ -30,13 +30,10 @@ test.describe('03: Admin Panel & Order Lifecycle (FEAT-014 - FEAT-017)', () => {
     await page.waitForURL(/\/admin\/orders\/.+/);
     await page.waitForLoadState('domcontentloaded');
 
-    // Verify order number rendered with Bidi isolation
-    await expect(page.locator('h1, h2, [class*="orderNumber"]').first()).toBeVisible();
+    // The screen header is the only visible h1 (the print card h1 is hidden on screen).
+    await expect(page.getByRole('heading', { level: 1, name: /WEX-\d{6}-[A-Z0-9]+/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'بيانات العميل والتواصل' })).toBeVisible();
 
-    // Verify action buttons exist (e.g. print, copy, status transitions)
-    const actionButtons = page.locator('button');
-    expect(await actionButtons.count()).toBeGreaterThan(0);
-
-    await page.screenshot({ path: `e2e/test-results/feat-016-admin-order-detail-${page.viewportSize().width}.png` });
+    await page.screenshot({ path: `test-results/feat-016-admin-order-detail-${page.viewportSize().width}.png` });
   });
 });

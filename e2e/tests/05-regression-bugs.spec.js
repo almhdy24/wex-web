@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { loginAs } from './helpers.js';
+import { loginAs, CUSTOMER_EMAIL, addFirstProductToCart, openCheckoutStep1, continueToStep2 } from './helpers.js';
 
 test.describe('05: Regression Suite for Specific Mobile & Visual Bugs', () => {
   test('BUG 1: Login sheet Google button stays on menu; email button reveals input with back link', async ({ page }) => {
@@ -65,71 +65,57 @@ test.describe('05: Regression Suite for Specific Mobile & Visual Bugs', () => {
     await page.screenshot({ path: `e2e/test-results/bug-2-3-order-detail-${page.viewportSize().width}.png` });
   });
 
-  test('BUG 4: Phone and numeric inputs have dir=ltr and text-align=right in computed style', async ({ page }) => {
-    // Add item to cart first so /checkout does not redirect to /cart
-    await page.goto('/products');
-    await page.waitForLoadState('domcontentloaded');
-    const firstProduct = page.locator('a[href^="/products/"]').first();
-    await expect(firstProduct).toBeVisible({ timeout: 10000 });
-    await firstProduct.click();
-    await page.waitForURL(/\/products\/.+/);
+  test('BUG 4: Phone input is left-to-right and its text sits on the right edge in computed style', async ({ page }) => {
+    await loginAs(page, CUSTOMER_EMAIL);
+    await addFirstProductToCart(page);
+    await openCheckoutStep1(page);
 
-    const addBtn = page.locator('button:has-text("اطلب الآن"), button:has-text("أضف إلى السلة")').first();
-    await addBtn.click();
-
-    await page.goto('/checkout');
-    await page.waitForLoadState('domcontentloaded');
-
-    const phoneInput = page.locator('#checkout-phone-input');
-    await expect(phoneInput).toBeVisible({ timeout: 10000 });
+    const phoneInput = page.getByLabel('رقم الهاتف');
+    await expect(phoneInput).toBeVisible();
     const styles = await phoneInput.evaluate((el) => {
       const computed = window.getComputedStyle(el);
-      return {
-        direction: computed.direction,
-        textAlign: computed.textAlign,
-      };
+      return { direction: computed.direction, textAlign: computed.textAlign };
     });
 
     expect(styles.direction).toBe('ltr');
-    expect(styles.textAlign).toBe('right');
+    // In a left-to-right box `text-align: end` is the right edge; the browser reports the keyword it was given.
+    expect(['right', 'end']).toContain(styles.textAlign);
 
-    await page.screenshot({ path: `e2e/test-results/bug-4-numeric-inputs-${page.viewportSize().width}.png` });
+    await page.screenshot({ path: `test-results/bug-4-numeric-inputs-${page.viewportSize().width}.png` });
   });
 
-  test('BUG 5: Checkout option cards equal heights, check icon, and price replacement', async ({ page }) => {
-    // Add item to cart first
-    await page.goto('/products');
-    await page.waitForLoadState('domcontentloaded');
-    const firstProduct = page.locator('a[href^="/products/"]').first();
-    await firstProduct.click();
-    await page.waitForURL(/\/products\/.+/);
+  test('BUG 5: Checkout option cards have equal heights, a check icon on the chosen card, and the delivery price replaces the hint', async ({ page }) => {
+    await loginAs(page, CUSTOMER_EMAIL);
+    await addFirstProductToCart(page);
+    await openCheckoutStep1(page);
+    await continueToStep2(page);
 
-    const addBtn = page.locator('button:has-text("اطلب الآن"), button:has-text("أضف إلى السلة")').first();
-    await addBtn.click();
+    const pickupCard = page.getByRole('radio', { name: /الاستلام من المحل/ }).locator('xpath=ancestor::label');
+    const deliveryCard = page.getByRole('radio', { name: /التوصيل/ }).locator('xpath=ancestor::label');
+    await expect(pickupCard).toBeVisible();
+    await expect(deliveryCard).toBeVisible();
 
-    await page.goto('/checkout');
-    await page.waitForLoadState('domcontentloaded');
+    const pickupBox = await pickupCard.boundingBox();
+    const deliveryBox = await deliveryCard.boundingBox();
+    expect(pickupBox, 'pickup card has a box').not.toBeNull();
+    expect(deliveryBox, 'delivery card has a box').not.toBeNull();
+    expect(Math.abs(pickupBox.height - deliveryBox.height)).toBeLessThanOrEqual(2);
 
-    const pickupBtn = page.locator('button[role="radio"]:has-text("الاستلام من المحل")');
-    const deliveryBtn = page.locator('button[role="radio"]:has-text("التوصيل")');
-    await expect(pickupBtn).toBeVisible();
-    await expect(deliveryBtn).toBeVisible();
+    // The chosen card carries one extra icon (the check mark) next to its own icon.
+    await expect(pickupCard.locator('svg')).toHaveCount(2);
+    await expect(deliveryCard.locator('svg')).toHaveCount(1);
 
-    // Check heights
-    const pickupBox = await pickupBtn.boundingBox();
-    const deliveryBox = await deliveryBtn.boundingBox();
-    if (pickupBox && deliveryBox) {
-      // Allow +/- 2px difference due to borders
-      expect(Math.abs(pickupBox.height - deliveryBox.height)).toBeLessThanOrEqual(2);
-    }
+    await page.getByRole('radio', { name: /التوصيل/ }).check();
+    await expect(deliveryCard.locator('svg')).toHaveCount(2);
+    await expect(pickupCard.locator('svg')).toHaveCount(1);
+    await expect(deliveryCard).toContainText('حسب المنطقة');
 
-    // Switch to delivery and check price replacement
-    await deliveryBtn.click();
-    const deliveryText = await deliveryBtn.textContent();
-    // Once delivery is chosen, subtitle should show price or "مجانًا"
-    expect(deliveryText).toMatch(/ج\.س|مجانًا|حسب المنطقة/);
+    await page.getByLabel('المنطقة', { exact: true }).selectOption({ index: 1 });
+    await expect(deliveryCard).not.toContainText('حسب المنطقة');
+    await expect(deliveryCard).toContainText(/ج\.س|مجانًا/);
+    expect(Math.abs((await pickupCard.boundingBox()).height - (await deliveryCard.boundingBox()).height)).toBeLessThanOrEqual(2);
 
-    await page.screenshot({ path: `e2e/test-results/bug-5-checkout-cards-${page.viewportSize().width}.png` });
+    await page.screenshot({ path: `test-results/bug-5-checkout-cards-${page.viewportSize().width}.png` });
   });
 
   test('BUG 6: Button icons layout is inline row, never column', async ({ page }) => {

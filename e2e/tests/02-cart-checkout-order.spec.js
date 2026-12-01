@@ -1,104 +1,99 @@
 import { test, expect } from '@playwright/test';
-import { loginAs, DUMMY_RECEIPT_BUFFER } from './helpers.js';
+import {
+  loginAs,
+  DUMMY_RECEIPT_BUFFER,
+  CUSTOMER_EMAIL,
+  addFirstProductToCart,
+  checkoutSubmit,
+  openCheckoutStep1,
+  continueToStep2,
+} from './helpers.js';
 
 test.describe('02: Cart, Checkout & Order Lifecycle (FEAT-005 - FEAT-013)', () => {
   test.beforeEach(async ({ page }) => {
-    // Authenticate as test customer so checkout proceeds smoothly without OTP blocker
-    await loginAs(page, 'customer@wex.sd');
+    await loginAs(page, CUSTOMER_EMAIL);
   });
 
-  test('FEAT-005 to FEAT-013: Full customer journey from cart to receipt upload', async ({ page }) => {
-    // 1. Visit product catalog and click product
-    await page.goto('/products');
-    await page.waitForLoadState('domcontentloaded');
+  test('FEAT-005 to FEAT-013: cart, three-step checkout (delivery), order page and receipt upload', async ({ page }) => {
+    await addFirstProductToCart(page);
 
-    const firstProduct = page.locator('a[href^="/products/"]').first();
-    await expect(firstProduct).toBeVisible();
-    await firstProduct.click();
-    await page.waitForURL(/\/products\/.+/);
-
-    // 2. Add product to cart
-    const addToCartBtn = page.locator('button:has-text("اطلب الآن"), button:has-text("أضف إلى السلة")').first();
-    await expect(addToCartBtn).toBeVisible();
-    await addToCartBtn.click();
-
-    // 3. Navigate to Cart
     await page.goto('/cart');
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('button:has-text("متابعة")')).toBeVisible();
-
-    await page.screenshot({ path: `e2e/test-results/feat-005-cart-${page.viewportSize().width}.png` });
-
-    // 4. Click proceed to checkout
-    await page.locator('button:has-text("متابعة")').click();
+    const cartContinue = page.getByRole('button', { name: /^متابعة/ });
+    await expect(cartContinue).toBeVisible();
+    await page.screenshot({ path: `test-results/feat-005-cart-${page.viewportSize().width}.png` });
+    await cartContinue.click();
     await page.waitForURL(/\/checkout/);
-    await page.waitForLoadState('domcontentloaded');
 
-    // 5. Verify Checkout Delivery vs Pickup Option Cards (equal height & checkmark)
-    const pickupOption = page.locator('button[role="radio"]:has-text("الاستلام من المحل")');
-    const deliveryOption = page.locator('button[role="radio"]:has-text("التوصيل")');
-    await expect(pickupOption).toBeVisible();
-    await expect(deliveryOption).toBeVisible();
+    // Step 1: contact
+    await expect(page.getByRole('heading', { level: 2, name: 'التواصل', exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(CUSTOMER_EMAIL).first()).toBeVisible({ timeout: 15000 });
+    await continueToStep2(page);
 
-    // Select delivery
-    await deliveryOption.click();
-    await expect(deliveryOption).toHaveAttribute('aria-checked', 'true');
+    // Step 2: pickup or delivery, delivery needs a zone and an address
+    const pickup = page.getByRole('radio', { name: /الاستلام من المحل/ });
+    const delivery = page.getByRole('radio', { name: /التوصيل/ });
+    await expect(pickup).toBeChecked();
+    await delivery.check();
+    await expect(delivery).toBeChecked();
 
-    // Check shipping zone dropdown
-    const zoneSelect = page.locator('#checkout-zone-select');
-    await expect(zoneSelect).toBeVisible();
-    const zoneOptions = await zoneSelect.locator('option').allTextContents();
-    expect(zoneOptions.length).toBeGreaterThan(0);
-    // Verify zone name is present, not just "- 6,000 ج.س"
-    expect(zoneOptions[0]).not.toMatch(/^[\s-]*[\d,]+\s*ج\.س$/);
+    const zone = page.getByLabel('المنطقة', { exact: true });
+    await expect(zone).toBeVisible();
+    const zoneOptions = await zone.locator('option').allTextContents();
+    expect(zoneOptions.length).toBeGreaterThan(1);
+    expect(zoneOptions[1], 'zone option shows the zone name, not only a price').not.toMatch(/^[\s-]*[\d,]+\s*ج\.س$/);
+    await zone.selectOption({ index: 1 });
+    await page.getByLabel('العنوان بالتفصيل').fill('حي الملازمين، شارع الموردة');
+    await page.screenshot({ path: `test-results/feat-006-checkout-${page.viewportSize().width}.png` });
+    await checkoutSubmit(page).click();
 
-    // Fill address and phone
-    const addressInput = page.locator('#checkout-address-input');
-    await addressInput.fill('حي الملازمين، شارع الموردة');
+    // Step 3: review and confirm
+    await expect(page.getByRole('heading', { level: 2, name: 'الدفع بالتحويل البنكي' })).toBeVisible();
+    await expect(page.getByText('التوصيل: ', { exact: false }).first()).toBeVisible();
+    const confirm = checkoutSubmit(page);
+    await expect(confirm).toHaveText('تأكيد الطلب');
+    await expect(confirm).toBeEnabled();
+    await confirm.click();
 
-    const phoneInput = page.locator('#checkout-phone-input');
-    await phoneInput.fill('0912345678');
-    await phoneInput.blur();
+    // Order page
+    await page.waitForURL(/\/orders\/WEX-/, { timeout: 20000 });
+    const title = page.getByRole('heading', { level: 1, name: /WEX-\d{6}-[A-Z0-9]+/ });
+    await expect(title).toBeVisible();
+    await expect(page.getByText(/^\d{2}:\d{2}:\d{2}$/)).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'إشعار التحويل', exact: true })).toBeVisible();
 
-    await page.screenshot({ path: `e2e/test-results/feat-006-checkout-${page.viewportSize().width}.png` });
+    // Receipt upload: pick the file, preview appears, send, order moves to review
+    await page.locator('input[type="file"]:not([capture])').setInputFiles({
+      name: 'receipt.jpg',
+      mimeType: 'image/jpeg',
+      buffer: DUMMY_RECEIPT_BUFFER,
+    });
+    await expect(page.getByRole('img', { name: 'صورة إشعار التحويل', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'إرسال الإشعار', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'إشعار التحويل قيد المراجعة' })).toBeVisible({ timeout: 15000 });
 
-    // 6. Confirm Order
-    const confirmBtn = page.locator('button:has-text("تأكيد الطلب")');
-    await expect(confirmBtn).toBeVisible();
-    await expect(confirmBtn).toBeEnabled();
-    await confirmBtn.click();
+    await page.screenshot({ path: `test-results/feat-008-order-detail-${page.viewportSize().width}.png` });
+  });
 
-    // 7. Verify Redirect to Order Detail Page
-    await page.waitForURL(/\/orders\/[A-Za-z0-9-]+/, { timeout: 15000 });
-    await page.waitForLoadState('domcontentloaded');
+  test('FEAT-006: pickup order skips the zone and address fields', async ({ page }) => {
+    await addFirstProductToCart(page);
+    await openCheckoutStep1(page);
+    await continueToStep2(page);
 
-    // Verify order number rendered safely
-    // The app bar h1 reads 'تفاصيل الطلب'; the order number is rendered in its own bdi.
-    const orderNumberEl = page.getByText(/WEX-\d{6}-[A-Z0-9]+/).first();
-    await expect(orderNumberEl).toBeVisible();
-    expect(await orderNumberEl.textContent()).toMatch(/WEX-\d{6}-/);
+    await expect(page.getByRole('radio', { name: /الاستلام من المحل/ })).toBeChecked();
+    await expect(page.getByLabel('المنطقة', { exact: true })).toHaveCount(0);
+    await expect(page.getByLabel('العنوان بالتفصيل')).toHaveCount(0);
+    await expect(page.getByText('العنوان:', { exact: true })).toBeVisible();
+    await checkoutSubmit(page).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'الدفع بالتحويل البنكي' })).toBeVisible();
+    await expect(page.locator('dd').filter({ hasText: 'الاستلام من المحل' })).toBeVisible();
+  });
 
-    // Verify Price Lock countdown timer exists
-    const countdown = page.locator('[class*="countdownText"], [dir="ltr"]').first();
-    await expect(countdown).toBeVisible();
-
-    // 8. Upload Payment Receipt
-    const fileInput = page.locator('input[type="file"]').first();
-    if (await fileInput.count() > 0) {
-      await fileInput.setInputFiles({
-        name: 'receipt.jpg',
-        mimeType: 'image/jpeg',
-        buffer: DUMMY_RECEIPT_BUFFER,
-      });
-
-      // Confirm upload button
-      const uploadSubmitBtn = page.locator('button:has-text("تأكيد وإرسال الإشعار")');
-      if (await uploadSubmitBtn.isVisible()) {
-        await uploadSubmitBtn.click();
-        await page.waitForTimeout(1000);
-      }
-    }
-
-    await page.screenshot({ path: `e2e/test-results/feat-008-order-detail-${page.viewportSize().width}.png` });
+  test('FEAT-006: an invalid phone blocks step 1 with an Arabic error', async ({ page }) => {
+    await addFirstProductToCart(page);
+    await openCheckoutStep1(page);
+    await page.getByLabel('رقم الهاتف').fill('123');
+    await checkoutSubmit(page).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'رقم الهاتف غير صحيح' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'التواصل', exact: true })).toBeVisible();
   });
 });
