@@ -25,7 +25,7 @@ export default function PreviewCard({ form, fields, rate, step, serverFinal, cov
       <h3 className={styles.previewName}>{form.name.trim() || 'اسم الجهاز'}</h3>
       <p className={styles.previewMeta}>{COND[form.condition]}{grade ? ` · ${grade.label}` : ''}</p>
       {chips.length ? <ul className={styles.chips}>{chips.map((c) => <li key={c.key}>{c.value}</li>)}</ul> : null}
-      <p className={styles.previewPrice}>{sdg ? formatSdg(sdg) : 'السعر غير محدد'}</p>
+      <p className={styles.previewPrice}>{sdg ? formatSdg(sdg) : 'لم يُدخل السعر بعد'}</p>
       {saving ? <p className={styles.previewSave}>خصم {saving.percent}%</p> : null}
       {outOfStock ? <p className={styles.previewMeta}>غير متوفر</p> : null}
       {rows.length ? (

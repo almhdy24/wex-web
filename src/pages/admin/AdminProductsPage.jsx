@@ -1,3 +1,4 @@
+import { plural } from '../../utils/plural';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -528,7 +529,7 @@ export default function AdminProductsPage() {
                 {p.name}
               </Link>
               <div className={styles.productMeta}>
-                <span>{p.brand_name || p.brand?.name || 'ماركة غير محددة'}</span>
+                <span>{p.brand_name || p.brand?.name || '—'}</span>
                 <span>·</span>
                 <span>{formatCondition(p.condition)}</span>
               </div>
@@ -1128,7 +1129,7 @@ export default function AdminProductsPage() {
         onClose={() => setPriceDialog(null)}
         onConfirm={confirmBulkPrice}
         title="تغيير سعر الأجهزة المحددة"
-        message={`سيصبح سعر ${selectedIds.length} أجهزة ${priceDialog ? new Intl.NumberFormat('en-US').format(priceDialog.price) : ''} د.إ لكل جهاز، وتتغير أسعار المتجر (ج.س) تبعاً لسعر الصرف. يمكنك التراجع بعد التطبيق.`}
+        message={`سيصبح سعر ${plural('جهاز', selectedIds.length)} ${priceDialog ? new Intl.NumberFormat('en-US').format(priceDialog.price) : ''} د.إ لكل جهاز، وتتغير أسعار المتجر (ج.س) تبعاً لسعر الصرف. يمكنك التراجع بعد التطبيق.`}
         confirmText="تطبيق السعر"
         variant="warning"
         loading={bulkProcessing}
@@ -1140,7 +1141,7 @@ export default function AdminProductsPage() {
         onClose={() => setBulkVisibility(null)}
         onConfirm={handleBulkVisibility}
         title={bulkVisibility ? 'نشر الأجهزة المحددة' : 'إخفاء الأجهزة المحددة'}
-        message={bulkVisibility ? `ستظهر ${selectedIds.length} أجهزة في المتجر فوراً.` : `ستختفي ${selectedIds.length} أجهزة من المتجر. يمكنك التراجع بعد الإخفاء.`}
+        message={bulkVisibility ? `ستظهر ${plural('جهاز', selectedIds.length)} في المتجر فوراً.` : `ستختفي ${plural('جهاز', selectedIds.length)} من المتجر. يمكنك التراجع بعد الإخفاء.`}
         confirmText={bulkVisibility ? 'نشر' : 'إخفاء'}
         variant={bulkVisibility ? 'info' : 'danger'}
         loading={bulkProcessing}
@@ -1152,7 +1153,7 @@ export default function AdminProductsPage() {
         onClose={() => setBulkDeleteDialog(false)}
         onConfirm={handleBulkDeleteConfirm}
         title="أرشفة المنتجات المحددة"
-        message={`ستُخفى ${selectedIds.length} منتجات من المتجر. يمكنك التراجع فوراً بعد الأرشفة.`}
+        message={`ستُخفى ${plural('جهاز', selectedIds.length)} من المتجر. يمكنك التراجع فوراً بعد الأرشفة.`}
         confirmText="أرشفة الكل"
         variant="danger"
         loading={bulkProcessing}

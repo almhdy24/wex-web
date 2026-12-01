@@ -22,6 +22,7 @@ import Page from '../../components/common/Page';
 import ProductImage from '../../components/common/ProductImage';
 import OrderNumber, { formatOrderNumber } from '../../components/common/OrderNumber';
 import OrderDate from '../../components/common/OrderDate';
+import { formatKhartoumStamp } from '../../features/orders/orderCsv';
 import { copyText } from '../../utils/apiToast';
 import { ORDER_STATUS_LABELS } from '../../utils/orderState';
 import { describeApiError } from '../../api/errorMapper';
@@ -87,7 +88,7 @@ function ProofThumbnailItem({ proof, orderNumber, onOpen, reviewable }) {
       <div className={styles.proofHistoryInfo}>
         <div className={styles.proofStatusRow}>
           <StatusChip status={proof.status} size="sm" />
-          <span className={styles.proofDate}>{formatRelativeTime(proof.created_at)}</span>
+          <span className={styles.proofDate}>{formatRelativeTime(proof.created_at)} · <bdi dir="ltr">{formatKhartoumStamp(proof.created_at)}</bdi></span>
         </div>
         <span className={styles.proofSender}>المرسل: {proof.sender_name || '—'}</span>
         <span className={styles.proofRef}>الرقم: {proof.reference_number || '—'}</span>

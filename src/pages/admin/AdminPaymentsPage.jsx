@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import { adminAr } from '../../content/admin.ar';
+import { formatKhartoumStamp } from '../../features/orders/orderCsv';
 import { formatSdg, formatRelativeTime } from '../../utils/formatters';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
@@ -333,7 +334,7 @@ export default function AdminPaymentsPage() {
             {lockExpiresAt && (
               <span className={styles.lockBadge}>
                 <Clock size={12} />
-                <span>ينتهي تثبيت السعر: {formatRelativeTime(lockExpiresAt)}</span>
+                <span>ينتهي تثبيت السعر: {formatRelativeTime(lockExpiresAt)} · <bdi dir="ltr">{formatKhartoumStamp(lockExpiresAt)}</bdi></span>
               </span>
             )}
           </div>
@@ -468,7 +469,7 @@ export default function AdminPaymentsPage() {
                   <div className={styles.proofGrid}>
                     <div className={styles.proofItem}>
                       <span className={styles.proofItemLabel}>{adminAr.payments.senderName}</span>
-                      <span className={styles.proofItemValue}>{currentProof.sender_name || 'غير محدد'}</span>
+                      <span className={styles.proofItemValue}>{currentProof.sender_name || '—'}</span>
                     </div>
                     <div className={styles.proofItem}>
                       <span className={styles.proofItemLabel}>{adminAr.payments.transferRef}</span>
@@ -476,7 +477,7 @@ export default function AdminPaymentsPage() {
                     </div>
                     <div className={styles.proofItem}>
                       <span className={styles.proofItemLabel}>{adminAr.payments.uploadTime}</span>
-                      <span className={styles.proofItemValue}>{formatRelativeTime(currentProof.created_at)}</span>
+                      <span className={styles.proofItemValue}>{formatRelativeTime(currentProof.created_at)} · <bdi dir="ltr">{formatKhartoumStamp(currentProof.created_at)}</bdi></span>
                     </div>
                   </div>
                 </div>

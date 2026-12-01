@@ -6,6 +6,7 @@ import { relativeTimeAr } from '../../utils/relativeTimeAr';
 import { useAuth } from '../../context/AuthContext';
 import { can } from '../../features/staff/permissions';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
+import { formatKhartoumStamp } from '../../features/orders/orderCsv';
 import { formatBadgeCount } from '../../utils/badgeCount';
 import styles from './AdminBell.module.css';
 
@@ -116,7 +117,7 @@ export default function AdminBell({ onNew, pendingTransfers = 0 }) {
                     <span className={styles.text}>
                       <strong>{it.title}</strong>
                       <span>{it.body}</span>
-                      <time dateTime={it.created_at}>{relativeTimeAr(it.created_at)}</time>
+                      <time dateTime={it.created_at} title={formatKhartoumStamp(it.created_at)}>{relativeTimeAr(it.created_at)}</time>
                     </span>
                   </Link>
                 </li>

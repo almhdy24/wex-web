@@ -275,7 +275,7 @@ export default function AdminPushSection() {
                 <div className={styles.logTop}>
                   <span className={styles.logType}>{item.title || item.type || 'إشعار'}</span>
                   <span className={`${styles.logStatus} ${styles[`status_${item.status}`] || ''}`}>
-                    {STATUS_AR[item.status] || 'غير معروف'}
+                    {STATUS_AR[item.status] || item.status || '—'}
                   </span>
                 </div>
                 {item.error && <div className={styles.logError}>{item.error}</div>}

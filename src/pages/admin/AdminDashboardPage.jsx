@@ -37,6 +37,8 @@ import useFocusRefresh from '../../hooks/useFocusRefresh';
 import { describeApiError } from '../../api/errorMapper';
 import SetupChecklistBanner from '../../components/admin/SetupChecklistBanner';
 
+const PRODUCT_TYPE_AR = { laptop: 'لابتوب', phone: 'هاتف', accessory: 'إكسسوار' };
+
 export default function AdminDashboardPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
@@ -321,7 +323,7 @@ export default function AdminDashboardPage() {
             <TrendingUp size={18} className={styles.metricIcon} />
           </div>
           <div className={styles.metricValue}>
-            {exchangeRate.rate_sdg ? `${formatCount(exchangeRate.rate_sdg)} ج.س` : 'غير محدد'}
+            {exchangeRate.rate_sdg ? `${formatCount(exchangeRate.rate_sdg)} ج.س` : '—'}
           </div>
           <div className={styles.rateCardFooter}>
             <span className={styles.adminOnlyTag}>{adminAr.brand.forAdminOnly}</span>
@@ -355,7 +357,7 @@ export default function AdminDashboardPage() {
             <span className={styles.metricLabel}>{adminAr.dashboard.priceLockDuration}</span>
             <Clock size={18} className={styles.metricIcon} />
           </div>
-          <div className={styles.metricValue}>{price_lock_hours ? formatHoursAr(price_lock_hours) : "غير محدد"}</div>
+          <div className={styles.metricValue}>{price_lock_hours ? formatHoursAr(price_lock_hours) : '—'}</div>
           <span className={styles.metricSub}>مدة تثبيت السعر المتاحة للعميل</span>
         </div>
       </section>
@@ -413,7 +415,7 @@ export default function AdminDashboardPage() {
                       ) : (
                         <span className={styles.lowStockName}>{prod.name}</span>
                       )}
-                      <span className={styles.lowStockType}>{prod.type}</span>
+                      <span className={styles.lowStockType}>{PRODUCT_TYPE_AR[prod.type] || prod.type}</span>
                     </div>
                     <span className={styles.lowStockQtyBadge}>
                       المتبقي: {formatCount(prod.stock_quantity)}

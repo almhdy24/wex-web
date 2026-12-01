@@ -133,7 +133,7 @@ export function getStockStatusInfo(status) {
     case 'out_of_stock':
       return { label: 'غير متوفر', variant: 'danger' };
     default:
-      return { label: 'غير محدد', variant: 'neutral' };
+      return { label: status ? String(status) : '—', variant: 'neutral' };
   }
 }
 
@@ -159,7 +159,7 @@ export function getOrderStatusInfo(status) {
     case 'expired':
       return { label: 'منتهي الصلاحية', variant: 'danger' };
     default:
-      return { label: status || 'غير معروف', variant: 'neutral' };
+      return { label: status || '—', variant: 'neutral' };
   }
 }
 
