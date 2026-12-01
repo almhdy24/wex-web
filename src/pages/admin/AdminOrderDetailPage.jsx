@@ -28,6 +28,7 @@ import { ORDER_STATUS_LABELS } from '../../utils/orderState';
 import { describeApiError } from '../../api/errorMapper';
 import { isProofReviewable, getOrderActions, statusPayload, REJECT_REASONS } from '../../features/orders/orderLogic';
 import OrderTimeline from '../../features/orders/OrderTimeline';
+import EventTimeline from '../../features/orders/EventTimeline';
 import OrderActionSheet from '../../features/orders/OrderActionSheet';
 import OrderActionBar from '../../features/orders/OrderActionBar';
 import WhatsAppMessage from '../../features/orders/WhatsAppMessage';
@@ -644,29 +645,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
                 <h2 className={styles.cardTitle}>{adminAr.orders.timelineTitle}</h2>
               </div>
               <div className={styles.cardBody}>
-                {(order.timeline || []).length === 0 ? (
-                  <p className={styles.emptyNotice}>لا توجد سجلات متابعة مسجلة.</p>
-                ) : (
-                  <div className={styles.timeline}>
-                    {order.timeline.map((step, idx) => (
-                      <div key={idx} className={styles.timelineStep}>
-                        <div className={styles.timelineDot} />
-                        <div className={styles.timelineContent}>
-                          <div className={styles.timelineHeader}>
-                            {step.event_type === 'internal_note' || step.type === 'internal_note' ? (
-                              <span className={styles.timelineUser}>ملاحظة داخلية</span>
-                            ) : (
-                              <StatusChip status={step.status} size="sm" />
-                            )}
-                            <span className={styles.timelineDate}>{formatRelativeTime(step.created_at)}</span>
-                          </div>
-                          {step.note && <p className={styles.timelineNote}>{step.note}</p>}
-                          {step.user_name && <span className={styles.timelineUser}>بواسطة: {step.user_name}</span>}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <EventTimeline timeline={order.timeline} />
               </div>
             </section>
           </div>

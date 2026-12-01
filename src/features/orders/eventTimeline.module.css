@@ -1,0 +1,22 @@
+/* Order history. The rail runs from each dot to the bottom of its row, so it joins the next dot and never stops mid-row. */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.item { position: relative; display: flex; gap: var(--space-3); padding-block-end: var(--space-4); }
+.item:last-child { padding-block-end: 0; }
+.item::before { content: ''; position: absolute; inset-inline-start: 5px; inset-block: 14px 0; inline-size: 2px; background: var(--wex-border); }
+.item:last-child::before { display: none; }
+.dot { flex: 0 0 12px; inline-size: 12px; block-size: 12px; margin-block-start: 8px; border-radius: var(--radius-full); background: var(--wex-white); border: 2px solid var(--wex-border); box-sizing: border-box; z-index: 1; }
+.primary, .info { border-color: var(--wex-primary); }
+.success { border-color: var(--wex-success); }
+.warning { border-color: var(--wex-warning); }
+.danger { border-color: var(--wex-danger); }
+.neutral { border-color: var(--wex-text-secondary); }
+.current .dot { background: var(--wex-primary); border-color: var(--wex-primary); outline: 4px solid var(--wex-ice-light); }
+.body { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.current .body { background: var(--wex-ice); border-radius: var(--radius-control); padding: var(--space-2) var(--space-3); margin-block-start: calc(-1 * var(--space-2)); }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); min-block-size: 28px; }
+.time { font: inherit; font-size: var(--text-caption); color: var(--wex-text-secondary); background: none; border: 0; padding: 0; min-block-size: 28px; cursor: pointer; }
+.time:focus-visible { outline: 2px solid var(--wex-primary); outline-offset: 2px; }
+.desc { margin: 0; font-size: var(--text-small); color: var(--wex-navy); overflow-wrap: anywhere; }
+.actor { font-size: var(--text-caption); color: var(--wex-text-secondary); }
+.abs { font-size: var(--text-caption); color: var(--wex-text-secondary); unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+.empty { margin: 0; font-size: var(--text-small); color: var(--wex-text-secondary); }

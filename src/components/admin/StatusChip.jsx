@@ -1,18 +1,13 @@
 import React from 'react';
 import {
   Clock,
-  Eye,
   CheckCircle2,
-  Package,
-  Truck,
-  Store,
   XCircle,
-  AlertTriangle,
   ShieldCheck,
   UserCheck,
   User,
-  HelpCircle,
 } from 'lucide-react';
+import { statusMeta, ORDER_STATUS_META } from '../../features/orders/eventTypes';
 import styles from './StatusChip.module.css';
 
 const DOMAIN_MAP = {
@@ -34,18 +29,7 @@ const DOMAIN_MAP = {
     approved: { label: 'مقبول', variant: 'success', icon: CheckCircle2 },
     rejected: { label: 'مرفوض', variant: 'danger', icon: XCircle },
   },
-  order: {
-    pending_payment: { label: 'في انتظار التحويل البنكي', variant: 'warning', icon: Clock },
-    payment_review: { label: 'قيد المراجعة', variant: 'warning', icon: Eye },
-    confirmed: { label: 'تم التأكيد', variant: 'success', icon: CheckCircle2 },
-    processing: { label: 'قيد التجهيز', variant: 'info', icon: Package },
-    ready_for_pickup: { label: 'جاهز للاستلام', variant: 'info', icon: Store },
-    out_for_delivery: { label: 'خرج للتوصيل', variant: 'info', icon: Truck },
-    delivered: { label: 'تم التسليم', variant: 'success', icon: CheckCircle2 },
-    completed: { label: 'تم التسليم', variant: 'success', icon: CheckCircle2 },
-    cancelled: { label: 'ملغي', variant: 'danger', icon: XCircle },
-    expired: { label: 'منتهي الصلاحية', variant: 'danger', icon: AlertTriangle },
-  },
+  order: ORDER_STATUS_META,
 };
 
 const DEFAULT_MAP = {
@@ -74,9 +58,11 @@ export default function StatusChip({
   const domainConfig = domain && DOMAIN_MAP[domain] ? DOMAIN_MAP[domain][status] : null;
   const config = domainConfig || DEFAULT_MAP[status];
 
-  const finalLabel = label || config?.label || status || 'غير محدد';
-  const finalVariant = variant || config?.variant || 'neutral';
-  const Icon = CustomIcon || config?.icon || (config ? null : HelpCircle);
+  // Unknown status: the raw value in a neutral chip (and one console warning), never a generic 'unknown' label.
+  const unknown = !config && !label && status ? statusMeta(status) : null;
+  const finalLabel = label || config?.label || unknown?.label || status || '—';
+  const finalVariant = variant || config?.variant || config?.color || 'neutral';
+  const Icon = CustomIcon || config?.icon || null;
 
   return (
     <span className={`${styles.chip} ${styles[finalVariant]} ${styles[size]}`}>
