@@ -302,6 +302,8 @@ def main():
     for entry in (REAL_API / "vendor").iterdir():
         if entry.name == "composer":
             shutil.copytree(entry, sv / "composer")
+        elif entry.is_file():
+            shutil.copy2(entry, sv / entry.name)  # autoload.php must live in the scratch tree: __DIR__ decides which composer/ is used
         else:
             (sv / entry.name).symlink_to(entry)
     c = Ctx(scratch)
