@@ -63,3 +63,25 @@
 .text strong { font-size: var(--text-s, 14px); color: var(--color-navy); }
 .text time { color: var(--color-slate-600); }
 .foot { display: block; padding: 12px 16px; text-align: center; font-weight: 700; color: var(--color-primary); text-decoration: none; min-height: 44px; }
+
+/* Count badge: sits on the button's outer corner, above the icon's box, so it never covers the bell. */
+.count {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: -4px;
+  min-inline-size: 18px;
+  block-size: 18px;
+  padding-inline: 5px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--wex-danger);
+  color: var(--wex-white);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pending { display: block; padding: var(--space-3) var(--space-4); min-block-size: 44px; font-weight: 700; color: var(--wex-danger-text); background: var(--wex-danger-bg); text-decoration: none; }

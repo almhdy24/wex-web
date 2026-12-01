@@ -54,6 +54,9 @@ import Sheet from '../common/Sheet';
 import ConfirmDialog from './ConfirmDialog';
 import OrderNumber from '../common/OrderNumber';
 import AdminBell from './AdminBell';
+import StatusChip from './StatusChip';
+import { AdminHeaderContext } from './AdminHeaderContext';
+import { formatBadgeCount, pendingTransfersOf } from '../../utils/badgeCount';
 import styles from './AdminShell.module.css';
 
 const ICON_MAP = {
@@ -92,6 +95,7 @@ export default function AdminShell({ children }) {
   const [pendingPaymentsCount, setPendingPaymentsCount] = useState(0);
   const [activeRate, setActiveRate] = useState(null);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [pageHeader, setPageHeader] = useState(null); // { title, status } from the open detail page
 
   // S5: Mobile search overlay state
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -205,7 +209,7 @@ export default function AdminShell({ children }) {
       try {
         const res = await dashboardCache.get();
         if (res.data) {
-          const count = res.data.pending_reviews_count || 0;
+          const count = pendingTransfersOf(res.data);
           if (prevCountRef.current !== -1 && count > prevCountRef.current && soundEnabledRef.current) {
             playChime();
           }
@@ -217,7 +221,7 @@ export default function AdminShell({ children }) {
           if (typeof document !== 'undefined') {
             document.title =
               count > 0
-                ? `(${count}) ${adminAr.brand.name} - الإدارة`
+                ? `(${formatBadgeCount(count)}) ${adminAr.brand.name} - الإدارة`
                 : `${adminAr.brand.name} - الإدارة`;
           }
         }
@@ -423,9 +427,9 @@ export default function AdminShell({ children }) {
                     {badgeCount > 0 && (
                       <span
                         className={styles.navBadge}
-                        aria-label={`${badgeCount} إشعار قيد المراجعة`}
+                        aria-label={`${badgeCount} تحويل بانتظار المراجعة`}
                       >
-                        {badgeCount}
+                        {formatBadgeCount(badgeCount)}
                       </span>
                     )}
                   </NavLink>
@@ -476,13 +480,21 @@ export default function AdminShell({ children }) {
                 onClick={handleSmartBack}
                 className={styles.mobileBackBtn}
                 aria-label="رجوع إلى الصفحة السابقة"
+                title="رجوع"
               >
                 <ChevronRight size={22} />
               </button>
             )}
 
             {/* S4: Dynamic page title */}
-            <span className={styles.mobileBarTitle}>{currentPageTitle}</span>
+            {pageHeader ? (
+              <span className={styles.mobileTitleStack}>
+                <bdi dir="ltr" className={styles.mobileBarTitle}>{pageHeader.title}</bdi>
+                {pageHeader.status ? <StatusChip status={pageHeader.status} size="sm" /> : null}
+              </span>
+            ) : (
+              <span className={styles.mobileBarTitle}>{currentPageTitle}</span>
+            )}
 
             {/* S15: Compact exchange rate chip on mobile for dashboard */}
             {activeRate && location.pathname === '/admin' && (
@@ -613,24 +625,21 @@ export default function AdminShell({ children }) {
               </div>
             )}
 
-            <AdminBell onNew={playChime} />
+            <AdminBell onNew={playChime} pendingTransfers={pendingPaymentsCount} />
 
-            {/* Sound Toggle */}
+            {/* New-order alert sound: on/off is shown by the icon, the colour and aria-pressed */}
             <button
               type="button"
-              className={styles.iconBtn}
+              className={`${styles.iconBtn} ${soundEnabled ? styles.iconBtnOn : ''}`}
               onClick={handleToggleSound}
-              title={
-                soundEnabled
-                  ? 'كتم التنبيه الصوتي للإشعارات'
-                  : 'تفعيل التنبيه الصوتي للإشعارات الجديدة'
-              }
-              aria-label="تنبيه صوتي"
+              aria-pressed={soundEnabled}
+              aria-label="تنبيه صوتي للطلبات الجديدة"
+              title={soundEnabled ? 'التنبيه الصوتي مفعّل. اضغط لإيقافه' : 'التنبيه الصوتي متوقف. اضغط لتفعيله'}
             >
               {soundEnabled ? (
-                <Volume2 size={18} className={styles.soundActive} />
+                <Volume2 size={18} className={styles.soundActive} aria-hidden="true" />
               ) : (
-                <VolumeX size={18} />
+                <VolumeX size={18} aria-hidden="true" />
               )}
             </button>
           </div>
@@ -638,7 +647,7 @@ export default function AdminShell({ children }) {
 
         {/* Page Main Content */}
         <div className={styles.pageContent} id="admin-main-content">
-          {children}
+          <AdminHeaderContext.Provider value={setPageHeader}>{children}</AdminHeaderContext.Provider>
         </div>
       </div>
 
@@ -781,7 +790,7 @@ export default function AdminShell({ children }) {
           <div className={styles.tabIconWrapper}>
             <CreditCard size={20} />
             {pendingPaymentsCount > 0 && (
-              <span className={styles.tabBadge}>{pendingPaymentsCount}</span>
+              <span className={styles.tabBadge} aria-label={`${pendingPaymentsCount} تحويل بانتظار المراجعة`}>{formatBadgeCount(pendingPaymentsCount)}</span>
             )}
           </div>
           <span>{adminAr.nav.payments}</span>

@@ -6,6 +6,7 @@ import { relativeTimeAr } from '../../utils/relativeTimeAr';
 import { useAuth } from '../../context/AuthContext';
 import { can } from '../../features/staff/permissions';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
+import { formatBadgeCount } from '../../utils/badgeCount';
 import styles from './AdminBell.module.css';
 
 /**
@@ -14,7 +15,7 @@ import styles from './AdminBell.module.css';
  * keeps the unread count until the panel is opened, and calls onNew(items) when new items arrive
  * after the first load (the first load is silent).
  */
-export default function AdminBell({ onNew }) {
+export default function AdminBell({ onNew, pendingTransfers = 0 }) {
   const [items, setItems] = useState([]);
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
@@ -80,15 +81,24 @@ export default function AdminBell({ onNew }) {
         ref={btnRef}
         className={styles.btn}
         onClick={toggle}
-        aria-label={unread > 0 ? `آخر النشاط، ${unread} جديد` : 'آخر النشاط'}
+        aria-label={pendingTransfers > 0 ? `الإشعارات، ${pendingTransfers} تحويل بانتظار المراجعة` : unread > 0 ? `الإشعارات، ${unread} جديد` : 'الإشعارات'}
+        title="الإشعارات"
         aria-expanded={open}
+        aria-haspopup="dialog"
       >
-        <Bell size={18} />
-        {unread > 0 && <span className={styles.dot} aria-hidden="true" />}
+        <Bell size={18} aria-hidden="true" />
+        {pendingTransfers > 0 ? (
+          <span className={styles.count} aria-hidden="true">{formatBadgeCount(pendingTransfers)}</span>
+        ) : unread > 0 ? <span className={styles.dot} aria-hidden="true" /> : null}
       </button>
       {open && (
         <div className={styles.panel} role="dialog" aria-label="آخر النشاط">
           <div className={styles.head}>آخر النشاط</div>
+          {pendingTransfers > 0 ? (
+            <Link to="/admin/payments" className={styles.pending} onClick={() => setOpen(false)}>
+              {pendingTransfers} تحويل بانتظار المراجعة
+            </Link>
+          ) : null}
           {items.length === 0 ? (
             <p className={styles.empty}>لا يوجد نشاط جديد.</p>
           ) : (

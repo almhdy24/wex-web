@@ -32,6 +32,7 @@ import OrderActionSheet from '../../features/orders/OrderActionSheet';
 import { ApproveTransferSheet, RejectTransferSheet } from '../../features/orders/TransferReviewSheets';
 import OrderActionBar from '../../features/orders/OrderActionBar';
 import WhatsAppMessage from '../../features/orders/WhatsAppMessage';
+import { useAdminHeader } from '../../components/admin/AdminHeaderContext';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
 import flow from '../../features/orders/orders.module.css';
 import styles from './AdminOrderDetailPage.module.css';
@@ -105,6 +106,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
   const { success, apiError } = useToast();
 
   const [order, setOrder] = useState(initialOrder);
+  useAdminHeader(order?.order_number ? { title: order.order_number, status: order.status } : null);
   const [loading, setLoading] = useState(initialOrder ? initialLoading : true);
   const [error, setError] = useState(null);
 
