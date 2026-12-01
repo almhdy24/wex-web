@@ -71,3 +71,4 @@ Play Console and release (never written in the repo):
 - Return policy: no returns after receipt; the customer inspects on receipt; a clear technical defect not stated on the device page means an immediate full refund by transfer to the paying account. Same wording in web, admin, app, API defaults and the Play listing.
 - `flags.appDeletion` stays false until the in-app deletion screen is verified on a device.
 - STILL OPEN: effective_date, hosting_country, delivery_time, failed_delivery, shop address/phone/WhatsApp, bank accounts, condition explainers, sale note.
+- Store address: the mall is **مول أمدرمان** (owner, 2026-12-01). Enter the full address in Admin > Settings (shop address).
