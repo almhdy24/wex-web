@@ -37,8 +37,8 @@
         {
           "type": "p",
           "text": {
-            "ar": "المتجر الذي يشغّل الموقع والتطبيق هو ويكس تكنولوجي، ويُدار باسم الجهة التالية: {{legal_entity}}.",
-            "en": "The website and the app are operated by Wex Technology, run by the following entity: {{legal_entity}}."
+            "ar": "المتجر الذي يشغّل الموقع والتطبيق هو ويكس تكنولوجي، ويُدار باسم الجهة التالية: ويكس تكنولوجي.",
+            "en": "The website and the app are operated by Wex Technology, run by the following entity: Wex Technology."
           }
         },
         {
@@ -51,8 +51,8 @@
         {
           "type": "p",
           "text": {
-            "ar": "للتواصل بشأن الخصوصية: {{contact_email}}.",
-            "en": "Privacy contact: {{contact_email}}."
+            "ar": "للتواصل بشأن الخصوصية: support@wex-technology.com.",
+            "en": "Privacy contact: support@wex-technology.com."
           }
         }
       ]
@@ -218,8 +218,8 @@
               "en": "Account data, orders and transfer receipt images: kept until you delete your account."
             },
             {
-              "ar": "بعد حذف الحساب: تبقى الطلبات دون اسم أو هاتف أو عنوان أو ملاحظات. وبعد {{retention_days}} يومًا من تاريخ الطلب تُختزل الطلبات المكتملة أو الملغاة أو المنتهية إلى مجاميعها فقط.",
-              "en": "After an account is deleted: orders stay without name, phone, address or notes. {{retention_days}} days after the order date, completed, cancelled or expired orders are reduced to their totals only."
+              "ar": "بعد حذف الحساب: تبقى الطلبات دون اسم أو هاتف أو عنوان أو ملاحظات. وبعد 1825 يومًا من تاريخ الطلب تُختزل الطلبات المكتملة أو الملغاة أو المنتهية إلى مجاميعها فقط.",
+              "en": "After an account is deleted: orders stay without name, phone, address or notes. 1825 days after the order date, completed, cancelled or expired orders are reduced to their totals only."
             },
             {
               "ar": "بيانات الجلسات: تُحذف بعد 30 يومًا من انتهائها أو إلغائها.",
@@ -352,15 +352,8 @@
         {
           "type": "p",
           "text": {
-            "ar": "في التطبيق: حسابي، ثم حذف الحساب.",
-            "en": "In the app: Account, then Delete account."
-          }
-        },
-        {
-          "type": "p",
-          "text": {
-            "ar": "بعد التأكيد يُسجَّل خروجك من كل الأجهزة، ويُنفَّذ الحذف بعد مهلة مدتها {{grace_days}} يومًا. يمكنك إلغاء الطلب خلالها بتسجيل الدخول مرة أخرى.",
-            "en": "After you confirm, you are signed out of every device and the deletion runs after a grace period of {{grace_days}} days. You can cancel during that period by signing in again."
+            "ar": "بعد التأكيد يُسجَّل خروجك من كل الأجهزة، ويُنفَّذ الحذف بعد مهلة مدتها 14 يومًا. يمكنك إلغاء الطلب خلالها بتسجيل الدخول مرة أخرى.",
+            "en": "After you confirm, you are signed out of every device and the deletion runs after a grace period of 14 days. You can cancel during that period by signing in again."
           }
         },
         {
@@ -438,8 +431,8 @@
         {
           "type": "p",
           "text": {
-            "ar": "البريد الإلكتروني: {{contact_email}}.",
-            "en": "Email: {{contact_email}}."
+            "ar": "البريد الإلكتروني: support@wex-technology.com.",
+            "en": "Email: support@wex-technology.com."
           }
         }
       ]
@@ -447,38 +440,10 @@
   ],
   "todoOwner": [
     {
-      "key": "legal_entity",
-      "label": {
-        "ar": "الاسم القانوني للجهة المالكة",
-        "en": "legal entity name"
-      }
-    },
-    {
-      "key": "contact_email",
-      "label": {
-        "ar": "البريد الإلكتروني للتواصل",
-        "en": "contact email"
-      }
-    },
-    {
       "key": "hosting_country",
       "label": {
         "ar": "بلد خوادم الاستضافة",
         "en": "hosting server country"
-      }
-    },
-    {
-      "key": "retention_days",
-      "label": {
-        "ar": "عدد أيام الاحتفاظ بسجلات الطلبات",
-        "en": "order record retention days"
-      }
-    },
-    {
-      "key": "grace_days",
-      "label": {
-        "ar": "عدد أيام مهلة الحذف",
-        "en": "deletion grace days"
       }
     }
   ],

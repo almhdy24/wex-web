@@ -6,8 +6,8 @@
   "en": "Returns and Refunds"
  },
  "intro": {
-  "ar": "ما يتوفر في الموقع والتطبيق بشأن إلغاء الطلب والدعم بعد الاستلام.",
-  "en": "What the website and the app provide for cancelling an order and for help after receiving a device."
+  "ar": "ما يسري على الأجهزة عند الاستلام، وعلى إلغاء الطلب قبل الدفع.",
+  "en": "What applies to devices at receipt, and to cancelling an order before payment."
  },
  "sections": [
   {
@@ -39,33 +39,41 @@
    ]
   },
   {
-   "id": "after-payment",
+   "id": "at-receipt",
    "heading": {
-    "ar": "بعد الدفع وبعد الاستلام",
-    "en": "After payment and after receiving"
+    "ar": "عند الاستلام",
+    "en": "At receipt"
    },
    "blocks": [
     {
      "p": {
-      "ar": "لا يتضمن الموقع ولا التطبيق خطوة لإعادة جهاز أو رد مبلغ، وليس في حالات الطلب حالة لذلك. بعد الدفع أو الاستلام تواصل مع المحل بخصوص طلبك.",
-      "en": "The website and the app have no step for sending a device back or for a refund, and there is no order status for it. After payment or after receiving, contact the shop about your order."
+      "ar": "{{return_window}}.",
+      "en": "{{return_window}}."
+     },
+     "ev": [
+      "decision_no_returns",
+      "return_note_pdp",
+      "return_note_checkout"
+     ]
+    },
+    {
+     "p": {
+      "ar": "{{refund_method}}.",
+      "en": "{{refund_method}}."
+     },
+     "ev": [
+      "decision_refund_method"
+     ]
+    },
+    {
+     "p": {
+      "ar": "ليس في الموقع ولا في التطبيق خطوة لإعادة جهاز أو رد مبلغ، وليس في حالات الطلب حالة لذلك. إذا ظهر العيب عند الاستلام فأبلغ المحل في الحال.",
+      "en": "The website and the app have no step for sending a device back or for a refund, and there is no order status for it. If the defect shows at receipt, tell the shop right away."
      },
      "ev": [
       "state_machine",
       "status_labels"
      ]
-    },
-    {
-     "p": {
-      "ar": "مدة المرتجعات والحالات المقبولة: {{return_window}}.",
-      "en": "Return window and accepted cases: {{return_window}}."
-     }
-    },
-    {
-     "p": {
-      "ar": "طريقة رد المبلغ ومن يتحمل التكلفة: {{refund_method}}.",
-      "en": "Refund method and who bears the cost: {{refund_method}}."
-     }
     }
    ]
   },

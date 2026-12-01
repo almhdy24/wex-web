@@ -105,6 +105,16 @@
   "note": "Process statement: the last-updated date changes when the policy changes (meta.json updatedDate).",
   "owner": "none; built into meta.json"
  },
+ "decision_no_returns": {
+  "decision": true,
+  "note": "Owner decision (final): no returns after receipt; the customer inspects the device at pickup or delivery; a clear technical defect not stated on the device page gets a full immediate refund. Not a code fact.",
+  "owner": "owner decision, Round C"
+ },
+ "decision_refund_method": {
+  "decision": true,
+  "note": "Owner decision (final): the refund is the full amount paid, by transfer to the paying account. Not a code fact.",
+  "owner": "owner decision, Round C"
+ },
  "deletion_code_route": {
   "file": "app/Config/Routes.php",
   "needle": "deletion-code",
@@ -500,6 +510,18 @@
   "needle": "'retention:sweep'  =>",
   "note": "Retention sweep runs from cron",
   "repo": "api"
+ },
+ "return_note_checkout": {
+  "file": "src/pages/store/CheckoutPage.jsx",
+  "needle": "product.returnNote",
+  "note": "Checkout confirmation step shows the return note",
+  "repo": "web"
+ },
+ "return_note_pdp": {
+  "file": "src/pages/store/ProductDetailPage.jsx",
+  "needle": "product.returnNote",
+  "note": "Product page shows the return note under the sale note",
+  "repo": "web"
  },
  "revoke_sessions": {
   "file": "app/Services/AccountDeletionService.php",

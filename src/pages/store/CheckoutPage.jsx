@@ -19,6 +19,7 @@ import CheckoutSummary from '../../components/store/CheckoutSummary';
 import { swrCache } from '../../utils/swrCache';
 import { checkoutIdempotency as idempotency, cartSignature } from '../../utils/idempotency';
 import { copyText } from '../../utils/apiToast';
+import { t as copy } from '../../utils/strings';
 import { loadDraft, saveDraft, clearDraft, NOTES_MAX } from '../../utils/checkoutDraft';
 import { validateContact, validateDelivery, maxReachableStep } from '../../utils/checkoutValidation';
 import { classifyCheckoutError, couponErrorMessage, firstErrorField, maintenanceState } from '../../utils/checkoutErrors';
@@ -591,6 +592,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
                   {orderType === 'delivery' && <div><dt>العنوان</dt><dd dir="auto">{address}</dd></div>}
                   {notes.trim() && <div><dt>ملاحظات</dt><dd dir="auto">{notes}</dd></div>}
                 </dl>
+                <p className={styles.returnNote}>{copy('product.returnNote')}</p>
                 {unavailable && (
                   <p className={styles.inlineError} role="alert">
                     بعض الأجهزة لم تعد متوفرة بالكمية المطلوبة. <Link to="/cart" className={styles.link}>راجع السلة</Link>

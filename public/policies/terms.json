@@ -44,8 +44,8 @@
         {
           "type": "p",
           "text": {
-            "ar": "يُدار الموقع والتطبيق باسم الجهة التالية: {{legal_entity}}.",
-            "en": "The website and the app are run by the following entity: {{legal_entity}}."
+            "ar": "يُدار الموقع والتطبيق باسم الجهة التالية: ويكس تكنولوجي.",
+            "en": "The website and the app are run by the following entity: Wex Technology."
           }
         },
         {
@@ -81,8 +81,8 @@
         {
           "type": "p",
           "text": {
-            "ar": "يمكن للمتجر تعطيل حساب. شروط ذلك: {{suspension_terms}}.",
-            "en": "The shop can deactivate an account. Conditions: {{suspension_terms}}."
+            "ar": "يمكن للمتجر تعطيل حساب. شروط ذلك: يجوز للمتجر إيقاف الحساب عند تقديم بيانات كاذبة أو إشعارات تحويل مزوّرة أو إساءة استخدام التطبيق.",
+            "en": "The shop can deactivate an account. Conditions: The store may suspend an account for false data, forged transfer receipts or misuse of the app."
           }
         }
       ]
@@ -210,15 +210,15 @@
         {
           "type": "p",
           "text": {
-            "ar": "حدود المسؤولية: {{liability}}.",
-            "en": "Limits of liability: {{liability}}."
+            "ar": "حدود المسؤولية: لا تتجاوز مسؤولية المتجر قيمة الطلب المعني، ولا يتحمل المتجر الأضرار غير المباشرة.",
+            "en": "Limits of liability: The store's liability does not exceed the value of the order concerned, and the store is not liable for indirect damages."
           }
         },
         {
           "type": "p",
           "text": {
-            "ar": "القانون المعمول به: {{governing_law}}.",
-            "en": "Governing law and venue: {{governing_law}}."
+            "ar": "القانون المعمول به: قوانين جمهورية السودان، والمحاكم المختصة في ولاية الخرطوم.",
+            "en": "Governing law and venue: the laws of the Republic of the Sudan, with the competent courts in Khartoum State."
           }
         }
       ]
@@ -252,35 +252,6 @@
       ]
     }
   ],
-  "todoOwner": [
-    {
-      "key": "legal_entity",
-      "label": {
-        "ar": "الاسم القانوني للجهة المالكة",
-        "en": "legal entity name"
-      }
-    },
-    {
-      "key": "suspension_terms",
-      "label": {
-        "ar": "شروط إيقاف الحسابات",
-        "en": "account suspension terms"
-      }
-    },
-    {
-      "key": "liability",
-      "label": {
-        "ar": "حدود المسؤولية",
-        "en": "limits of liability"
-      }
-    },
-    {
-      "key": "governing_law",
-      "label": {
-        "ar": "القانون المعمول به وجهة النظر في النزاعات",
-        "en": "governing law and dispute venue"
-      }
-    }
-  ],
+  "todoOwner": [],
   "complete": false
 }

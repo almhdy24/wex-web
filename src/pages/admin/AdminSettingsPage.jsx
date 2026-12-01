@@ -504,7 +504,7 @@ export default function AdminSettingsPage() {
 
             <div className={styles.textareaField}>
               <label className={styles.fieldLabel} htmlFor="returns_note">
-                ملاحظة سياسة الاستلام (اختياري)
+                ملاحظة سياسة الاستلام (اختياري، نص حر دون مدة بالأيام)
               </label>
               <textarea
                 id="returns_note"
@@ -513,7 +513,7 @@ export default function AdminSettingsPage() {
                 rows={2}
                 value={formData.returns_note || ''}
                 onChange={handleChange}
-                placeholder="مثال: نظراً لطبيعة الأجهزة المستوردة، يتم الاستلام بعد المعاينة المباشرة في مقرنا..."
+                placeholder="مثال: عاين الجهاز عند الاستلام. إذا ظهر فيه عيب تقني واضح يُرد إليك المبلغ، ولا إرجاع بعد الاستلام."
               />
             </div>
           </div>

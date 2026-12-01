@@ -164,12 +164,12 @@
         },
         {
           "q": {
-            "ar": "ما سياسة المرتجعات؟",
-            "en": "What is the returns policy?"
+            "ar": "هل يمكن إرجاع الجهاز بعد الاستلام؟",
+            "en": "Can I return a device after receiving it?"
           },
           "a": {
-            "ar": "اطلع على صفحة المرتجعات ورد المبلغ.",
-            "en": "See the Returns and Refunds page."
+            "ar": "لا يوجد إرجاع بعد الاستلام. يعاين العميل الجهاز عند الاستلام، فإذا ظهر فيه عيب تقني واضح يمنع الاستخدام العادي ولم يُذكر في صفحة الجهاز، يُرد إليه المبلغ المدفوع فورًا. وفي غير هذه الحالة لا يُقبل الإرجاع ولا الاسترداد بعد الاستلام. يُرد المبلغ المدفوع كاملًا، بالتحويل إلى الحساب الذي حوّل منه العميل.",
+            "en": "There are no returns after receipt. The customer inspects the device on receipt. If it has a clear technical defect that prevents normal use and was not stated on the device page, the amount paid is refunded immediately. In any other case, returns and refunds are not accepted after receipt. The full amount paid is refunded by transfer to the account the customer paid from."
           },
           "requires": []
         }

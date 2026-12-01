@@ -17,7 +17,7 @@ LOG="${WEX_VERIFY_LOG:-${TMPDIR:-/data/data/com.termux/files/usr/tmp}/wex-verify
 MAXLINES="${VERIFY_MAX_LINES:-80}"
 mkdir -p "$LOG"
 
-STEPS=(colors flutter-ui flutter-rules web-rules php-rules copy-app copy-all copy-round-c copy-strings contrast-app contrast-web manifests
+STEPS=(colors flutter-ui flutter-rules web-rules php-rules copy-app copy-all copy-round-c copy-returns copy-strings contrast-app contrast-web manifests
   web-claims web-i18n web-layout web-duplicate-messages web-css-classes web-layout-contract web-contract web-copy
   web-admin-english web-api-surface web-css-modules docs-openapi docs-tokens docs-policies api-plain-tests)
 
@@ -95,6 +95,7 @@ run php-rules "$TOOLS" python3 php_rules.py
 run copy-app "$WEX_APP" python3 tools/lint_copy.py --root "$WEX_APP/lib" --glossary "$WEX_WEB/docs/copy-glossary.json"
 run copy-all "$TOOLS" python3 lint_copy_all.py
 run copy-round-c "$TOOLS" python3 lint_round_c.py
+run copy-returns "$TOOLS" python3 lint_returns.py
 run copy-strings "$TOOLS" python3 gen_strings.py --check
 # f) contrast
 run contrast-app "$WEX_APP" python3 tools/check_contrast.py --root "$WEX_APP"

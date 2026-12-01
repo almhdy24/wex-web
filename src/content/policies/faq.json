@@ -171,15 +171,17 @@
     },
     {
      "q": {
-      "ar": "ما سياسة المرتجعات؟",
-      "en": "What is the returns policy?"
+      "ar": "هل يمكن إرجاع الجهاز بعد الاستلام؟",
+      "en": "Can I return a device after receiving it?"
      },
      "a": {
-      "ar": "اطلع على صفحة المرتجعات ورد المبلغ.",
-      "en": "See the Returns and Refunds page."
+      "ar": "{{return_window}}. {{refund_method}}.",
+      "en": "{{return_window}}. {{refund_method}}."
      },
      "ev": [
-      "state_machine"
+      "decision_no_returns",
+      "decision_refund_method",
+      "return_note_pdp"
      ]
     }
    ]

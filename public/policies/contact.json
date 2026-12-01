@@ -40,8 +40,8 @@
         {
           "type": "p",
           "text": {
-            "ar": "البريد الإلكتروني: {{contact_email}}.",
-            "en": "Email: {{contact_email}}."
+            "ar": "البريد الإلكتروني: support@wex-technology.com.",
+            "en": "Email: support@wex-technology.com."
           }
         },
         {
@@ -63,28 +63,13 @@
         {
           "type": "p",
           "text": {
-            "ar": "{{legal_entity}}.",
-            "en": "{{legal_entity}}."
+            "ar": "ويكس تكنولوجي.",
+            "en": "Wex Technology."
           }
         }
       ]
     }
   ],
-  "todoOwner": [
-    {
-      "key": "legal_entity",
-      "label": {
-        "ar": "الاسم القانوني للجهة المالكة",
-        "en": "legal entity name"
-      }
-    },
-    {
-      "key": "contact_email",
-      "label": {
-        "ar": "البريد الإلكتروني للتواصل",
-        "en": "contact email"
-      }
-    }
-  ],
+  "todoOwner": [],
   "complete": false
 }

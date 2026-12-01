@@ -379,6 +379,7 @@ export default function ProductDetailPage({
 
             {/* 10. sale note */}
             <p className={styles.saleNote}>{copy('product.saleNote')}</p>
+            <p className={styles.returnNote}>{copy('product.returnNote')}</p>
           </div>
         </div>
 

@@ -69,16 +69,7 @@
     }
   ],
   "todoOwner": [
-    "legal_entity",
-    "contact_email",
     "hosting_country",
-    "retention_days",
-    "grace_days",
-    "suspension_terms",
-    "liability",
-    "governing_law",
-    "return_window",
-    "refund_method",
     "delivery_time",
     "failed_delivery"
   ]

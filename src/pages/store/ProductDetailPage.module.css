@@ -323,3 +323,11 @@
   line-height: 1.7;
   color: var(--wex-text-secondary);
 }
+
+/* Return note: directly under the sale note, same quiet style, no second rule */
+.returnNote {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--wex-text-secondary);
+}

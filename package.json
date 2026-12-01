@@ -11,7 +11,7 @@
     "dev": "node node_modules/vite/bin/vite.js",
     "check:css": "node scripts/check-css-classes.js",
     "check:layout": "node scripts/check-layout-contract.js",
-    "check:all": "node scripts/check-css-syntax.mjs && node scripts/check-contrast.mjs && node scripts/check-claims.mjs && node scripts/check-i18n.mjs && node scripts/check-layout.mjs && node scripts/check-duplicate-messages.mjs && node scripts/check-css-classes.js && node scripts/check-layout-contract.js && node scripts/contract-check.js && node scripts/check-copy.mjs",
+    "check:all": "node scripts/check-css-syntax.mjs && node scripts/check-contrast.mjs && node scripts/check-claims.mjs && node scripts/check-i18n.mjs && node scripts/check-layout.mjs && node scripts/check-duplicate-messages.mjs && node scripts/check-css-classes.js && node scripts/check-layout-contract.js && node scripts/contract-check.js && node scripts/check-copy.mjs && python3 tools/lint_returns.py",
     "prebuild": "node scripts/check-css-syntax.mjs && node scripts/check-contrast.mjs && node scripts/check-claims.mjs && node scripts/check-i18n.mjs && node scripts/check-layout.mjs && node scripts/check-duplicate-messages.mjs && node scripts/check-css-classes.js && node scripts/check-layout-contract.js",
     "build": "node node_modules/vite/bin/vite.js build",
     "preview": "node node_modules/vite/bin/vite.js preview",
@@ -19,6 +19,7 @@
     "lint": "node scripts/check-contrast.mjs && node scripts/check-claims.mjs && node scripts/check-i18n.mjs && node scripts/check-layout.mjs && node scripts/check-duplicate-messages.mjs && node scripts/check-layout-contract.js && node node_modules/eslint/bin/eslint.js .",
     "check:contract": "node scripts/contract-check.js",
     "check:copy": "node scripts/check-copy.mjs",
+    "check:returns": "python3 tools/lint_returns.py",
     "tokens": "python3 scripts/gen_tokens.py",
     "check:tokens": "python3 scripts/gen_tokens.py --check",
     "check:css-syntax": "node scripts/check-css-syntax.mjs"

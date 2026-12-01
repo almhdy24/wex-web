@@ -6,7 +6,7 @@
   "defaultLang": "ar",
   "langs": ["ar", "en"],
   "flags": {
-    "appDeletion": true
+    "appDeletion": false
   },
   "_flags_note": "appDeletion: set true only after the Flutter app ships the in-app deletion screen (Phase 4B). Blocks gated by it are left out of the page and the static JSON while false.",
   "brand": { "ar": "ويكس تكنولوجي", "en": "Wex Technology" },

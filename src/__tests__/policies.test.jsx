@@ -19,7 +19,7 @@ const evidence = json('src/content/policies/evidence.json');
 const REQUIRED = {
   privacy: ['who', 'data', 'purposes', 'sharing', 'retention', 'security', 'rights', 'deletion', 'children', 'changes', 'contact'],
   terms: ['about', 'accounts', 'orders', 'prices', 'cancellation', 'products', 'liability', 'changes', 'contact'],
-  returns: ['before-payment', 'after-payment', 'after-sales', 'contact'],
+  returns: ['before-payment', 'at-receipt', 'after-sales', 'contact'],
   delivery: ['options', 'pickup', 'delivery', 'your-data'],
   contact: ['channels', 'entity'],
   'delete-account': ['how', 'timeline', 'deleted', 'kept', 'export', 'contact'],
@@ -134,9 +134,11 @@ describe('owner placeholders are never rendered as facts', () => {
 });
 
 describe('copy rules', () => {
+  // Owner decision (Round C): the returns text may say "لا إرجاع بعد الاستلام" and "يُرد المبلغ فورًا", so these two are
+  // no longer banned here; tools/lint_returns.py guards what the returns text may promise.
   const FORBIDDEN = [
-    /ضمان/u, /جنيه/u, /جنية/u, /فحص/u, /معاينة/u, /اختبار/u, /تجربة/u, /استبدال/u, /استرجاع/u, /إرجاع/u, /معتمد/u, /وكيل/u,
-    /رسمي/u, /مضمون/u, /فورًا|فوراً/u, /سريع/u, /الآمن/u, /(?:24|48)\s*ساعة/u, /فاتورة/u, /أصلي/u,
+    /ضمان/u, /جنيه/u, /جنية/u, /فحص/u, /معاينة/u, /اختبار/u, /تجربة/u, /استبدال/u, /استرجاع/u, /معتمد/u, /وكيل/u,
+    /رسمي/u, /مضمون/u, /سريع/u, /الآمن/u, /(?:24|48)\s*ساعة/u, /فاتورة/u, /أصلي/u,
   ];
   const EN_FORBIDDEN = [/\bwarrant(y|ies)\b/i, /\bguarantee/i, /\bgenuine\b/i, /\bauthentic\b/i, /\bofficial\b/i, /\binstant(ly)?\b/i, /\bsame[- ]day\b/i, /\bno questions asked\b/i];
   const glossary = JSON.parse(read('docs/copy-glossary.json')).fail;
@@ -198,8 +200,8 @@ describe('evidence', () => {
     expect(read('docs/POLICY-EVIDENCE.md')).toContain(`Policy version ${POLICY_META.version}`);
   });
 
-  it('shows the in-app deletion sentence only while the flag is on (the app ships the screen)', () => {
-    expect(POLICY_META.flags.appDeletion).toBe(true);
+  it('shows the in-app deletion sentence only while the flag is on (owner flips it after the screen is verified)', () => {
+    expect(typeof POLICY_META.flags.appDeletion).toBe('boolean');
     const off = JSON.stringify(normalizePolicy(json('src/content/policies/delete-account.json'), { appDeletion: false }));
     const on = JSON.stringify(normalizePolicy(json('src/content/policies/delete-account.json'), { appDeletion: true }));
     expect(off).not.toContain('In the app');

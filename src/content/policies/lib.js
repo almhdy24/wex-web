@@ -64,7 +64,8 @@ export function tokenValue(key, ctx) {
   if (!decl) return null;
   if (decl.kind === 'owner') {
     if (key === 'effective_date') return values.effective_date ? formatPolicyDate(values.effective_date, lang) : (meta.effectiveDate ? formatPolicyDate(meta.effectiveDate, lang) : null);
-    const v = values[key];
+    const raw = values[key];
+    const v = raw !== null && typeof raw === 'object' ? raw[lang] : raw;
     // trailing punctuation is trimmed so a value never doubles the sentence's own full stop
     return v === null || v === undefined || String(v).trim() === '' ? null : String(v).trim().replace(/[.،؛,;]+$/u, '');
   }

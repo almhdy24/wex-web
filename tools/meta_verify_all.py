@@ -234,6 +234,11 @@ def build_cases(c):
     add("Copy: warranty word (owner flag = fail)", "`ضمان` in policy JSON with tools/copy_flags.json warranty_word=fail", ["copy-all"], [("copy-all", r"FAIL .*policies/terms\.json:\d+: \[glossary:ضمان\]")],
         lambda: multi(replace(term, '"ar": "شروط الاستخدام"', '"ar": "ضمان الجهاز"'), replace(wflags, '"warranty_word": "warn"', '"warranty_word": "fail"')))
 
+    add("Returns: day-based window", "`يمكن الإرجاع خلال 7 أيام` replaces the shared return note in docs/copy/strings.ar.json", ["copy-returns"], [("copy-returns", r"strings\.ar\.json:\d+: \[returns-period\]")],
+        lambda: replace(W / "docs/copy/strings.ar.json", "ولا إرجاع بعد الاستلام.", "ويمكن الإرجاع خلال 7 أيام."))
+    add("Returns: accepted after receipt + restocking fee", "FAQ answer says returns are accepted after receipt with a restocking fee", ["copy-returns"], [("copy-returns", r"policies/faq\.json:\d+: \[returns-(accepted|restocking)\]")],
+        lambda: replace(W / "src/content/policies/faq.json", "نعم، من صفحة الطلب ما دام في انتظار التحويل البنكي. بعد الدفع تواصل مع المحل.", "نقبل الإرجاع بعد الاستلام مع رسوم إعادة التخزين."))
+
     # ---- (f) contrast
     add("Contrast (app)", "navy600 lightened to #7EA0E6 in wex-app tokens", ["contrast-app"], [("contrast-app", r"FAIL|failing")],
         lambda: replace(APP / "tokens/tokens.json", '"navy600": "#17356F"', '"navy600": "#7EA0E6"'))

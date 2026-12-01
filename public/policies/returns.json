@@ -23,8 +23,8 @@
     "en": "Returns and Refunds"
   },
   "intro": {
-    "ar": "ما يتوفر في الموقع والتطبيق بشأن إلغاء الطلب والدعم بعد الاستلام.",
-    "en": "What the website and the app provide for cancelling an order and for help after receiving a device."
+    "ar": "ما يسري على الأجهزة عند الاستلام، وعلى إلغاء الطلب قبل الدفع.",
+    "en": "What applies to devices at receipt, and to cancelling an order before payment."
   },
   "sections": [
     {
@@ -51,31 +51,31 @@
       ]
     },
     {
-      "id": "after-payment",
+      "id": "at-receipt",
       "heading": {
-        "ar": "بعد الدفع وبعد الاستلام",
-        "en": "After payment and after receiving"
+        "ar": "عند الاستلام",
+        "en": "At receipt"
       },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "ar": "لا يتضمن الموقع ولا التطبيق خطوة لإعادة جهاز أو رد مبلغ، وليس في حالات الطلب حالة لذلك. بعد الدفع أو الاستلام تواصل مع المحل بخصوص طلبك.",
-            "en": "The website and the app have no step for sending a device back or for a refund, and there is no order status for it. After payment or after receiving, contact the shop about your order."
+            "ar": "لا يوجد إرجاع بعد الاستلام. يعاين العميل الجهاز عند الاستلام، فإذا ظهر فيه عيب تقني واضح يمنع الاستخدام العادي ولم يُذكر في صفحة الجهاز، يُرد إليه المبلغ المدفوع فورًا. وفي غير هذه الحالة لا يُقبل الإرجاع ولا الاسترداد بعد الاستلام.",
+            "en": "There are no returns after receipt. The customer inspects the device on receipt. If it has a clear technical defect that prevents normal use and was not stated on the device page, the amount paid is refunded immediately. In any other case, returns and refunds are not accepted after receipt."
           }
         },
         {
           "type": "p",
           "text": {
-            "ar": "مدة المرتجعات والحالات المقبولة: {{return_window}}.",
-            "en": "Return window and accepted cases: {{return_window}}."
+            "ar": "يُرد المبلغ المدفوع كاملًا، بالتحويل إلى الحساب الذي حوّل منه العميل.",
+            "en": "The full amount paid is refunded by transfer to the account the customer paid from."
           }
         },
         {
           "type": "p",
           "text": {
-            "ar": "طريقة رد المبلغ ومن يتحمل التكلفة: {{refund_method}}.",
-            "en": "Refund method and who bears the cost: {{refund_method}}."
+            "ar": "ليس في الموقع ولا في التطبيق خطوة لإعادة جهاز أو رد مبلغ، وليس في حالات الطلب حالة لذلك. إذا ظهر العيب عند الاستلام فأبلغ المحل في الحال.",
+            "en": "The website and the app have no step for sending a device back or for a refund, and there is no order status for it. If the defect shows at receipt, tell the shop right away."
           }
         }
       ]
@@ -109,21 +109,6 @@
       ]
     }
   ],
-  "todoOwner": [
-    {
-      "key": "return_window",
-      "label": {
-        "ar": "مدة المرتجعات والحالات المقبولة",
-        "en": "return window and accepted cases"
-      }
-    },
-    {
-      "key": "refund_method",
-      "label": {
-        "ar": "طريقة رد المبلغ ومن يتحمل التكلفة",
-        "en": "refund method and who pays costs"
-      }
-    }
-  ],
+  "todoOwner": [],
   "complete": false
 }

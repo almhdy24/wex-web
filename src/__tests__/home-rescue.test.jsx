@@ -145,7 +145,7 @@ describe('HomePage Rescue Verification (Phase 2)', () => {
     expect(html).toContain('أضف الجهاز إلى السلة وأكمل بياناتك.');
     expect(html).toContain('حوّل المبلغ كاملًا خلال مدة تثبيت السعر.');
     expect(html).toContain('ارفع إشعار التحويل، وسنؤكد طلبك بعد التحقق منه.');
-    expect(html).toContain('استلم جهازك من المحل أو عبر التوصيل.');
+    expect(html).toContain('عاين جهازك عند الاستلام من المحل أو عبر التوصيل.');
 
     // Shop Block
     expect(html).toContain('ويكس تكنولوجي');

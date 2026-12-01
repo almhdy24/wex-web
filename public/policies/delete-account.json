@@ -46,13 +46,6 @@
               "en": "Without signing in: use the form at the bottom of this page. Enter your email, then the code sent to it."
             }
           ]
-        },
-        {
-          "type": "p",
-          "text": {
-            "ar": "في التطبيق: افتح حسابي، ثم حذف الحساب.",
-            "en": "In the app: open Account, then Delete account."
-          }
         }
       ]
     },
@@ -66,8 +59,8 @@
         {
           "type": "p",
           "text": {
-            "ar": "بعد تأكيد الطلب يُسجَّل خروجك من كل الأجهزة ويُحدَّد موعد الحذف بعد مهلة مدتها {{grace_days}} يومًا.",
-            "en": "After you confirm, you are signed out of every device and deletion is scheduled after a grace period of {{grace_days}} days."
+            "ar": "بعد تأكيد الطلب يُسجَّل خروجك من كل الأجهزة ويُحدَّد موعد الحذف بعد مهلة مدتها 14 يومًا.",
+            "en": "After you confirm, you are signed out of every device and deletion is scheduled after a grace period of 14 days."
           }
         },
         {
@@ -141,8 +134,8 @@
         {
           "type": "p",
           "text": {
-            "ar": "بعد {{retention_days}} يومًا من تاريخ الطلب تُختزل الطلبات المكتملة أو الملغاة أو المنتهية إلى مجاميعها فقط.",
-            "en": "{{retention_days}} days after the order date, completed, cancelled or expired orders are reduced to their totals only."
+            "ar": "بعد 1825 يومًا من تاريخ الطلب تُختزل الطلبات المكتملة أو الملغاة أو المنتهية إلى مجاميعها فقط.",
+            "en": "1825 days after the order date, completed, cancelled or expired orders are reduced to their totals only."
           }
         }
       ]
@@ -176,35 +169,13 @@
         {
           "type": "p",
           "text": {
-            "ar": "البريد الإلكتروني: {{contact_email}}.",
-            "en": "Email: {{contact_email}}."
+            "ar": "البريد الإلكتروني: support@wex-technology.com.",
+            "en": "Email: support@wex-technology.com."
           }
         }
       ]
     }
   ],
-  "todoOwner": [
-    {
-      "key": "contact_email",
-      "label": {
-        "ar": "البريد الإلكتروني للتواصل",
-        "en": "contact email"
-      }
-    },
-    {
-      "key": "retention_days",
-      "label": {
-        "ar": "عدد أيام الاحتفاظ بسجلات الطلبات",
-        "en": "order record retention days"
-      }
-    },
-    {
-      "key": "grace_days",
-      "label": {
-        "ar": "عدد أيام مهلة الحذف",
-        "en": "deletion grace days"
-      }
-    }
-  ],
+  "todoOwner": [],
   "complete": false
 }
