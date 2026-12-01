@@ -62,3 +62,12 @@ Play Console and release (never written in the repo):
 - [ ] Bank and wallet names for transfers (Bankak, Fawry, OCash): enter only in Admin payment accounts.
 - [ ] Per-device fields to fill when relevant: warranty_days, condition notes, included items.
 - [ ] Production steps: run migrations 2026-12-10-000001/2, then `php spark prices:recompute --all` (or let the cron task do it).
+
+## Owner answers applied (2026-12-01)
+- Applied in `src/content/policies/values.json`: legal_entity (ويكس تكنولوجي), contact_email (support@wex-technology.com), grace_days 14, retention_days 1825, governing_law, liability, suspension_terms, return_window, refund_method. Arabic is the owner's text; the English page uses a plain translation of each (review it).
+- Settings equal the policy: `account_deletion_grace_days` 14 and `order_retention_days` 1825 (migration `2026-12-11-000001`, code defaults, test `PolicyValuesTest`). Retention 1825 days stays "to confirm with the shop accountant".
+- Mail aliases: `support@wex-technology.com` (customer contact, shown in the policy pages) and `unsubscribe@wex-technology.com` (footer of notification emails; create the mailbox or alias at the mail host).
+- Under-18 statement confirmed (privacy, children). `price_rounding_step` 5000 and `price_lock_hours` 4 confirmed.
+- Return policy: no returns after receipt; the customer inspects on receipt; a clear technical defect not stated on the device page means an immediate full refund by transfer to the paying account. Same wording in web, admin, app, API defaults and the Play listing.
+- `flags.appDeletion` stays false until the in-app deletion screen is verified on a device.
+- STILL OPEN: effective_date, hosting_country, delivery_time, failed_delivery, shop address/phone/WhatsApp, bank accounts, condition explainers, sale note.

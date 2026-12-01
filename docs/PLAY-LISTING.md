@@ -1,6 +1,6 @@
 # Google Play listing (draft, Phase 5)
 
-Every sentence below is backed by code (see `docs/POLICY-EVIDENCE.md` and `docs/DATA-MAP.md`) or is a placeholder. Nothing here promises a warranty, a delivery time, a return window or a price. Lengths (counted as characters): Arabic short description 60, English short description 71 (limit 80); Arabic full description 1325, English 1716 (limit 4000). Re-count after any edit.
+Every sentence below is backed by code (see `docs/POLICY-EVIDENCE.md` and `docs/DATA-MAP.md`) or is a placeholder. Nothing here promises a warranty, a delivery time, a return window or a price. Lengths (counted as characters): Arabic short description 60, English short description 71 (limit 80); Arabic full description 1441, English 1889 (limit 4000). Re-count after any edit.
 
 ## Store entry
 
@@ -55,6 +55,9 @@ Arabic (default):
 - اختر الاستلام من المحل أو التوصيل. تظهر مناطق التوصيل ورسوم كل منطقة قبل تأكيد الطلب.
 - لا يعالج التطبيق مدفوعات بالبطاقات.
 
+قبل أن تشتري
+- عاين الجهاز عند الاستلام. إذا ظهر فيه عيب تقني واضح يُرد إليك المبلغ فورًا، ولا إرجاع بعد الاستلام.
+
 الإشعارات
 - يرسل التطبيق إشعارات حالة الطلب إن سمحت بذلك، وتتحكم في أنواعها من تفضيلات الإشعارات.
 
@@ -88,6 +91,9 @@ How ordering works
 - The shop team reviews the receipt and the order status changes. You follow it in My Orders.
 - Choose pickup from the shop or delivery. Delivery areas and each area's fee are shown before you confirm the order.
 - The app does not process card payments.
+
+Before you buy
+- Inspect the device when you receive it. If it has a clear technical defect, the amount is refunded to you immediately; there are no returns after receipt.
 
 Notifications
 - The app sends order status notifications if you allow them, and you control the types in notification preferences.
