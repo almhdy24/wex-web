@@ -1,13 +1,13 @@
 # Meta-verification of tools/verify_all.sh
 
 A checker that cannot fail is broken. `python3 tools/meta_verify_all.py SCRATCH --doc docs/META-VERIFICATION.md` copies only
-git-tracked files ({'wex-web': 1174, 'wex-api': 666, 'wex-app': 309}) into a scratch directory (no node_modules, vendor, build or .git; vendor is symlinked),
+git-tracked files ({'wex-web': 1203, 'wex-api': 692, 'wex-app': 335}) into a scratch directory (no node_modules, vendor, build or .git; vendor is symlinked),
 injects ONE violation per case, runs the matching `verify_all.sh` step on the copy and requires a NEW finding line
 (not present in the pristine baseline) matching the expected message. The injected file is restored after each case.
 
 ## Result
 
-77 injected violations, 77 caught, 0 not caught.
+79 injected violations, 79 caught, 0 not caught.
 
 ## Proof table
 
@@ -53,9 +53,9 @@ injects ONE violation per case, runs the matching `verify_all.sh` step on the co
 | 38 | PHP print_r | `print_r($x);` | php-rules | caught | `php-rules` exit 1: `FAIL wex-api/app/Libraries/ZzMeta3.php:6: [debug-call] print_r (without return flag) left in code: print_r($x);` |
 | 39 | PHP raw query | `$db->query("SELECT ... WHERE id = " . $id)` | php-rules | caught | `php-rules` exit 1: `FAIL wex-api/app/Libraries/ZzMeta4.php:6: [raw-query] SQL built by concatenation/interpolation (use bindings or the query builder): return $db->query("SELECT * FROM users` |
 | 40 | PHP raw query (where concat) | `->where('id = ' . $id)` | php-rules | caught | `php-rules` exit 1: `FAIL wex-api/app/Libraries/ZzMeta5.php:6: [raw-query] SQL built by concatenation/interpolation (use bindings or the query builder): return $m->where('id = ' . $id)->findA` |
-| 41 | PHP route without auth | new `$routes->get('zz-open', ...)` outside any auth group | php-rules | caught | `php-rules` exit 1: `FAIL wex-api/app/Config/Routes.php:116: [route-auth] route without an auth filter and not in tools/public_routes.txt: GET api/v1/zz-open` |
-| 42 | PHP route lost its auth filter | `orders` group loses `['filter' => 'auth']` | php-rules | caught | `php-rules` exit 1: `FAIL wex-api/app/Config/Routes.php:63: [route-auth] route without an auth filter and not in tools/public_routes.txt: GET api/v1/orders` |
-| 43 | PHP stale public-route entry | tools/public_routes.txt lists a route that does not exist | php-rules | caught | `php-rules` exit 1: `FAIL wex-web/tools/public_routes.txt:56: [route-auth] stale public entry (route no longer exists): GET api/v1/zz-gone` |
+| 41 | PHP route without auth | new `$routes->get('zz-open', ...)` outside any auth group | php-rules | caught | `php-rules` exit 1: `FAIL wex-api/app/Config/Routes.php:117: [route-auth] route without an auth filter and not in tools/public_routes.txt: GET api/v1/zz-open` |
+| 42 | PHP route lost its auth filter | `orders` group loses `['filter' => 'auth']` | php-rules | caught | `php-rules` exit 1: `FAIL wex-api/app/Config/Routes.php:64: [route-auth] route without an auth filter and not in tools/public_routes.txt: GET api/v1/orders` |
+| 43 | PHP stale public-route entry | tools/public_routes.txt lists a route that does not exist | php-rules | caught | `php-rules` exit 1: `FAIL wex-web/tools/public_routes.txt:57: [route-auth] stale public entry (route no longer exists): GET api/v1/zz-gone` |
 | 44 | Illegal order transition | terminal COMPLETED state may go back to PENDING_PAYMENT | api-plain-tests | caught | `api-plain-tests` exit 1: `=== FAIL api-plain-tests (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece` |
 | 45 | Copy space before ؟ | `هل تريد المتابعة ؟` | copy-app, copy-all | caught | `copy-all` exit 1: `FAIL wex-app/lib/features/cart/cart_screen.dart:328: [space-before-punct] space before ، ؟ ! : ؛: هل تريد المتابعة ؟`<br>`copy-app` exit 1: `FAIL [space-before-punct] space before ، ؟ ! : ؛ -> /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-` |
 | 46 | Copy space before ، | `الاسم ، الهاتف` | copy-app, copy-all | caught | `copy-all` exit 1: `FAIL wex-app/lib/features/cart/cart_screen.dart:328: [space-before-punct] space before ، ؟ ! : ؛: الاسم ، الهاتف`<br>`copy-app` exit 1: `FAIL [space-before-punct] space before ، ؟ ! : ؛ -> /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-` |
@@ -76,20 +76,22 @@ injects ONE violation per case, runs the matching `verify_all.sh` step on the co
 | 61 | Copy: policy JSON | `!` in public/policies/terms.json title | copy-all | caught | `copy-all` exit 1: `FAIL wex-web/public/policies/terms.json:22: [exclamation] exclamation mark: شروط الاستخدام!` |
 | 62 | Copy: warranty word outside sale note and policies | `ضمان` in app copy is a banned phrase (round C: allowed only in the sale note and policy files) | copy-round-c | caught | `copy-round-c` exit 1: `FAIL wex-app/lib/features/cart/cart_screen.dart:328: [banned:ضمان] banned phrase «ضمان» (allowed only in the sale note and the policy files (tools/round_c_allowlist.txt))` |
 | 63 | Copy: warranty word (owner flag = fail) | `ضمان` in policy JSON with tools/copy_flags.json warranty_word=fail | copy-all | caught | `copy-all` exit 1: `FAIL wex-web/public/policies/terms.json:22: [glossary:ضمان] ضمان -> الدعم بعد البيع (provisional: owner has not decided warranty wording; field name stays warranty_days):` |
-| 64 | Contrast (app) | navy600 lightened to #7EA0E6 in wex-app tokens | contrast-app | caught | `contrast-app` exit 1: `=== FAIL contrast-app (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece518` |
-| 65 | Contrast (web) | --wex-primary lightened to #7EA0E6 (white on primary fails) | contrast-web | caught | `contrast-web` exit 1: `=== FAIL contrast-web (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece518` |
-| 66 | Contrast (web, secondary text) | --wex-text-secondary lightened to #CCCCCC | contrast-web | caught | `contrast-web` exit 1: `=== FAIL contrast-web (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece518` |
-| 67 | Manifest without lang | `"lang": "ar"` removed from the store manifest | manifests | caught | `manifests` exit 1: `FAIL wex-web/public/manifest.webmanifest:1: [manifest-field] missing field 'lang'` |
-| 68 | Manifest wrong dir | `dir` set to ltr in the admin manifest | manifests | caught | `manifests` exit 1: `FAIL wex-web/public/admin-manifest.webmanifest:11: [manifest-field] dir must be 'rtl', is 'ltr'` |
-| 69 | Manifest without maskable icon | admin icon purpose maskable -> any | manifests | caught | `manifests` exit 1: `FAIL wex-web/public/admin-manifest.webmanifest:13: [manifest-icon] no 512x512 maskable icon` |
-| 70 | Manifest without id | `"id"` removed from the admin manifest | manifests | caught | `manifests` exit 1: `FAIL wex-web/public/admin-manifest.webmanifest:1: [manifest-field] missing field 'id'` |
-| 71 | Manifest colour not a token | admin theme_color #123456 | manifests | caught | `manifests` exit 1: `FAIL wex-web/public/admin-manifest.webmanifest:7: [manifest-token] theme_color #123456 is not a colour token in tokens/tokens.json` |
-| 72 | Manifest icon file missing | icon src points to a file that does not exist | manifests | caught | `manifests` exit 1: `FAIL wex-web/public/manifest.webmanifest:25: [manifest-icon] icon file not found: /icons/zz-missing.png?v=navy1` |
-| 73 | Service worker cache name without version | literal `cacheName: 'wex-public-api'` in sw.js | manifests | caught | `manifests` exit 1: `FAIL wex-web/src/sw.js:88: [sw-cache] literal unversioned cache name 'wex-public-api' (use cacheName(BUILD_ID, kind)): cacheName: 'wex-public-api',` |
-| 74 | Cache helper without version | swCaches.cacheName() stops embedding the build id | manifests | caught | `manifests` exit 1: `FAIL wex-web/src/utils/swCaches.js:1: [sw-cache] cacheName() no longer embeds the build version (expected `wex-v${buildId}-${kind}`)` |
-| 75 | OpenAPI route missing | new authenticated route not documented in docs/openapi.yaml | docs-openapi | caught | `docs-openapi` exit 1: `app/Config/Routes.php:41: missing from docs/openapi.yaml: GET /api/v1/me/zz-meta` |
-| 76 | Generated tokens.css stale | tokens.json colour edited without regenerating tokens.css | docs-tokens | caught | `docs-tokens` exit 1: `tokens.css is stale: run python3 scripts/gen_tokens.py` |
-| 77 | Policy evidence needle moved | route `users/(:num)/status` renamed so a policy evidence needle vanishes | docs-policies | caught | `docs-policies` exit 1: `=== FAIL docs-policies (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece51` |
+| 64 | Returns: day-based window | `يمكن الإرجاع خلال 7 أيام` replaces the shared return note in docs/copy/strings.ar.json | copy-returns | caught | `copy-returns` exit 1: `FAIL wex-web/docs/copy/strings.ar.json:27: [returns-period] return/refund text names a period (the policy has no day-based window): "product.returnNote": "عاين الجهاز عند` |
+| 65 | Returns: accepted after receipt + restocking fee | FAQ answer says returns are accepted after receipt with a restocking fee | copy-returns | caught | `copy-returns` exit 1: `FAIL wex-web/src/content/policies/faq.json:165: [returns-restocking] restocking fee (the policy refunds the full amount, no fees): "ar": "نقبل الإرجاع بعد الاستلام مع رسو` |
+| 66 | Contrast (app) | navy600 lightened to #7EA0E6 in wex-app tokens | contrast-app | caught | `contrast-app` exit 1: `=== FAIL contrast-app (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece518` |
+| 67 | Contrast (web) | --wex-primary lightened to #7EA0E6 (white on primary fails) | contrast-web | caught | `contrast-web` exit 1: `=== FAIL contrast-web (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece518` |
+| 68 | Contrast (web, secondary text) | --wex-text-secondary lightened to #CCCCCC | contrast-web | caught | `contrast-web` exit 1: `=== FAIL contrast-web (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece518` |
+| 69 | Manifest without lang | `"lang": "ar"` removed from the store manifest | manifests | caught | `manifests` exit 1: `FAIL wex-web/public/manifest.webmanifest:1: [manifest-field] missing field 'lang'` |
+| 70 | Manifest wrong dir | `dir` set to ltr in the admin manifest | manifests | caught | `manifests` exit 1: `FAIL wex-web/public/admin-manifest.webmanifest:11: [manifest-field] dir must be 'rtl', is 'ltr'` |
+| 71 | Manifest without maskable icon | admin icon purpose maskable -> any | manifests | caught | `manifests` exit 1: `FAIL wex-web/public/admin-manifest.webmanifest:13: [manifest-icon] no 512x512 maskable icon` |
+| 72 | Manifest without id | `"id"` removed from the admin manifest | manifests | caught | `manifests` exit 1: `FAIL wex-web/public/admin-manifest.webmanifest:1: [manifest-field] missing field 'id'` |
+| 73 | Manifest colour not a token | admin theme_color #123456 | manifests | caught | `manifests` exit 1: `FAIL wex-web/public/admin-manifest.webmanifest:7: [manifest-token] theme_color #123456 is not a colour token in tokens/tokens.json` |
+| 74 | Manifest icon file missing | icon src points to a file that does not exist | manifests | caught | `manifests` exit 1: `FAIL wex-web/public/manifest.webmanifest:25: [manifest-icon] icon file not found: /icons/zz-missing.png?v=navy1` |
+| 75 | Service worker cache name without version | literal `cacheName: 'wex-public-api'` in sw.js | manifests | caught | `manifests` exit 1: `FAIL wex-web/src/sw.js:89: [sw-cache] literal unversioned cache name 'wex-public-api' (use cacheName(BUILD_ID, kind)): cacheName: 'wex-public-api',` |
+| 76 | Cache helper without version | swCaches.cacheName() stops embedding the build id | manifests | caught | `manifests` exit 1: `FAIL wex-web/src/utils/swCaches.js:1: [sw-cache] cacheName() no longer embeds the build version (expected `wex-v${buildId}-${kind}`)` |
+| 77 | OpenAPI route missing | new authenticated route not documented in docs/openapi.yaml | docs-openapi | caught | `docs-openapi` exit 1: `app/Config/Routes.php:42: missing from docs/openapi.yaml: GET /api/v1/me/zz-meta` |
+| 78 | Generated tokens.css stale | tokens.json colour edited without regenerating tokens.css | docs-tokens | caught | `docs-tokens` exit 1: `tokens.css is stale: run python3 scripts/gen_tokens.py` |
+| 79 | Policy evidence needle moved | route `users/(:num)/status` renamed so a policy evidence needle vanishes | docs-policies | caught | `docs-policies` exit 1: `=== FAIL docs-policies (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece51` |
 
 ## Baseline of the pristine copy (steps used above)
 
@@ -101,6 +103,7 @@ injects ONE violation per case, runs the matching `verify_all.sh` step on the co
 | contrast-web | 0 | clean, so any injection flips it from PASS to FAIL |
 | copy-all | 0 | clean, so any injection flips it from PASS to FAIL |
 | copy-app | 0 | clean, so any injection flips it from PASS to FAIL |
+| copy-returns | 0 | clean, so any injection flips it from PASS to FAIL |
 | copy-round-c | 0 | clean, so any injection flips it from PASS to FAIL |
 | docs-openapi | 0 | clean, so any injection flips it from PASS to FAIL |
 | docs-policies | 0 | clean, so any injection flips it from PASS to FAIL |
@@ -113,34 +116,35 @@ injects ONE violation per case, runs the matching `verify_all.sh` step on the co
 
 ## Real tree
 
-`bash tools/verify_all.sh` on the real tree: **exit 0** in 106s.
+`bash tools/verify_all.sh` on the real tree: **exit 0** in 103s.
 
 ```
-================ verify_all summary (106s) ================
-PASS  colors (4s)
-PASS  flutter-ui (4s)
+================ verify_all summary (103s) ================
+PASS  colors (6s)
+PASS  flutter-ui (3s)
 PASS  flutter-rules (1s)
 PASS  web-rules (2s)
-PASS  php-rules (72s)
+PASS  php-rules (53s)
 PASS  copy-app (0s)
 PASS  copy-all (5s)
 PASS  copy-round-c (5s)
-PASS  copy-strings (1s)
+PASS  copy-returns (3s)
+PASS  copy-strings (0s)
 PASS  contrast-app (0s)
-PASS  contrast-web (0s)
-PASS  manifests (1s)
+PASS  contrast-web (1s)
+PASS  manifests (0s)
 PASS  web-claims (0s)
 PASS  web-i18n (1s)
-PASS  web-layout (1s)
-PASS  web-duplicate-messages (0s)
+PASS  web-layout (0s)
+PASS  web-duplicate-messages (1s)
 PASS  web-css-classes (1s)
-PASS  web-layout-contract (1s)
+PASS  web-layout-contract (0s)
 PASS  web-contract (1s)
-PASS  web-copy (1s)
+PASS  web-copy (2s)
 PASS  web-admin-english (1s)
-PASS  web-api-surface (1s)
-PASS  web-css-modules (1s)
-PASS  docs-openapi (0s)
+PASS  web-api-surface (4s)
+PASS  web-css-modules (11s)
+PASS  docs-openapi (1s)
 PASS  docs-tokens (0s)
 PASS  docs-policies (1s)
 PASS  api-plain-tests (0s)
