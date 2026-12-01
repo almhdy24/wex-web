@@ -63,10 +63,13 @@ export const adminApi = {
     return api.post(`/admin/orders/${encodeURIComponent(orderNumber)}/reset-orphan`);
   },
 
-  reviewPaymentProof(orderNumber, proofId, { action, note }) {
+  // approve: {action:'approve', note?}; reject: {action:'reject', reason_code, reason_text?} (reason_text required for 'other')
+  reviewPaymentProof(orderNumber, proofId, { action, note, reason_code, reason_text }) {
     return api.post(`/admin/orders/${encodeURIComponent(orderNumber)}/proofs/${proofId}/review`, {
       action,
       note: note || undefined,
+      reason_code: reason_code || undefined,
+      reason_text: reason_text || undefined,
     });
   },
 

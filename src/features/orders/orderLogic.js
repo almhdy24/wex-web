@@ -16,6 +16,26 @@ export const REJECT_REASONS = [
   'الإشعار مكرر أو سبق استخدامه.',
 ];
 
+/** Reject reasons the API accepts (reason_code); `other` needs free text (max 300). */
+export const REJECT_REASON_CODES = [
+  { code: 'unclear_receipt', label: 'الإشعار غير واضح' },
+  { code: 'amount_mismatch', label: 'المبلغ غير مطابق' },
+  { code: 'wrong_account', label: 'حساب غير صحيح' },
+  { code: 'duplicate_receipt', label: 'إشعار مكرر' },
+  { code: 'other', label: 'سبب آخر' },
+];
+export const REJECT_TEXT_MAX = 300;
+
+/** Body for the proof review route when rejecting, plus the inline errors the form can show before the request. */
+export function validateReject({ code, text }) {
+  const errors = {};
+  const t = String(text || '').trim();
+  if (!REJECT_REASON_CODES.some((r) => r.code === code)) errors.reason_code = 'اختر سبب الرفض.';
+  if (code === 'other' && !t) errors.reason_text = 'اكتب سبب الرفض.';
+  if (t.length > REJECT_TEXT_MAX) errors.reason_text = `الحد الأقصى ${REJECT_TEXT_MAX} حرفاً.`;
+  return errors;
+}
+
 export const CANCEL_REASONS = [
   'بطلب من العميل.',
   'الجهاز غير متوفر حالياً.',

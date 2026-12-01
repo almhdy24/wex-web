@@ -1,0 +1,10 @@
+.facts { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); border-block-end: 1px solid var(--wex-border); padding-block-end: var(--space-2); }
+.facts dt { font-size: var(--text-small); color: var(--wex-text-secondary); flex: 0 0 auto; }
+.facts dd { margin: 0; font-size: var(--text-small); font-weight: 700; color: var(--wex-navy); overflow-wrap: anywhere; text-align: end; }
+.moneyValue { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.thumb { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--wex-border); border-radius: var(--radius-control); background: var(--wex-ice); cursor: zoom-in; min-block-size: 44px; font: inherit; }
+.thumb:focus-visible { outline: 2px solid var(--wex-primary); outline-offset: 2px; }
+.thumbImg { max-inline-size: 100%; max-block-size: 180px; object-fit: contain; border-radius: var(--radius-sm); }
+.thumbHint { font-size: var(--text-caption); color: var(--wex-text-secondary); }
+.ack { display: flex; align-items: center; gap: var(--space-3); min-block-size: 44px; font-size: var(--text-small); }
