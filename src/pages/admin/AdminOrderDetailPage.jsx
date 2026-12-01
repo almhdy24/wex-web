@@ -27,6 +27,7 @@ import { ORDER_STATUS_LABELS } from '../../utils/orderState';
 import { describeApiError } from '../../api/errorMapper';
 import { isProofReviewable, getOrderActions, statusPayload } from '../../features/orders/orderLogic';
 import OrderTimeline from '../../features/orders/OrderTimeline';
+import InternalNoteCard from '../../features/orders/InternalNoteCard';
 import EventTimeline from '../../features/orders/EventTimeline';
 import OrderActionSheet from '../../features/orders/OrderActionSheet';
 import { ApproveTransferSheet, RejectTransferSheet } from '../../features/orders/TransferReviewSheets';
@@ -169,24 +170,11 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     return () => { cache.forEach((u) => URL.revokeObjectURL(u)); cache.clear(); };
   }, []);
 
-  // Staff-only note (never shown to the customer)
-  const [noteText, setNoteText] = useState('');
-  const [savingNote, setSavingNote] = useState(false);
-  const handleAddNote = async (e) => {
-    e.preventDefault();
-    const text = noteText.trim();
-    if (!text) return;
-    setSavingNote(true);
-    try {
-      await adminApi.addOrderNote(orderNumber, text);
-      setNoteText('');
-      success('تمت إضافة الملاحظة');
-      loadOrder(false);
-    } catch (err) {
-      apiError(err, 'تعذر حفظ الملاحظة');
-    } finally {
-      setSavingNote(false);
-    }
+  // Staff-only note (never shown to the customer). The API answers 201 with the full order detail (timeline + notes).
+  const saveNote = async (text) => {
+    const res = await adminApi.addOrderNote(orderNumber, text);
+    success('تمت إضافة الملاحظة');
+    if (res?.data?.order_number) setOrder(res.data); else loadOrder(false);
   };
 
   // Runs a confirmed action. Errors propagate to the sheet, which shows the real message and request id.
@@ -602,26 +590,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
                 <OrderTimeline order={order} />
               </div>
             </section>
-            <section className={styles.card} aria-label="ملاحظة داخلية">
-              <div className={styles.cardHeader}>
-                <h2 className={styles.cardTitle}>ملاحظة داخلية</h2>
-              </div>
-              <form className={styles.cardBody} onSubmit={handleAddNote}>
-                <textarea
-                  value={noteText}
-                  onChange={(e) => setNoteText(e.target.value)}
-                  maxLength={500}
-                  rows={3}
-                  placeholder="لا تظهر للعميل"
-                  id="order-note"
-                  aria-label="نص الملاحظة"
-                  style={{ width: '100%', font: 'inherit', padding: 12, borderRadius: 12, border: '1px solid var(--color-border)' }}
-                />
-                <Button type="submit" variant="outline" size="sm" disabled={savingNote || !noteText.trim()}>
-                  حفظ الملاحظة
-                </Button>
-              </form>
-            </section>
+            <InternalNoteCard notes={order.notes || []} onSave={saveNote} />
             <section className={styles.card} aria-label={adminAr.orders.timelineTitle}>
               <div className={styles.cardHeader}>
                 <h2 className={styles.cardTitle}>{adminAr.orders.timelineTitle}</h2>
