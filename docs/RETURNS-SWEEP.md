@@ -6,7 +6,7 @@ Policy (owner, final): the shop has NO returns after receipt. The customer inspe
 
 `rg -n -i "إرجاع|استرجاع|استرداد|ارجاع|refund|return" src docs/copy public/policies`
 
-Raw match count (the word `return` also matches every JavaScript `return` statement): BEFORE (git HEAD, before this task) 2632 lines, AFTER 2679 lines. The raw `return` keyword hits are code, so the lists below keep only the lines that are copy or are about returns/refunds (JS `return` statements and `Returns ...` code comments removed). Tests under src/__tests__ are left out of the lists. BEFORE 56 relevant lines, AFTER 65 relevant lines.
+Raw match count (the word `return` also matches every JavaScript `return` statement): BEFORE (git HEAD, before this task) 2632 lines, AFTER about 2680 lines. The raw `return` keyword hits are code, so the lists below keep only the lines that are copy or are about returns/refunds (JS `return` statements and `Returns ...` code comments removed). Tests under src/__tests__ are left out of the lists. BEFORE 56 relevant lines, AFTER 65 relevant lines.
 
 ## Before / after per surface
 

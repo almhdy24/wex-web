@@ -9,6 +9,15 @@ const LINT = join(ROOT, 'tools', 'lint_returns.py');
 const py = (args) => spawnSync('python3', [LINT, ...args], { encoding: 'utf8', cwd: ROOT });
 const text = (s) => py(['--text', s]);
 
+describe('shared policy strings', () => {
+  it('policy.returnWindow and policy.refundMethod equal the owner Arabic texts in values.json', () => {
+    const strings = JSON.parse(readFileSync(join(ROOT, 'docs/copy/strings.ar.json'), 'utf8'));
+    const values = JSON.parse(readFileSync(join(ROOT, 'src/content/policies/values.json'), 'utf8'));
+    expect(strings['policy.returnWindow']).toBe(values.return_window.ar);
+    expect(strings['policy.refundMethod']).toBe(values.refund_method.ar);
+  });
+});
+
 describe('returns lint (owner policy: no returns after receipt)', () => {
   it('passes on the real tree', () => {
     const r = py([]);
