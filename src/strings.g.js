@@ -65,6 +65,21 @@ export const STRINGS = {
   "notify.lockEnding": "ينتهي تثبيت السعر لطلبك {orderNo} خلال {duration}.",
   "notify.lockExtended": "تم تمديد مدة تثبيت السعر حتى {time}.",
   "notify.priceDrop": "انخفض سعر {name} إلى {price}.",
+  "net.offline": "لا يوجد اتصال بالشبكة. نعرض آخر بيانات محفوظة.",
+  "net.limited": "الشبكة متصلة لكن الإنترنت لا يعمل. جرّب بيانات الهاتف أو شبكة أخرى.",
+  "net.slow": "الاتصال بطيء. نواصل المحاولة.",
+  "err.notFound.title": "لم نجد هذه الصفحة",
+  "err.notFound.body": "قد يكون الرابط قديمًا أو غير صحيح.",
+  "err.notFound.cta": "الرئيسية",
+  "notify.orderUnavailable": "هذا الطلب غير متاح في حسابك.",
+  "compare.bar.pickOne": "اختر جهازًا آخر للمقارنة",
+  "compare.bar.cta": "قارن",
+  "compare.diffOnly": "إظهار الفروق فقط",
+  "compare.empty.title": "لم تختر أجهزة للمقارنة",
+  "compare.empty.cta": "تصفّح المتجر",
+  "compare.addToCart": "أضف للسلة",
+  "compare.remove": "إزالة من المقارنة",
+  "compare.missing": "—",
 };
 
 export const PLURAL_NOUNS = {
