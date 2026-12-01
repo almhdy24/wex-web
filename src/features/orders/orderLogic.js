@@ -6,6 +6,7 @@
  */
 import { canTransitionOrder, ORDER_STATUS_LABELS } from '../../utils/orderState';
 import { buildWhatsAppLink } from '../../utils/shopSettings';
+import { primaryRow } from './statusActions';
 
 export const REJECT_REASONS = [
   'المبلغ المحوّل لا يطابق إجمالي الطلب.',
@@ -36,25 +37,22 @@ export function getOrderActions(order) {
   const isDelivery = order.delivery_type === 'delivery';
   const status = (to, label, extra = {}) => (canTransitionOrder(s, to) ? { id: `status:${to}`, kind: 'status', to, label, ...extra } : null);
 
-  if (s === 'payment_review') {
-    const proof = pendingProof(order);
-    if (proof) {
-      out.primary = { id: 'review:approve', kind: 'review', decision: 'approve', proofId: proof.id, label: 'اعتماد التحويل', confirm: 'سيتم تأكيد الطلب وإشعار العميل.' };
-      out.secondary.push({ id: 'review:reject', kind: 'review', decision: 'reject', proofId: proof.id, label: 'رفض الإشعار', needs: ['reason'], tone: 'danger' });
-    } else {
-      // The API refuses confirming payment_review without an approved proof, so no 'confirm' is offered.
-      out.primary = { id: 'orphan', kind: 'orphan', label: 'إعادة الطلب إلى انتظار التحويل', confirm: 'لا يوجد إشعار تحويل لهذا الطلب.' };
-    }
-  } else if (s === 'confirmed') {
-    out.primary = isDelivery
-      ? status('out_for_delivery', 'تسليم للمندوب', { needs: ['courier'], confirm: 'سيتم إشعار العميل بخروج الطلب للتوصيل.' })
-      : status('ready_for_pickup', 'جاهز للاستلام', { confirm: 'سيتم إشعار العميل بأن الطلب جاهز.' });
+  const proof = pendingProof(s === 'payment_review' ? order : null);
+  const row = primaryRow(s, { hasPendingProof: Boolean(proof), delivery: isDelivery });
+  if (row?.kind === 'review') {
+    out.primary = { id: 'review:approve', ...row, proofId: proof.id };
+    out.secondary.push({ id: 'review:reject', kind: 'review', decision: 'reject', proofId: proof.id, label: 'رفض التحويل', needs: ['reason'], tone: 'danger' });
+  } else if (row?.kind === 'orphan') {
+    // The API refuses confirming payment_review without an approved proof, so no 'confirm' is offered.
+    out.primary = { id: 'orphan', ...row };
+  } else if (row?.kind === 'status') {
+    const { to, label, ...extra } = row;
+    delete extra.kind;
+    out.primary = status(to, label, extra);
+  }
+  if (s === 'confirmed') {
     const direct = status('completed', 'تسليم مباشر', { confirm: 'يُسجَّل الطلب مسلّماً دون خطوة تجهيز.' });
     if (direct) out.secondary.push(direct);
-  } else if (s === 'ready_for_pickup') {
-    out.primary = status('completed', 'تم التسليم', { confirm: 'يُغلق الطلب ولا يمكن إعادة فتحه.' });
-  } else if (s === 'out_for_delivery') {
-    out.primary = status('completed', 'تم التسليم', { confirm: 'يُغلق الطلب ولا يمكن إعادة فتحه.' });
   }
 
   if (s === 'pending_payment') {

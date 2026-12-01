@@ -47,6 +47,7 @@ import {
   getAdminParentPath,
   getAdminRouteTitle,
   isTopLevelAdminRoute,
+  isAdminDetailRoute,
 } from '../../app/adminRoutes';
 import { useIdleTimer } from '../../hooks/useIdleTimer';
 import Sheet from '../common/Sheet';
@@ -356,6 +357,7 @@ export default function AdminShell({ children }) {
 
   // S1 & S2 & S3: Smart Back Navigation
   const isDetailOrSubRoute = !isTopLevelAdminRoute(location.pathname);
+  const hideTabBar = isAdminDetailRoute(location.pathname);
 
   const handleSmartBack = () => {
     if (typeof window !== 'undefined' && window.history.state && window.history.state.idx > 0) {
@@ -750,6 +752,7 @@ export default function AdminShell({ children }) {
       {/* ====================================================================
           S12 & S14: Phone Bottom Tab Bar (< 768px) — Exactly 5 slots for all
           ==================================================================== */}
+      {!hideTabBar && (
       <nav className={styles.bottomTabBar} aria-label="شريط التنقل الرئيسي">
         {/* Slot 1: Dashboard */}
         <NavLink
@@ -814,6 +817,7 @@ export default function AdminShell({ children }) {
           <span>{adminAr.nav.more}</span>
         </button>
       </nav>
+      )}
 
       {/* ====================================================================
           Mobile "More" Menu Sheet (< 768px)

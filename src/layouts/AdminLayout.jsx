@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { trackFormEdits, clearAllDirty } from '../features/undo/unsavedStore';
+import { isAdminDetailRoute } from '../app/adminRoutes';
 import AdminShell from '../components/admin/AdminShell';
 import UndoBar from '../features/undo/UndoBar';
 import UpdateToast from '../components/admin/UpdateToast';
@@ -17,7 +18,7 @@ export default function AdminLayout() {
   useEffect(() => trackFormEdits(rootRef.current), []);
   useEffect(() => { clearAllDirty(); }, [location.pathname]);
   return (
-    <div className="admin-root" ref={rootRef}>
+    <div className="admin-root" ref={rootRef} data-detail={isAdminDetailRoute(location.pathname) ? 'true' : undefined}>
       <AdminShell>
         <Outlet />
       </AdminShell>

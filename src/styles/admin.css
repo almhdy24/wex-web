@@ -14,12 +14,23 @@
   --adm-shadow-md: 0 8px 24px rgba(10, 26, 51, 0.10);
   --adm-tabbar-height: 64px;
   --adm-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Fixed-chrome contract. List screens: the tab bar already holds the bottom safe inset. */
+  --admin-bar-safe: 0px;
+  /* Content bottom padding = the fixed action bar's height (published as --savebar-h, it includes its own inset) or just the inset. */
+  --admin-content-bottom: calc(var(--savebar-h, env(safe-area-inset-bottom, 0px)) + var(--space-4));
 
   box-sizing: border-box;
   min-height: 100dvh;
   overflow-x: clip;
   direction: rtl;
   text-align: start;
+}
+
+/* Detail screens: no bottom tab bar, one fixed action bar, the inset is padded by the bar itself. */
+.admin-root[data-detail='true'] {
+  --admin-tab-bar-height: 0px;
+  --admin-tabbar-h: 0px;
+  --admin-bar-safe: env(safe-area-inset-bottom, 0px);
 }
 
 .admin-root *,

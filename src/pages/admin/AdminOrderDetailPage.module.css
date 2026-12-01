@@ -720,7 +720,7 @@
 
 /* Room for the sticky action bar (its height is published as --savebar-h). */
 .screenView {
-  padding-block-end: calc(var(--savebar-h, 0px) + var(--space-6));
+  padding-block-end: var(--admin-content-bottom, var(--space-6));
 }
 
 .ackRow {

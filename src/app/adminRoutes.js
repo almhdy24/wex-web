@@ -291,6 +291,15 @@ export function isTopLevelAdminRoute(pathname) {
   return TOP_LEVEL_ADMIN_ROUTES.has(pathname);
 }
 
+/**
+ * Detail / form screens (order, product, promotion ...): the phone bottom tab bar is hidden there so only ONE fixed
+ * bar (the screen's action bar) remains; the back arrow in the header returns.
+ */
+export function isAdminDetailRoute(pathname) {
+  const path = String(pathname || '').replace(/\/+$/, '');
+  return ADMIN_ROUTES.some((r) => !r.isTopLevel && new RegExp(`^${r.path.replace(/:[^/]+/g, '[^/]+')}$`).test(path));
+}
+
 export function getAdminRouteTitle(pathname) {
   const exact = ADMIN_ROUTES.find((r) => r.path === pathname);
   if (exact) return exact.title;
