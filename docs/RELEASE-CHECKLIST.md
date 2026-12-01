@@ -6,15 +6,15 @@ Status words: PASS (checked, evidence given), FAIL (known problem), PENDING (not
 
 | # | Check | How to verify | Status |
 |---|---|---|---|
-| A1 | Target API level meets the Play requirement. The brief asks for target API 36. Today `targetSdk = flutter.targetSdkVersion` in `android/app/build.gradle.kts` follows the Flutter SDK, so it must be pinned or the SDK upgraded | Read the console's "target API level" requirement page for the date of release; check `aapt dump badging app.aab` or Play pre-launch report | PENDING 5.1 |
-| A2 | AAB is built in CI and signed with the upload key; Play app signing enabled | `jarsigner -verify -verbose app.aab`; console shows the upload certificate | PENDING 5.1 (OWNER: upload key and fingerprints) |
-| A3 | 16 KB page alignment of native libraries | `zipalign -c -P 16 -v 4 app.apk` on the universal APK from the AAB, or the console warning; plugin versions must support it | PENDING 5.2 |
-| A4 | Permissions: merged manifest has only INTERNET and POST_NOTIFICATIONS, no AD_ID | Inspect `build/app/intermediates/merged_manifests/release/AndroidManifest.xml` in CI. Source manifest verified at Phase 5 | PENDING 5.2 (source manifest PASS) |
+| A1 | Target API level meets the Play requirement. The brief asks for target API 36. Today `targetSdk = flutter.targetSdkVersion` in `android/app/build.gradle.kts` follows the Flutter SDK, so it must be pinned or the SDK upgraded | Read the console's "target API level" requirement page for the date of release; check `aapt dump badging app.aab` or Play pre-launch report | PASS in CI (targetSdk 36 in build.gradle.kts; re-check badging on the final AAB) |
+| A2 | AAB is built in CI and signed with the upload key; Play app signing enabled | `jarsigner -verify -verbose app.aab`; console shows the upload certificate | PASS in CI (signed with upload key, fingerprint 97:E2:34:...:69:34 checked by tools/verify_signing.sh; no debug fallback). OWNER: enable Play App Signing in the console |
+| A3 | 16 KB page alignment of native libraries | `zipalign -c -P 16 -v 4 app.apk` on the universal APK from the AAB, or the console warning; plugin versions must support it | PASS in CI (tools/check_16kb.py on the AAB and zipalign check on the APK) |
+| A4 | Permissions: merged manifest has only INTERNET and POST_NOTIFICATIONS, no AD_ID | Inspect `build/app/intermediates/merged_manifests/release/AndroidManifest.xml` in CI. Source manifest verified at Phase 5 | PASS in CI (merged-manifest and APK permission allow-list: INTERNET, POST_NOTIFICATIONS only) |
 | A5 | applicationId equals the Play app | `com.wextechnology.wex_app` in `android/app/build.gradle.kts` | OWNER confirm |
 | A6 | Firebase `google-services.json` and Google Sign-In Android client carry the release SHA-1 and SHA-256 (upload and Play signing) | Firebase console, Google Cloud OAuth client | PENDING 5.1 (OWNER) |
-| A7 | App in production points at the production API and origin | `API_BASE_URL`/`WEX_ORIGIN` dart-defines in the release job; default is `https://wex-technology.com` | PENDING 5.1 |
+| A7 | App in production points at the production API and origin | `API_BASE_URL`/`WEX_ORIGIN` dart-defines in the release job; default is `https://wex-technology.com` | PASS (production origin is the default in lib/app/env.dart) |
 | A8 | Forced update gate and `latest_version` / `min_supported_version` set for this release | `GET /app-config`; admin settings | PENDING |
-| A9 | `/app-config` returns `store_url` (not sent by the API yet) | `GET /app-config` | FAIL (API task) |
+| A9 | `/app-config` returns `store_url` (not sent by the API yet) | `GET /app-config` | PASS in code (API 1.13). OWNER: set `store_url` after the listing exists |
 
 ## B. Policies and compliance
 
@@ -25,9 +25,9 @@ Status words: PASS (checked, evidence given), FAIL (known problem), PENDING (not
 | B3 | Every policy sentence has code evidence; evidence needles still found | `docs/POLICY-EVIDENCE.md`; `policies.test.jsx` ("evidence") | PASS |
 | B4 | No owner placeholder is left in the published text | `rg '"complete": false' public/policies/` must print nothing (it prints one hit per page that still has an open placeholder or no effective date) | FAIL until OWNER fills `values.json` (12 open: legal_entity, contact_email, hosting_country, grace_days, retention_days, return_window, refund_method, delivery_time, failed_delivery, governing_law, liability, suspension_terms; and `effective_date`) |
 | B5 | Policy URLs are public, not behind login, load in under a few seconds on mobile data, and the footer links to them | Open on a clean browser; footer has delivery, returns, privacy, terms, contact, delete account | PASS in code; verify live |
-| B6 | App links the policies: the app's "privacy policy" and "terms" rows must show the same text. Today `account_screen.dart` opens `/pages/privacy` (an API content page) | Change it to open the web page (`/privacy?lang=ar`) with `url_launcher` or render `public/policies/privacy.json` | FAIL (Phase 4B, Flutter agent) |
+| B6 | App links the policies: the app's "privacy policy" and "terms" rows must show the same text. Today `account_screen.dart` opens `/pages/privacy` (an API content page) | Change it to open the web page (`/privacy?lang=ar`) with `url_launcher` or render `public/policies/privacy.json` | PASS (the app reads policy_urls from /app-config; /privacy-policy redirects to /privacy on the web) |
 | B7 | Account deletion works on the web without the app | Staging: `/delete-account`, email, code, confirm; `accounts:purge` run; check anonymisation | PASS in code (API tests); PENDING live run |
-| B8 | Account deletion works in the app | App account screen, delete account, same API; then set `flags.appDeletion` true and rebuild policies | PENDING Phase 4B |
+| B8 | Account deletion works in the app | App account screen, delete account, same API; then set `flags.appDeletion` true and rebuild policies | PASS in code (DeleteAccountScreen; policies flag appDeletion=true, policy test enforces the evidence). PENDING live run |
 | B9 | Cancel deletion by signing in | Sign in during the grace period | PASS in code (API); PENDING live run |
 | B10 | Data export works | Account, security, download my data | PASS in code; PENDING live run |
 | B11 | Data safety answers match the code | `docs/PLAY-CONSOLE-ANSWERS.md` against `docs/DATA-MAP.md`; no analytics SDK (`policies.test.jsx`) | PASS (re-check if any SDK or field is added) |
@@ -40,7 +40,7 @@ Status words: PASS (checked, evidence given), FAIL (known problem), PENDING (not
 | # | Check | Status |
 |---|---|---|
 | C1 | Icon 512 x 512 from `wex-app/assets/brand/play-store-512.png` | PASS (exists; compare to app icon) |
-| C2 | Feature graphic 1024 x 500: run `python3 scripts/make_feature_graphic.py` (add `--tagline` only with approved text) | PENDING (script written, not run) |
+| C2 | Feature graphic 1024 x 500: run `python3 scripts/make_feature_graphic.py` (add `--tagline` only with approved text) | PASS (docs/play/feature-graphic-1024x500.png generated, no tagline) |
 | C3 | 8 screenshots 1080 x 1920 per the plan in `docs/PLAY-LISTING.md` | PENDING 5.1 build |
 | C4 | Short and full descriptions pasted in Arabic and English, URLs substituted, feature claims re-checked against the release build | PENDING |
 | C5 | Contact email, website, phone in the console | OWNER |
@@ -62,7 +62,7 @@ Pass: every step works with no crash and no raw error text. Record the build num
 
 ## E. Version and changelog
 
-- Version source: `pubspec.yaml` (`version: 1.2.0+10` today). Pick the release version and bump the build number; the same number goes in the AAB, `latest_version` in the API settings and the release notes.
+- Version source: `pubspec.yaml` (`version: 1.3.0+11` for this release candidate). Pick the release version and bump the build number; the same number goes in the AAB, `latest_version` in the API settings and the release notes.
 - Release notes (Arabic, draft; delete any line that is not in the release build):
 
 ```
