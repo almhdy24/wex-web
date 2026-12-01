@@ -18,6 +18,27 @@ export const CRITICAL_EVENT_TYPES = new Set([
 /**
  * Safely parse a push event payload (JSON string or object) into showNotification options.
  */
+const ORDER_NO = /^[A-Za-z0-9-]{3,40}$/;
+
+/**
+ * Where a tap on a push notification goes. The payload carries only type, order_number and notification_id;
+ * any path or url field in it is ignored. Admin types (admin_*) open the admin pages, every other type opens
+ * the customer pages. Unknown or incomplete payloads fall back to the notifications list (customer) or the
+ * admin home.
+ */
+export function routeForPush(data) {
+  const d = data && typeof data === 'object' ? data : {};
+  const type = typeof d.type === 'string' ? d.type : '';
+  const raw = d.orderNumber || d.order_number || null;
+  const order = typeof raw === 'string' && ORDER_NO.test(raw) ? encodeURIComponent(raw) : null;
+  if (type.startsWith('admin_')) {
+    if (type === 'admin_low_stock') return '/admin/products';
+    return order ? `/admin/orders/${order}` : '/admin';
+  }
+  if (order && /^(order|payment)/.test(type)) return `/orders/${order}`;
+  return '/notifications';
+}
+
 export function parsePushPayload(raw) {
   let parsed = {};
   if (typeof raw === 'string' && raw.trim() !== '') {
@@ -71,7 +92,7 @@ export function parsePushPayload(raw) {
       data: {
         ...data,
         type,
-        url: validateSameOriginUrl(data.url),
+        url: routeForPush({ ...data, type }),
       },
     },
   };

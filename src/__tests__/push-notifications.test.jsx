@@ -5,6 +5,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import {
   parsePushPayload,
+  routeForPush,
   validateSameOriginUrl,
   hasFocusedVisibleClient,
 } from '../utils/swPushHelpers';
@@ -283,5 +284,32 @@ describe('Push UI Components & NotificationsPage', () => {
     fireEvent.click(screen.getByText('تم تأكيد الدفع'));
     await waitFor(() => expect(notificationsApi.markRead).toHaveBeenCalledWith(11));
     expect(refreshUnreadCount).toHaveBeenCalled();
+  });
+});
+
+describe('routeForPush (the payload never carries a route)', () => {
+  it('maps admin types to admin pages only', () => {
+    expect(routeForPush({ type: 'admin_new_order', order_number: 'WEX-261201-SGMWW' })).toBe('/admin/orders/WEX-261201-SGMWW');
+    expect(routeForPush({ type: 'admin_receipt_uploaded', orderNumber: 'WEX-100' })).toBe('/admin/orders/WEX-100');
+    expect(routeForPush({ type: 'admin_low_stock' })).toBe('/admin/products');
+    expect(routeForPush({ type: 'admin_new_order' })).toBe('/admin');
+  });
+
+  it('maps customer types to customer pages and unknown ones to the list', () => {
+    expect(routeForPush({ type: 'order_status', order_number: 'WEX-100' })).toBe('/orders/WEX-100');
+    expect(routeForPush({ type: 'payment_approved', orderNumber: 'WEX-100' })).toBe('/orders/WEX-100');
+    expect(routeForPush({ type: 'announcement' })).toBe('/notifications');
+    expect(routeForPush(null)).toBe('/notifications');
+    expect(routeForPush({})).toBe('/notifications');
+  });
+
+  it('ignores any url or route field a payload carries', () => {
+    expect(routeForPush({ type: 'order_status', order_number: 'WEX-100', url: '/admin/orders/WEX-100', route: '/admin' })).toBe('/orders/WEX-100');
+    expect(routeForPush({ type: 'announcement', url: '/admin/orders/X' })).toBe('/notifications');
+  });
+
+  it('rejects order numbers that could break out of the path', () => {
+    expect(routeForPush({ type: 'order_status', order_number: '../admin' })).toBe('/notifications');
+    expect(routeForPush({ type: 'admin_new_order', order_number: 'a/b' })).toBe('/admin');
   });
 });

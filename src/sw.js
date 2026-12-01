@@ -6,6 +6,7 @@ import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import {
   hasFocusedVisibleClient,
   parsePushPayload,
+  routeForPush,
   validateSameOriginUrl,
 } from './utils/swPushHelpers';
 import { cacheName, staleCacheNames } from './utils/swCaches';
@@ -145,7 +146,7 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = event.notification.data || {};
-  const targetPath = validateSameOriginUrl(data.url, self.location.origin);
+  const targetPath = validateSameOriginUrl(routeForPush(data), self.location.origin);
   const notificationId = data.notificationId || data.notification_id || null;
 
   event.waitUntil(
