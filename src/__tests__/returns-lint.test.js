@@ -1,9 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+vi.setConfig({ testTimeout: 60000 }); // the lint scans three repos in a child process; slow under a full parallel run
 const ROOT = resolve(__dirname, '..', '..');
 const LINT = join(ROOT, 'tools', 'lint_returns.py');
 const py = (args) => spawnSync('python3', [LINT, ...args], { encoding: 'utf8', cwd: ROOT });
