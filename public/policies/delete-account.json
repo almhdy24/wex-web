@@ -46,6 +46,13 @@
               "en": "Without signing in: use the form at the bottom of this page. Enter your email, then the code sent to it."
             }
           ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "ar": "في التطبيق: افتح حسابي، ثم حذف الحساب.",
+            "en": "In the app: open Account, then Delete account."
+          }
         }
       ]
     },

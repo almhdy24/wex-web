@@ -198,13 +198,13 @@ describe('evidence', () => {
     expect(read('docs/POLICY-EVIDENCE.md')).toContain(`Policy version ${POLICY_META.version}`);
   });
 
-  it('keeps the in-app deletion sentence out until the app ships it', () => {
-    expect(POLICY_META.flags.appDeletion).toBe(false);
+  it('shows the in-app deletion sentence only while the flag is on (the app ships the screen)', () => {
+    expect(POLICY_META.flags.appDeletion).toBe(true);
     const off = JSON.stringify(normalizePolicy(json('src/content/policies/delete-account.json'), { appDeletion: false }));
     const on = JSON.stringify(normalizePolicy(json('src/content/policies/delete-account.json'), { appDeletion: true }));
     expect(off).not.toContain('In the app');
     expect(on).toContain('In the app');
-    expect(evidence.app_delete_screen.pending).toBe(true);
+    expect(evidence.app_delete_screen.needle).toBe('class DeleteAccountScreen');
   });
 });
 
@@ -226,7 +226,7 @@ describe('claims about third parties match the code', () => {
   it('declares only INTERNET and POST_NOTIFICATIONS in the app manifest (when present)', () => {
     const f = resolve(root, '..', 'wex-app', 'android/app/src/main/AndroidManifest.xml');
     if (!existsSync(f)) return;
-    const perms = [...readFileSync(f, 'utf8').matchAll(/uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1]).sort();
+    const perms = [...readFileSync(f, 'utf8').matchAll(/<uses-permission(?![^>]*tools:node="remove")[^>]*android:name="([^"]+)"/g)].map((m) => m[1]).sort();
     expect(perms).toEqual(['android.permission.INTERNET', 'android.permission.POST_NOTIFICATIONS']);
   });
 

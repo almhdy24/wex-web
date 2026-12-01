@@ -352,6 +352,13 @@
         {
           "type": "p",
           "text": {
+            "ar": "في التطبيق: حسابي، ثم حذف الحساب.",
+            "en": "In the app: Account, then Delete account."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
             "ar": "بعد التأكيد يُسجَّل خروجك من كل الأجهزة، ويُنفَّذ الحذف بعد مهلة مدتها {{grace_days}} يومًا. يمكنك إلغاء الطلب خلالها بتسجيل الدخول مرة أخرى.",
             "en": "After you confirm, you are signed out of every device and the deletion runs after a grace period of {{grace_days}} days. You can cancel during that period by signing in again."
           }

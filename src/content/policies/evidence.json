@@ -12,8 +12,10 @@
   "repo": "api"
  },
  "app_delete_screen": {
-  "note": "In-app deletion screen is Phase 4B (Flutter agent); block is gated by flags.appDeletion=false",
-  "pending": true
+  "file": "lib/features/account/presentation/delete_account_screen.dart",
+  "needle": "class DeleteAccountScreen",
+  "note": "In-app deletion screen; the block is gated by flags.appDeletion=true",
+  "repo": "app"
  },
  "app_prefs_cart": {
   "file": "lib/core/storage/key_value_store.dart",
@@ -194,7 +196,7 @@
   "repo": "api"
  },
  "image_picker_gallery": {
-  "file": "lib/features/orders/order_detail_screen.dart",
+  "file": "lib/features/orders/presentation/order_detail_screen.dart",
   "needle": "ImageSource.gallery",
   "note": "Receipt image chosen via system gallery picker; no camera/storage permission",
   "repo": "app"
