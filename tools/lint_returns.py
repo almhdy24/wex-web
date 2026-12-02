@@ -4,7 +4,7 @@ Owner decision (final, Round C): the shop has NO returns after receipt. The cust
 delivery. A clear technical defect that the device page did not state gets a full immediate refund by transfer to the
 paying account; in every other case there is no return and no refund. So no text may promise anything else.
 
-Fails when any policy page, FAQ, string, UI text, listing text or email default (web src, public/policies, docs/copy,
+Fails when any policy page, FAQ, string, UI text, listing text or email default (web src, public, docs/copy,
 docs/PLAY-LISTING.md, and the api/app sources when those repos are next to this one):
   returns-period      names a time period in days/hours/weeks next to a return/refund term (return window, "within 7 days")
   returns-window      a «خلال N أيام»-style promise (within a period) next to a return/refund term
@@ -96,7 +96,7 @@ def check_sentence(text):
 
 
 SKIP_DIRS = ("src/__tests__/", "src/test/", "tests/")
-SKIP_FILES = ("src/content/policies/evidence.json", "src/content/policies/meta.json", "src/strings.g.js")
+SKIP_FILES = ("src/strings.g.js",)
 
 
 def web_files(web):
@@ -147,10 +147,6 @@ def check_note(rep, web):
         f = web / rel
         if f.exists() and NOTE_KEY not in (read_text(f) or ""):
             rep.fail(f, 1, "returns-note", f"{rel} does not show {NOTE_KEY}")
-    for slug, token in (("src/content/policies/returns.json", "{{return_window}}"), ("src/content/policies/faq.json", "{{return_window}}")):
-        f = web / slug
-        if f.exists() and token not in (read_text(f) or ""):
-            rep.fail(f, 1, "returns-note", f"{slug} must state the owner policy through {token}")
 
 
 def main():

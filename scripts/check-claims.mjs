@@ -88,7 +88,8 @@ if (existsSync(apiRootDir)) {
   // These two migrations match the OLD seeded texts (including a retired currency label) in order to replace them; the old text is never shown.
   const MATCHES_OLD_TEXT = ['UpdateTrustPointsDefaults.php', 'UpdateHeroBannerTexts.php'];
   scanFiles(join(apiRootDir, 'app', 'Database', 'Migrations'), (p) => p.endsWith('.php') && !MATCHES_OLD_TEXT.some((n) => p.endsWith(n)), apiFiles);
-  scanFiles(join(apiRootDir, 'app', 'Language'), (p) => p.endsWith('.php'), apiFiles);
+  // Pages.php holds the admin-facing refusal that STATES the owner policy ("no returns after receipt") when a page text contradicts it; it is not a promise to customers.
+  scanFiles(join(apiRootDir, 'app', 'Language'), (p) => p.endsWith('.php') && !p.endsWith('/ar/Pages.php'), apiFiles);
   scanFiles(join(apiRootDir, 'app', 'Views', 'emails'), (p) => p.endsWith('.php'), apiFiles);
 }
 

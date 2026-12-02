@@ -102,9 +102,8 @@ def build_cases(c):
     adm = W / "public/admin-manifest.webmanifest"
     lang = API / "app/Language/ar/Store.php"
     layout = API / "app/Views/emails/layout.php"
-    term = W / "public/policies/terms.json"
+    pageui = W / "src/components/policy/pageUi.js"
     flags = HERE.parent / "tools"  # placeholder, flags edited in scratch below
-    wflags = W / "tools/copy_flags.json"
     P = "\n"
     S = lambda s: s  # readability
     cases = []
@@ -227,17 +226,15 @@ def build_cases(c):
         lambda: replace(lang, "return [\n", "return [\n    'zz_meta' => 'حدث خطأ ..',\n"))
     add("Copy: API email view", "`تم الطلب !` in app/Views/emails/layout.php", ["copy-all"], [("copy-all", r"emails/layout\.php:\d+: \[space-before-punct\]")],
         lambda: append(layout, "\n<p>تم الطلب !</p>\n"))
-    add("Copy: policy JSON", "`!` in public/policies/terms.json title", ["copy-all"], [("copy-all", r"policies/terms\.json:\d+: \[exclamation\]")],
-        lambda: replace(term, '"ar": "شروط الاستخدام"', '"ar": "شروط الاستخدام!"'))
+    add("Copy: store page UI labels", "`!` in a label of src/components/policy/pageUi.js", ["copy-all"], [("copy-all", r"pageUi\.js:\d+: \[exclamation\]")],
+        lambda: replace(pageui, "lastUpdated: 'آخر تحديث',", "lastUpdated: 'آخر تحديث!',"))
     add("Copy: warranty word outside sale note and policies", "`ضمان` in app copy is a banned phrase (round C: allowed only in the sale note and policy files)", ["copy-round-c"], [("copy-round-c", r"cart_screen\.dart:\d+: \[banned:ضمان\]")],
         lambda: append(dart, "\nconst zzMeta = 'ضمان لمدة سنة';\n"))
-    add("Copy: warranty word (owner flag = fail)", "`ضمان` in policy JSON with tools/copy_flags.json warranty_word=fail", ["copy-all"], [("copy-all", r"FAIL .*policies/terms\.json:\d+: \[glossary:ضمان\]")],
-        lambda: multi(replace(term, '"ar": "شروط الاستخدام"', '"ar": "ضمان الجهاز"'), replace(wflags, '"warranty_word": "warn"', '"warranty_word": "fail"')))
 
     add("Returns: day-based window", "`يمكن الإرجاع خلال 7 أيام` replaces the shared return note in docs/copy/strings.ar.json", ["copy-returns"], [("copy-returns", r"strings\.ar\.json:\d+: \[returns-period\]")],
         lambda: replace(W / "docs/copy/strings.ar.json", "ولا إرجاع بعد الاستلام.", "ويمكن الإرجاع خلال 7 أيام."))
-    add("Returns: accepted after receipt + restocking fee", "FAQ answer says returns are accepted after receipt with a restocking fee", ["copy-returns"], [("copy-returns", r"policies/faq\.json:\d+: \[returns-(accepted|restocking)\]")],
-        lambda: replace(W / "src/content/policies/faq.json", "نعم، من صفحة الطلب ما دام في انتظار التحويل البنكي. بعد الدفع تواصل مع المحل.", "نقبل الإرجاع بعد الاستلام مع رسوم إعادة التخزين."))
+    add("Returns: accepted after receipt + restocking fee", "a store page UI label says returns are accepted after receipt with a restocking fee", ["copy-returns"], [("copy-returns", r"pageUi\.js:\d+: \[returns-(accepted|restocking)\]")],
+        lambda: replace(pageui, "noResults: 'لا توجد نتائج مطابقة.',", "noResults: 'نقبل الإرجاع بعد الاستلام مع رسوم إعادة التخزين.',"))
 
     # ---- (f) contrast
     add("Contrast (app)", "navy600 lightened to #7EA0E6 in wex-app tokens", ["contrast-app"], [("contrast-app", r"FAIL|failing")],
@@ -270,8 +267,6 @@ def build_cases(c):
         lambda: replace(routes, "        $routes->get('/', 'MeController::show');", "        $routes->get('/', 'MeController::show');\n        $routes->get('zz-meta', 'MeController::zz');"))
     add("Generated tokens.css stale", "tokens.json colour edited without regenerating tokens.css", ["docs-tokens"], [("docs-tokens", r"stale")],
         lambda: replace(W / "tokens/tokens.json", '"sun500": "#F0A530"', '"sun500": "#F0A531"'))
-    add("Policy evidence needle moved", "route `users/(:num)/status` renamed so a policy evidence needle vanishes", ["docs-policies"], [("docs-policies", r"needle|not found|users/\(:num\)/status|FAIL|rror")],
-        lambda: replace(routes, "users/(:num)/status", "users/(:num)/state"))
     return cases
 
 

@@ -1,79 +1,78 @@
-import React from 'react';
-import { MessageCircle, MapPin, Phone, Link2, Printer } from 'lucide-react';
-import { buildWhatsAppLink } from '../../utils/shopSettings';
-import { POLICY_META, POLICY_VALUES, formatPolicyDate } from '../../content/policies';
-import { POLICY_UI } from '../../content/policies/ui';
-import PolicyText from './PolicyText';
+import React, { useMemo } from 'react';
+import { Link2, Printer } from 'lucide-react';
+import DateText from '../common/DateText';
+import { parseBody, tocOf, splitLinks } from '../../utils/storePage';
+import { PAGE_UI } from './pageUi';
 import styles from './Policy.module.css';
 
-/** Contact details come from the shop settings only; nothing is written into the page itself. */
-export function ContactBlock({ shop, lang }) {
-  const ui = POLICY_UI[lang];
-  if (!shop) return <p className={styles.paragraph}>{ui.contactMissing}</p>;
-  const wa = buildWhatsAppLink(shop.whatsapp, ui.waText);
-  const phone = shop.contact_phone || shop.phone;
-  if (!shop.address && !phone && !wa) {
-    return (
-      <p className={styles.todo} role="note">
-        <strong>{ui.todo}</strong>
-        <span>{ui.contactTodo}</span>
-      </p>
-    );
-  }
-  return (
-    <ul className={styles.contactList}>
-      {shop.address && <li><MapPin size={18} aria-hidden="true" /><span>{shop.address}</span></li>}
-      {phone && <li><Phone size={18} aria-hidden="true" /><bdi dir="ltr">{phone}</bdi></li>}
-      {wa && (
-        <li>
-          <MessageCircle size={18} aria-hidden="true" />
-          <a href={wa} target="_blank" rel="noopener noreferrer" className={styles.link}>{ui.whatsapp}</a>
-        </li>
-      )}
-    </ul>
-  );
+/** A text line with its links (https, mailto, tel, bare email) made clickable; nothing else is interpreted. */
+export function LinkedText({ text }) {
+  return splitLinks(text).map((part, i) => (part.kind === 'link'
+    ? <a key={i} href={part.href} className={styles.link} {...(part.href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><bdi dir="ltr">{part.text}</bdi></a>
+    : <React.Fragment key={i}>{part.text}</React.Fragment>));
 }
 
-function Block({ block, ctx }) {
-  if (block.type === 'p') return <p className={styles.paragraph}><PolicyText text={block.text[ctx.lang]} ctx={ctx} /></p>;
-  if (block.type === 'list') {
-    return (
-      <ul className={styles.list}>
-        {block.items.map((it, i) => <li key={i}><PolicyText text={it[ctx.lang]} ctx={ctx} /></li>)}
-      </ul>
-    );
-  }
-  if (block.type === 'contact') return <ContactBlock shop={ctx.shop} lang={ctx.lang} />;
-  return null;
-}
-
-/** Title block: last updated and effective dates (the effective date is a TODO-OWNER placeholder until confirmed). */
-function DateLine({ ctx }) {
-  const ui = POLICY_UI[ctx.lang];
+/** Paragraph: a single newline is a line break. */
+function Paragraph({ lines }) {
   return (
-    <p className={styles.dates}>
-      <span>{ui.lastUpdated}: <bdi>{formatPolicyDate(POLICY_META.updatedDate, ctx.lang)}</bdi></span>
-      <span aria-hidden="true" className={styles.sep}>|</span>
-      <span>{ui.effective}: <PolicyText text="{{effective_date}}" ctx={ctx} /></span>
+    <p className={styles.paragraph}>
+      {lines.map((ln, i) => (
+        <React.Fragment key={i}>
+          {i > 0 && <br />}
+          <LinkedText text={ln} />
+        </React.Fragment>
+      ))}
     </p>
   );
 }
 
 /**
- * Article layout for the policy pages: sticky table of contents on wide screens, a collapsible one on
- * small screens, anchor links on every heading, 68ch measure, print styles in the CSS module.
- * @param {{policy: object, lang: 'ar'|'en', shop: object|null, toc?: boolean, children?: React.ReactNode}} props
+ * Blocks of a stored page: headings (anchored), sub-headings, lists, paragraphs and the delete-account form slot.
+ * Shared by the storefront and the admin preview so both show exactly the same layout.
+ * @param {{blocks: import('../../utils/storePage').PageBlock[], lang: 'ar'|'en', formSlot?: React.ReactNode}} props
  */
-export default function PolicyArticle({ policy, lang, shop, toc = true, children }) {
-  const ctx = { lang, meta: POLICY_META, values: POLICY_VALUES, shop };
-  const ui = POLICY_UI[lang];
-  const showToc = toc && policy.sections.length > 2;
+export function PageBlocks({ blocks, lang, formSlot = null }) {
+  const ui = PAGE_UI[lang];
+  return blocks.map((b, i) => {
+    if (b.type === 'h2') {
+      return (
+        <h2 key={i} id={b.id} className={styles.heading}>
+          <span>{b.text}</span>
+          <a href={`#${b.id}`} className={styles.anchor} aria-label={`${ui.sectionLink}: ${b.text}`}>
+            <Link2 size={16} aria-hidden="true" />
+          </a>
+        </h2>
+      );
+    }
+    if (b.type === 'h3') return <h3 key={i} id={b.id} className={styles.subheading}>{b.text}</h3>;
+    if (b.type === 'ul') {
+      return (
+        <ul key={i} className={styles.list}>
+          {b.items.map((it, j) => <li key={j}><LinkedText text={it} /></li>)}
+        </ul>
+      );
+    }
+    if (b.type === 'form') return <div key={i} className={styles.formSlot}>{formSlot}</div>;
+    return <Paragraph key={i} lines={b.lines} />;
+  });
+}
+
+/**
+ * Article layout of a stored page: 68ch measure, sticky table of contents on wide screens (collapsible on small
+ * ones) built from the '## ' headings, anchor links, effective and last-updated dates, print styles.
+ * @param {{page: {title: string, body: string, effective_date?: string|null, updated_at?: string|null, lang: 'ar'|'en'},
+ *   formSlot?: React.ReactNode, toc?: boolean, noteSlot?: React.ReactNode, children?: React.ReactNode}} props
+ */
+export default function PolicyArticle({ page, formSlot = null, toc = true, noteSlot = null, children = null }) {
+  const lang = page.lang === 'en' ? 'en' : 'ar';
+  const ui = PAGE_UI[lang];
+  const blocks = useMemo(() => parseBody(page.body), [page.body]);
+  const entries = useMemo(() => tocOf(blocks), [blocks]);
+  const showToc = toc && entries.length > 2;
   const tocNav = (
     <nav aria-label={ui.toc} className={styles.tocNav}>
       <ol className={styles.tocList}>
-        {policy.sections.map((s) => (
-          <li key={s.id}><a href={`#${s.id}`} className={styles.tocLink}>{s.heading[lang]}</a></li>
-        ))}
+        {entries.map((s) => <li key={s.id}><a href={`#${s.id}`} className={styles.tocLink}>{s.text}</a></li>)}
       </ol>
     </nav>
   );
@@ -93,25 +92,23 @@ export default function PolicyArticle({ policy, lang, shop, toc = true, children
       )}
       <article className={styles.article}>
         <header className={styles.articleHead}>
-          <h1 className={styles.title}>{policy.title[lang]}</h1>
-          <p className={styles.intro}><PolicyText text={policy.intro[lang]} ctx={ctx} /></p>
-          <DateLine ctx={ctx} />
+          <h1 className={styles.title}>{page.title}</h1>
+          {(page.effective_date || page.updated_at) && (
+            <p className={styles.dates}>
+              {page.effective_date && <span>{ui.effective}: <DateText value={`${page.effective_date}T12:00:00Z`} /></span>}
+              {page.effective_date && page.updated_at && <span aria-hidden="true" className={styles.sep}>|</span>}
+              {page.updated_at && <span>{ui.lastUpdated}: <DateText value={page.updated_at} /></span>}
+            </p>
+          )}
+          {noteSlot}
           <button type="button" className={styles.printBtn} onClick={() => window.print()}>
             <Printer size={16} aria-hidden="true" />
             <span>{ui.print}</span>
           </button>
         </header>
-        {policy.sections.map((s) => (
-          <section key={s.id} aria-labelledby={`h-${s.id}`} className={styles.section}>
-            <h2 id={s.id} className={styles.heading}>
-              <span id={`h-${s.id}`}>{s.heading[lang]}</span>
-              <a href={`#${s.id}`} className={styles.anchor} aria-label={`${ui.sectionLink}: ${s.heading[lang]}`}>
-                <Link2 size={16} aria-hidden="true" />
-              </a>
-            </h2>
-            {s.blocks.map((b, i) => <Block key={i} block={b} ctx={ctx} />)}
-          </section>
-        ))}
+        <div className={styles.body}>
+          <PageBlocks blocks={blocks} lang={lang} formSlot={formSlot} />
+        </div>
         {children}
       </article>
     </div>

@@ -73,11 +73,10 @@ injects ONE violation per case, runs the matching `verify_all.sh` step on the co
 | 58 | Copy: JSX text node | `<p>تم الطلب !</p>` inside a component | copy-all | caught | `copy-all` exit 1: `FAIL wex-web/src/pages/store/OffersPage.jsx:69: [space-before-punct] space before ، ؟ ! : ؛: تم الطلب !` |
 | 59 | Copy: API language file | `..` in app/Language/ar/Store.php | copy-all | caught | `copy-all` exit 1: `FAIL wex-api/app/Language/ar/Store.php:5: [double-dots] '..': حدث خطأ ..` |
 | 60 | Copy: API email view | `تم الطلب !` in app/Views/emails/layout.php | copy-all | caught | `copy-all` exit 1: `FAIL wex-api/app/Views/emails/layout.php:118: [space-before-punct] space before ، ؟ ! : ؛: تم الطلب !` |
-| 61 | Copy: policy JSON | `!` in public/policies/terms.json title | copy-all | caught | `copy-all` exit 1: `FAIL wex-web/public/policies/terms.json:22: [exclamation] exclamation mark: شروط الاستخدام!` |
+| 61 | Copy: store page UI labels | `!` in a label of src/components/policy/pageUi.js | copy-all | retargeted (not re-run) | `copy-all` must fail with `pageUi.js:N: [exclamation]` |
 | 62 | Copy: warranty word outside sale note and policies | `ضمان` in app copy is a banned phrase (round C: allowed only in the sale note and policy files) | copy-round-c | caught | `copy-round-c` exit 1: `FAIL wex-app/lib/features/cart/cart_screen.dart:328: [banned:ضمان] banned phrase «ضمان» (allowed only in the sale note and the policy files (tools/round_c_allowlist.txt))` |
-| 63 | Copy: warranty word (owner flag = fail) | `ضمان` in policy JSON with tools/copy_flags.json warranty_word=fail | copy-all | caught | `copy-all` exit 1: `FAIL wex-web/public/policies/terms.json:22: [glossary:ضمان] ضمان -> الدعم بعد البيع (provisional: owner has not decided warranty wording; field name stays warranty_days):` |
 | 64 | Returns: day-based window | `يمكن الإرجاع خلال 7 أيام` replaces the shared return note in docs/copy/strings.ar.json | copy-returns | caught | `copy-returns` exit 1: `FAIL wex-web/docs/copy/strings.ar.json:27: [returns-period] return/refund text names a period (the policy has no day-based window): "product.returnNote": "عاين الجهاز عند` |
-| 65 | Returns: accepted after receipt + restocking fee | FAQ answer says returns are accepted after receipt with a restocking fee | copy-returns | caught | `copy-returns` exit 1: `FAIL wex-web/src/content/policies/faq.json:165: [returns-restocking] restocking fee (the policy refunds the full amount, no fees): "ar": "نقبل الإرجاع بعد الاستلام مع رسو` |
+| 65 | Returns: accepted after receipt + restocking fee | a store page UI label says returns are accepted after receipt with a restocking fee | copy-returns | retargeted (not re-run) | `copy-returns` must fail with `pageUi.js:N: [returns-(accepted|restocking)]` |
 | 66 | Contrast (app) | navy600 lightened to #7EA0E6 in wex-app tokens | contrast-app | caught | `contrast-app` exit 1: `=== FAIL contrast-app (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece518` |
 | 67 | Contrast (web) | --wex-primary lightened to #7EA0E6 (white on primary fails) | contrast-web | caught | `contrast-web` exit 1: `=== FAIL contrast-web (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece518` |
 | 68 | Contrast (web, secondary text) | --wex-text-secondary lightened to #CCCCCC | contrast-web | caught | `contrast-web` exit 1: `=== FAIL contrast-web (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece518` |
@@ -91,7 +90,6 @@ injects ONE violation per case, runs the matching `verify_all.sh` step on the co
 | 76 | Cache helper without version | swCaches.cacheName() stops embedding the build id | manifests | caught | `manifests` exit 1: `FAIL wex-web/src/utils/swCaches.js:1: [sw-cache] cacheName() no longer embeds the build version (expected `wex-v${buildId}-${kind}`)` |
 | 77 | OpenAPI route missing | new authenticated route not documented in docs/openapi.yaml | docs-openapi | caught | `docs-openapi` exit 1: `app/Config/Routes.php:42: missing from docs/openapi.yaml: GET /api/v1/me/zz-meta` |
 | 78 | Generated tokens.css stale | tokens.json colour edited without regenerating tokens.css | docs-tokens | caught | `docs-tokens` exit 1: `tokens.css is stale: run python3 scripts/gen_tokens.py` |
-| 79 | Policy evidence needle moved | route `users/(:num)/status` renamed so a policy evidence needle vanishes | docs-policies | caught | `docs-policies` exit 1: `=== FAIL docs-policies (exit 1) log: /data/data/com.termux/files/usr/tmp/claude-10324/-data-data-com-termux-files-home-projects-wex-web/a5182898-50a1-4056-9ee3-37067ece51` |
 
 ## Baseline of the pristine copy (steps used above)
 
@@ -106,7 +104,6 @@ injects ONE violation per case, runs the matching `verify_all.sh` step on the co
 | copy-returns | 0 | clean, so any injection flips it from PASS to FAIL |
 | copy-round-c | 0 | clean, so any injection flips it from PASS to FAIL |
 | docs-openapi | 0 | clean, so any injection flips it from PASS to FAIL |
-| docs-policies | 0 | clean, so any injection flips it from PASS to FAIL |
 | docs-tokens | 0 | clean, so any injection flips it from PASS to FAIL |
 | flutter-rules | 0 | clean, so any injection flips it from PASS to FAIL |
 | flutter-ui | 0 | clean, so any injection flips it from PASS to FAIL |
@@ -146,7 +143,6 @@ PASS  web-api-surface (4s)
 PASS  web-css-modules (11s)
 PASS  docs-openapi (1s)
 PASS  docs-tokens (0s)
-PASS  docs-policies (1s)
 PASS  api-plain-tests (0s)
 RESULT: OK
 ```
@@ -156,3 +152,6 @@ RESULT: OK
 - Pre-existing findings in the real tree are listed in docs/VERIFY-FINDINGS.md (other repos are not edited by this tooling).
 - verify_ui.sh (wex-app) depends on `grep -v` for its css-gradient rule; verify_all.sh installs a ripgrep-based shim when the system grep is broken (Termux).
 - Not covered here (CI only): phpunit full suite, `flutter test`, vitest, vite build, eslint.
+
+
+Round D note: the built-in policy text was removed (pages are stored in the API). Case 63 (warranty owner flag in policy JSON) and case 79 (policy evidence needle) were deleted with the files they mutated, and the `docs-policies` step is gone from tools/verify_all.sh. Cases 61 and 65 now mutate src/components/policy/pageUi.js; they were not re-run in this round.

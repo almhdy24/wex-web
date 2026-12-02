@@ -5,11 +5,23 @@ import { ar } from '../../content/ar';
 import { normalizeShopInfo, buildWhatsAppLink, buildTelLink } from '../../utils/shopSettings';
 import TrustPoints from '../common/TrustPoints';
 import { t as copy } from '../../utils/strings';
+import useStorePageList from '../../hooks/useStorePageList';
 import styles from './StoreFooter.module.css';
+
+/** Link order and fallback labels; the stored page title replaces the label when the API has the page. */
+const FOOTER_PAGES = [
+  { slug: 'delivery', to: '/delivery', label: 'الاستلام والتوصيل' },
+  { slug: 'returns', to: '/returns', label: 'المرتجعات' },
+  { slug: 'privacy', to: '/privacy', label: 'سياسة الخصوصية' },
+  { slug: 'terms', to: '/terms', label: 'شروط الاستخدام' },
+  { slug: 'contact', to: '/contact', label: 'اتصل بالمحل' },
+  { slug: 'delete-account', to: '/delete-account', label: 'حذف الحساب' },
+];
 
 export default function StoreFooter({ shopInfo = null }) {
   const currentYear = new Date().getFullYear();
   const info = normalizeShopInfo(shopInfo);
+  const pageTitles = useStorePageList();
 
   const shopAddress = info.address;
   const workingHours = info.workingHours;
@@ -67,13 +79,10 @@ export default function StoreFooter({ shopInfo = null }) {
                   <span>{ar.desktop.footer.faq}</span>
                 </Link>
               </li>
-              {/* Policy pages: src/content/policies */}
-              <li><Link to="/delivery" className={styles.footerLink}>الاستلام والتوصيل</Link></li>
-              <li><Link to="/returns" className={styles.footerLink}>المرتجعات</Link></li>
-              <li><Link to="/privacy" className={styles.footerLink}>سياسة الخصوصية</Link></li>
-              <li><Link to="/terms" className={styles.footerLink}>شروط الاستخدام</Link></li>
-              <li><Link to="/contact" className={styles.footerLink}>اتصل بالمحل</Link></li>
-              <li><Link to="/delete-account" className={styles.footerLink}>حذف الحساب</Link></li>
+              {/* Store pages: titles and availability come from the API (GET /pages/overrides). */}
+              {FOOTER_PAGES.filter((l) => !pageTitles || l.slug in pageTitles).map((l) => (
+                <li key={l.slug}><Link to={l.to} className={styles.footerLink}>{pageTitles?.[l.slug] || l.label}</Link></li>
+              ))}
             </ul>
           </div>
 

@@ -1,7 +1,7 @@
 """Round C copy lint (stdlib only): banned phrases, orphan period, '..', space before ، ؟, shared
 strings integrity, toast length. Wired into tools/verify_all.sh as step `copy-round-c`.
 
-Surfaces: everything tools/lint_copy_all.py scans (web+admin src, public html/policies, app lib, api app)
+Surfaces: everything tools/lint_copy_all.py scans (web+admin src, public html, app lib, api app)
 plus docs/copy/strings.ar.json. Exceptions: tools/round_c_allowlist.txt (`path|rule|reason|needle`, reason required).
 Usage: python3 tools/lint_round_c.py [--web DIR --api DIR --app DIR]
 """

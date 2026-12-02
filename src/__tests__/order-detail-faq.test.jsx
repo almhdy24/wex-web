@@ -1,56 +1,53 @@
+/**
+ * @vitest-environment jsdom
+ */
 import React from 'react';
-import { describe, it, expect } from 'vitest';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, it, expect, beforeAll, afterAll, afterEach, beforeEach } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
+import { setupServer } from 'msw/node';
+import { http, HttpResponse } from 'msw';
 import FaqPage from '../pages/store/FaqPage';
 
-describe('Phase 6: Order Detail & FAQ Systems Unit Tests', () => {
-  describe('FaqPage component', () => {
-    it('renders FAQ header and search input', () => {
-      const html = renderToStaticMarkup(
-        <MemoryRouter>
-          <FaqPage />
-        </MemoryRouter>
-      );
+const server = setupServer(
+  http.get('*/api/v1/pages/faq', () => HttpResponse.json({
+    success: true,
+    data: { slug: 'faq', title: 'الأسئلة الشائعة', body: '## الطلب\n### كيف أطلب؟\nمن السلة.', effective_date: null, updated_at: '2026-12-01T10:00:00Z', etag: 'W/"1"', lang: 'ar' },
+  })),
+);
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => { server.resetHandlers(); cleanup(); });
+afterAll(() => server.close());
+beforeEach(() => localStorage.clear());
 
-      expect(html).toContain('الأسئلة الشائعة');
-      expect(html).toContain('البحث في الأسئلة الشائعة');
-      expect(html).toContain('تثبيت السعر');
-      expect(html).toContain('التحويل البنكي');
-      expect(html).toContain('الاستلام والتوصيل');
-    });
+const withShop = (shopInfo) => (
+  <MemoryRouter initialEntries={['/faq']}>
+    <Routes>
+      <Route element={<Outlet context={{ shopInfo }} />}>
+        <Route path="/faq" element={<FaqPage />} />
+      </Route>
+    </Routes>
+  </MemoryRouter>
+);
 
-    it('renders key value propositions and support links from shop settings', () => {
-      // FAQ contact links now come from StoreLayout's outlet context (admin settings),
-      // never from hard-coded placeholder numbers.
-      const html = renderToStaticMarkup(
-        <MemoryRouter initialEntries={['/faq']}>
-          <Routes>
-            <Route element={<Outlet context={{ shopInfo: { whatsapp: '0911111111', phone: '0911111111', address: 'مول الواحة، أم درمان', working_hours: 'يومياً 10 ص - 10 م', lock_hours: 6 } }} />}>
-              <Route path="/faq" element={<FaqPage />} />
-            </Route>
-          </Routes>
-        </MemoryRouter>
-      );
+describe('FaqPage (stored page)', () => {
+  it('renders the stored title, the search input and the questions', async () => {
+    render(withShop(null));
+    expect(await screen.findByRole('heading', { level: 1, name: 'الأسئلة الشائعة' })).toBeTruthy();
+    expect(screen.getByRole('searchbox', { name: 'ابحث في الأسئلة الشائعة' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'كيف أطلب؟' })).toBeTruthy();
+  });
 
-      expect(html).toContain('تثبيت السعر');
-      expect(html).toContain('استلام مباشر');
-      expect(html).toContain('مول الواحة، أم درمان');
-      // Hours and lock hours come from admin settings, not hard-coded text.
-      expect(html).toContain('يومياً 10 ص - 10 م');
-      expect(html).toContain('6 ساعات');
-      expect(html).toContain('تواصل عبر واتساب');
-      expect(html).toContain('https://wa.me/249911111111');
-    });
+  it('shows support links from shop settings, never hard-coded numbers', async () => {
+    render(withShop({ whatsapp: '0911111111', phone: '0911111111' }));
+    await screen.findByRole('heading', { level: 1, name: 'الأسئلة الشائعة' });
+    expect(screen.getByText('تواصل عبر واتساب').closest('a').getAttribute('href')).toBe('https://wa.me/249911111111');
+  });
 
-    it('hides support links when the shop has not configured numbers', () => {
-      const html = renderToStaticMarkup(
-        <MemoryRouter>
-          <FaqPage />
-        </MemoryRouter>
-      );
-      expect(html).not.toContain('wa.me');
-      expect(html).not.toContain('tel:');
-    });
+  it('hides support links when the shop has not configured numbers', async () => {
+    const { container } = render(withShop(null));
+    await screen.findByRole('heading', { level: 1, name: 'الأسئلة الشائعة' });
+    expect(container.innerHTML).not.toContain('wa.me');
+    expect(container.innerHTML).not.toContain('tel:');
   });
 });

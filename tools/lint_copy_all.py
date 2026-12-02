@@ -1,7 +1,6 @@
 """Arabic copy linter over EVERY surface (rule e), stdlib only. Complements wex-app/tools/lint_copy.py.
 
-Surfaces: web+admin src (JS/JSX/TS strings + JSX text), index.html + public/*.html + manifests, policy JSON
-(src/content/policies, public/policies), app lib/**/*.dart, api app/** strings, app/Language/**, app/Views/** text.
+Surfaces: web+admin src (JS/JSX/TS strings + JSX text), index.html + public/*.html + manifests, app lib/**/*.dart, api app/** strings, app/Language/**, app/Views/** text.
 Rules (FAIL unless noted): space before ، ؟ . ! : ؛ | Latin ? , ; next to Arabic | '!' | double space | '..' |
 tatweel | Arabic-Indic digits | emoji | no space after ، ؟ ؛ | glossary fail list (docs/copy-glossary.json) |
 three dots (WARN) | glossary warn list (WARN, context dependent).
@@ -220,9 +219,7 @@ def targets(web, api, app):
             rel = str(p.relative_to(web)).replace("\\", "/")
             if "/__tests__/" in "/" + rel or re.search(r"\.(test|spec)\.", rel) or rel.endswith(("package-lock.json",)):
                 continue
-            if rel.endswith("policies/evidence.json"):
-                continue  # code needles used to prove policy sentences, not copy
-            if rel.startswith("public/") and p.suffix == ".json" and "policies" not in rel:
+            if rel.startswith("public/") and p.suffix == ".json":
                 continue
             res.append((p, rel, "web"))
     if app.exists():
@@ -240,7 +237,7 @@ def targets(web, api, app):
 
 
 def is_policy_or_listing(rel):
-    return "policies/" in rel or "PLAY-LISTING" in rel or "listing" in rel.lower().split("/")[-1]
+    return "PLAY-LISTING" in rel or "listing" in rel.lower().split("/")[-1]
 
 
 def main():

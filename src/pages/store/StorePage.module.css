@@ -53,3 +53,9 @@
   .toolbar,
   .more { display: none !important; }
 }
+
+.cached {
+  margin: 0;
+  color: var(--wex-text-secondary);
+  font-size: var(--text-sm);
+}

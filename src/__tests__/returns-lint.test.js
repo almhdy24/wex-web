@@ -11,11 +11,11 @@ const py = (args) => spawnSync('python3', [LINT, ...args], { encoding: 'utf8', c
 const text = (s) => py(['--text', s]);
 
 describe('shared policy strings', () => {
-  it('policy.returnWindow and policy.refundMethod equal the owner Arabic texts in values.json', () => {
+  it('policy.returnWindow and policy.refundMethod keep the owner decision (no returns after receipt, refund to the paying account)', () => {
     const strings = JSON.parse(readFileSync(join(ROOT, 'docs/copy/strings.ar.json'), 'utf8'));
-    const values = JSON.parse(readFileSync(join(ROOT, 'src/content/policies/values.json'), 'utf8'));
-    expect(strings['policy.returnWindow']).toBe(values.return_window.ar);
-    expect(strings['policy.refundMethod']).toBe(values.refund_method.ar);
+    expect(strings['policy.returnWindow']).toContain('لا يوجد إرجاع بعد الاستلام');
+    expect(strings['policy.returnWindow']).toContain('عيب تقني واضح');
+    expect(strings['policy.refundMethod']).toContain('الحساب الذي حوّل منه العميل');
   });
 });
 

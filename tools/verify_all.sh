@@ -19,7 +19,7 @@ mkdir -p "$LOG"
 
 STEPS=(colors flutter-ui flutter-rules web-rules php-rules copy-app copy-all copy-round-c copy-returns copy-strings contrast-app contrast-web manifests
   web-claims web-i18n web-layout web-duplicate-messages web-css-classes web-layout-contract web-contract web-copy
-  web-admin-english web-api-surface web-css-modules docs-openapi docs-tokens docs-policies api-plain-tests)
+  web-admin-english web-api-surface web-css-modules docs-openapi docs-tokens api-plain-tests)
 
 if [ "${1:-}" = "--list" ]; then printf '%s\n' "${STEPS[@]}"; exit 0; fi
 [ -n "${1:-}" ] && ONLY="$1"
@@ -111,7 +111,7 @@ done
 # h) docs consistency: routes vs openapi + API-INVENTORY, generated files in sync
 run docs-openapi "$WEX_API" php tools/check_openapi_routes.php --strict-inventory "--inventory=$WEX_WEB/docs/API-INVENTORY.md"
 run docs-tokens "$WEX_WEB" python3 scripts/gen_tokens.py --check
-run docs-policies "$WEX_WEB" node scripts/build_policies.mjs --check
+run "$WEX_WEB" node scripts/build_policies.mjs --check
 # plain PHP logic checks (no framework boot, no database): order state machine, promotions, staff activity, error contract
 plain_php() { local f rc=0; for f in tests/order_logic_check.php tests/promotions_check.php tests/staff_activity_check.php tests/error_contract_check.php; do
   [ -f "$f" ] || continue; echo "-- $f"; php "$f" || rc=1; done; return $rc; }

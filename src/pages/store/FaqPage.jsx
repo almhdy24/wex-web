@@ -1,230 +1,152 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { ChevronDown, Search, HelpCircle, MessageCircle, Phone, MapPin, ShieldCheck, Clock } from 'lucide-react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { ChevronDown, Search, MessageCircle, Phone } from 'lucide-react';
 import { useOutletContext } from 'react-router-dom';
-import { productsApi } from '../../api/products';
 import Page from '../../components/common/Page';
-import { buildWhatsAppLink, buildTelLink, normalizeShopInfo } from '../../utils/shopSettings';
 import AppBar from '../../components/common/AppBar';
-import styles from './FaqPage.module.css';
-import { renderLockDuration } from '../../utils/arabicDuration';
-import { POLICIES, POLICY_META, POLICY_VALUES, resolveToString } from '../../content/policies';
+import PageState from '../../components/policy/PageState';
+import LangToggle from '../../components/policy/LangToggle';
+import { PageBlocks } from '../../components/policy/PolicyArticle';
 import { useContentLang } from '../../components/policy/useContentLang';
+import { PAGE_UI, PAGE_AR } from '../../components/policy/pageUi';
+import useStorePage from '../../hooks/useStorePage';
+import { buildWhatsAppLink, buildTelLink } from '../../utils/shopSettings';
+import { parseBody, groupFaq, blocksText } from '../../utils/storePage';
+import policyStyles from '../../components/policy/Policy.module.css';
+import styles from './FaqPage.module.css';
 
-// Built-in questions come from the single policy content source (src/content/policies/faq.json), Arabic or English.
-// Tokens resolve from the shop settings (lock hours, address, hours); an item that needs a missing setting is left out.
-const buildFaqData = ({ shop, lang }) => {
-  const ctx = { lang, meta: POLICY_META, values: POLICY_VALUES, shop };
-  const have = (key) => ({ shop_address: shop.address, working_hours: shop.workingHours })[key];
-  return POLICIES.faq.faq
-    .map((cat) => ({
-      category: cat.title[lang],
-      items: cat.items
-        .filter((it) => it.requires.every((k) => Boolean(have(k))))
-        .map((it) => ({ q: resolveToString(it.q[lang], ctx), a: resolveToString(it.a[lang], ctx) })),
-    }))
-    .filter((cat) => cat.items.length > 0);
-};
-
+/**
+ * FAQ from the stored `faq` page (admin pages editor): each '### ' line is a question that expands to its answer,
+ * '## ' lines are categories. There is no built-in question list.
+ */
 export default function FaqPage() {
-  // Contact numbers come from admin shop settings (StoreLayout outlet context).
   const outlet = useOutletContext();
-  const shop = normalizeShopInfo(outlet?.shopInfo);
-  const [lang] = useContentLang();
-  // Admin FAQ (/admin/faq) when any entries are active; the built-in list otherwise.
-  const [adminFaq, setAdminFaq] = useState([]);
-  useEffect(() => {
-    let alive = true;
-    productsApi.getFaq()
-      .then((res) => {
-        if (!alive || !Array.isArray(res?.data)) return;
-        setAdminFaq(
-          res.data
-            .filter((f) => f && f.is_active !== false && f.is_active !== 0 && f.question && f.answer)
-            .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-        );
-      })
-      .catch(() => {});
-    return () => { alive = false; };
-  }, []);
-
-  const FAQ_DATA = useMemo(
-    () => (adminFaq.length > 0
-      ? [{ category: 'الأسئلة الشائعة', items: adminFaq.map((f) => ({ q: renderLockDuration(f.question, shop.lockHours), a: renderLockDuration(f.answer, shop.lockHours) })) }]
-      : buildFaqData({ shop, lang })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [adminFaq, shop.lockHours, shop.address, shop.workingHours, lang]
-  );
+  const [lang, setLang] = useContentLang();
+  const [state, reload] = useStorePage('faq', lang);
+  const ready = state.status === 'ready' ? state : null;
+  const shownLang = ready ? ready.page.lang : lang;
+  const ui = PAGE_UI[shownLang];
+  const title = ready ? ready.page.title : '';
   const whatsappUrl = buildWhatsAppLink(outlet?.shopInfo?.whatsapp);
   const telUrl = buildTelLink(outlet?.shopInfo?.phone);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [openItems, setOpenItems] = useState({});
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState({});
 
-  const toggleItem = (catIndex, itemIndex) => {
-    const key = `${catIndex}-${itemIndex}`;
-    setOpenItems((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
-  };
+  useEffect(() => {
+    if (title) document.title = title;
+  }, [title]);
 
-  const filteredData = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return FAQ_DATA;
+  const blocks = useMemo(() => (ready ? parseBody(ready.page.body) : []), [ready]);
+  const groups = useMemo(() => groupFaq(blocks), [blocks]);
 
-    return FAQ_DATA.map((cat) => {
-      const matchedItems = cat.items.filter(
-        (item) => item.q.toLowerCase().includes(query) || item.a.toLowerCase().includes(query)
-      );
-      return {
-        ...cat,
-        items: matchedItems,
-      };
-    }).filter((cat) => cat.items.length > 0);
-  }, [searchQuery, FAQ_DATA]);
+  const filtered = useMemo(() => {
+    if (!groups) return null;
+    const q = query.trim().toLowerCase();
+    if (!q) return groups;
+    return groups
+      .map((g) => ({ ...g, items: g.items.filter((it) => it.q.toLowerCase().includes(q) || blocksText(it.answer).toLowerCase().includes(q)) }))
+      .filter((g) => g.items.length > 0);
+  }, [groups, query]);
 
+  const searching = query.trim().length > 0;
   return (
-    <div className={styles.pageWrapper}>
-      <AppBar
-        tone="navy"
-        style={{ '--header-bottom': '36px' }}
-        title="الأسئلة الشائعة"
-        showBack={true}
-        showCart={false}
-      />
+    <div className={styles.pageWrapper} data-store-page="faq">
+      <AppBar tone="navy" titleAs="p" style={{ '--header-bottom': '36px' }} title={title || PAGE_AR.pages} showBack showCart={false} />
       <Page className={styles.container}>
-      {/* Hero Header */}
-      <header className={styles.heroHeader}>
-        <div className={styles.iconCircle}>
-          <HelpCircle size={32} className={styles.heroIcon} />
-        </div>
-        <h1 className={styles.title}>الأسئلة الشائعة</h1>
-        <p className={styles.subtitle}>
-          كل ما تحتاج معرفته عن آلية تثبيت الأسعار، السداد ببنكك، والاستلام والتوصيل.
-        </p>
+        <PageState state={state} onRetry={reload} />
 
-        {/* Search Input */}
-        <div className={styles.searchBox}>
-          <Search size={18} className={styles.searchIcon} />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ابحث في الأسئلة الشائعة..."
-            className={styles.searchInput}
-            aria-label="البحث في الأسئلة الشائعة"
-          />
-        </div>
-      </header>
+        {ready && (
+          <div lang={shownLang} dir={shownLang === 'ar' ? 'rtl' : 'ltr'} className={styles.faqRoot}>
+            {ready.hasEn && <div className={styles.toolbar}><LangToggle lang={shownLang} onChange={setLang} /></div>}
+            <header className={styles.heroHeader}>
+              <h1 className={styles.title}>{ready.page.title}</h1>
+              {ready.cached && <p className={policyStyles.note} role="status">{ui.cached}</p>}
+              {groups && (
+                <div className={styles.searchBox}>
+                  <Search size={18} className={styles.searchIcon} aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={ui.searchFaq}
+                    className={styles.searchInput}
+                    aria-label={ui.searchFaq}
+                  />
+                </div>
+              )}
+            </header>
 
-      {/* Highlights Row */}
-      <div className={styles.highlightsGrid}>
-        <div className={styles.highlightCard}>
-          <Clock size={20} className={styles.highlightIcon} />
-          <div>
-            <h3 className={styles.highlightTitle}>تثبيت السعر</h3>
-            <p className={styles.highlightDesc}>يبقى السعر ثابتًا بعد تأكيد الطلب.</p>
-          </div>
-        </div>
+            {!groups && (
+              <article className={policyStyles.article}>
+                <PageBlocks blocks={blocks} lang={shownLang} />
+              </article>
+            )}
 
-        <div className={styles.highlightCard}>
-          <ShieldCheck size={20} className={styles.highlightIcon} />
-          <div>
-            <h3 className={styles.highlightTitle}>استلام مباشر</h3>
-            <p className={styles.highlightDesc}>استلام الجهاز من المحل مباشرة.</p>
-          </div>
-        </div>
-
-        <div className={styles.highlightCard}>
-          <MapPin size={20} className={styles.highlightIcon} />
-          <div>
-            <h3 className={styles.highlightTitle}>{shop.address}</h3>
-            <p className={styles.highlightDesc}>{shop.workingHours}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* FAQ Accordion List */}
-      <div className={styles.faqList}>
-        {filteredData.length === 0 ? (
-          <div className={styles.noResults}>
-            <p>لا توجد نتائج مطابقة لبحثك عن «{searchQuery}»</p>
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className={styles.clearSearchBtn}
-            >
-              عرض جميع الأسئلة
-            </button>
-          </div>
-        ) : (
-          filteredData.map((cat, catIdx) => (
-            <section key={catIdx} className={styles.categorySection}>
-              <h2 className={styles.categoryTitle}>{cat.category}</h2>
-              <div className={styles.itemsGroup}>
-                {cat.items.map((item, itemIdx) => {
-                  const key = `${catIdx}-${itemIdx}`;
-                  const isOpen = !!openItems[key] || searchQuery.trim().length > 0;
-
-                  return (
-                    <article key={itemIdx} className={styles.accordionItem}>
-                      <button
-                        type="button"
-                        onClick={() => toggleItem(catIdx, itemIdx)}
-                        className={styles.accordionHeader}
-                        aria-expanded={isOpen}
-                      >
-                        <span className={styles.questionText}>{item.q}</span>
-                        <ChevronDown
-                          size={18}
-                          className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`}
-                        />
-                      </button>
-
-                      {isOpen && (
-                        <div className={styles.accordionBody}>
-                          <p className={styles.answerText}>{item.a}</p>
-                        </div>
-                      )}
-                    </article>
-                  );
-                })}
+            {groups && (
+              <div className={styles.faqList}>
+                {filtered.length === 0 ? (
+                  <div className={styles.noResults}>
+                    <p>{ui.noResults}</p>
+                    <button type="button" onClick={() => setQuery('')} className={styles.clearSearchBtn}>
+                      {ui.showAll}
+                    </button>
+                  </div>
+                ) : filtered.map((cat) => (
+                  <section key={cat.id} className={styles.categorySection}>
+                    {cat.title && <h2 className={styles.categoryTitle}>{cat.title}</h2>}
+                    {cat.intro.length > 0 && <div className={styles.intro}><PageBlocks blocks={cat.intro} lang={shownLang} /></div>}
+                    <div className={styles.itemsGroup}>
+                      {cat.items.map((item) => {
+                        const isOpen = Boolean(open[item.id]) || searching;
+                        const panel = `faq-panel-${item.id}`;
+                        return (
+                          <article key={item.id} className={styles.accordionItem}>
+                            <h3 className={styles.questionHeading}>
+                              <button
+                                type="button"
+                                onClick={() => setOpen((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
+                                className={styles.accordionHeader}
+                                aria-expanded={isOpen}
+                                aria-controls={panel}
+                              >
+                                <span className={styles.questionText}>{item.q}</span>
+                                <ChevronDown size={18} className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`} aria-hidden="true" />
+                              </button>
+                            </h3>
+                            {isOpen && (
+                              <div id={panel} className={styles.accordionBody}>
+                                <PageBlocks blocks={item.answer} lang={shownLang} />
+                              </div>
+                            )}
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))}
               </div>
-            </section>
-          ))
+            )}
+
+            {(whatsappUrl || telUrl) && (
+              <div className={styles.supportCard}>
+                <div className={styles.supportActions}>
+                  {whatsappUrl && (
+                    <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={styles.whatsappBtn}>
+                      <MessageCircle size={16} aria-hidden="true" />
+                      <span>تواصل عبر واتساب</span>
+                    </a>
+                  )}
+                  {telUrl && (
+                    <a href={telUrl} className={styles.callBtn}>
+                      <Phone size={16} aria-hidden="true" />
+                      <span>اتصل بالمحل</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
         )}
-      </div>
-
-      {/* Support Card */}
-      <div className={styles.supportCard}>
-        <div className={styles.supportInfo}>
-          <h3 className={styles.supportTitle}>هل لديك سؤال آخر؟</h3>
-          <p className={styles.supportDesc}>
-            فريق المتجر متاح خلال ساعات العمل للإجابة عن استفساراتك.
-          </p>
-        </div>
-
-        <div className={styles.supportActions}>
-          {whatsappUrl && (
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.whatsappBtn}
-            >
-              <MessageCircle size={16} />
-              <span>تواصل عبر واتساب</span>
-            </a>
-          )}
-
-          {telUrl && (
-            <a href={telUrl} className={styles.callBtn}>
-              <Phone size={16} />
-              <span>اتصل بالمحل</span>
-            </a>
-          )}
-        </div>
-      </div>
-    </Page>
+      </Page>
     </div>
   );
 }

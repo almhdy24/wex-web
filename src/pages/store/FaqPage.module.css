@@ -99,44 +99,6 @@
   box-shadow: none;
 }
 
-/* Highlights Grid */
-.highlightsGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-.highlightCard {
-  background: var(--wex-white);
-  border: 1px solid var(--wex-ice);
-  border-radius: var(--radius-md, 16px);
-  padding: 16px;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  box-shadow: var(--shadow-md);
-}
-
-.highlightIcon {
-  color: var(--wex-primary);
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.highlightTitle {
-  font-size: var(--text-s);
-  font-weight: 800;
-  color: var(--wex-navy);
-  margin: 0 0 2px 0;
-}
-
-.highlightDesc {
-  font-size: var(--text-xs);
-  color: var(--wex-gray-600);
-  margin: 0;
-  line-height: 1.4;
-}
-
 /* Category Sections & Accordion */
 .faqList {
   display: flex;
@@ -334,10 +296,6 @@
 
 /* Tablet & Desktop Layout */
 @media (min-width: 640px) {
-  .highlightsGrid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
   .supportCard {
     flex-direction: row;
     justify-content: space-between;
@@ -374,4 +332,26 @@
 
 .iconCircle {
   display: none;
+}
+
+.faqRoot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.questionHeading {
+  margin: 0;
+  font-size: inherit;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }

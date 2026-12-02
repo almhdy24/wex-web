@@ -1,5 +1,7 @@
-/** Interface strings of the policy pages (the policy text itself is in the JSON files). */
-export const POLICY_UI = {
+import { t as copy } from '../../utils/strings';
+
+/** Interface labels of the store pages (the page text itself comes from the API). */
+export const PAGE_UI = {
   ar: {
     lastUpdated: 'آخر تحديث',
     effective: 'تاريخ السريان',
@@ -7,15 +9,15 @@ export const POLICY_UI = {
     sectionLink: 'رابط هذا القسم',
     print: 'طباعة',
     langLabel: 'اللغة',
-    other: 'صفحات أخرى',
     pages: 'صفحات المتجر',
-    todo: 'TODO-OWNER',
-    contactMissing: 'تفاصيل التواصل غير متاحة الآن. أعد المحاولة لاحقًا.',
-    contactTodo: 'أضف عنوان المحل ورقم الهاتف في إعدادات المتجر.',
-    whatsapp: 'راسلنا على واتساب',
-    waText: 'مرحبًا، أريد الاستفسار.',
+    unavailable: copy('page.unavailable'),
+    cached: copy('page.cached'),
+    retry: 'إعادة المحاولة',
+    loadFailed: 'تعذّر تحميل الصفحة. تحقق من الاتصال ثم أعد المحاولة.',
+    home: 'العودة إلى المتجر',
     searchFaq: 'ابحث في الأسئلة الشائعة',
     noResults: 'لا توجد نتائج مطابقة.',
+    showAll: 'عرض جميع الأسئلة',
   },
   en: {
     lastUpdated: 'Last updated',
@@ -24,17 +26,20 @@ export const POLICY_UI = {
     sectionLink: 'Link to this section',
     print: 'Print',
     langLabel: 'Language',
-    other: 'Other pages',
     pages: 'Store pages',
-    todo: 'TODO-OWNER',
-    contactMissing: 'Contact details are not available right now. Try again later.',
-    contactTodo: 'Add the shop address and phone number in the store settings.',
-    whatsapp: 'Message us on WhatsApp',
-    waText: 'Hello, I have a question.',
+    unavailable: 'This page is not available right now',
+    cached: 'Saved copy',
+    retry: 'Try again',
+    loadFailed: 'The page could not be loaded. Check your connection and try again.',
+    home: 'Back to the store',
     searchFaq: 'Search the FAQ',
     noResults: 'No matching results.',
+    showAll: 'Show all questions',
   },
 };
+
+/** Arabic labels (default view and the generic fallback states). */
+export const PAGE_AR = PAGE_UI.ar;
 
 /** Strings of the public /delete-account form. */
 export const DELETE_UI = {

@@ -98,6 +98,7 @@ const server = setupServer(
   http.get('*/api/v1/content/faq', () => HttpResponse.json(faqFixture)),
   http.get('*/api/v1/content/pages', () => HttpResponse.json(pagesFixture)),
   http.get('*/api/v1/content/pages/:slug', () => HttpResponse.json({ success: true, data: { title: 'عن المتجر', body: 'نص تجريبي' } })),
+  http.get('*/api/v1/pages/:slug', ({ params }) => HttpResponse.json({ success: true, data: { slug: params.slug, title: 'صفحة المتجر', body: '## عنوان\nنص تجريبي', effective_date: null, updated_at: '2026-12-01T10:00:00Z', etag: 'W/"1"', lang: 'ar' } })),
   http.get('*/api/v1/announcements', () => HttpResponse.json(announcementsFixture)),
   http.get('*/api/v1/recent-purchases', () => HttpResponse.json(recentPurchasesFixture)),
   http.get('*/api/v1/orders', () => HttpResponse.json(customerOrdersFixture)),

@@ -35,7 +35,8 @@ import Tabs from '../../components/common/Tabs';
 import { notificationsApi } from '../../api/notifications';
 import PushPreferencesSection from '../../components/account/PushPreferencesSection';
 import DeleteAccountSection from '../../components/account/DeleteAccountSection';
-import { POLICY_LINKS } from '../../content/policies';
+import { STORE_PAGE_LINKS } from '../../utils/storePage';
+import useStorePageList from '../../hooks/useStorePageList';
 import { productsApi } from '../../api/products';
 import { shopApi } from '../../api/shop';
 import { normalizeSudanPhone, isValidSudanPhone } from '../../utils/formatters';
@@ -49,6 +50,7 @@ const DRAFT_STORAGE_KEY = 'wex_checkout_draft';
 const SAVED_PHONE_KEY = 'wex_saved_contact_phone';
 
 export default function AccountPage() {
+  const pageTitles = useStorePageList();
   const { user, updateUserProfile, logout, logoutAll } = useAuth();
   const { favorites } = useFavorites();
   const { success, error: toastError, info } = useToast();
@@ -873,10 +875,10 @@ export default function AccountPage() {
                   <div>
                     <h4 className={styles.menuRowTitle}>سياسات المتجر</h4>
                     <p className={styles.menuRowSub}>
-                      {POLICY_LINKS.map((l, i) => (
+                      {STORE_PAGE_LINKS.filter((l) => !pageTitles || l.slug in pageTitles).map((l, i) => (
                         <React.Fragment key={l.to}>
                           {i > 0 && ' · '}
-                          <Link to={l.to} className={styles.policyLink}>{l.label}</Link>
+                          <Link to={l.to} className={styles.policyLink}>{pageTitles?.[l.slug] || l.label}</Link>
                         </React.Fragment>
                       ))}
                     </p>

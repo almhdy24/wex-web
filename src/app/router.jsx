@@ -43,8 +43,7 @@ const ComparePage = lazy(() => import('../pages/store/ComparePage'));
 const FavoritesPage = lazy(() => import('../pages/store/FavoritesPage'));
 const OffersPage = lazy(() => import('../pages/store/OffersPage'));
 const FaqPage = lazy(() => import('../pages/store/FaqPage'));
-const ContentPage = lazy(() => import('../pages/store/ContentPage'));
-const PolicyPage = lazy(() => import('../pages/store/PolicyPage'));
+const StorePage = lazy(() => import('../pages/store/StorePage'));
 const DeleteAccountPage = lazy(() => import('../pages/store/DeleteAccountPage'));
 
 // Auth Pages
@@ -141,19 +140,21 @@ export const router = createBrowserRouter([
       { path: 'favorites', element: load(FavoritesPage) },
       { path: 'wishlist', element: load(FavoritesPage) },
       { path: 'faq', element: load(FaqPage) },
-      // Store pages edited in admin (/admin/pages); there was no route for them.
-      { path: 'p/:slug', element: load(ContentPage) },
+      // Store pages come ONLY from the API (edited in /admin/pages); no built-in text. The server serves static HTML
+      // for the eight public paths on a plain load; these routes serve client-side navigation.
+      { path: 'p/:slug', element: load(StorePage) },
       // The API's server-rendered previews and sitemap publish store pages at /pages/<slug>.
-      { path: 'pages/:slug', element: load(ContentPage) },
-      { path: 'about', element: <Suspense fallback={<PageFallback />}><ContentPage slug="about" /></Suspense> },
-      // Policy pages render from src/content/policies (single content module).
-      { path: 'privacy', element: <Suspense fallback={<PageFallback />}><PolicyPage slug="privacy" /></Suspense> },
+      { path: 'pages/:slug', element: load(StorePage) },
+      { path: 'about', element: <Suspense fallback={<PageFallback />}><StorePage slug="about" /></Suspense> },
+      { path: 'privacy', element: <Suspense fallback={<PageFallback />}><StorePage slug="privacy" /></Suspense> },
       { path: 'privacy-policy', element: <Navigate to="/privacy" replace /> },
-      { path: 'terms', element: <Suspense fallback={<PageFallback />}><PolicyPage slug="terms" /></Suspense> },
-      { path: 'returns', element: <Suspense fallback={<PageFallback />}><PolicyPage slug="returns" /></Suspense> },
-      { path: 'delivery', element: <Suspense fallback={<PageFallback />}><PolicyPage slug="delivery" /></Suspense> },
-      { path: 'contact', element: <Suspense fallback={<PageFallback />}><PolicyPage slug="contact" /></Suspense> },
-      { path: 'delete-account', element: load(DeleteAccountPage) },
+      { path: 'terms', element: <Suspense fallback={<PageFallback />}><StorePage slug="terms" /></Suspense> },
+      { path: 'returns', element: <Suspense fallback={<PageFallback />}><StorePage slug="returns" /></Suspense> },
+      { path: 'delivery', element: <Suspense fallback={<PageFallback />}><StorePage slug="delivery" /></Suspense> },
+      { path: 'contact', element: <Suspense fallback={<PageFallback />}><StorePage slug="contact" /></Suspense> },
+      { path: 'delete-account', element: <Suspense fallback={<PageFallback />}><StorePage slug="delete-account" /></Suspense> },
+      // The real deletion form (the static /delete-account page links {{delete_account_form}} here).
+      { path: 'delete-account/request', element: load(DeleteAccountPage) },
       {
         path: 'login',
         element: (
