@@ -299,7 +299,7 @@ export default function AdminHomeSectionsPage() {
                   dir="ltr"
                   value={formData.source_value}
                   onChange={(e) => setFormData({ ...formData, source_value: e.target.value })}
-                  placeholder="gaming-laptops"
+                  placeholder="معرّف القسم كما يظهر في الرابط"
                   className={styles.formInput}
                   style={{ textAlign: 'start' }}
                 />
