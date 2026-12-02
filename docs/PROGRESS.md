@@ -1,5 +1,13 @@
 # WEX release-v1 progress (hub for web, api, app; branch feat/release-v1 in all three repos)
 
+## ROUND C.5 (web/admin part), branch fix/round-c in wex-web
+- [x] Hero slides deleted from web/admin (page, route, nav, strings, api call, fixtures, scripts, docs); home carousel = promotions placement web_hero only; guard test src/__tests__/no-hero-slides.test.js
+- [x] Overlaps: nav names (شريط الإعلان, ترتيب الصفحة الرئيسية), home sections hide the key (generated) and offer 4 sources, recent purchases switch recent_purchases_enabled + anonymised label, coupons screen/nav follow feature_flags.coupons, order status labels come from API status_label (fallback map src/utils/orderStatusLabels.js)
+- [x] Banner editor UX (AdminPromotionFormPage, promotions/*) and list (date range, arrows via priority, named delete)
+- [x] Admin More sheet grouped (المبيعات / الكتالوج / الواجهة / المحتوى والإعدادات), unique icons test
+- [x] Contract tests src/__tests__/contracts.test.js (CONTRACT_DIR overrides the wex-api path; skipped with a note when the sibling is missing)
+- Open: no settings toggle exists for feature_flags (so no note added); app agent: no strings.ar.json change was needed in this part
+
 ## ROUND D (stored pages), branch fix/round-c in wex-web (owner decision: NO built-in policy text in code)
 - [x] Web: the 8 public pages (privacy, terms, returns, delivery, contact, faq, delete-account, about) render ONLY from `GET /api/v1/pages/{slug}` (StorePage, FaqPage accordion for `###` questions); `src/content/policies`, `public/policies`, `scripts/build_policies.mjs`, `docs/POLICY-EVIDENCE.md` and the policies test were deleted; 404 shows one generic state; last good response cached in localStorage; `/delete-account/request` is the real deletion form
 - [x] Admin: `/admin/pages` editor (protected badge, token picker, live preview, API validation inline, revisions drawer, leave guard) and the settings card `بيانات السياسات` (13 policy values)
