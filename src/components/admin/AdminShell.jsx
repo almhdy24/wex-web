@@ -10,7 +10,6 @@ import {
   CreditCard,
   Laptop,
   FolderTree,
-  Sliders,
   LayoutGrid,
   Megaphone,
   Activity,
@@ -37,8 +36,10 @@ import {
   Tag,
   Images,
   Ticket,
+  PanelTop,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useAppConfig } from '../../hooks/useAppConfig';
 import { adminApi } from '../../api/admin';
 import { adminAr } from '../../content/admin.ar';
 import {
@@ -65,7 +66,6 @@ const ICON_MAP = {
   Laptop,
   FolderTree,
   Tag,
-  Sliders,
   LayoutGrid,
   Megaphone,
   Activity,
@@ -81,10 +81,12 @@ const ICON_MAP = {
   ListChecks,
   Images,
   Ticket,
+  PanelTop,
 };
 
 export default function AdminShell({ children }) {
   const { user, logout } = useAuth();
+  const { config: appConfig } = useAppConfig();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -370,7 +372,7 @@ export default function AdminShell({ children }) {
   };
 
   const currentPageTitle = getAdminRouteTitle(location.pathname);
-  const navGroups = getAdminNavGroups(user?.role);
+  const navGroups = getAdminNavGroups(user?.role, appConfig.feature_flags);
 
   return (
     <div className={styles.layout}>
@@ -808,7 +810,7 @@ export default function AdminShell({ children }) {
             to="/admin/announcements"
             className={({ isActive }) => `${styles.tabItem} ${isActive ? styles.activeTab : ''}`}
           >
-            <Megaphone size={20} />
+            <PanelTop size={20} />
             <span>{adminAr.nav.announcements}</span>
           </NavLink>
         )}

@@ -16,7 +16,7 @@ describe('admin routes come from ADMIN_ROUTES (A46)', () => {
   });
 
   it('customers and alerts are read for staff and admin, listed in the ops group', () => {
-    const ops = getAdminNavGroups('staff').find((g) => g.id === 'ops').items.map((i) => i.path);
+    const ops = getAdminNavGroups('staff').find((g) => g.id === 'sales').items.map((i) => i.path);
     expect(ops).toEqual(expect.arrayContaining(['/admin/customers', '/admin/alerts']));
     expect(can('staff', 'customers.view')).toBe(true);
     expect(can('staff', 'alerts.view')).toBe(true);

@@ -4,17 +4,17 @@
  */
 
 export const ADMIN_NAV_GROUPS = [
-  { id: 'ops', label: 'العمليات' },
-  { id: 'store', label: 'المتجر' },
-  { id: 'content', label: 'المحتوى' },
-  { id: 'system', label: 'النظام' },
+  { id: 'sales', label: 'المبيعات' },
+  { id: 'catalog', label: 'الكتالوج' },
+  { id: 'storefront', label: 'الواجهة' },
+  { id: 'system', label: 'المحتوى والإعدادات' },
 ];
 
 export const ADMIN_ROUTES = [
   {
     path: '/admin',
     title: 'اليوم',
-    group: 'ops',
+    group: 'sales',
     icon: 'LayoutDashboard',
     allowedRoles: ['staff', 'admin'],
     isTopLevel: true,
@@ -24,7 +24,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/orders',
     title: 'الطلبات',
-    group: 'ops',
+    group: 'sales',
     icon: 'Package',
     allowedRoles: ['staff', 'admin'],
     isTopLevel: true,
@@ -35,7 +35,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/customers',
     title: 'العملاء',
-    group: 'ops',
+    group: 'sales',
     icon: 'Contact',
     allowedRoles: ['staff', 'admin'],
     isTopLevel: true,
@@ -44,7 +44,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/alerts',
     title: 'طلبات الإشعار عند التوفر',
-    group: 'ops',
+    group: 'sales',
     icon: 'BellRing',
     allowedRoles: ['staff', 'admin'],
     isTopLevel: true,
@@ -53,7 +53,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/payments',
     title: 'المدفوعات',
-    group: 'ops',
+    group: 'sales',
     icon: 'CreditCard',
     allowedRoles: ['staff', 'admin'],
     isTopLevel: true,
@@ -64,7 +64,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/products',
     title: 'المنتجات',
-    group: 'store',
+    group: 'catalog',
     icon: 'Laptop',
     allowedRoles: ['admin'],
     isTopLevel: true,
@@ -74,8 +74,8 @@ export const ADMIN_ROUTES = [
   },
   {
     path: '/admin/categories',
-    title: 'الفئات',
-    group: 'store',
+    title: 'الأقسام',
+    group: 'catalog',
     icon: 'FolderTree',
     allowedRoles: ['admin'],
     isTopLevel: true,
@@ -84,7 +84,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/brands',
     title: 'الماركات',
-    group: 'store',
+    group: 'catalog',
     icon: 'Tag',
     allowedRoles: ['admin'],
     isTopLevel: true,
@@ -93,7 +93,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/rates',
     title: 'الأسعار',
-    group: 'store',
+    group: 'system',
     icon: 'TrendingUp',
     allowedRoles: ['admin'],
     isTopLevel: true,
@@ -102,7 +102,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/shipping-zones',
     title: 'مناطق التوصيل',
-    group: 'store',
+    group: 'system',
     icon: 'Truck',
     allowedRoles: ['admin'],
     isTopLevel: true,
@@ -111,7 +111,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/payment-accounts',
     title: 'حسابات الدفع',
-    group: 'store',
+    group: 'system',
     icon: 'Landmark',
     allowedRoles: ['admin'],
     isTopLevel: true,
@@ -120,7 +120,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/recent-purchases',
     title: 'المشتريات الأخيرة',
-    group: 'store',
+    group: 'sales',
     icon: 'Activity',
     allowedRoles: ['staff', 'admin'],
     isTopLevel: true,
@@ -128,8 +128,9 @@ export const ADMIN_ROUTES = [
   },
   {
     path: '/admin/coupons',
-    title: 'قسائم الخصم',
-    group: 'store',
+    title: 'القسائم',
+    featureFlag: 'coupons',
+    group: 'sales',
     icon: 'Ticket',
     allowedRoles: ['admin'],
     isTopLevel: true,
@@ -138,7 +139,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/promotions',
     title: 'العروض والبنرات',
-    group: 'content',
+    group: 'storefront',
     icon: 'Megaphone',
     allowedRoles: ['admin'],
     isTopLevel: true,
@@ -146,8 +147,8 @@ export const ADMIN_ROUTES = [
   },
   {
     path: '/admin/home-sections',
-    title: 'أقسام الرئيسية',
-    group: 'content',
+    title: 'ترتيب الصفحة الرئيسية',
+    group: 'storefront',
     icon: 'LayoutGrid',
     allowedRoles: ['admin'],
     isTopLevel: true,
@@ -155,9 +156,9 @@ export const ADMIN_ROUTES = [
   },
   {
     path: '/admin/announcements',
-    title: 'الإعلانات',
-    group: 'content',
-    icon: 'Megaphone',
+    title: 'شريط الإعلان',
+    group: 'storefront',
+    icon: 'PanelTop',
     allowedRoles: ['staff', 'admin'],
     isTopLevel: true,
     showInNav: true,
@@ -165,7 +166,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/media',
     title: 'المكتبة',
-    group: 'content',
+    group: 'catalog',
     icon: 'Images',
     allowedRoles: ['staff', 'admin'],
     isTopLevel: true,
@@ -174,7 +175,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/pages',
     title: 'الصفحات',
-    group: 'content',
+    group: 'system',
     icon: 'FileText',
     allowedRoles: ['staff', 'admin'],
     isTopLevel: true,
@@ -221,7 +222,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/products/new',
     title: 'إضافة جهاز جديد',
-    group: 'store',
+    group: 'catalog',
     allowedRoles: ['admin'],
     isTopLevel: false,
     showInNav: false,
@@ -230,7 +231,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/products/:id/edit',
     title: 'تعديل الجهاز',
-    group: 'store',
+    group: 'catalog',
     allowedRoles: ['admin'],
     isTopLevel: false,
     showInNav: false,
@@ -239,7 +240,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/promotions/new',
     title: 'عرض جديد',
-    group: 'content',
+    group: 'storefront',
     allowedRoles: ['admin'],
     isTopLevel: false,
     showInNav: false,
@@ -248,7 +249,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/promotions/:id/edit',
     title: 'تعديل العرض',
-    group: 'content',
+    group: 'storefront',
     allowedRoles: ['admin'],
     isTopLevel: false,
     showInNav: false,
@@ -257,7 +258,7 @@ export const ADMIN_ROUTES = [
   {
     path: '/admin/orders/:orderNumber',
     title: 'تفاصيل الطلب',
-    group: 'ops',
+    group: 'sales',
     allowedRoles: ['staff', 'admin'],
     isTopLevel: false,
     showInNav: false,
@@ -301,11 +302,16 @@ export function getAdminParentPath(pathname) {
   return segs.length ? `/${segs.join('/')}` : '/admin';
 }
 
-export function getAdminNavGroups(role) {
+/**
+ * Nav groups for a role. `flags` is /app-config feature_flags: an entry with `featureFlag` is hidden when
+ * that flag is explicitly false (unknown or missing means on).
+ */
+export function getAdminNavGroups(role, flags) {
   return ADMIN_NAV_GROUPS.map((group) => ({
     ...group,
     items: ADMIN_ROUTES.filter(
-      (r) => r.showInNav && r.group === group.id && (!role || r.allowedRoles.includes(role))
+      (r) => r.showInNav && r.group === group.id && (!role || r.allowedRoles.includes(role)) &&
+        !(r.featureFlag && flags?.[r.featureFlag] === false)
     ),
   })).filter((g) => g.items.length > 0);
 }
