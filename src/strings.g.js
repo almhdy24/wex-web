@@ -46,6 +46,7 @@ export const STRINGS = {
   "err.rate": "محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.",
   "err.validation": "راجع الحقول المحددة.",
   "err.retry": "إعادة المحاولة",
+  "err.retryNow": "أعد المحاولة",
   "err.details": "التفاصيل",
   "err.copyRef": "نسخ الرقم",
   "err.sheet.title": "تفاصيل المشكلة",
