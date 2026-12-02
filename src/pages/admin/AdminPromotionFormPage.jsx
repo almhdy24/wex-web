@@ -5,15 +5,16 @@ import MediaField from '../../features/media/MediaField';
 import { useToast } from '../../context/ToastContext';
 import Page from '../../components/common/Page';
 import { Skeleton } from '../../components/common/Skeleton';
-import PromoBanner from '../../components/promo/PromoBanner';
-import { hasArabic } from './productForm/formLogic';
+import PromoPreview from './promotions/PromoPreview';
+import ActionPicker from './promotions/ActionPicker';
+import EndPicker from './promotions/EndPicker';
 import {
   ACTIONS, EMPTY_PROMO, LAYOUTS, LIMITS, PLACEMENTS, PLATFORMS, THEMES,
-  isoToLocalInput, payloadFrom, validatePromo,
+  imageWarnings, isoToLocalInput, mapApiErrors, newPromoForm, payloadFrom, previewPromoFrom, validatePromo,
 } from './promotions/promoLogic';
 import styles from './AdminPromotions.module.css';
 
-function Field({ label, error, note, count, max, children }) {
+function Field({ label, error, note, count, max, required, children }) {
   let extra = null;
   if (error) {
     extra = <span className={styles.error} role="alert">{error}</span>;
@@ -22,10 +23,15 @@ function Field({ label, error, note, count, max, children }) {
   }
   return (
     <div className={styles.field}>
-      <span className={styles.label}>{label}</span>
+      <span className={styles.labelRow}>
+        <span className={styles.label}>
+          {label}
+          {required ? <span className={styles.req} aria-hidden="true"> *</span> : null}
+        </span>
+        {max ? <span className={`${styles.count} ${count > max ? styles.countOver : ''}`}>{count}/{max}</span> : null}
+      </span>
       {children}
       {extra}
-      {max ? <span className={styles.count}>{count}/{max}</span> : null}
     </div>
   );
 }
@@ -42,29 +48,12 @@ function Picker({ value, options, onChange, label }) {
   );
 }
 
-/** Scaled 1200px desktop frame that fits its container. */
-function DesktopFrame({ children }) {
-  const wrap = useRef(null);
-  const [scale, setScale] = useState(0.33);
-  useEffect(() => {
-    if (!wrap.current || typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(([e]) => setScale(Math.min(1, e.contentRect.width / 1200)));
-    ro.observe(wrap.current);
-    return () => ro.disconnect();
-  }, []);
-  return (
-    <div ref={wrap} className={styles.desktopWrap} style={{ blockSize: 360 * scale }}>
-      <div className={styles.desktopInner} style={{ transform: `scale(${scale})` }}>{children}</div>
-    </div>
-  );
-}
-
 export default function AdminPromotionFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
   const { success, error: toastError, apiError } = useToast();
-  const [form, setForm] = useState(EMPTY_PROMO);
+  const [form, setForm] = useState(() => newPromoForm());
   const [mediaAsset, setMediaAsset] = useState(null); // library image {id,url}
   const [imageTouched, setImageTouched] = useState(false);
   const [errors, setErrors] = useState({});
@@ -92,11 +81,18 @@ export default function AdminPromotionFormPage() {
     setErrors((e) => (e[k] ? { ...e, [k]: undefined } : e));
   };
 
-  const previewPromo = useMemo(() => ({
-    ...form,
-    image_url: mediaAsset?.url || null,
-    ends_at: form.ends_at ? new Date(`${form.ends_at}:00+02:00`).toISOString() : null,
-  }), [form, mediaAsset]);
+  const previewPromo = useMemo(() => previewPromoFrom(form, mediaAsset), [form, mediaAsset]);
+  const barRef = useRef(null);
+  // Publish the action bar height so the page can clear it (--admin-content-bottom reads --savebar-h).
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const apply = () => document.documentElement.style.setProperty('--savebar-h', `${el.offsetHeight}px`);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--savebar-h'); };
+  }, [loading]);
 
   const save = async () => {
     const errs = validatePromo(form, { hasImage: Boolean(mediaAsset?.url) });
@@ -118,8 +114,7 @@ export default function AdminPromotionFormPage() {
       success('تم حفظ العرض');
       navigate('/admin/promotions');
     } catch (err) {
-      const mapped = {};
-      Object.entries(err?.errors || {}).forEach(([k, v]) => { mapped[k] = hasArabic(Array.isArray(v) ? v[0] : v) ? (Array.isArray(v) ? v[0] : v) : 'قيمة غير صحيحة'; });
+      const mapped = mapApiErrors(err);
       if (Object.keys(mapped).length) {
         setErrors(mapped);
         toastError('تحقق من الحقول المظللة بالأحمر');
@@ -134,121 +129,102 @@ export default function AdminPromotionFormPage() {
   if (loading) return <Page className={styles.page}><Skeleton height="320px" /></Page>;
 
   const inv = (k) => (errors[k] ? styles.invalid : '');
+  const needsImage = form.layout === 'image' || form.layout === 'split';
+  const warnings = needsImage ? imageWarnings(mediaAsset) : [];
   return (
-    <Page className={styles.page}>
+    <Page className={`${styles.page} ${styles.formPage}`}>
       <header className={styles.header}>
-        <div>
+        <div className={styles.headText}>
           <h1 className={styles.title}>{isEdit ? 'تعديل العرض' : 'عرض جديد'}</h1>
-          <p className={styles.sub}>المعاينة على اليسار تتحدث مباشرة. الصورة المقترحة 2:1 (1200×600 على الأقل) وبحجم أقل من 600 كيلوبايت.</p>
+          <p className={styles.sub}>الحقول المعلّمة بـ * مطلوبة. المعاينة تتحدث مباشرة أثناء الكتابة.</p>
         </div>
-        <Link to="/admin/promotions" className={styles.btn}>رجوع</Link>
+        <Link to="/admin/promotions" className={`${styles.btn} ${styles.btnBack}`}>رجوع</Link>
       </header>
 
-      <div className={styles.layout}>
-        <div style={{ display: 'grid', gap: 16 }}>
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>المحتوى</h2>
-            <Field label="العنوان" error={errors.title} count={form.title.length} max={LIMITS.title}>
-              <input className={`${styles.input} ${inv('title')}`} value={form.title} maxLength={LIMITS.title + 20} onChange={(e) => set('title', e.target.value)} placeholder="مثال: لابتوب يناسب شغلك ودراستك" />
+      <PromoPreview promo={previewPromo} placement={form.placement} />
+
+      <div className={styles.stack}>
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>المحتوى</h2>
+          <Field label="العنوان" required error={errors.title} count={form.title.length} max={LIMITS.title}>
+            <input className={`${styles.input} ${inv('title')}`} value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="مثال: لابتوب يناسب شغلك ودراستك" aria-invalid={Boolean(errors.title) || undefined} />
+          </Field>
+          <Field label="الوصف (اختياري)" error={errors.subtitle} count={form.subtitle.length} max={LIMITS.subtitle}>
+            <input className={`${styles.input} ${inv('subtitle')}`} value={form.subtitle} onChange={(e) => set('subtitle', e.target.value)} />
+          </Field>
+          <div className={styles.row2}>
+            <Field label="الشارة (اختياري)" error={errors.badge_text} count={form.badge_text.length} max={LIMITS.badge_text}>
+              <input className={`${styles.input} ${inv('badge_text')}`} value={form.badge_text} onChange={(e) => set('badge_text', e.target.value)} placeholder="مثال: عرض محدود" />
             </Field>
-            <Field label="الوصف (اختياري)" error={errors.subtitle} count={form.subtitle.length} max={LIMITS.subtitle}>
-              <input className={`${styles.input} ${inv('subtitle')}`} value={form.subtitle} onChange={(e) => set('subtitle', e.target.value)} />
+            <Field label="نص الزر" required={form.action_type !== 'none'} error={errors.cta_label} count={form.cta_label.length} max={LIMITS.cta_label}>
+              <input className={`${styles.input} ${inv('cta_label')}`} value={form.cta_label} onChange={(e) => set('cta_label', e.target.value)} placeholder="مثال: تصفّح الآن" />
             </Field>
-            <div className={styles.row2}>
-              <Field label="الشارة (اختياري)" error={errors.badge_text} count={form.badge_text.length} max={LIMITS.badge_text}>
-                <input className={`${styles.input} ${inv('badge_text')}`} value={form.badge_text} onChange={(e) => set('badge_text', e.target.value)} placeholder="مثال: عرض محدود" />
-              </Field>
-              <Field label="نص الزر" error={errors.cta_label} count={form.cta_label.length} max={LIMITS.cta_label}>
-                <input className={`${styles.input} ${inv('cta_label')}`} value={form.cta_label} onChange={(e) => set('cta_label', e.target.value)} placeholder="مثال: تصفّح الآن" />
-              </Field>
-            </div>
-          </section>
-
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>الشكل</h2>
-            <Field label="مكان الظهور" error={errors.placement}>
-              <select className={`${styles.select} ${inv('placement')}`} value={form.placement} onChange={(e) => set('placement', e.target.value)}>
-                {PLACEMENTS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-              </select>
-            </Field>
-            <Field label="القالب"><Picker value={form.layout} options={LAYOUTS} onChange={(v) => set('layout', v)} label="قالب العرض" /></Field>
-            <Field label="اللون"><Picker value={form.theme} options={THEMES} onChange={(v) => set('theme', v)} label="لون العرض" /></Field>
-            {(form.layout === 'image' || form.layout === 'split') ? (
-              <>
-                <MediaField
-                  label="الصورة"
-                  usage="promo"
-                  optional={false}
-                  value={mediaAsset}
-                  error={errors.image}
-                  onChange={(asset) => { setImageTouched(true); setMediaAsset(asset); setErrors((x) => ({ ...x, image: undefined })); }}
-                />
-                <Field label="وصف الصورة (لقارئات الشاشة)">
-                  <input className={styles.input} value={form.image_alt} onChange={(e) => set('image_alt', e.target.value)} />
-                </Field>
-              </>
-            ) : null}
-            <label className={styles.chips} style={{ alignItems: 'center' }}>
-              <input type="checkbox" checked={Boolean(form.show_countdown)} onChange={(e) => set('show_countdown', e.target.checked)} />
-              <span>عرض عدّاد تنازلي حتى تاريخ الانتهاء</span>
-            </label>
-          </section>
-
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>الإجراء</h2>
-            <Field label="عند الضغط"><Picker value={form.action_type} options={ACTIONS} onChange={(v) => set('action_type', v)} label="إجراء الضغط" /></Field>
-            {form.action_type !== 'none' ? (
-              <Field
-                label={{ product: 'رقم المنتج أو رابطه المختصر', category: 'رابط الفئة المختصر (مثل laptops)', filter: 'كلمة البحث', url: 'الرابط (https)', whatsapp: 'نص رسالة واتساب' }[form.action_type]}
-                error={errors.action_value}
-              >
-                <input className={`${styles.input} ${inv('action_value')}`} value={form.action_value} onChange={(e) => set('action_value', e.target.value)} dir={form.action_type === 'url' ? 'ltr' : 'auto'} />
-              </Field>
-            ) : null}
-          </section>
-
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>الجدولة</h2>
-            <div className={styles.row2}>
-              <Field label="المنصة"><Picker value={form.platform} options={PLATFORMS} onChange={(v) => set('platform', v)} label="المنصة" /></Field>
-              <Field label="الأولوية (الأعلى يظهر أولاً)">
-                <input className={styles.input} type="number" inputMode="numeric" value={form.priority} onChange={(e) => set('priority', e.target.value)} dir="ltr" />
-              </Field>
-            </div>
-            <div className={styles.row2}>
-              <Field label="يبدأ في (توقيت الخرطوم)" error={errors.starts_at}>
-                <input className={`${styles.input} ${inv('starts_at')}`} type="datetime-local" value={form.starts_at} onChange={(e) => set('starts_at', e.target.value)} dir="ltr" />
-              </Field>
-              <Field label="ينتهي في (توقيت الخرطوم)" error={errors.ends_at}>
-                <input className={`${styles.input} ${inv('ends_at')}`} type="datetime-local" value={form.ends_at} onChange={(e) => set('ends_at', e.target.value)} dir="ltr" />
-              </Field>
-            </div>
-            <label className={styles.chips} style={{ alignItems: 'center' }}>
-              <input type="checkbox" checked={Boolean(form.is_active)} onChange={(e) => set('is_active', e.target.checked)} />
-              <span>العرض مفعّل</span>
-            </label>
-          </section>
-        </div>
-
-        <aside className={styles.preview} aria-label="معاينة العرض">
-          <div className={styles.frame}>
-            <span className={styles.frameLabel}>معاينة الجوال (343 بكسل)</span>
-            <div className={styles.phone}>
-              <PromoBanner promo={previewPromo} as="div" size="sm" variant={form.placement.endsWith('_strip') ? 'strip' : form.placement === 'cart_promo' ? 'compact' : 'banner'} />
-            </div>
           </div>
-          <div className={styles.frame}>
-            <span className={styles.frameLabel}>معاينة سطح المكتب (1200 بكسل)</span>
-            <DesktopFrame>
-              <PromoBanner promo={previewPromo} as="div" size="lg" variant={form.placement.endsWith('_strip') ? 'strip' : 'banner'} />
-            </DesktopFrame>
+        </section>
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>الشكل</h2>
+          <Field label="مكان الظهور" required error={errors.placement}>
+            <select className={`${styles.select} ${inv('placement')}`} value={form.placement} onChange={(e) => set('placement', e.target.value)}>
+              {PLACEMENTS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+            </select>
+          </Field>
+          <Field label="القالب"><Picker value={form.layout} options={LAYOUTS} onChange={(v) => set('layout', v)} label="قالب العرض" /></Field>
+          <Field label="اللون"><Picker value={form.theme} options={THEMES} onChange={(v) => set('theme', v)} label="لون العرض" /></Field>
+          {needsImage ? (
+            <>
+              <MediaField
+                label="الصورة"
+                usage="promo"
+                optional={false}
+                value={mediaAsset}
+                error={errors.image}
+                hint="اختر صورة من المكتبة. المقاس المناسب 2:1 (1200×600 على الأقل) وأقل من 600 كيلوبايت."
+                onChange={(asset) => { setImageTouched(true); setMediaAsset(asset); setErrors((x) => ({ ...x, image: undefined })); }}
+              />
+              {warnings.map((w) => <p key={w} className={styles.warn} role="status">{w}</p>)}
+              <Field label="وصف الصورة (لقارئات الشاشة)">
+                <input className={styles.input} value={form.image_alt} onChange={(e) => set('image_alt', e.target.value)} />
+              </Field>
+            </>
+          ) : null}
+          <label className={styles.checkRow}>
+            <input type="checkbox" checked={Boolean(form.show_countdown)} onChange={(e) => set('show_countdown', e.target.checked)} />
+            <span>عرض عدّاد تنازلي حتى تاريخ الانتهاء</span>
+          </label>
+        </section>
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>الإجراء</h2>
+          <Field label="عند الضغط"><Picker value={form.action_type} options={ACTIONS} onChange={(v) => { set('action_type', v); set('action_value', ''); }} label="إجراء الضغط" /></Field>
+          {form.action_type !== 'none' ? (
+            <ActionPicker key={form.action_type} type={form.action_type} value={form.action_value} onChange={(v) => set('action_value', v)} error={errors.action_value} invalidClass={styles.invalid} />
+          ) : null}
+        </section>
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>الجدولة</h2>
+          <div className={styles.row2}>
+            <Field label="المنصة"><Picker value={form.platform} options={PLATFORMS} onChange={(v) => set('platform', v)} label="المنصة" /></Field>
+            <Field label="الأولوية (الأعلى يظهر أولاً)">
+              <input className={styles.input} type="number" inputMode="numeric" value={form.priority} onChange={(e) => set('priority', e.target.value)} dir="ltr" />
+            </Field>
           </div>
-        </aside>
+          <EndPicker
+            start={form.starts_at} end={form.ends_at}
+            onStart={(v) => set('starts_at', v)} onEnd={(v) => set('ends_at', v)}
+            startError={errors.starts_at} endError={errors.ends_at}
+          />
+          <label className={styles.checkRow}>
+            <input type="checkbox" checked={Boolean(form.is_active)} onChange={(e) => set('is_active', e.target.checked)} />
+            <span>العرض مفعّل</span>
+          </label>
+        </section>
       </div>
 
-      <div className={styles.bar}>
-        <Link to="/admin/promotions" className={styles.btn}>إلغاء</Link>
-        <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={save} disabled={saving}>
+      <div ref={barRef} className={styles.bar} role="region" aria-label="حفظ العرض">
+        <Link to="/admin/promotions" className={`${styles.barBtn} ${styles.barGhost}`}>إلغاء</Link>
+        <button type="button" className={`${styles.barBtn} ${styles.barPrimary}`} onClick={save} disabled={saving}>
           {saving ? 'جاري الحفظ...' : 'حفظ العرض'}
         </button>
       </div>

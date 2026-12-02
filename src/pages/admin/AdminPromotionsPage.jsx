@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import { useToast } from '../../context/ToastContext';
 import Page from '../../components/common/Page';
 import ErrorState from '../../components/common/ErrorState';
 import { Skeleton } from '../../components/common/Skeleton';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
-import { PLACEMENTS, formatKhartoum } from './promotions/promoLogic';
+import { PLACEMENTS, dateRangeText, reorderChanges } from './promotions/promoLogic';
 import styles from './AdminPromotions.module.css';
 
 const STATUS_CLASS = { نشط: 'chipActive', مجدول: 'chipScheduled', منتهي: 'chipEnded', متوقف: 'chipPaused' };
@@ -43,6 +44,13 @@ export default function AdminPromotionsPage() {
     }
   };
 
+  const move = (p, dir) => {
+    const changes = reorderChanges(items, p.id, dir);
+    if (changes.length === 0) return;
+    return act(() => Promise.all(changes.map((c) => adminApi.updatePromotion(c.id, { priority: c.priority }))), 'تم تغيير الترتيب');
+  };
+  const inGroup = (p) => items.filter((x) => x.placement === p.placement);
+
   return (
     <Page className={styles.page}>
       <header className={styles.header}>
@@ -72,7 +80,9 @@ export default function AdminPromotionsPage() {
               <div className={styles.line}>
                 <span className={`${styles.chip} ${styles[STATUS_CLASS[p.status]] || ''}`}>{p.status}</span>
                 <span>{PLACEMENTS.find((x) => x.value === p.placement)?.label || p.placement}</span>
-                <span>{p.starts_at ? formatKhartoum(p.starts_at) : 'فوراً'} – {p.ends_at ? formatKhartoum(p.ends_at) : 'بدون نهاية'}</span>
+              </div>
+              <div className={styles.line}>
+                <span className={styles.range}>{dateRangeText(p)}</span>
               </div>
               <div className={`${styles.line} ${styles.stat}`}>
                 <span>مشاهدات: {p.views}</span>
@@ -81,6 +91,10 @@ export default function AdminPromotionsPage() {
               </div>
             </div>
             <div className={styles.actions}>
+              <span className={styles.arrows}>
+                <button type="button" className={styles.iconBtn} aria-label={`تقديم «${p.title}»`} disabled={inGroup(p)[0]?.id === p.id} onClick={() => move(p, 'up')}><ArrowUp size={18} aria-hidden="true" /></button>
+                <button type="button" className={styles.iconBtn} aria-label={`تأخير «${p.title}»`} disabled={inGroup(p).at(-1)?.id === p.id} onClick={() => move(p, 'down')}><ArrowDown size={18} aria-hidden="true" /></button>
+              </span>
               <button type="button" className={styles.btn} onClick={() => navigate(`/admin/promotions/${p.id}/edit`)}>تعديل</button>
               <button type="button" className={styles.btn} onClick={() => act(() => adminApi.togglePromotion(p.id), p.is_active ? 'تم إيقاف العرض' : 'تم تفعيل العرض')}>
                 {p.is_active ? 'إيقاف' : 'تفعيل'}
@@ -100,8 +114,8 @@ export default function AdminPromotionsPage() {
           setToDelete(null);
           await act(() => adminApi.deletePromotion(id), 'تم حذف العرض');
         }}
-        title="حذف العرض"
-        message={`هل تريد حذف العرض «${toDelete?.title}» نهائياً؟`}
+        title={`حذف «${toDelete?.title || ''}»`}
+        message={`سيُحذف البنر «${toDelete?.title || ''}» نهائياً من ${PLACEMENTS.find((x) => x.value === toDelete?.placement)?.label || 'مكانه'}، وتُحذف إحصاءاته. لا يمكن التراجع.`}
         confirmText="تأكيد الحذف"
         variant="danger"
       />
