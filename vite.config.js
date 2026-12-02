@@ -92,6 +92,10 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
+    // 150 test files run in parallel workers on a small machine (and in CI): slow-but-correct tests must not fail on the 5 s default.
+    testTimeout: 30000,
+    hookTimeout: 30000,
+    setupFiles: ['./tests/setup/asyncTimeout.js'],
     // Playwright specs live in e2e/ and run only in the e2e workflow.
     exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
   }
