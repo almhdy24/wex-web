@@ -36,3 +36,4 @@ phrase|تثبيت السعر 4 ساعات|trust-strip slogan with a hard-coded d
 phrase|أجهزة مستوردة بأسعار واضحة|hollow slogan: state the device, spec and price itself
 phrase|نثبّت لك السعر|slogan: say what the price lock actually does (price fixed for N hours)
 phrase|السعر بالجنيه|slogan: prices are in SDG everywhere, nothing to announce
+phrase|تثبيت السعر والدفع عبر بنكك|retired hero slide slogan: say what the price lock does (price fixed for N hours) and name the payment method plainly
