@@ -70,7 +70,7 @@ export default function AdminPagesPage() {
           page={e.kind === 'edit' ? e.page : null}
           initialSlug={e.kind === 'new' ? e.slug : ''}
           values={values}
-          isAdmin={isAdmin || e.kind === 'new'}
+          isAdmin={isAdmin}
           onSaved={onSaved}
           onClose={closeEditor}
           onDeleted={closeEditor}
@@ -86,10 +86,12 @@ export default function AdminPagesPage() {
           <h1 className={styles.title}>إدارة الصفحات التعريفية والسياسات</h1>
           <p className={styles.subtitle}>النصوص التي يراها الزوار في الموقع والتطبيق. لا يوجد نص مدمج في الكود.</p>
         </div>
-        <Button variant="primary" onClick={() => setEditing({ kind: 'new', slug: '' })}>
-          <Plus size={16} aria-hidden="true" />
-          <span>إضافة صفحة جديدة</span>
-        </Button>
+        {isAdmin && (
+          <Button variant="primary" onClick={() => setEditing({ kind: 'new', slug: '' })}>
+            <Plus size={16} aria-hidden="true" />
+            <span>إضافة صفحة جديدة</span>
+          </Button>
+        )}
       </div>
 
       <div className={styles.titleDivider} aria-hidden="true" />
@@ -110,6 +112,7 @@ export default function AdminPagesPage() {
         <PagesList
           pages={pages}
           onEdit={openEdit}
+          canEdit={isAdmin}
           onCreate={(slug) => setEditing({ kind: 'new', slug })}
         />
       )}

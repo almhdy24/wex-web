@@ -25,6 +25,7 @@ describe('admin routes come from ADMIN_ROUTES (A46)', () => {
 
   it('staff may open the stored pages (read-only); the old FAQ screen is gone', () => {
     const staff = getAdminNavGroups('staff').flatMap((g) => g.items).map((i) => i.path);
+    expect(staff).toContain('/admin/pages');
     expect(ADMIN_ROUTES.some((r) => r.path === '/admin/faq')).toBe(false);
   });
 

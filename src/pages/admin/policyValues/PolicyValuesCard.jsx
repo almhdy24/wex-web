@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { ScrollText } from 'lucide-react';
 import { adminApi } from '../../../api/admin';
 import { describeApiError, fieldErrors } from '../../../api/errorMapper';
+import { AuthContext } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import {
   POLICY_FIELDS, formFromValues, policyPayload, splitPolicyError, validatePolicyValues,
@@ -16,6 +17,8 @@ import styles from '../../../features/settings/settings.module.css';
  */
 export default function PolicyValuesCard({ settings, onSaved }) {
   const { success } = useToast();
+  // Only the owner/admin may edit; staff read the values (the API answers 403 to staff writes).
+  const readOnly = useContext(AuthContext)?.user?.role !== 'admin';
   const stored = settings?.policy_values;
   const original = useMemo(() => formFromValues(stored), [stored]);
   const [form, setForm] = useState(original);
@@ -34,7 +37,7 @@ export default function PolicyValuesCard({ settings, onSaved }) {
 
   const save = async (e) => {
     e.preventDefault();
-    if (saving || !dirty) return;
+    if (readOnly || saving || !dirty) return;
     const v = validatePolicyValues(form, Object.keys(payload));
     setErrors(v);
     if (Object.keys(v).length) return;
@@ -65,6 +68,7 @@ export default function PolicyValuesCard({ settings, onSaved }) {
         <div className={hc.titleWrap}><ScrollText size={18} aria-hidden="true" /><h2 className={hc.title}>بيانات السياسات</h2></div>
       </div>
       <div className={hc.body}>
+        {readOnly && <p className={hc.note} role="note">التعديل متاح للمدير فقط</p>}
         <p className={hc.note}>
           هذه القيم تظهر في صفحات الخصوصية والشروط والتوصيل عبر الرموز. مهلة الحذف ومدة الاحتفاظ هما الإعدادان الفعليان
           لحذف الحسابات وتخفيض بيانات الطلبات، وتتغير معهما في قسم الاحتفاظ بالبيانات.
@@ -79,11 +83,11 @@ export default function PolicyValuesCard({ settings, onSaved }) {
             <div key={f.key} className={styles.field}>
               <label className={styles.label} htmlFor={id}>{f.label}</label>
               {f.kind === 'date' ? (
-                <input id={id} type="date" dir="ltr" className={`${styles.input} ${err ? styles.bad : ''}`} value={form[f.key].ar} onChange={(e) => edit(f.key, 'ar', e.target.value)} aria-invalid={Boolean(err)} aria-describedby={`${id}-h`} />
+                <input id={id} type="date" dir="ltr" className={`${styles.input} ${err ? styles.bad : ''}`} value={form[f.key].ar} onChange={(e) => edit(f.key, 'ar', e.target.value)} aria-invalid={Boolean(err)} disabled={readOnly} aria-describedby={`${id}-h`} />
               ) : f.kind === 'days' ? (
-                <input id={id} inputMode="numeric" dir="ltr" className={`${styles.input} ${err ? styles.bad : ''}`} value={form[f.key].ar} onChange={(e) => edit(f.key, 'ar', e.target.value)} aria-invalid={Boolean(err)} aria-describedby={`${id}-h`} />
+                <input id={id} inputMode="numeric" dir="ltr" className={`${styles.input} ${err ? styles.bad : ''}`} value={form[f.key].ar} onChange={(e) => edit(f.key, 'ar', e.target.value)} aria-invalid={Boolean(err)} disabled={readOnly} aria-describedby={`${id}-h`} />
               ) : (
-                <Tag id={id} {...common} type={f.kind === 'email' ? 'email' : undefined} dir={f.kind === 'email' ? 'ltr' : 'rtl'} className={`${styles.input} ${err ? styles.bad : ''}`} value={form[f.key].ar} onChange={(e) => edit(f.key, 'ar', e.target.value)} aria-invalid={Boolean(err)} aria-describedby={`${id}-h`} />
+                <Tag id={id} {...common} type={f.kind === 'email' ? 'email' : undefined} dir={f.kind === 'email' ? 'ltr' : 'rtl'} className={`${styles.input} ${err ? styles.bad : ''}`} value={form[f.key].ar} onChange={(e) => edit(f.key, 'ar', e.target.value)} aria-invalid={Boolean(err)} disabled={readOnly} aria-describedby={`${id}-h`} />
               )}
               <span id={`${id}-h`} className={styles.help}>
                 {f.help} الرمز: <bdi dir="ltr">{`{{${f.key}}}`}</bdi>
@@ -93,7 +97,7 @@ export default function PolicyValuesCard({ settings, onSaved }) {
               {f.bilingual ? (
                 <>
                   <label className={styles.label} htmlFor={`${id}-en`}>{f.label}، بالإنجليزية (اختياري)</label>
-                  <Tag id={`${id}-en`} {...common} dir="ltr" className={`${styles.input} ${errEn ? styles.bad : ''}`} value={form[f.key].en} onChange={(e) => edit(f.key, 'en', e.target.value)} aria-invalid={Boolean(errEn)} />
+                  <Tag id={`${id}-en`} {...common} dir="ltr" className={`${styles.input} ${errEn ? styles.bad : ''}`} value={form[f.key].en} onChange={(e) => edit(f.key, 'en', e.target.value)} aria-invalid={Boolean(errEn)} disabled={readOnly} />
                   {errEn ? <p className={styles.err} role="alert">{errEn}</p> : null}
                 </>
               ) : null}
@@ -107,9 +111,11 @@ export default function PolicyValuesCard({ settings, onSaved }) {
           </p>
         ) : null}
       </div>
-      <div className={hc.foot}>
-        <button type="submit" className={`${hc.btn} ${hc.btnPrimary}`} disabled={saving || !dirty}>{saving ? 'جارٍ الحفظ...' : 'حفظ'}</button>
-      </div>
+      {!readOnly && (
+        <div className={hc.foot}>
+          <button type="submit" className={`${hc.btn} ${hc.btnPrimary}`} disabled={saving || !dirty}>{saving ? 'جارٍ الحفظ...' : 'حفظ'}</button>
+        </div>
+      )}
     </form>
   );
 }

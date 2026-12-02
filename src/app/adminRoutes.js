@@ -185,7 +185,7 @@ export const ADMIN_ROUTES = [
     title: 'الصفحات',
     group: 'content',
     icon: 'FileText',
-    allowedRoles: ['admin'],
+    allowedRoles: ['staff', 'admin'],
     isTopLevel: true,
     showInNav: true,
   },

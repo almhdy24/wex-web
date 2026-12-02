@@ -74,7 +74,7 @@ const card = (slug) => document.querySelector(`[data-slug="${slug}"]`);
 async function openEditor(slug, title, role) {
   mount(role);
   await screen.findByText('سياسة الخصوصية');
-  fireEvent.click(within(card(slug)).getByRole('button', { name: new RegExp(`تعديل ${title}`) }));
+  fireEvent.click(within(card(slug)).getByRole('button', { name: new RegExp(`(تعديل|عرض) ${title}`) }));
   await screen.findByLabelText('نص الصفحة');
 }
 
@@ -249,12 +249,29 @@ describe('page editor', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('staff may read but not save, restore or delete', async () => {
-    await openEditor('about', 'عن المحل', 'staff');
-    expect(screen.getByText(/التعديل لمدير النظام فقط/)).toBeTruthy();
-    expect(screen.getByLabelText('نص الصفحة').readOnly).toBe(true);
-    expect(screen.getByRole('button', { name: 'حفظ التغييرات' }).disabled).toBe(true);
-    expect(screen.queryAllByRole('button', { name: 'السجل' })).toHaveLength(0);
+  it('staff sees a read-only editor: one note, every field disabled, no save, restore, delete or create control', async () => {
+    mount('staff');
+    await screen.findByText('سياسة الخصوصية');
+    expect(screen.queryByRole('button', { name: /إضافة صفحة جديدة|إنشاء الصفحة/ })).toBeNull();
+    fireEvent.click(within(card('about')).getByRole('button', { name: 'عرض عن المحل' }));
+    await screen.findByLabelText('نص الصفحة');
+    expect(screen.getAllByText('التعديل متاح للمدير فقط')).toHaveLength(1);
+    expect(screen.getByLabelText('نص الصفحة').disabled).toBe(true);
+    expect(screen.getByLabelText('عنوان الصفحة').disabled).toBe(true);
+    expect(screen.getByLabelText('تاريخ السريان').disabled).toBe(true);
+    expect(screen.getByRole('switch').disabled).toBe(true);
+    ['حفظ التغييرات', 'السجل', 'حذف', 'إنشاء الصفحة', 'استعادة هذه النسخة', 'إدراج رمز'].forEach((n) => {
+      expect(screen.queryByRole('button', { name: n })).toBeNull();
+    });
+    expect(screen.queryByRole('region', { name: 'إجراءات الصفحة' })).toBeNull();
+  });
+
+  it('admin keeps the editing controls and no note', async () => {
+    await openEditor('about', 'عن المحل');
+    expect(screen.queryByText('التعديل متاح للمدير فقط')).toBeNull();
+    expect(screen.getByLabelText('نص الصفحة').disabled).toBe(false);
+    expect(screen.getByRole('button', { name: 'حفظ التغييرات' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'السجل' }).length).toBeGreaterThan(0);
   });
 });
 

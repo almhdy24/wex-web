@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Pencil, Plus } from 'lucide-react';
+import { Eye, FileText, Pencil, Plus } from 'lucide-react';
 import Button from '../../../components/common/Button';
 import DateText from '../../../components/common/DateText';
 import StatusChip from '../../../components/admin/StatusChip';
@@ -7,7 +7,7 @@ import { listWithMissing, isProtectedSlug } from './pagesLogic';
 import styles from './PagesList.module.css';
 
 /** Cards of every stored page (status, protected badge, last update, effective date) plus the standard pages not created yet. */
-export default function PagesList({ pages, onEdit, onCreate }) {
+export default function PagesList({ pages, onEdit, onCreate, canEdit = true }) {
   return (
     <ul className={styles.list}>
       {listWithMissing(pages).map((p) => (
@@ -33,9 +33,9 @@ export default function PagesList({ pages, onEdit, onCreate }) {
           )}
           <div className={styles.actions}>
             {p.missing ? (
-              <Button variant="secondary" icon={Plus} onClick={() => onCreate(p.slug)}>إنشاء الصفحة</Button>
+              canEdit ? <Button variant="secondary" icon={Plus} onClick={() => onCreate(p.slug)}>إنشاء الصفحة</Button> : null
             ) : (
-              <Button variant="secondary" icon={Pencil} onClick={() => onEdit(p)}>تعديل {p.title}</Button>
+              <Button variant="secondary" icon={canEdit ? Pencil : Eye} onClick={() => onEdit(p)}>{canEdit ? 'تعديل' : 'عرض'} {p.title}</Button>
             )}
           </div>
         </li>

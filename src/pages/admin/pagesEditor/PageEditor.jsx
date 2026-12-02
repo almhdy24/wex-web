@@ -19,6 +19,7 @@ import RevisionsDrawer from './RevisionsDrawer';
 import styles from './PageEditor.module.css';
 
 const NEW_TITLE = 'صفحة جديدة';
+const ADMIN_ONLY_NOTE = 'التعديل متاح للمدير فقط';
 
 /**
  * Editor of one stored page: Arabic text, optional English text, effective date, active switch, token picker, format
@@ -53,7 +54,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
   const bodyKey = lang === 'en' ? 'body_en' : 'body';
   const titleKey = lang === 'en' ? 'title_en' : 'title';
   const bodyValue = form[bodyKey];
-  const readOnly = !isAdmin && !isNew;
+  const readOnly = !isAdmin;
   const savable = isAdmin && canSave(form, original, { isNew, protectedPage }) && Object.keys(clientErrors).length === 0 && !saving;
 
   const set = useCallback((key, value) => {
@@ -154,8 +155,8 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
         {protectedPage && <span className={styles.protectedBadge}>محمية</span>}
       </div>
 
+      {readOnly && <p className={styles.notice} role="note">{ADMIN_ONLY_NOTE}</p>}
       <p className={styles.banner} role="note">{LEGAL_BANNER}</p>
-      {readOnly && <p className={styles.notice} role="note">التعديل لمدير النظام فقط. يمكنك قراءة النص هنا.</p>}
       <FieldError message={errors.page} />
 
       <div className={styles.tabs} role="tablist" aria-label="لغة النص">
@@ -179,7 +180,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
           dir={lang === 'en' ? 'ltr' : 'rtl'}
           value={form[titleKey]}
           maxLength={PAGE_TITLE_MAX + 20}
-          readOnly={readOnly}
+          disabled={readOnly}
           onChange={(e) => set(titleKey, e.target.value)}
           aria-invalid={Boolean(errors[titleKey])}
         />
@@ -209,7 +210,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
             dir={lang === 'en' ? 'ltr' : 'rtl'}
             rows={12}
             value={bodyValue}
-            readOnly={readOnly}
+            disabled={readOnly}
             onChange={(e) => { set(bodyKey, e.target.value); trackSelection(e); }}
             onSelect={trackSelection}
             onBlur={trackSelection}
@@ -246,7 +247,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
       <div className={styles.metaGrid}>
         <div className={styles.field}>
           <label htmlFor="page-date" className={styles.label}>تاريخ السريان</label>
-          <input id="page-date" type="date" className={styles.input} dir="ltr" value={form.effective_date} readOnly={readOnly} onChange={(e) => set('effective_date', e.target.value)} aria-invalid={Boolean(errors.effective_date)} />
+          <input id="page-date" type="date" className={styles.input} dir="ltr" value={form.effective_date} disabled={readOnly} onChange={(e) => set('effective_date', e.target.value)} aria-invalid={Boolean(errors.effective_date)} />
           <FieldError message={errors.effective_date} />
         </div>
         <div className={styles.field}>
@@ -268,6 +269,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
         </div>
       </div>
 
+      {!readOnly && (
       <StickyActionBar
         ariaLabel="إجراءات الصفحة"
         primary={(
@@ -284,6 +286,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
           ) : null,
         ].filter(Boolean)}
       />
+      )}
 
       <Sheet isOpen={tokensOpen} onClose={() => setTokensOpen(false)} title="إدراج رمز">
         <div className={styles.tokenSheet}>

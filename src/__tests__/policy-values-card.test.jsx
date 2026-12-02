@@ -10,6 +10,7 @@ import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-li
 import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { ToastProvider } from '../context/ToastContext';
+import { AuthContext } from '../context/AuthContext';
 import PolicyValuesCard from '../pages/admin/policyValues/PolicyValuesCard';
 import {
   POLICY_FIELDS, policyPayload, formFromValues, validatePolicyValues, splitPolicyError, withSyncedDays,
@@ -35,7 +36,11 @@ beforeEach(() => {
   server.use(http.patch('*/api/v1/admin/settings', async (ctx) => { patches.push(await ctx.request.clone().json()); return patchResponse(ctx); }));
 });
 
-const mount = (onSaved = () => {}) => render(<ToastProvider><PolicyValuesCard settings={SETTINGS} onSaved={onSaved} /></ToastProvider>);
+const mount = (onSaved = () => {}, role = 'admin') => render(
+  <AuthContext.Provider value={{ user: { id: 1, role }, isAuthenticated: true }}>
+    <ToastProvider><PolicyValuesCard settings={SETTINGS} onSaved={onSaved} /></ToastProvider>
+  </AuthContext.Provider>,
+);
 const save = () => screen.getByRole('button', { name: 'حفظ' });
 
 describe('policyValuesLogic', () => {
@@ -64,6 +69,23 @@ describe('policyValuesLogic', () => {
   it('the deletion settings and the policy values stay in step', () => {
     const next = withSyncedDays({ policy_values: { grace_days: '14', retention_days: '365' } }, { account_deletion_grace_days: 30, order_retention_days: 400 });
     expect(next.policy_values).toMatchObject({ grace_days: '30', retention_days: '400' });
+  });
+});
+
+describe('PolicyValuesCard for staff', () => {
+  it('is read-only: one note, every field disabled, no save control', () => {
+    mount(() => {}, 'staff');
+    expect(screen.getAllByText('التعديل متاح للمدير فقط')).toHaveLength(1);
+    const fields = document.querySelectorAll('#settings-policy-values input, #settings-policy-values textarea');
+    expect(fields.length).toBeGreaterThan(10);
+    fields.forEach((f) => expect(f.disabled).toBe(true));
+    expect(screen.queryByRole('button', { name: 'حفظ' })).toBeNull();
+    expect(document.querySelector('#settings-policy-values button')).toBeNull();
+  });
+  it('admin sees no note and enabled fields', () => {
+    mount();
+    expect(screen.queryByText('التعديل متاح للمدير فقط')).toBeNull();
+    expect(document.querySelector('#pv-contact_email').disabled).toBe(false);
   });
 });
 
