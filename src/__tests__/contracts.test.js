@@ -170,8 +170,20 @@ d('API contracts (docs/contracts) against the web', () => {
     expect(clean(r)).toEqual(OK);
   });
 
+  it('error event: the admin error log reads every schema field', () => {
+    const schema = loadContract('error-event');
+    const file = 'src/pages/admin/AdminErrorLogPage.jsx';
+    const r = checkContract({
+      fields: schemaFields(schema, 'errorEvent'),
+      scanFiles: [file],
+      readFiles: [file],
+      objs: ['event', 'ev'],
+    });
+    expect(clean(r)).toEqual(OK);
+  });
+
   it('every contract file is covered by a test above', () => {
-    const covered = ['promotion', 'trust-point', 'shop', 'page', 'recent-purchase', 'coupon-quote', 'order-statuses'];
+    const covered = ['promotion', 'trust-point', 'shop', 'page', 'recent-purchase', 'coupon-quote', 'order-statuses', 'error-event'];
     const dir = process.env.CONTRACT_DIR || resolve(__dirname, '../../../wex-api/docs/contracts');
     const files = readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', ''));
     expect(files.filter((f) => !covered.includes(f))).toEqual([]);

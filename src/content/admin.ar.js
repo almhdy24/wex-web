@@ -523,7 +523,7 @@ export const adminAr = {
       ios: 'تطبيق آيفون',
       web: 'المتجر (ويب)',
       admin: 'لوحة الإدارة',
-      unknown: 'غير معروفة',
+      unknown: 'منصة أخرى',
     },
     statuses: {
       401: '401 انتهاء الجلسة',
