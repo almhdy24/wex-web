@@ -293,7 +293,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
               <ul className={styles.tokenList}>
                 {PAGE_TOKENS.filter((t) => t.group === g.id).map((t) => (
                   <li key={t.key}>
-                    <button type="button" className={styles.tokenBtn} onClick={() => insertToken(t.key)}>
+                    <button type="button" className={styles.tokenOption} onClick={() => insertToken(t.key)}>
                       <bdi dir="ltr" className={styles.code}>{`{{${t.key}}}`}</bdi>
                       <span className={styles.tokenDesc}>{t.label}</span>
                     </button>
