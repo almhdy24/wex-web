@@ -54,3 +54,14 @@ GET pages/(:segment)|public SEO page rendered server-side for crawlers and link 
 GET sitemap.xml|public SEO page rendered server-side for crawlers and link previews
 GET robots.txt|public SEO page rendered server-side for crawlers and link previews
 GET api/v1/products/(:segment)/user-state|guest-safe by design: answers {wishlisted:false, alert:false} for guests so clients never call authenticated endpoints
+GET api/v1/pages/overrides|public list of active page slugs/titles (no bodies), cacheable
+GET api/v1/pages/(:segment)/html|public full-text HTML of a stored page for crawlers and Play reviewers, no JavaScript
+GET api/v1/policies/values|public owner values used by pages (legal entity, contact email, days), read-only
+GET api/v1/content/pages/overrides|alias of pages/overrides
+GET privacy|public stored policy page rendered as static HTML for crawlers and Play reviewers
+GET terms|public stored policy page rendered as static HTML for crawlers and Play reviewers
+GET returns|public stored policy page rendered as static HTML for crawlers and Play reviewers
+GET delivery|public stored policy page rendered as static HTML for crawlers and Play reviewers
+GET contact|public stored policy page rendered as static HTML for crawlers and Play reviewers
+GET delete-account|public stored policy page rendered as static HTML for crawlers and Play reviewers
+GET about|public stored policy page rendered as static HTML for crawlers and Play reviewers
