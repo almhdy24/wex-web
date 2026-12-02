@@ -65,13 +65,6 @@ export const productsApi = {
   },
 
   /**
-   * Fetch active FAQ items
-   */
-  getFaq() {
-    return api.get('/content/faq');
-  },
-
-  /**
    * Fetch active pages list
    */
   getPages() {

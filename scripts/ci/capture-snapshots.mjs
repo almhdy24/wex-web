@@ -57,7 +57,7 @@ const EXACT = {
   '/admin/dashboard': 'admin-dashboard', '/admin/settings': 'admin-settings', '/admin/rates': 'admin-rates',
   '/admin/shipping-zones': 'admin-zones', '/admin/users': 'admin-users', '/admin/categories': 'admin-categories',
   '/admin/brands': 'admin-brands', '/admin/audit-logs': 'admin-audit', '/admin/hero-slides': 'admin-hero',
-  '/admin/faq': 'admin-faq', '/admin/pages': 'admin-pages', '/admin/announcements': 'admin-announcements',
+  '/admin/pages': 'admin-pages', '/admin/announcements': 'admin-announcements',
   '/admin/payment-accounts': 'admin-payment-accounts',
 };
 
@@ -186,7 +186,6 @@ const ROUTES = [
   { name: '36-admin-product-edit', path: '/admin/products/2/edit', ...admin },
   { name: '37-admin-settings', path: '/admin/settings', ...admin },
   { name: '38-admin-hero-slides', path: '/admin/hero-slides', ...admin },
-  { name: '39-admin-faq', path: '/admin/faq', ...admin },
   { name: '40-admin-pages', path: '/admin/pages', ...admin },
   { name: '41-admin-users', path: '/admin/users', ...admin },
 ];

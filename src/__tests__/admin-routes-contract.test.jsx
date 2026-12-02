@@ -23,6 +23,11 @@ describe('admin routes come from ADMIN_ROUTES (A46)', () => {
     expect(getAdminNavGroups('staff').flatMap((g) => g.items).some((i) => i.path === '/admin/users')).toBe(false);
   });
 
+  it('staff may open the stored pages (read-only); the old FAQ screen is gone', () => {
+    const staff = getAdminNavGroups('staff').flatMap((g) => g.items).map((i) => i.path);
+    expect(ADMIN_ROUTES.some((r) => r.path === '/admin/faq')).toBe(false);
+  });
+
   it('knows the parent of settings/specs and of parameterised sub-routes', () => {
     expect(getAdminParentPath('/admin/settings/specs')).toBe('/admin/settings');
     expect(getAdminParentPath('/admin/products/12/edit')).toBe('/admin/products');

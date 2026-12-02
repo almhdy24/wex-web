@@ -77,6 +77,6 @@ rec admin-products "/admin/products?per_page=20" "$AT"; rec admin-product "/admi
 rec admin-settings /admin/settings "$AT"; rec admin-rates /admin/rates "$AT"; rec admin-zones /admin/shipping-zones "$AT"
 rec admin-users "/admin/users?per_page=20" "$AT"; rec admin-categories /admin/categories "$AT"; rec admin-brands /admin/brands "$AT"
 rec admin-audit "/admin/audit-logs?per_page=20" "$AT"
-rec admin-hero /admin/hero-slides "$AT"; rec admin-faq /admin/faq "$AT"; rec admin-pages /admin/pages "$AT"
+rec admin-hero /admin/hero-slides "$AT"; rec admin-pages /admin/pages "$AT"
 rec admin-announcements /admin/announcements "$AT"; rec admin-payment-accounts /admin/payment-accounts "$AT"
 ls "$OUT" | wc -l

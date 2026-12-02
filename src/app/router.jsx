@@ -74,7 +74,6 @@ const AdminHeroSlidesPage = lazy(() => import('../pages/admin/AdminHeroSlidesPag
 const AdminPromotionsPage = lazy(() => import('../pages/admin/AdminPromotionsPage'));
 const AdminPromotionFormPage = lazy(() => import('../pages/admin/AdminPromotionFormPage'));
 const AdminHomeSectionsPage = lazy(() => import('../pages/admin/AdminHomeSectionsPage'));
-const AdminFaqPage = lazy(() => import('../pages/admin/AdminFaqPage'));
 const AdminCouponsPage = lazy(() => import('../pages/admin/AdminCouponsPage'));
 const AdminMediaPage = lazy(() => import('../pages/admin/AdminMediaPage'));
 const AdminPagesPage = lazy(() => import('../pages/admin/AdminPagesPage'));
@@ -97,7 +96,6 @@ const ADMIN_PAGES = {
   '/admin/home-sections': AdminHomeSectionsPage,
   '/admin/coupons': AdminCouponsPage,
   '/admin/media': AdminMediaPage,
-  '/admin/faq': AdminFaqPage,
   '/admin/pages': AdminPagesPage,
   '/admin/products': AdminProductsPage,
   '/admin/products/new': AdminProductFormPage,

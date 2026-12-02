@@ -68,7 +68,6 @@ The visual check captures full-page snapshots for 30 distinct routes:
 - `admin-recent-purchases.png` (`/admin/recent-purchases`)
 - `admin-hero-slides.png` (`/admin/hero-slides`)
 - `admin-home-sections.png` (`/admin/home-sections`)
-- `admin-faq.png` (`/admin/faq`)
 - `admin-pages.png` (`/admin/pages`)
 - `admin-audit-logs.png` (`/admin/audit-logs`)
 

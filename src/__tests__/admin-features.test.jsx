@@ -9,7 +9,6 @@ import AdminAnnouncementsPage from '../pages/admin/AdminAnnouncementsPage';
 import AdminRecentPurchasesPage from '../pages/admin/AdminRecentPurchasesPage';
 import AdminHeroSlidesPage from '../pages/admin/AdminHeroSlidesPage';
 import AdminHomeSectionsPage from '../pages/admin/AdminHomeSectionsPage';
-import AdminFaqPage from '../pages/admin/AdminFaqPage';
 import AdminPagesPage from '../pages/admin/AdminPagesPage';
 
 const mockAdminUser = {
@@ -133,21 +132,6 @@ describe('Admin New Features Component Tests', () => {
 
     expect(html).toContain('أقسام وصفوف الصفحة الرئيسية');
     expect(html).toContain('إضافة قسم');
-  });
-
-  it('AdminFaqPage renders title and add button', () => {
-    const html = renderToStaticMarkup(
-      <AuthContext.Provider value={mockAuthAdmin}>
-        <ToastContext.Provider value={mockToast}>
-          <MemoryRouter>
-            <AdminFaqPage />
-          </MemoryRouter>
-        </ToastContext.Provider>
-      </AuthContext.Provider>
-    );
-
-    expect(html).toContain('الأسئلة الشائعة');
-    expect(html).toContain('إضافة سؤال');
   });
 
   it('AdminPagesPage renders title and static pages management', () => {

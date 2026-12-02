@@ -181,15 +181,6 @@ export const ADMIN_ROUTES = [
     showInNav: true,
   },
   {
-    path: '/admin/faq',
-    title: 'الأسئلة',
-    group: 'content',
-    icon: 'HelpCircle',
-    allowedRoles: ['admin'],
-    isTopLevel: true,
-    showInNav: true,
-  },
-  {
     path: '/admin/pages',
     title: 'الصفحات',
     group: 'content',

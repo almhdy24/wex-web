@@ -107,7 +107,7 @@ Conventions
 | GET | `/policies/values` | - | the 13 owner policy values (string or `{ar,en}`), ETag | - |
 | GET | `/content/hero-slides` | - | alias | web |
 | GET | `/content/home-sections` | - | alias | web |
-| GET | `/content/faq` | - | alias | web |
+| GET | `/content/faq` | - | alias | - (removed; store reads the stored faq page) |
 | GET | `/content/pages` | - | alias list | web |
 | GET | `/content/pages/overrides` | - | alias | web |
 | GET | `/content/pages/{slug}` | - | alias | web |
@@ -158,13 +158,13 @@ Conventions
 | DELETE | `/admin/home-sections/{id}` | admin+staff | - | null | admin |
 | PATCH | `/admin/home-sections/{id}/toggle` | admin+staff | - | item | admin |
 | POST | `/admin/home-sections/reorder` | admin+staff | ordered ids | null | admin |
-| GET | `/admin/faq` | admin+staff | - | list | admin |
-| POST | `/admin/faq` | admin+staff | `question,answer,sort_order,is_active` | item | admin |
+| GET | `/admin/faq` | admin+staff | - | list | - (removed screen; route kept until C.5) |
+| POST | `/admin/faq` | admin+staff | `question,answer,sort_order,is_active` | item | - (removed screen; route kept until C.5) |
 | GET | `/admin/faq/{id}` | admin+staff | - | item | - |
-| PATCH | `/admin/faq/{id}` | admin+staff | same | item | admin |
-| DELETE | `/admin/faq/{id}` | admin+staff | - | null | admin |
-| PATCH | `/admin/faq/{id}/toggle` | admin+staff | - | item | admin |
-| POST | `/admin/faq/reorder` | admin+staff | ordered ids | null | admin |
+| PATCH | `/admin/faq/{id}` | admin+staff | same | item | - (removed screen; route kept until C.5) |
+| DELETE | `/admin/faq/{id}` | admin+staff | - | null | - (removed screen; route kept until C.5) |
+| PATCH | `/admin/faq/{id}/toggle` | admin+staff | - | item | - (removed screen; route kept until C.5) |
+| POST | `/admin/faq/reorder` | admin+staff | ordered ids | null | - (removed screen; route kept until C.5) |
 | GET | `/admin/pages` | admin+staff | - | list | admin |
 | POST | `/admin/pages` | admin+staff | `slug,title,body,is_active` | item | admin |
 | GET | `/admin/pages/{id}` | admin+staff | - | item | - |
