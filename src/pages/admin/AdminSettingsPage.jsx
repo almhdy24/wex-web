@@ -10,6 +10,8 @@ import { EMPTY_FORM, mergeApiSettings, validateBank, validateOps } from '../../f
 import { validateLimits, limitsPayload, LIMIT_RULES } from '../../features/settings/settingsLogic';
 import { fieldErrors } from '../../api/errorMapper';
 import { StoreHoursCard, RetentionCard, ReviewerCard, TrustPointsCard } from '../../features/settings/SettingsExtraCards';
+import PolicyValuesCard from '../../features/settings/PolicyValuesCard';
+import { withSyncedDays } from '../../features/settings/policyValuesLogic';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
@@ -253,6 +255,7 @@ export default function AdminSettingsPage() {
         <a href="#settings-ops">التشغيل والتسعير</a>
         <a href="#settings-hours">ساعات العمل</a>
         <a href="#settings-retention">الاحتفاظ بالبيانات</a>
+        <a href="#settings-policy-values">بيانات السياسات</a>
         <a href="#settings-reviewer">حساب المراجعة</a>
         <a href="#settings-push">الإشعارات</a>
       </nav>
@@ -747,7 +750,11 @@ export default function AdminSettingsPage() {
       </div>
 
       <div className={styles.anchorTarget}>
-        <RetentionCard settings={rawSettings} onSaved={(patch) => setRawSettings((p) => ({ ...p, ...patch }))} />
+        <RetentionCard settings={rawSettings} onSaved={(patch) => setRawSettings((p) => withSyncedDays(p, patch))} />
+      </div>
+
+      <div className={styles.anchorTarget}>
+        <PolicyValuesCard settings={rawSettings} onSaved={(patch) => setRawSettings((p) => withSyncedDays(p, patch))} />
       </div>
 
       <div className={styles.anchorTarget}>
