@@ -1,8 +1,8 @@
 import React from 'react';
 import { FileText, Pencil, Plus } from 'lucide-react';
-import Button from '../../components/common/Button';
-import DateText from '../../components/common/DateText';
-import StatusChip from '../../components/admin/StatusChip';
+import Button from '../../../components/common/Button';
+import DateText from '../../../components/common/DateText';
+import StatusChip from '../../../components/admin/StatusChip';
 import { listWithMissing, isProtectedSlug } from './pagesLogic';
 import styles from './PagesList.module.css';
 

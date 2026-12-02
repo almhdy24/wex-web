@@ -13,7 +13,7 @@ import { http, HttpResponse } from 'msw';
 import { AuthContext } from '../context/AuthContext';
 import { ToastProvider } from '../context/ToastContext';
 import AdminPagesPage from '../pages/admin/AdminPagesPage';
-import { insertAtCursor, buildPayload, validateForm, canSave, formFromPage, previewValues, listWithMissing, PAGE_TOKENS } from '../features/pages/pagesLogic';
+import { insertAtCursor, buildPayload, validateForm, canSave, formFromPage, previewValues, listWithMissing, PAGE_TOKENS } from '../pages/admin/pagesEditor/pagesLogic';
 
 const LONG = 'نص طويل '.repeat(60);
 const mk = (id, slug, title, over = {}) => ({

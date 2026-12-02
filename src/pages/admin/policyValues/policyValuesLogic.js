@@ -33,10 +33,12 @@ export function formFromValues(values) {
   return Object.fromEntries(POLICY_FIELDS.map((f) => [f.key, splitValue(values?.[f.key])]));
 }
 
+const clean = (text) => text.trim();
+
 /** String when there is no English text, {ar,en} otherwise. */
 export function joinValue(field, parts) {
-  if (!field.bilingual || !parts.en.trim()) return parts.ar.trim();
-  return { ar: parts.ar.trim(), en: parts.en.trim() };
+  if (!field.bilingual || !clean(parts.en)) return clean(parts.ar);
+  return { ar: clean(parts.ar), en: clean(parts.en) };
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -48,14 +50,14 @@ export function validatePolicyValues(form, only = null) {
     const { ar, en } = form[f.key];
     if (f.kind === 'days') {
       const n = Number(ar);
-      if (!/^\d+$/.test(ar.trim()) || n < f.min || n > f.max) errors[f.key] = `أدخل عددًا بين ${f.min} و${f.max}`;
+      if (!/^\d+$/.test(clean(ar)) || n < f.min || n > f.max) errors[f.key] = `أدخل عددًا بين ${f.min} و${f.max}`;
       return;
     }
     if (f.kind === 'date') {
       if (ar && !/^\d{4}-\d{2}-\d{2}$/.test(ar)) errors[f.key] = 'أدخل تاريخًا صحيحًا';
       return;
     }
-    if (f.kind === 'email' && ar.trim() && !EMAIL_RE.test(ar.trim())) {
+    if (f.kind === 'email' && clean(ar) && !EMAIL_RE.test(clean(ar))) {
       errors[f.key] = 'أدخل بريدًا إلكترونيًا صحيحًا';
       return;
     }

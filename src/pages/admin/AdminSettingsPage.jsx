@@ -10,8 +10,8 @@ import { EMPTY_FORM, mergeApiSettings, validateBank, validateOps } from '../../f
 import { validateLimits, limitsPayload, LIMIT_RULES } from '../../features/settings/settingsLogic';
 import { fieldErrors } from '../../api/errorMapper';
 import { StoreHoursCard, RetentionCard, ReviewerCard, TrustPointsCard } from '../../features/settings/SettingsExtraCards';
-import PolicyValuesCard from '../../features/settings/PolicyValuesCard';
-import { withSyncedDays } from '../../features/settings/policyValuesLogic';
+import PolicyValuesCard from './policyValues/PolicyValuesCard';
+import { withSyncedDays } from './policyValues/policyValuesLogic';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';

@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollText } from 'lucide-react';
-import { adminApi } from '../../api/admin';
-import { describeApiError, fieldErrors } from '../../api/errorMapper';
-import { useToast } from '../../context/ToastContext';
+import { adminApi } from '../../../api/admin';
+import { describeApiError, fieldErrors } from '../../../api/errorMapper';
+import { useToast } from '../../../context/ToastContext';
 import {
   POLICY_FIELDS, formFromValues, policyPayload, splitPolicyError, validatePolicyValues,
 } from './policyValuesLogic';
-import hc from '../hosting/hosting.module.css';
-import styles from './settings.module.css';
+import hc from '../../../features/hosting/hosting.module.css';
+import styles from '../../../features/settings/settings.module.css';
 
 /**
  * 'بيانات السياسات': the 13 owner values the stored pages print through {{tokens}}. Arabic text plus an optional

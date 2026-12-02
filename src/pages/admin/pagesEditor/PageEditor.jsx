@@ -1,18 +1,18 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Braces, History, Save, Trash2 } from 'lucide-react';
-import { api } from '../../api/client';
-import { fieldErrors } from '../../api/errorMapper';
-import { useToast } from '../../context/ToastContext';
-import Button from '../../components/common/Button';
-import Sheet from '../../components/common/Sheet';
-import ConfirmDialog from '../../components/admin/ConfirmDialog';
-import FieldError from '../../components/admin/FieldError';
-import StickyActionBar from '../../components/admin/StickyActionBar';
-import LeaveGuard from '../../pages/admin/productForm/LeaveGuard';
-import PolicyArticle from '../../components/policy/PolicyArticle';
-import { fillTokens, PAGE_BODY_MAX, PAGE_TITLE_MAX } from '../../utils/storePage';
+import { api } from '../../../api/client';
+import { fieldErrors } from '../../../api/errorMapper';
+import { useToast } from '../../../context/ToastContext';
+import Button from '../../../components/common/Button';
+import Sheet from '../../../components/common/Sheet';
+import ConfirmDialog from '../../../components/admin/ConfirmDialog';
+import FieldError from '../../../components/admin/FieldError';
+import StickyActionBar from '../../../components/admin/StickyActionBar';
+import LeaveGuard from '../productForm/LeaveGuard';
+import PolicyArticle from '../../../components/policy/PolicyArticle';
+import { fillTokens, PAGE_BODY_MAX, PAGE_TITLE_MAX } from '../../../utils/storePage';
 import {
-  FORMAT_HELP, LEGAL_BANNER, PAGE_TOKENS, TOKEN_GROUPS, buildPayload, canSave, formFromPage, insertAtCursor,
+  FORMAT_HELP, FORMAT_NOTE, LEGAL_BANNER, PROTECTED_HINT, PAGE_TOKENS, TOKEN_GROUPS, buildPayload, canSave, formFromPage, insertAtCursor,
   isDirty, isProtectedSlug, previewValues, validateForm,
 } from './pagesLogic';
 import RevisionsDrawer from './RevisionsDrawer';
@@ -128,10 +128,10 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
 
   const requestClose = () => (dirty ? setConfirmLeave(true) : onClose());
 
-  const sample = useMemo(() => previewValues(values, lang), [values, lang]);
+  const demoValues = useMemo(() => previewValues(values, lang), [values, lang]);
   const previewPage = {
     title: form[titleKey] || (lang === 'en' ? '' : form.title),
-    body: fillTokens(bodyValue, sample),
+    body: fillTokens(bodyValue, demoValues),
     effective_date: form.effective_date || null,
     updated_at: page?.updated_at || null,
     lang,
@@ -227,7 +227,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
                 <li key={h.text}>{h.code ? <bdi dir="ltr" className={styles.code}>{h.code}</bdi> : null} {h.text}</li>
               ))}
             </ul>
-            <p className={styles.helpNote}>روابط https وعناوين البريد تتحول إلى روابط. لا يُدعم HTML.</p>
+            <p className={styles.helpNote}>{FORMAT_NOTE}</p>
           </details>
         </div>
       )}
@@ -263,7 +263,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
             />
             <span>{form.is_active ? 'فعّالة' : 'معطّلة'}</span>
           </label>
-          {protectedPage && <p className={styles.hintText}>صفحة مطلوبة في Google Play ولا يمكن تعطيلها.</p>}
+          {protectedPage && <p className={styles.hintText}>{PROTECTED_HINT}</p>}
           <FieldError message={errors.is_active} />
         </div>
       </div>

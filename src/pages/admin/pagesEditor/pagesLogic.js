@@ -1,4 +1,4 @@
-import { PAGE_BODY_MAX, PAGE_TITLE_MAX, PROTECTED_SLUGS, STORE_PAGE_SLUGS } from '../../utils/storePage';
+import { PAGE_BODY_MAX, PAGE_TITLE_MAX, PROTECTED_SLUGS, STORE_PAGE_SLUGS } from '../../../utils/storePage';
 
 /** Arabic names of the standard pages, used for pages that have not been created yet. */
 export const STANDARD_PAGE_NAMES = {
@@ -44,6 +44,9 @@ export const TOKEN_GROUPS = [
   { id: 'shop', label: 'بيانات المتجر' },
   { id: 'block', label: 'نموذج جاهز' },
 ];
+
+export const PROTECTED_HINT = 'صفحة مطلوبة في Google Play ولا يمكن تعطيلها.';
+export const FORMAT_NOTE = 'روابط https وعناوين البريد تتحول إلى روابط. لا يُدعم HTML.';
 
 export const FORMAT_HELP = [
   { code: '##', text: 'عنوان قسم. تُبنى منه قائمة المحتويات.' },
@@ -127,7 +130,7 @@ export function canSave(form, original, { isNew, protectedPage }) {
   return true;
 }
 
-const SHOP_SAMPLES = {
+const SHOP_DEMO = {
   shop_address: '[عنوان المحل]',
   shop_phone: '[هاتف المحل]',
   shop_whatsapp: '[واتساب المحل]',
@@ -139,7 +142,7 @@ const SHOP_SAMPLES = {
 
 /** Sample token values for the live preview: the 13 owner values from /policies/values (empty shows a dash). */
 export function previewValues(values, lang) {
-  const out = { ...SHOP_SAMPLES };
+  const out = { ...SHOP_DEMO };
   Object.entries(values || {}).forEach(([k, v]) => {
     const picked = v && typeof v === 'object' ? (v[lang] || v.ar || '') : v;
     out[k] = picked === '' || picked === null || picked === undefined ? '—' : String(picked);

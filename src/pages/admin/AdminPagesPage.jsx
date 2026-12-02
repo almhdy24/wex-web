@@ -7,9 +7,9 @@ import Button from '../../components/common/Button';
 import Skeleton from '../../components/common/Skeleton';
 import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
-import PagesList from '../../features/pages/PagesList';
-import PageEditor from '../../features/pages/PageEditor';
-import { LEGAL_BANNER } from '../../features/pages/pagesLogic';
+import PagesList from './pagesEditor/PagesList';
+import PageEditor from './pagesEditor/PageEditor';
+import { LEGAL_BANNER } from './pagesEditor/pagesLogic';
 import styles from './AdminPagesPage.module.css';
 
 /**

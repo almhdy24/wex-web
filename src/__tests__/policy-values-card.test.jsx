@@ -10,10 +10,10 @@ import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-li
 import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
 import { ToastProvider } from '../context/ToastContext';
-import PolicyValuesCard from '../features/settings/PolicyValuesCard';
+import PolicyValuesCard from '../pages/admin/policyValues/PolicyValuesCard';
 import {
   POLICY_FIELDS, policyPayload, formFromValues, validatePolicyValues, splitPolicyError, withSyncedDays,
-} from '../features/settings/policyValuesLogic';
+} from '../pages/admin/policyValues/policyValuesLogic';
 
 const SETTINGS = {
   policy_values: {

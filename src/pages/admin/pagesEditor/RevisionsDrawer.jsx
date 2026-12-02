@@ -1,15 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { api } from '../../api/client';
-import { fieldErrors } from '../../api/errorMapper';
-import { useToast } from '../../context/ToastContext';
-import Drawer from '../../components/common/Drawer';
-import Button from '../../components/common/Button';
-import DateText from '../../components/common/DateText';
-import Skeleton from '../../components/common/Skeleton';
-import ErrorState from '../../components/common/ErrorState';
-import ConfirmDialog from '../../components/admin/ConfirmDialog';
-import { PageBlocks } from '../../components/policy/PolicyArticle';
-import { parseBody } from '../../utils/storePage';
+import { api } from '../../../api/client';
+import { fieldErrors } from '../../../api/errorMapper';
+import { useToast } from '../../../context/ToastContext';
+import Drawer from '../../../components/common/Drawer';
+import Button from '../../../components/common/Button';
+import DateText from '../../../components/common/DateText';
+import Skeleton from '../../../components/common/Skeleton';
+import ErrorState from '../../../components/common/ErrorState';
+import ConfirmDialog from '../../../components/admin/ConfirmDialog';
+import { PageBlocks } from '../../../components/policy/PolicyArticle';
+import { parseBody } from '../../../utils/storePage';
 import styles from './PageEditor.module.css';
 
 /**
