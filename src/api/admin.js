@@ -408,6 +408,19 @@ export const adminApi = {
     return api.post('/admin/exports/log', { entity, row_count: rowCount, filters });
   },
 
+  // Error reference lookup (admin only)
+  getErrorEvent(ref) {
+    return api.get(`/admin/error-events/${encodeURIComponent(ref)}`);
+  },
+  listErrorEvents(params = {}) {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') query.append(k, v);
+    });
+    const qs = query.toString();
+    return api.get(`/admin/error-events${qs ? `?${qs}` : ''}`);
+  },
+
   // Audit Logs
   getAuditLogs(params = {}) {
     const query = new URLSearchParams();

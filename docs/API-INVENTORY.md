@@ -225,6 +225,8 @@ Conventions
 | PATCH | `/admin/users/{id}/role` | admin | `role` | user | admin |
 | PATCH | `/admin/users/{id}/status` | admin | `is_active` | user | admin |
 | GET | `/admin/audit-logs` | admin | `action` (comma list, `media_*` prefix), `user_id, entity, date_from, date_to` (Khartoum days), `cursor, limit<=50` or `page, per_page` | logs, `details` redacted server-side (secrets masked, bank numbers last 4); includes ip | admin |
+| GET | `/admin/error-events/{ref}` | admin only, throttle 30/60 | `ref` = 32 hex from the customer's error toast (trimmed, lowercased; else 422 `fields.ref`); every lookup audited (`error_lookup`, ref only) | `{ref, created_at, method, path, status, exception_class, safe_message, user:{id,name}\|null, app_version, platform, duration_ms, repeat_count, hint_ar}`; 404 `NOT_FOUND` 'لا يوجد سجل لهذا الرقم...' when absent or older than 30 days (docs/contracts/error-event.json) | admin (error lookup) |
+| GET | `/admin/error-events` | admin only, throttle 30/60 | `status, endpoint` (path prefix), `date_from, date_to` (Khartoum days), `app_version, platform`, `cursor, limit<=50` (newest first) | list of the same items; `meta {limit,next_cursor,has_more}` | admin (error lookup) |
 | POST | `/admin/exports/log` | admin+staff | `entity: orders\|products, row_count, filters?` | audit entry `orders_exported`/`products_exported` (no PII; `q` stored as search=true); throttle 10/60s | admin |
 
 ## 8b. Phase 1 additions (release-v1; paths relative to `/api/v1`)

@@ -32,6 +32,7 @@ describe('staff permissions', () => {
     expect(byPath['/admin/coupons']).toEqual(['admin']);
     expect(byPath['/admin/products']).toEqual(['admin']);
     expect(byPath['/admin/audit-logs']).toEqual(['admin']);
+    expect(byPath['/admin/error-log']).toEqual(['admin']);
     expect(byPath['/admin/orders']).toContain('staff');
   });
 });

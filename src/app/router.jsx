@@ -67,6 +67,7 @@ const AdminUsersPage = lazy(() => import('../pages/admin/AdminUsersPage'));
 const AdminCustomersPage = lazy(() => import('../pages/admin/AdminCustomersPage'));
 const AdminAlertsPage = lazy(() => import('../pages/admin/AdminAlertsPage'));
 const AdminAuditLogsPage = lazy(() => import('../pages/admin/AdminAuditLogsPage'));
+const AdminErrorLogPage = lazy(() => import('../pages/admin/AdminErrorLogPage'));
 const AdminPaymentAccountsPage = lazy(() => import('../pages/admin/AdminPaymentAccountsPage'));
 const AdminAnnouncementsPage = lazy(() => import('../pages/admin/AdminAnnouncementsPage'));
 const AdminRecentPurchasesPage = lazy(() => import('../pages/admin/AdminRecentPurchasesPage'));
@@ -106,6 +107,7 @@ const ADMIN_PAGES = {
   '/admin/settings/specs': AdminSpecSchemaPage,
   '/admin/users': AdminUsersPage,
   '/admin/audit-logs': AdminAuditLogsPage,
+  '/admin/error-log': AdminErrorLogPage,
 };
 
 export function adminChildRoutes() {

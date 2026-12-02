@@ -218,6 +218,15 @@ export const ADMIN_ROUTES = [
     isTopLevel: true,
     showInNav: true,
   },
+  {
+    path: '/admin/error-log',
+    title: 'سجل الأخطاء',
+    group: 'system',
+    icon: 'Bug',
+    allowedRoles: ['admin'],
+    isTopLevel: true,
+    showInNav: true,
+  },
   // Detail / Form sub-routes
   {
     path: '/admin/products/new',
