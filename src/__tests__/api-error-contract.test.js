@@ -41,7 +41,9 @@ describe('apiClient error contract', () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(422, { error: { code: 'VALIDATION_FAILED', message: 'تحقق من الحقول', fields: { price: ['السعر مطلوب'] }, request_id: 'r9' } })));
     const err = await apiClient('/x', { method: 'POST', body: '{}' }).catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
-    expect([err.status, err.code, err.requestId]).toEqual([422, 'VALIDATION_FAILED', 'r9']);
+    // The id the client sent wins over the echoed one (they are the same value in production).
+    expect([err.status, err.code]).toEqual([422, 'VALIDATION_FAILED']);
+    expect(err.requestId).toMatch(/^[0-9a-f]{32}$/);
     expect(err.fields).toEqual({ price: ['السعر مطلوب'] });
     expect(err.errors).toEqual(err.fields);
     expect(fieldErrors(err)).toEqual({ price: 'السعر مطلوب' });

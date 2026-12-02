@@ -6,6 +6,7 @@
  */
 
 import { parseErrorBody, TERMINAL_AUTH_CODES } from './errorMapper';
+import { newRequestId, clientHeaders } from '../utils/requestMeta';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
 
@@ -100,8 +101,10 @@ export class ApiError extends Error {
 }
 
 /** Builds an ApiError from a failed response body, supporting the {error:{...}} contract and legacy keys. */
-function apiErrorFromBody(json, response, fallbackMessage) {
+function apiErrorFromBody(json, response, fallbackMessage, sentId = null) {
   const p = parseErrorBody(json, response.headers);
+  // The id this client sent is the one the user sees (the server stores the same value).
+  if (sentId) p.requestId = sentId;
   return new ApiError(p.message || fallbackMessage, response.status, null, json?.data || null, p);
 }
 
@@ -165,6 +168,7 @@ export async function performTokenRefresh(optionalRefreshToken = null) {
         }
 
         let response;
+        const refreshId = newRequestId();
         try {
           response = await fetch(`${API_BASE_URL}/auth/refresh`, {
             method: 'POST',
@@ -172,12 +176,13 @@ export async function performTokenRefresh(optionalRefreshToken = null) {
             headers: {
               'Content-Type': 'application/json',
               'Accept': 'application/json',
+              ...clientHeaders(refreshId),
             },
             body: JSON.stringify(body),
           });
         } catch {
           // Network failure or offline: keep user signed in, do NOT clear session!
-          throw new ApiError('تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.', 0);
+          throw new ApiError('تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.', 0, null, null, { requestId: refreshId });
         }
 
         const envelope = await response.json().catch(() => null);
@@ -192,16 +197,16 @@ export async function performTokenRefresh(optionalRefreshToken = null) {
             onAuthFailedCallback(401);
           }
           broadcastAuthEvent({ type: 'LOGOUT' });
-          throw apiErrorFromBody(envelope, response, 'انتهت صلاحية جلسة الدخول، يرجى تسجيل الدخول مجدداً');
+          throw apiErrorFromBody(envelope, response, 'انتهت صلاحية جلسة الدخول، يرجى تسجيل الدخول مجدداً', refreshId);
         }
 
         // Temporary 5xx server errors or 429 rate limit: preserve session
         if (response.status >= 500 || response.status === 429) {
-          throw apiErrorFromBody(envelope, response, 'حدث خطأ مؤقت في الخادم، يرجى المحاولة لاحقاً');
+          throw apiErrorFromBody(envelope, response, 'حدث خطأ مؤقت في الخادم، يرجى المحاولة لاحقاً', refreshId);
         }
 
         if (!response.ok || !envelope?.success) {
-          throw apiErrorFromBody(envelope, response, 'تعذر تحديث جلسة الدخول');
+          throw apiErrorFromBody(envelope, response, 'تعذر تحديث جلسة الدخول', refreshId);
         }
 
         const { access_token, refresh_token: newReturnedRefreshToken } = envelope.data;
@@ -253,6 +258,10 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
     headers.set('Content-Type', 'application/json');
   }
 
+  // Client identity for the error reference lookup: a NEW id per request, shown to the user on failure.
+  const requestId = newRequestId();
+  Object.entries(clientHeaders(requestId)).forEach(([k, v]) => headers.set(k, v));
+
   // Attach Bearer token from React memory if available
   const token = memoryAccessToken;
   if (token && !headers.has('Authorization')) {
@@ -295,7 +304,7 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
         memoryAccessToken = null;
         if (typeof onAuthFailedCallback === 'function') onAuthFailedCallback(response.status);
         broadcastAuthEvent({ type: 'LOGOUT' });
-        throw apiErrorFromBody(peek, response, 'الحساب غير نشط، اتصل بالمحل');
+        throw apiErrorFromBody(peek, response, 'الحساب غير نشط، اتصل بالمحل', requestId);
       }
     }
 
@@ -329,7 +338,7 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
     const contentType = response.headers.get('content-type') || '';
     if (contentType.includes('image/') || contentType.includes('application/octet-stream')) {
       if (!response.ok) {
-        throw apiErrorFromBody(null, response, 'تعذر تحميل الصورة المطلوبة');
+        throw apiErrorFromBody(null, response, 'تعذر تحميل الصورة المطلوبة', requestId);
       }
       return response.blob();
     }
@@ -340,7 +349,7 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
       json = await response.json();
     } catch {
       if (!response.ok) {
-        throw apiErrorFromBody(null, response, 'حدث خطأ في الخادم، يرجى المحاولة لاحقاً');
+        throw apiErrorFromBody(null, response, 'حدث خطأ في الخادم، يرجى المحاولة لاحقاً', requestId);
       }
       return { success: true, data: null, message: '' };
     }
@@ -348,7 +357,7 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
     if (!response.ok || (json && json.success === false)) {
       throw apiErrorFromBody(json, response, response.status >= 500
         ? 'حدث خطأ في الخادم، يرجى المحاولة لاحقاً'
-        : 'تعذر إتمام العملية المطلوبة');
+        : 'تعذر إتمام العملية المطلوبة', requestId);
     }
 
     return json;
@@ -360,7 +369,7 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
       throw error;
     }
     // Network failure / Offline
-    throw new ApiError('تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.', 0);
+    throw new ApiError('تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.', 0, null, null, { requestId });
   }
 }
 

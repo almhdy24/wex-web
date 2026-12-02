@@ -6,6 +6,7 @@ import LatinText from './LatinText';
 import { useAppConfig } from '../../hooks/useAppConfig';
 import { buildWhatsAppLink } from '../../utils/shopSettings';
 import { copyText } from '../../utils/apiToast';
+import { getAppVersion, getPlatform, khartoumIso } from '../../utils/requestMeta';
 import { t as copy } from '../../utils/strings';
 import styles from './ErrorDetailsDialog.module.css';
 
@@ -17,7 +18,9 @@ export default function ErrorDetailsDialog({ requestId, onClose }) {
   const [copied, setCopied] = useState(false);
   const { config } = useAppConfig();
   if (!requestId) return null;
-  const wa = buildWhatsAppLink(config.whatsapp_number, `${copy('err.sheet.title')}: ${requestId}`);
+  // Exactly four fields: reference, app version, platform, time. Nothing else leaves the device.
+  const message = copy('err.support.msg', { ref: requestId, version: getAppVersion(), platform: getPlatform(), time: khartoumIso() });
+  const wa = buildWhatsAppLink(config.whatsapp_number, message);
 
   const onCopy = async () => {
     if (await copyText(requestId)) {
@@ -38,7 +41,7 @@ export default function ErrorDetailsDialog({ requestId, onClose }) {
           {wa ? (
             <a className={styles.waLink} href={wa} target="_blank" rel="noopener noreferrer">
               <MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span>{copy('home.request.cta')}</span>
+              <span>{copy('err.sendSupport')}</span>
             </a>
           ) : null}
         </div>

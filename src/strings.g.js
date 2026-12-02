@@ -129,6 +129,8 @@ export const STRINGS = {
   "update.checking": "جارٍ التحقق من التحديثات…",
   "update.upToDate": "تطبيقك على أحدث إصدار.",
   "update.failed": "تعذّر بدء التحديث. تحقق من اتصالك ثم أعد المحاولة.",
+  "err.sendSupport": "أرسل للدعم",
+  "err.support.msg": "الرقم المرجعي: {ref}\nإصدار التطبيق: {version}\nالمنصة: {platform}\nالوقت: {time}",
 };
 
 export const PLURAL_NOUNS = {

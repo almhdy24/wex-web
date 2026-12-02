@@ -57,7 +57,7 @@ def render_js(strings, nouns):
 
 
 def dart_q(s):
-    return "'" + s.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$") + "'"
+    return "'" + s.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$").replace("\n", "\\n") + "'"
 
 
 def render_dart(strings, nouns):

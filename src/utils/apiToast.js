@@ -1,11 +1,25 @@
 import { describeApiError } from '../api/errorMapper';
 import { t as copy } from './strings';
 
-/** Copies text; resolves false when the clipboard is unavailable or denied. */
+/** Copies text; falls back to a hidden textarea + execCommand when the clipboard API is missing or denied. */
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
     return true;
+  } catch {
+    // fall through to the legacy path
+  }
+  try {
+    const el = document.createElement('textarea');
+    el.value = text;
+    el.setAttribute('readonly', '');
+    el.style.position = 'fixed';
+    el.style.insetInlineStart = '-9999px';
+    document.body.appendChild(el);
+    el.select();
+    const done = document.execCommand('copy');
+    document.body.removeChild(el);
+    return Boolean(done);
   } catch {
     return false;
   }
@@ -24,6 +38,7 @@ export function buildApiErrorToast(error, fallback) {
   const title = [info.message, fallback].find(fits) || copy('err.generic');
   const payload = { type: 'error', title, dedupeKey: `api::${info.code || info.status}::${title}` };
   const quiet = info.status === 401 || info.status === 422 || info.code === 'VALIDATION_FAILED';
+  // Network failures (status 0) keep the id too: the request may still have reached the server.
   if (info.requestId && !quiet) payload.requestId = info.requestId;
   return payload;
 }
