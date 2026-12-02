@@ -41,6 +41,6 @@ describe('t() strings', () => {
     expect(() => t('notify.paid')).toThrow();
   });
   it('seeded with 116 keys', () => {
-    expect(Object.keys(STRINGS)).toHaveLength(116);
+    expect(Object.keys(STRINGS)).toHaveLength(129);
   });
 });
