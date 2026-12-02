@@ -1,47 +1,36 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  FileText,
-  Plus,
-  Edit2,
-  Trash2,
-  Info,
-} from 'lucide-react';
+import { Plus, Info } from 'lucide-react';
 import { api } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import Button from '../../components/common/Button';
-import Modal from '../../components/common/Modal';
-import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import Skeleton from '../../components/common/Skeleton';
 import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
-import FieldError from '../../components/admin/FieldError';
-import useServerErrors from '../../hooks/useServerErrors';
+import PagesList from '../../features/pages/PagesList';
+import PageEditor from '../../features/pages/PageEditor';
+import { LEGAL_BANNER } from '../../features/pages/pagesLogic';
 import styles from './AdminPagesPage.module.css';
 
+/**
+ * Store pages editor: the eight public pages (privacy, terms, returns, delivery, contact, faq, delete-account, about)
+ * and any other page live in the database and are edited here; the website and the app have no built-in text.
+ */
 export default function AdminPagesPage() {
-  const { success, error: toastError } = useToast();
+  const { user } = useAuth() || {};
+  const isAdmin = user?.role === 'admin';
+  const { error: toastError } = useToast();
   const [pages, setPages] = useState([]);
+  const [values, setValues] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingPage, setEditingPage] = useState(null);
-  const [formData, setFormData] = useState({
-    slug: '',
-    title: '',
-    body: '',
-    is_active: true,
-  });
-  const srv = useServerErrors(formData);
-
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [pageToDelete, setPageToDelete] = useState(null);
+  /** @type {[null | {kind: 'edit', page: object} | {kind: 'new', slug: string}, Function]} */
+  const [editing, setEditing] = useState(null);
 
   const fetchPages = useCallback(async () => {
-    setLoading(true);
     setError(null);
     try {
-      const res = await api.get('/admin/pages');
+      const res = await api.get('/admin/pages?per_page=100');
       setPages(Array.isArray(res?.data) ? res.data : []);
     } catch (err) {
       setError(err.message || 'تعذر تحميل الصفحات');
@@ -52,248 +41,78 @@ export default function AdminPagesPage() {
 
   useEffect(() => {
     fetchPages();
+    api.get('/policies/values').then((res) => setValues(res?.data || null)).catch(() => setValues(null));
   }, [fetchPages]);
 
-  const handleAddNew = () => {
-    setEditingPage(null);
-    setFormData({
-      slug: '',
-      title: '',
-      body: '',
-      is_active: true,
-    });
-    setModalOpen(true);
-  };
-
-  const handleEdit = (page) => {
-    setEditingPage(page);
-    setFormData({
-      slug: page.slug || '',
-      title: page.title || '',
-      body: page.body || '',
-      is_active: Boolean(page.is_active),
-    });
-    setModalOpen(true);
-  };
-
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.title.trim() || !formData.body.trim()) {
-      toastError('عنوان الصفحة ومحتواها مطلوبان');
-      return;
-    }
+  const openEdit = async (p) => {
     try {
-      if (editingPage) {
-        await api.patch(`/admin/pages/${editingPage.id}`, formData);
-        success('تم تحديث الصفحة بنجاح');
-      } else {
-        await api.post('/admin/pages', formData);
-        success('تم إنشاء الصفحة بنجاح');
-      }
-      setModalOpen(false);
-      fetchPages();
-    } catch (err) {
-      if (srv.capture(err)) return;
-      toastError(err.message || 'فشل حفظ الصفحة');
+      const res = await api.get(`/admin/pages/${p.id}`);
+      setEditing({ kind: 'edit', page: res?.data || p });
+    } catch {
+      setEditing({ kind: 'edit', page: p });
+      toastError('تعذر تحميل أحدث نسخة من الصفحة. تظهر هنا النسخة المحفوظة في القائمة.');
     }
   };
 
-  const handleToggleActive = async (page) => {
-    try {
-      await api.patch(`/admin/pages/${page.id}/toggle`);
-      success(page.is_active ? 'تم إخفاء الصفحة' : 'تم نشر الصفحة');
-      fetchPages();
-    } catch (err) {
-      toastError(err.message || 'فشل تغيير حالة الصفحة');
-    }
+  const onSaved = (saved) => {
+    setEditing({ kind: 'edit', page: saved });
+    fetchPages();
   };
 
-  const handleDeleteRequest = (page) => {
-    setPageToDelete(page);
-    setDeleteDialogOpen(true);
-  };
+  const closeEditor = () => { setEditing(null); fetchPages(); };
 
-  const handleExecuteDelete = async () => {
-    if (!pageToDelete) return;
-    try {
-      await api.delete(`/admin/pages/${pageToDelete.id}`);
-      success('تم حذف الصفحة بنجاح');
-      setDeleteDialogOpen(false);
-      setPageToDelete(null);
-      fetchPages();
-    } catch (err) {
-      toastError(err.message || 'فشل حذف الصفحة');
-    }
-  };
+  if (editing) {
+    const e = editing;
+    return (
+      <Page className={styles.container}>
+        <PageEditor
+          key={e.kind === 'edit' ? `${e.page.id}:${e.page.updated_at}` : `new:${e.slug}`}
+          page={e.kind === 'edit' ? e.page : null}
+          initialSlug={e.kind === 'new' ? e.slug : ''}
+          values={values}
+          isAdmin={isAdmin || e.kind === 'new'}
+          onSaved={onSaved}
+          onClose={closeEditor}
+          onDeleted={closeEditor}
+        />
+      </Page>
+    );
+  }
 
   return (
     <Page className={styles.container}>
       <div className={styles.header}>
         <div>
           <h1 className={styles.title}>إدارة الصفحات التعريفية والسياسات</h1>
-          <p className={styles.subtitle}>
-            تعديل نصوص صفحات المتجر (سياسة الخصوصية، شروط الاستخدام، سياسة الاستلام، عن المحل)
-          </p>
+          <p className={styles.subtitle}>النصوص التي يراها الزوار في الموقع والتطبيق. لا يوجد نص مدمج في الكود.</p>
         </div>
-        <Button variant="primary" onClick={handleAddNew}>
-          <Plus size={16} />
+        <Button variant="primary" onClick={() => setEditing({ kind: 'new', slug: '' })}>
+          <Plus size={16} aria-hidden="true" />
           <span>إضافة صفحة جديدة</span>
         </Button>
       </div>
 
       <div className={styles.titleDivider} aria-hidden="true" />
 
-      {/* Notice Banner */}
-      <div className={styles.noticeBanner}>
-        <Info size={18} className={styles.noticeIcon} />
-        <span className={styles.noticeText}>
-          تنبيه: النصوص الحالية مسودات إرشادية يُراجعها صاحب المحل، وليست استشارة قانونية.
-        </span>
+      <div className={styles.noticeBanner} role="note">
+        <Info size={18} className={styles.noticeIcon} aria-hidden="true" />
+        <span className={styles.noticeText}>{LEGAL_BANNER}</span>
       </div>
 
       {loading ? (
-        <div className={styles.loadingGrid}>
+        <div className={styles.loadingGrid} aria-busy="true">
           <Skeleton height="100px" borderRadius="var(--radius-lg)" />
           <Skeleton height="100px" borderRadius="var(--radius-lg)" />
         </div>
       ) : error ? (
-        <ErrorState message={error} onRetry={fetchPages} />
+        <ErrorState message={error} onRetry={() => { setLoading(true); fetchPages(); }} />
       ) : (
-        <div className={styles.pagesGrid}>
-          {pages.map((p) => (
-            <div key={p.id} className={`${styles.pageCard} ${!p.is_active ? styles.pageInactive : ''}`}>
-              <div className={styles.cardHeader}>
-                <div className={styles.titleRow}>
-                  <FileText size={20} className={styles.pageIcon} />
-                  <div>
-                    <h3 className={styles.pageTitle}>{p.title}</h3>
-                    <span className={styles.pageSlug} dir="ltr" style={{ textAlign: 'start' }}>
-                      <bdi>/{p.slug}</bdi>
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(p)}
-                  className={`${styles.togglePill} ${p.is_active ? styles.toggleActive : styles.toggleInactive}`}
-                >
-                  {p.is_active ? 'منشورة' : 'مسودة'}
-                </button>
-              </div>
-
-              <p className={styles.pageSnippet}>
-                {p.body ? p.body.slice(0, 160) + '...' : ''}
-              </p>
-
-              <div className={styles.cardFooter}>
-                <span className={styles.draftBadge}>مسودة يُراجعها صاحب المحل</span>
-
-                <div className={styles.actions}>
-                  <button type="button" onClick={() => handleEdit(p)} className={styles.actionBtn}>
-                    <Edit2 size={16} />
-                    <span>تعديل</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteRequest(p)}
-                    className={`${styles.actionBtn} ${styles.deleteBtn}`}
-                  >
-                    <Trash2 size={16} />
-                    <span>حذف</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <PagesList
+          pages={pages}
+          onEdit={openEdit}
+          onCreate={(slug) => setEditing({ kind: 'new', slug })}
+        />
       )}
-
-      {/* Modal */}
-      <Modal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={editingPage ? 'تعديل الصفحة' : 'إنشاء صفحة جديدة'}
-      >
-        <form onSubmit={handleFormSubmit} className={styles.modalForm}>
-          <FieldError message={srv.errors._form} />
-          <div className={styles.formRow}>
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>عنوان الصفحة *</label>
-              <input
-                type="text"
-                required
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="مثال: سياسة الخصوصية"
-                className={styles.formInput}
-              />
-              <FieldError message={srv.errors.title} />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>معرف الرابط *</label>
-              <input
-                type="text"
-                required
-                dir="ltr"
-                value={formData.slug}
-                onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                placeholder="معرف بالإنجليزية للرابط"
-                className={styles.formInput}
-                style={{ textAlign: 'start' }}
-              />
-            </div>
-          </div>
-
-          <div className={styles.formGroup}>
-            <label className={styles.formLabel}>محتوى الصفحة (نص منسق بالفقرات) *</label>
-            <textarea
-              required
-              rows={8}
-              value={formData.body}
-              onChange={(e) => setFormData({ ...formData, body: e.target.value })}
-              placeholder="اكتب نصوص وبنود الصفحة هنا..."
-              className={styles.formTextarea}
-            />
-            <FieldError message={srv.errors.body} />
-          </div>
-
-          <div className={styles.checkboxGroup}>
-            <label className={styles.checkboxLabel}>
-              <input
-                type="checkbox"
-                checked={formData.is_active}
-                onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-              />
-              <span>نشر الصفحة للعملاء</span>
-            </label>
-          </div>
-
-          <div className={styles.modalActions}>
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
-              إلغاء
-            </Button>
-            <Button type="submit" variant="primary">
-              حفظ الصفحة
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      <ConfirmDialog
-        isOpen={deleteDialogOpen}
-        title="تأكيد حذف الصفحة"
-        message="هل أنت متأكد من حذف هذه الصفحة نهائياً؟"
-        confirmText="حذف الصفحة"
-        cancelText="إلغاء"
-        variant="danger"
-        onConfirm={handleExecuteDelete}
-        onCancel={() => {
-          setDeleteDialogOpen(false);
-          setPageToDelete(null);
-        }}
-      />
     </Page>
   );
 }
