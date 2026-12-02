@@ -45,7 +45,6 @@ import AdminShippingZonesPage from '../src/pages/admin/AdminShippingZonesPage';
 import AdminUsersPage from '../src/pages/admin/AdminUsersPage';
 import AdminAuditLogsPage from '../src/pages/admin/AdminAuditLogsPage';
 import AdminPaymentAccountsPage from '../src/pages/admin/AdminPaymentAccountsPage';
-import AdminHeroSlidesPage from '../src/pages/admin/AdminHeroSlidesPage';
 import AdminHomeSectionsPage from '../src/pages/admin/AdminHomeSectionsPage';
 import AdminPagesPage from '../src/pages/admin/AdminPagesPage';
 import AdminRecentPurchasesPage from '../src/pages/admin/AdminRecentPurchasesPage';
@@ -69,7 +68,6 @@ const productsFixture = loadFixture('products.json');
 const categoriesFixture = loadFixture('categories.json');
 const brandsFixture = loadFixture('brands.json');
 const shippingZonesFixture = loadFixture('shipping-zones.json');
-const heroSlidesFixture = loadFixture('hero-slides.json');
 const homeSectionsFixture = loadFixture('home-sections.json');
 const pagesFixture = loadFixture('pages.json');
 const announcementsFixture = loadFixture('announcements.json');
@@ -91,7 +89,6 @@ const server = setupServer(
   http.get('*/api/v1/categories', () => HttpResponse.json(categoriesFixture)),
   http.get('*/api/v1/brands', () => HttpResponse.json(brandsFixture)),
   http.get('*/api/v1/shipping-zones', () => HttpResponse.json(shippingZonesFixture)),
-  http.get('*/api/v1/content/hero-slides', () => HttpResponse.json(heroSlidesFixture)),
   http.get('*/api/v1/content/home-sections', () => HttpResponse.json(homeSectionsFixture)),
   http.get('*/api/v1/content/pages', () => HttpResponse.json(pagesFixture)),
   http.get('*/api/v1/content/pages/:slug', () => HttpResponse.json({ success: true, data: { title: 'عن المتجر', body: 'نص تجريبي' } })),
@@ -115,7 +112,6 @@ const server = setupServer(
   http.get('*/api/v1/admin/users', () => HttpResponse.json(adminUsersFixture)),
   http.get('*/api/v1/admin/audit-logs', () => HttpResponse.json(adminAuditLogsFixture)),
   http.get('*/api/v1/admin/payment-accounts', () => HttpResponse.json(adminPaymentAccountsFixture)),
-  http.get('*/api/v1/admin/hero-slides', () => HttpResponse.json(heroSlidesFixture)),
   http.get('*/api/v1/admin/home-sections', () => HttpResponse.json(homeSectionsFixture)),
   http.get('*/api/v1/admin/pages', () => HttpResponse.json(pagesFixture)),
   http.get('*/api/v1/admin/recent-purchases', () => HttpResponse.json(recentPurchasesFixture))
@@ -183,7 +179,6 @@ describe('Route Smoke Tests with Real API Fixtures', () => {
     { name: 'AdminUsersPage', path: '/admin/users', element: <AdminUsersPage /> },
     { name: 'AdminAuditLogsPage', path: '/admin/audit-logs', element: <AdminAuditLogsPage /> },
     { name: 'AdminPaymentAccountsPage', path: '/admin/payment-accounts', element: <AdminPaymentAccountsPage /> },
-    { name: 'AdminHeroSlidesPage', path: '/admin/hero-slides', element: <AdminHeroSlidesPage /> },
     { name: 'AdminHomeSectionsPage', path: '/admin/home-sections', element: <AdminHomeSectionsPage /> },
     { name: 'AdminPagesPage', path: '/admin/pages', element: <AdminPagesPage /> },
     { name: 'AdminRecentPurchasesPage', path: '/admin/recent-purchases', element: <AdminRecentPurchasesPage /> },

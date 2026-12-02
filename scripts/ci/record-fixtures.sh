@@ -63,7 +63,7 @@ rec() { # $1 file, $2 path, $3 token(optional)
 }
 rec shop /shop; rec categories /categories; rec brands /brands; rec zones /shipping-zones
 rec products "/products?per_page=20"; rec announcements /announcements
-rec hero-slides /content/hero-slides; rec home-sections /content/home-sections; rec faq /content/faq; rec pages /content/pages
+rec home-sections /content/home-sections; rec faq /content/faq; rec pages /content/pages
 rec product-detail /products/lenovo-thinkpad-t480; rec product-detail-acc /products/logitech-wireless-mouse-b170
 rec me-customer /me "$CT"; rec me-admin /me "$AT"
 rec orders-list "/orders?per_page=20" "$CT"
@@ -77,6 +77,6 @@ rec admin-products "/admin/products?per_page=20" "$AT"; rec admin-product "/admi
 rec admin-settings /admin/settings "$AT"; rec admin-rates /admin/rates "$AT"; rec admin-zones /admin/shipping-zones "$AT"
 rec admin-users "/admin/users?per_page=20" "$AT"; rec admin-categories /admin/categories "$AT"; rec admin-brands /admin/brands "$AT"
 rec admin-audit "/admin/audit-logs?per_page=20" "$AT"
-rec admin-hero /admin/hero-slides "$AT"; rec admin-pages /admin/pages "$AT"
+rec admin-pages /admin/pages "$AT"
 rec admin-announcements /admin/announcements "$AT"; rec admin-payment-accounts /admin/payment-accounts "$AT"
 ls "$OUT" | wc -l

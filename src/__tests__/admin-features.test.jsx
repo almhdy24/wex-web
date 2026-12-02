@@ -7,7 +7,6 @@ import { ToastContext } from '../context/ToastContext';
 import AdminPaymentAccountsPage from '../pages/admin/AdminPaymentAccountsPage';
 import AdminAnnouncementsPage from '../pages/admin/AdminAnnouncementsPage';
 import AdminRecentPurchasesPage from '../pages/admin/AdminRecentPurchasesPage';
-import AdminHeroSlidesPage from '../pages/admin/AdminHeroSlidesPage';
 import AdminHomeSectionsPage from '../pages/admin/AdminHomeSectionsPage';
 import AdminPagesPage from '../pages/admin/AdminPagesPage';
 
@@ -102,21 +101,6 @@ describe('Admin New Features Component Tests', () => {
 
     expect(html).toContain('النشاط الأخير ومشتريات العملاء');
     expect(html).toContain('شريط المشتريات');
-  });
-
-  it('AdminHeroSlidesPage renders title and add button', () => {
-    const html = renderToStaticMarkup(
-      <AuthContext.Provider value={mockAuthAdmin}>
-        <ToastContext.Provider value={mockToast}>
-          <MemoryRouter>
-            <AdminHeroSlidesPage />
-          </MemoryRouter>
-        </ToastContext.Provider>
-      </AuthContext.Provider>
-    );
-
-    expect(html).toContain('شرائح الواجهة');
-    expect(html).toContain('إضافة شريحة');
   });
 
   it('AdminHomeSectionsPage renders title and add button', () => {

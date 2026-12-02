@@ -36,7 +36,6 @@ Measured across all 19 admin routes (`src/app/adminRoutes.js`) at `320x800`, `36
 | `/admin/shipping-zones` | — | 60 | 1 | 0 | — |
 | `/admin/payment-accounts` | — | 60 | 5 | 4 | — |
 | `/admin/recent-purchases` | `320, 360` | 30 | 1 | 0 | — |
-| `/admin/hero-slides` | — | 60 | 1 | 0 | — |
 | `/admin/home-sections` | — | 54 | 1 | 0 | — |
 | `/admin/announcements` | — | 33 | 1 | 0 | — |
 | `/admin/faq` | — | 60 | 1 | 0 | — |

@@ -66,7 +66,6 @@ The visual check captures full-page snapshots for 30 distinct routes:
 - `admin-brands.png` (`/admin/brands`)
 - `admin-announcements.png` (`/admin/announcements`)
 - `admin-recent-purchases.png` (`/admin/recent-purchases`)
-- `admin-hero-slides.png` (`/admin/hero-slides`)
 - `admin-home-sections.png` (`/admin/home-sections`)
 - `admin-pages.png` (`/admin/pages`)
 - `admin-audit-logs.png` (`/admin/audit-logs`)
@@ -87,7 +86,6 @@ Total snapshots generated per CI run: **120 high-resolution PNG images** (30 rou
    screenshots/
    ├── android-360x800/
    │   ├── store-home.png
-   │   ├── admin-hero-slides.png
    │   └── ...
    ├── iphone-390x844/
    ├── ipad-768x1024/

@@ -156,7 +156,7 @@ export function redactDetails(value) {
   return value;
 }
 
-const ENTITY_LABELS = { user: 'المستخدمون', email: 'البريد', brand: 'الماركات', category: 'الفئات', order: 'الطلبات', product: 'الأجهزة', exchange_rates: 'سعر الصرف', settings: 'الإعدادات', users: 'المستخدمون', coupon: 'القسائم', media: 'المكتبة', hero_slide: 'الشرائح', home_section: 'أقسام الرئيسية', faq_item: 'الأسئلة', page: 'الصفحات' };
+const ENTITY_LABELS = { user: 'المستخدمون', email: 'البريد', brand: 'الماركات', category: 'الفئات', order: 'الطلبات', product: 'الأجهزة', exchange_rates: 'سعر الصرف', settings: 'الإعدادات', users: 'المستخدمون', coupon: 'القسائم', media: 'المكتبة', home_section: 'أقسام الرئيسية', faq_item: 'الأسئلة', page: 'الصفحات' };
 export function entityLabel(entity) {
   return ENTITY_LABELS[entity] || 'أخرى';
 }

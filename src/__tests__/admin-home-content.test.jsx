@@ -23,7 +23,6 @@ vi.mock('../api/products', () => ({
   productsApi: {
     getProducts: vi.fn(),
     getBrands: vi.fn().mockResolvedValue({ data: [] }),
-    getHeroSlides: vi.fn(),
     getHomeSections: vi.fn(),
   },
 }));

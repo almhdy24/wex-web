@@ -50,12 +50,6 @@ export const productsApi = {
     return api.get('/shipping-zones');
   },
 
-  /**
-   * Fetch active hero slides
-   */
-  getHeroSlides() {
-    return api.get('/content/hero-slides');
-  },
 
   /**
    * Fetch active home sections

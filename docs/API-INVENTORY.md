@@ -97,7 +97,6 @@ Conventions
 | GET | `/shipping-zones` | - | zones | web, app |
 | GET | `/announcements` | - | active announcements | web only |
 | GET | `/recent-purchases` | - | anonymised ticker (`product_name, thumbnail, purchased_at`) | web only |
-| GET | `/hero-slides` | - | slides | app only (web uses `/content/` alias) |
 | GET | `/home-sections` | - | sections | app only |
 | GET | `/faq` | - | faq items | app only |
 | GET | `/pages` | - | page list | - |
@@ -105,7 +104,6 @@ Conventions
 | GET | `/pages/{slug}` | - | `{slug,title,body,effective_date,updated_at,etag,lang}`; `?lang=en`; ETag + max-age 300 | app |
 | GET | `/pages/{slug}/html` | - | static HTML of the page (same as `/{slug}` for the 8 store pages) | - |
 | GET | `/policies/values` | - | the 13 owner policy values (string or `{ar,en}`), ETag | - |
-| GET | `/content/hero-slides` | - | alias | web |
 | GET | `/content/home-sections` | - | alias | web |
 | GET | `/content/faq` | - | alias | - (removed; store reads the stored faq page) |
 | GET | `/content/pages` | - | alias list | web |
@@ -144,13 +142,6 @@ Conventions
 | GET | `/admin/recent-purchases` | admin+staff | - | eligible orders (with order number) + `ticker_enabled` | admin |
 | PATCH | `/admin/recent-purchases/{id}/toggle-hide` | admin+staff | - | item | admin |
 | PATCH | `/admin/recent-purchases/settings` | admin+staff | `ticker_enabled` | settings | admin |
-| GET | `/admin/hero-slides` | admin+staff | - | list | admin |
-| POST | `/admin/hero-slides` | admin+staff | `title,subtitle,image,button_label,link,sort_order,is_active` (+ `media_id` from the library: fills image, no URL typing) | item | admin |
-| GET | `/admin/hero-slides/{id}` | admin+staff | - | item | - |
-| PATCH | `/admin/hero-slides/{id}` | admin+staff | same | item | admin |
-| DELETE | `/admin/hero-slides/{id}` | admin+staff | - | null | admin |
-| PATCH | `/admin/hero-slides/{id}/toggle` | admin+staff | - | item | admin |
-| POST | `/admin/hero-slides/reorder` | admin+staff | ordered ids | null | admin |
 | GET | `/admin/home-sections` | admin+staff | - | list | admin |
 | POST | `/admin/home-sections` | admin+staff | `key,title,source,source_value,limit,sort_order,is_active` | item | admin |
 | GET | `/admin/home-sections/{id}` | admin+staff | - | item | - |
@@ -315,8 +306,8 @@ SEO meta HTML for crawlers/WhatsApp previews; used by crawlers/browsers, not by 
 ## Summary
 
 - Route registrations in Routes.php: **223** after Phase 1 (was 175 at Phase 0; section 8b lists the additions; `php wex-api/tools/check_openapi_routes.php` fails if a route is missing here or in openapi.yaml). Phase 0 count: **175** (1 installer + 5 ops/ping + 7 auth (1 non-prod) + 6 me + 7 orders + 9 notifications + 8 push + 21 public catalog/content + admin block incl. 2 non-prod fake-log + 7 SEO + 404 override).
-- Routes with **no client** (excluding ops and SEO): `POST /auth/testing-login` (CI/e2e only), `GET/DELETE /admin/push/fake-log` (e2e only), `POST /notifications/{id}/read` and `POST /notifications/read-all` (aliases), `GET /pages` (alias; web uses `/content/pages`), and admin GET-by-id for announcements, hero-slides, home-sections, faq, pages, payment-accounts (6 routes; admin SPA lists then edits from list data). Ops-only: `/api/install`, `/ping`, `/internal/cron|install|upgrade`.
+- Routes with **no client** (excluding ops and SEO): `POST /auth/testing-login` (CI/e2e only), `GET/DELETE /admin/push/fake-log` (e2e only), `POST /notifications/{id}/read` and `POST /notifications/read-all` (aliases), `GET /pages` (alias; web uses `/content/pages`), and admin GET-by-id for announcements, home-sections, faq, pages, payment-accounts (6 routes; admin SPA lists then edits from list data). Ops-only: `/api/install`, `/ping`, `/internal/cron|install|upgrade`.
 - Web-only: logout-all, link/unlink google, DELETE /me, push config/subscriptions list/delete-by-id, announcements, recent-purchases, `/content/*` aliases, all `/admin/*`, `/spec-schema`.
-- App-only: `/cart/quote`, `/hero-slides`, `/home-sections`, `/faq`, `/pages/{slug}` (non-content aliases).
+- App-only: `/cart/quote`, `/home-sections`, `/faq`, `/pages/{slug}` (non-content aliases).
 - **Gap: app has no account deletion call** although API `DELETE /me` exists (Google Play policy requires in-app deletion path for apps with account creation).
 - Alias pairs exist for content (`/x` and `/content/x`) and for notification read-all; web and app each use a different alias, so neither alias can be removed without changing a client.

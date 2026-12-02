@@ -51,12 +51,12 @@ const productList = products.data || [];
 // Exact path (after /api/v1) -> recorded response.
 const EXACT = {
   '/shop': 'shop', '/categories': 'categories', '/brands': 'brands', '/shipping-zones': 'zones',
-  '/announcements': 'announcements', '/content/hero-slides': 'hero-slides',
+  '/announcements': 'announcements',
   '/content/home-sections': 'home-sections', '/content/faq': 'faq', '/content/pages': 'pages',
   '/notifications/unread-count': 'unread', '/push/config': 'push-config', '/push/preferences': 'push-prefs',
   '/admin/dashboard': 'admin-dashboard', '/admin/settings': 'admin-settings', '/admin/rates': 'admin-rates',
   '/admin/shipping-zones': 'admin-zones', '/admin/users': 'admin-users', '/admin/categories': 'admin-categories',
-  '/admin/brands': 'admin-brands', '/admin/audit-logs': 'admin-audit', '/admin/hero-slides': 'admin-hero',
+  '/admin/brands': 'admin-brands', '/admin/audit-logs': 'admin-audit',
   '/admin/pages': 'admin-pages', '/admin/announcements': 'admin-announcements',
   '/admin/payment-accounts': 'admin-payment-accounts',
 };
@@ -185,7 +185,6 @@ const ROUTES = [
   { name: '35-admin-product-new', path: '/admin/products/new', ...admin },
   { name: '36-admin-product-edit', path: '/admin/products/2/edit', ...admin },
   { name: '37-admin-settings', path: '/admin/settings', ...admin },
-  { name: '38-admin-hero-slides', path: '/admin/hero-slides', ...admin },
   { name: '40-admin-pages', path: '/admin/pages', ...admin },
   { name: '41-admin-users', path: '/admin/users', ...admin },
 ];

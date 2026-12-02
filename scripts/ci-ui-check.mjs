@@ -82,7 +82,6 @@ const ROUTES = [
   { path: '/admin/brands', name: 'admin-brands' },
   { path: '/admin/announcements', name: 'admin-announcements' },
   { path: '/admin/recent-purchases', name: 'admin-recent-purchases' },
-  { path: '/admin/hero-slides', name: 'admin-hero-slides' },
   { path: '/admin/home-sections', name: 'admin-home-sections' },
   { path: '/admin/pages', name: 'admin-pages' },
   { path: '/admin/audit-logs', name: 'admin-audit-logs' },

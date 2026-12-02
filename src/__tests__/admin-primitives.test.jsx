@@ -197,7 +197,6 @@ describe('Admin Primitives Unit Tests', () => {
 
     const formStylesheets = [
       'src/pages/admin/productForm/SaveBar.module.css',
-      'src/pages/admin/AdminHeroSlidesPage.module.css',
       'src/pages/admin/AdminSettingsPage.module.css',
       'src/pages/admin/AdminRatesPage.module.css',
     ];

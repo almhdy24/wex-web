@@ -7,7 +7,7 @@ import { classifyDeleteError, formatBytes, previewUrl, usageSentence } from './m
 import styles from './media.module.css';
 
 const TYPE_LABELS = {
-  product: 'منتج', hero_slide: 'شريحة العرض الرئيسية', promotion: 'عرض ترويجي', announcement: 'إعلان', brand: 'ماركة', page: 'صفحة',
+  product: 'منتج', promotion: 'عرض ترويجي', announcement: 'إعلان', brand: 'ماركة', page: 'صفحة',
 };
 const usageLine = (u) => `${TYPE_LABELS[u.type] || u.type}${u.label ? `: ${u.label}` : ''}`;
 

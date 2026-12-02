@@ -18,8 +18,8 @@ No hit rendered 'undefined', 'null', 'Invalid Date' or '[object ...']. The NaN h
 Money: no `text-overflow: ellipsis` on any price selector in admin CSS; no 'ج.س' before a number in admin sources (all go through formatSdg / Intl en-US). Western digits: all admin number and date formatting uses en-US or `ar-EG-u-nu-latn`.
 
 ## Not fixed (needs a decision or a browser)
-1. List screens with no empty state in code: AdminFaqPage, AdminHeroSlidesPage, AdminHomeSectionsPage, AdminPagesPage (they `.map()` the array; an empty list renders a blank area). AdminMediaPage has no loading state of its own (the picker does).
-2. Sticky bars of AdminSettingsPage, AdminRatesPage, AdminHeroSlidesPage are copies of the old `.stickyBottomBar` (top-level screens, tab bar stays). They use `--admin-bottom-clearance` for content padding, not the new `--admin-content-bottom`; verify in CI screenshots that the last card is not covered.
+1. List screens with no empty state in code: AdminFaqPage, AdminHomeSectionsPage, AdminPagesPage (they `.map()` the array; an empty list renders a blank area). AdminMediaPage has no loading state of its own (the picker does).
+2. Sticky bars of AdminSettingsPage, AdminRatesPage are copies of the old `.stickyBottomBar` (top-level screens, tab bar stays). They use `--admin-bottom-clearance` for content padding, not the new `--admin-content-bottom`; verify in CI screenshots that the last card is not covered.
 3. AdminPromotionsPage prints `p.status` as the API sends it (Arabic words today); if the API ever returns an English enum it would show raw.
 4. Identical button labels in one view: AdminOrderDetailPage history shows one 'مراجعة' per proof row (same label repeated by design; each has an aria-label with the reference number). Not changed.
 5. Admin product price dialog shows the reference currency (د.إ). Allowed in admin only; not in any customer view.

@@ -74,16 +74,7 @@ for (const filePath of adminFiles) {
     const trimmed = lineText.trim();
     if (!trimmed) return;
 
-    // Check specifically for Hero Slides and CTA anywhere in UI strings
-    if (/Hero\s+Slides/i.test(trimmed)) {
-      violations.push({
-        file: relPath,
-        line: lineNum,
-        word: 'Hero Slides',
-        context: trimmed,
-      });
-      return;
-    }
+    // Check specifically for CTA anywhere in UI strings
     if (/\bCTA\b/.test(trimmed)) {
       violations.push({
         file: relPath,

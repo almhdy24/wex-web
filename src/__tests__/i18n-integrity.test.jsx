@@ -192,9 +192,8 @@ describe('Translation Integrity and Runtime Safety', () => {
     expect(violations).toEqual([]);
   });
 
-  it('fails on English UI jargon (CTA, Hero Slides) in Arabic translation dictionaries', () => {
+  it('fails on English UI jargon (CTA) in Arabic translation dictionaries', () => {
     const forbiddenEnglishJargon = [
-      'Hero Slides',
       'CTA',
     ];
 

@@ -145,15 +145,6 @@ export const ADMIN_ROUTES = [
     showInNav: true,
   },
   {
-    path: '/admin/hero-slides',
-    title: 'الشرائح',
-    group: 'content',
-    icon: 'Sliders',
-    allowedRoles: ['admin'],
-    isTopLevel: true,
-    showInNav: true,
-  },
-  {
     path: '/admin/home-sections',
     title: 'أقسام الرئيسية',
     group: 'content',
