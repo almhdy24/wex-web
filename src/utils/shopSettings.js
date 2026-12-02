@@ -32,8 +32,13 @@ export function normalizeShopInfo(raw) {
     ? (info.orders_enabled !== false && info.orders_enabled !== '0' && info.orders_enabled !== 0 && String(info.orders_enabled) !== 'false')
     : true;
 
-  const tickerEnabled = info.ticker_enabled !== undefined && info.ticker_enabled !== null
-    ? (info.ticker_enabled !== false && info.ticker_enabled !== '0' && info.ticker_enabled !== 0 && String(info.ticker_enabled) !== 'false')
+  // recent_purchases_enabled is the canonical switch; ticker_enabled is its retired alias. Unknown keeps the old default (on),
+  // the API feed is empty while the shop has it off.
+  const rpRaw = info.recent_purchases_enabled !== undefined && info.recent_purchases_enabled !== null
+    ? info.recent_purchases_enabled
+    : info.ticker_enabled;
+  const tickerEnabled = rpRaw !== undefined && rpRaw !== null
+    ? (rpRaw !== false && rpRaw !== '0' && rpRaw !== 0 && String(rpRaw) !== 'false')
     : true;
 
   return {
@@ -61,6 +66,7 @@ export function normalizeShopInfo(raw) {
     orders_enabled: ordersEnabled,
     orders_disabled_message: info.orders_disabled_message || DEFAULT_SHOP_SETTINGS.orders_disabled_message,
     ticker_enabled: tickerEnabled,
+    recent_purchases_enabled: tickerEnabled,
     lock_hours: Number(info.lock_hours || info.price_lock_hours || DEFAULT_SHOP_SETTINGS.lock_hours),
     lockHours: Number(info.lock_hours || info.price_lock_hours || DEFAULT_SHOP_SETTINGS.lock_hours),
     // Admin-set discount (was hard-coded 3% across cart/checkout/drawer while the server

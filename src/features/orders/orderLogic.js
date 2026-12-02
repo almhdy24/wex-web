@@ -4,7 +4,8 @@
  * There is no 'preparing' status in the API (statuses: pending_payment, payment_review, confirmed,
  * ready_for_pickup, out_for_delivery, completed, cancelled, expired), so none is offered.
  */
-import { canTransitionOrder, ORDER_STATUS_LABELS } from '../../utils/orderState';
+import { canTransitionOrder } from '../../utils/orderState';
+import { orderStatusLabel } from '../../utils/orderStatusLabels';
 import { buildWhatsAppLink } from '../../utils/shopSettings';
 import { primaryRow } from './statusActions';
 
@@ -174,7 +175,7 @@ export function buildOrderTimeline(order) {
   if (terminalBad) {
     const endAt = ev.find((e) => e.to === status)?.at || order.updated_at || null;
     const visible = steps.filter((st) => st.state === 'done');
-    return [...visible, { key: status, label: ORDER_STATUS_LABELS[status], state: status, at: endAt, note: order.cancelled_reason || null }];
+    return [...visible, { key: status, label: orderStatusLabel({ status, status_label: order.status_label }), state: status, at: endAt, note: order.cancelled_reason || null }];
   }
   return steps;
 }

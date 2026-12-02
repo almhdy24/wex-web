@@ -1,3 +1,10 @@
+import { FALLBACK_STATUS_LABELS, statusLabelOf } from './orderStatusLabels';
+
+/** Stage label for a status: the order's API status_label when the order really is in that status, else the fallback map. */
+function stageLabel(order, key) {
+  return statusLabelOf(key, order && order.status === key ? order.status_label : undefined);
+}
+
 /**
  * Single source of truth for Order UI State & Countdown.
  * Ensures Payment screen, orders list, notifications, and pending-order banner
@@ -44,7 +51,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
     ) {
       return {
         stage: 'expired',
-        label: rawStatus === 'cancelled' ? 'ملغي' : 'منتهي الصلاحية',
+        label: stageLabel(order, rawStatus === 'cancelled' ? 'cancelled' : 'expired'),
         primaryAction: null,
         showBanner: false,
         countdown: 0,
@@ -58,7 +65,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
     if (pState === 'under_review') {
       return {
         stage: 'payment_review',
-        label: 'قيد المراجعة',
+        label: stageLabel(order, 'payment_review'),
         primaryAction: null,
         showBanner: false,
         countdown,
@@ -86,7 +93,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
     if (pState === 'awaiting_proof') {
       return {
         stage: 'pending_payment',
-        label: 'في انتظار التحويل البنكي',
+        label: stageLabel(order, 'pending_payment'),
         primaryAction: 'ارفع إشعار التحويل',
         showBanner: true,
         countdown,
@@ -138,7 +145,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'cancelled' || rawStatus === 'expired' || (rawStatus === 'pending_payment' && isLockExpired)) {
     return {
       stage: 'expired',
-      label: rawStatus === 'cancelled' ? 'ملغي' : 'منتهي الصلاحية',
+      label: stageLabel(order, rawStatus === 'cancelled' ? 'cancelled' : 'expired'),
       primaryAction: null,
       showBanner: false,
       countdown: 0,
@@ -157,7 +164,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   ) {
     return {
       stage: 'payment_review',
-      label: 'قيد المراجعة',
+      label: stageLabel(order, 'payment_review'),
       primaryAction: null,
       showBanner: false,
       countdown,
@@ -185,7 +192,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'pending_payment') {
     return {
       stage: 'pending_payment',
-      label: 'في انتظار التحويل البنكي',
+      label: stageLabel(order, 'pending_payment'),
       primaryAction: 'ارفع إشعار التحويل',
       showBanner: true,
       countdown,
@@ -199,7 +206,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'confirmed') {
     return {
       stage: 'confirmed',
-      label: 'تم التأكيد',
+      label: stageLabel(order, 'confirmed'),
       primaryAction: null,
       showBanner: false,
       countdown: 0,
@@ -213,7 +220,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'ready' || rawStatus === 'ready_for_pickup') {
     return {
       stage: 'ready',
-      label: 'جاهز للاستلام',
+      label: stageLabel(order, 'ready_for_pickup'),
       primaryAction: null,
       showBanner: false,
       countdown: 0,
@@ -227,7 +234,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'out_for_delivery') {
     return {
       stage: 'out_for_delivery',
-      label: 'خرج للتوصيل',
+      label: stageLabel(order, 'out_for_delivery'),
       primaryAction: null,
       showBanner: false,
       countdown: 0,
@@ -241,7 +248,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
   if (rawStatus === 'completed' || rawStatus === 'delivered') {
     return {
       stage: 'completed',
-      label: 'تم التسليم',
+      label: stageLabel(order, 'completed'),
       primaryAction: null,
       showBanner: false,
       countdown: 0,
@@ -303,18 +310,9 @@ export const ALLOWED_TRANSITIONS = {
 };
 
 /**
- * Arabic status labels for UI and error messages.
+ * Fallback Arabic status labels (API `status_label` wins where an order payload is at hand; see orderStatusLabels.js).
  */
-export const ORDER_STATUS_LABELS = {
-  pending_payment: 'في انتظار التحويل البنكي',
-  payment_review: 'قيد المراجعة',
-  confirmed: 'تم التأكيد',
-  ready_for_pickup: 'جاهز للاستلام',
-  out_for_delivery: 'خرج للتوصيل',
-  completed: 'تم التسليم',
-  cancelled: 'ملغي',
-  expired: 'منتهي الصلاحية',
-};
+export const ORDER_STATUS_LABELS = FALLBACK_STATUS_LABELS;
 
 /**
  * Checks if a transition from fromStatus to toStatus is permitted.

@@ -34,7 +34,7 @@ export const adminAr = {
     users: 'المستخدمون',
     auditLogs: 'سجل العمليات',
     paymentAccounts: 'حسابات الدفع',
-    announcements: 'الإعلانات',
+    announcements: 'شريط الإعلان',
     recentPurchases: 'النشاط الأخير',
     homeSections: 'أقسام الصفحة الرئيسية',
     pages: 'الصفحات',

@@ -13,6 +13,7 @@ import {
   EMPTY_COUPON, validateCoupon, couponPayload, couponToForm, couponStatus, describeValue, normalizeCode,
 } from '../../features/coupons/couponLogic';
 import useMediaQuery from '../../hooks/useMediaQuery';
+import { useAppConfig, flagOn } from '../../hooks/useAppConfig';
 import styles from '../../features/coupons/coupons.module.css';
 
 const PAGE_SIZE = 20;
@@ -31,7 +32,7 @@ function Field({ id, label, help, error, children }) {
 }
 
 /** 'قسائم الخصم': admin-only CRUD over /admin/coupons (page-based list, API has no cursor here). */
-export default function AdminCouponsPage() {
+function CouponsScreen() {
   const { success, apiError } = useToast();
   const wide = useMediaQuery('(min-width: 768px)', true);
   const [pending, setPending] = useState(null); // coupon id being toggled
@@ -145,7 +146,7 @@ export default function AdminCouponsPage() {
     <Page className={styles.page}>
       <header className={styles.head}>
         <div>
-          <h1 className={styles.title}>قسائم الخصم</h1>
+          <h1 className={styles.title}>القسائم</h1>
           <p className={styles.sub}>رموز يدخلها العميل عند إتمام الطلب. التواريخ بتوقيت الخرطوم.</p>
         </div>
         <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={openNew}><Plus size={16} aria-hidden="true" /> إضافة قسيمة</button>
@@ -276,4 +277,22 @@ export default function AdminCouponsPage() {
       />
     </Page>
   );
+}
+
+/** The coupons feature flag (/app-config feature_flags.coupons) off: the API ignores codes, so the screen says so. */
+export default function AdminCouponsPage() {
+  const { config, loaded } = useAppConfig();
+  if (loaded && !flagOn(config, 'coupons')) {
+    return (
+      <Page className={styles.page}>
+        <header className={styles.head}>
+          <div>
+            <h1 className={styles.title}>القسائم</h1>
+            <p className={styles.sub} role="status">القسائم متوقفة حالياً في المتجر. لا يظهر حقل القسيمة للعميل ولا تُقبل أي رموز.</p>
+          </div>
+        </header>
+      </Page>
+    );
+  }
+  return <CouponsScreen />;
 }

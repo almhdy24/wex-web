@@ -1,4 +1,4 @@
-import { ORDER_STATUS_LABELS } from '../../utils/orderState';
+import { orderStatusLabel } from '../../utils/orderStatusLabels';
 import { SHOP_TIME_ZONE } from '../dashboard/dashboardLogic';
 
 /** 'YYYY-MM-DD HH:mm' in Africa/Khartoum, or '' for a missing/invalid value. */
@@ -17,6 +17,6 @@ export const ORDER_CSV_COLUMNS = [
   { header: 'الهاتف', text: true, value: (o) => o.customer_phone || o.customer?.phone || o.delivery_phone || '' },
   { header: 'الإجمالي (ج.س)', value: (o) => Number(o.total_sdg) || 0 },
   { header: 'الاستلام', value: (o) => (o.delivery_type === 'delivery' ? 'توصيل' : 'استلام') },
-  { header: 'الحالة', value: (o) => ORDER_STATUS_LABELS[o.status] || o.status || '' },
+  { header: 'الحالة', value: (o) => orderStatusLabel(o) },
   { header: 'التاريخ (الخرطوم)', value: (o) => formatKhartoumStamp(o.created_at) },
 ];

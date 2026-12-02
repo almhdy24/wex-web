@@ -227,7 +227,7 @@ export default function AdminOrdersPage() {
       key: 'status',
       label: adminAr.orders.status,
       isStatus: true,
-      render: (row) => <StatusChip status={row.status} size="sm" />,
+      render: (row) => <StatusChip status={row.status} label={row.status_label || undefined} size="sm" />,
     },
     {
       key: 'total_sdg',

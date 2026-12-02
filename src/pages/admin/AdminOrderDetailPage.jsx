@@ -389,7 +389,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
                 <span>طلب </span>
                 <OrderNumber value={order.order_number} withHash />
               </h1>
-              <StatusChip status={order.status} size="md" />
+              <StatusChip status={order.status} label={order.status_label || undefined} size="md" />
             </div>
             <OrderDate date={order.created_at} label="تم الإنشاء:" showRelative />
           </div>

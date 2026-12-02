@@ -8,6 +8,7 @@ import {
   formatMoney,
   formatDateSafe,
 } from './safeFormatters.js';
+import { statusLabelOf } from './orderStatusLabels.js';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081/api/v1';
 const HOST_BASE = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
@@ -140,26 +141,23 @@ export function getStockStatusInfo(status) {
 /**
  * Order status label and semantic badge mapping (NO emojis)
  */
-export function getOrderStatusInfo(status) {
+export function getOrderStatusInfo(status, apiLabel) {
+  const label = statusLabelOf(status, apiLabel);
   switch (status) {
     case 'pending_payment':
-      return { label: 'في انتظار التحويل البنكي', variant: 'warning' };
     case 'payment_review':
-      return { label: 'قيد المراجعة', variant: 'info' };
+      return { label, variant: status === 'pending_payment' ? 'warning' : 'info' };
     case 'confirmed':
-      return { label: 'تم التأكيد', variant: 'success' };
-    case 'ready_for_pickup':
-      return { label: 'جاهز للاستلام', variant: 'info' };
-    case 'out_for_delivery':
-      return { label: 'خرج للتوصيل', variant: 'info' };
     case 'completed':
-      return { label: 'تم التسليم', variant: 'success' };
+      return { label, variant: 'success' };
+    case 'ready_for_pickup':
+    case 'out_for_delivery':
+      return { label, variant: 'info' };
     case 'cancelled':
-      return { label: 'ملغي', variant: 'danger' };
     case 'expired':
-      return { label: 'منتهي الصلاحية', variant: 'danger' };
+      return { label, variant: 'danger' };
     default:
-      return { label: status || '—', variant: 'neutral' };
+      return { label: status ? label : '—', variant: 'neutral' };
   }
 }
 

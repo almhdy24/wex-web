@@ -13,6 +13,7 @@ import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
 import OrderNumber from '../../components/common/OrderNumber';
 import OrderDate from '../../components/common/OrderDate';
+import { readRecentPurchasesEnabled, enabledPayload, purchaseLabel, PRIVACY_NOTE } from '../../features/recentPurchases/recentPurchasesLogic';
 import styles from './AdminRecentPurchasesPage.module.css';
 
 export default function AdminRecentPurchasesPage() {
@@ -32,8 +33,7 @@ export default function AdminRecentPurchasesPage() {
         api.get('/admin/recent-purchases'),
       ]);
 
-      const isEnabled = setRes?.data?.ticker_enabled === '1' || setRes?.data?.ticker_enabled === 1 || setRes?.data?.ticker_enabled === true;
-      setTickerEnabled(isEnabled);
+      setTickerEnabled(readRecentPurchasesEnabled(setRes?.data));
       setOrders(Array.isArray(ordersRes?.data) ? ordersRes.data : []);
     } catch (err) {
       setError(err.message || 'تعذر تحميل بيانات النشاط الأخير');
@@ -50,9 +50,9 @@ export default function AdminRecentPurchasesPage() {
     const nextState = !tickerEnabled;
     setSavingSettings(true);
     try {
-      const res = await api.patch('/admin/recent-purchases/settings', { ticker_enabled: nextState });
+      const res = await api.patch('/admin/recent-purchases/settings', enabledPayload(nextState));
       // Trust the server's stored value, not the optimistic one.
-      setTickerEnabled(typeof res?.data?.ticker_enabled === 'boolean' ? res.data.ticker_enabled : nextState);
+      setTickerEnabled(res?.data ? readRecentPurchasesEnabled(res.data) : nextState);
       success(nextState ? 'تم تفعيل شريط المشتريات الأخيرة في المتجر' : 'تم تعطيل شريط المشتريات الأخيرة');
     } catch (err) {
       toastError(err.message || 'فشل حفظ الإعداد');
@@ -78,9 +78,9 @@ export default function AdminRecentPurchasesPage() {
     <Page className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>النشاط الأخير ومشتريات العملاء</h1>
+          <h1 className={styles.title}>المشتريات الأخيرة</h1>
           <p className={styles.subtitle}>
-            التحكم في شريط المشتريات الأخيرة وإخفاء طلبات محددة منه
+            {PRIVACY_NOTE}. لا يمكن إضافة عمليات يدوياً، كل سطر هنا طلب حقيقي.
           </p>
         </div>
       </div>
@@ -94,7 +94,7 @@ export default function AdminRecentPurchasesPage() {
           <div>
             <h3 className={styles.toggleTitle}>تفعيل شريط المشتريات الأخيرة في واجهة المتجر</h3>
             <p className={styles.toggleDesc}>
-              يعرض إشعاراً منبثقاً دورياً بآخر الأجهزة التي تم شراؤها واكتمال دفعها خلال آخر 30 يوماً، دون إظهار أسماء أو أرقام هواتف.
+              {PRIVACY_NOTE}. يظهر اسم الجهاز والمنطقة فقط، خلال آخر 30 يوماً. الافتراضي: متوقف.
             </p>
           </div>
         </div>
@@ -109,27 +109,29 @@ export default function AdminRecentPurchasesPage() {
         </button>
       </section>
 
-      {/* Preview Section */}
-      <section className={styles.previewSection} aria-label="شكل العرض للإشعار">
-        <h3 className={styles.sectionHeading}>شكل الإشعار كما يظهر للمشتري</h3>
-        <div className={styles.previewBox}>
-          <div className={styles.toastMock}>
-            <div className={styles.toastIconBox}>
-              <Laptop size={18} />
-            </div>
-            <div className={styles.toastTextBox}>
-              <span className={styles.toastSubText}>عملية شراء مكتملة</span>
-              <strong className={styles.toastTitleText}>تم شراء Dell Latitude 7490 قبل ساعتين</strong>
+      {/* Preview Section: built from the first real order, never from a made-up sample */}
+      {orders.find((o) => !o.ticker_hidden) ? (
+        <section className={styles.previewSection} aria-label="شكل العرض للإشعار">
+          <h3 className={styles.sectionHeading}>شكل الإشعار كما يظهر للمشتري</h3>
+          <div className={styles.previewBox}>
+            <div className={styles.toastMock}>
+              <div className={styles.toastIconBox}>
+                <Laptop size={18} />
+              </div>
+              <div className={styles.toastTextBox}>
+                <span className={styles.toastSubText}>{purchaseLabel(orders.find((o) => !o.ticker_hidden))}</span>
+                <strong className={styles.toastTitleText}>تم شراء {orders.find((o) => !o.ticker_hidden).product_name}</strong>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       {/* Orders List Section */}
       <section className={styles.ordersSection} aria-label="الطلبات المؤهلة للظهور">
         <div className={styles.ordersHeader}>
           <h2 className={styles.sectionHeading}>
-            الطلبات المكتملة خلال آخر 30 يوماً ({orders.length})
+            الطلبات المؤكدة خلال آخر 30 يوماً ({orders.length})
           </h2>
           <span className={styles.privacyNotice}>
             بيانات مجهولة الهوية للعملاء تلقائياً
@@ -146,9 +148,9 @@ export default function AdminRecentPurchasesPage() {
         ) : orders.length === 0 ? (
           <div className={styles.emptyCard}>
             <CheckCircle2 size={36} className={styles.emptyIcon} />
-            <h3 className={styles.emptyTitle}>لا توجد طلبات مكتملة خلال آخر 30 يوماً</h3>
+            <h3 className={styles.emptyTitle}>لا توجد طلبات مؤكدة خلال آخر 30 يوماً</h3>
             <p className={styles.emptyDesc}>
-              بمجرد اكتمال تسليم واعتماد أي طلبات جديدة ستظهر تلقائياً في هذه القائمة مع إمكانية التحكم بظهورها.
+              بمجرد تأكيد دفع أي طلب جديد ستظهر تلقائياً في هذه القائمة مع إمكانية التحكم بظهورها.
             </p>
           </div>
         ) : (

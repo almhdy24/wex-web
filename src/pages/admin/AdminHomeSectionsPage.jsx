@@ -16,6 +16,7 @@ import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
 import FieldError from '../../components/admin/FieldError';
 import useServerErrors from '../../hooks/useServerErrors';
+import { SOURCES, TYPE_CHOICES, sourceLabel, normalizeSection, sectionPayload } from '../../features/homeSections/homeSectionsLogic';
 import styles from './AdminHomeSectionsPage.module.css';
 
 export default function AdminHomeSectionsPage() {
@@ -27,7 +28,6 @@ export default function AdminHomeSectionsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingSection, setEditingSection] = useState(null);
   const [formData, setFormData] = useState({
-    key: '',
     title: '',
     source: 'newest',
     source_value: '',
@@ -46,7 +46,7 @@ export default function AdminHomeSectionsPage() {
       const res = await api.get('/admin/home-sections');
       setSections(Array.isArray(res?.data) ? res.data : []);
     } catch (err) {
-      setError(err.message || 'تعذر تحميل أقسام الرئيسية');
+      setError(err.message || 'تعذر تحميل ترتيب الصفحة الرئيسية');
     } finally {
       setLoading(false);
     }
@@ -59,7 +59,6 @@ export default function AdminHomeSectionsPage() {
   const handleAddNew = () => {
     setEditingSection(null);
     setFormData({
-      key: '',
       title: '',
       source: 'newest',
       source_value: '',
@@ -71,29 +70,30 @@ export default function AdminHomeSectionsPage() {
 
   const handleEdit = (sec) => {
     setEditingSection(sec);
+    const n = normalizeSection(sec);
     setFormData({
-      key: sec.key || '',
-      title: sec.title || '',
-      source: sec.source || 'newest',
-      source_value: sec.source_value || '',
-      limit: sec.limit || 8,
-      is_active: Boolean(sec.is_active),
+      title: n.title || '',
+      source: n.source,
+      source_value: n.source_value || '',
+      limit: n.limit || 8,
+      is_active: Boolean(n.is_active),
     });
     setModalOpen(true);
   };
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.key.trim() || !formData.title.trim()) {
-      toastError('رمز القسم وعنوانه مطلوبان');
+    if (!formData.title.trim()) {
+      toastError('عنوان القسم مطلوب');
       return;
     }
+    const body = sectionPayload(formData, editingSection);
     try {
       if (editingSection) {
-        await api.patch(`/admin/home-sections/${editingSection.id}`, formData);
+        await api.patch(`/admin/home-sections/${editingSection.id}`, body);
         success('تم تحديث القسم بنجاح');
       } else {
-        await api.post('/admin/home-sections', formData);
+        await api.post('/admin/home-sections', body);
         success('تمت إضافة القسم بنجاح');
       }
       setModalOpen(false);
@@ -156,8 +156,8 @@ export default function AdminHomeSectionsPage() {
     <Page className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>أقسام وصفوف الصفحة الرئيسية</h1>
-          <p className={styles.subtitle}>التحكم في صفوف المنتجات والأجهزة المعروضة في الصفحة الرئيسية وترتيبها</p>
+          <h1 className={styles.title}>ترتيب الصفحة الرئيسية</h1>
+          <p className={styles.subtitle}>صفوف المنتجات التي تظهر في الصفحة الرئيسية للموقع، بالترتيب الذي تراه هنا. التطبيق لا يعرضها بعد.</p>
         </div>
         <Button variant="primary" onClick={handleAddNew}>
           <Plus size={16} />
@@ -191,10 +191,9 @@ export default function AdminHomeSectionsPage() {
                 </div>
 
                 <div className={styles.secMeta}>
-                  <span className={styles.metaBadge}>الرمز: <bdi dir="ltr">{sec.key}</bdi></span>
                   <span className={styles.metaBadge}>
-                    المصدر: {sec.source === 'type' ? 'نوع الأجهزة' : sec.source === 'category' ? 'فئة محددة' : sec.source}
-                    {sec.source_value ? <> (<bdi dir="ltr">{sec.source_value}</bdi>)</> : ''}
+                    المصدر: {sourceLabel(normalizeSection(sec).source)}
+                    {sec.source_value ? <> (<bdi dir="ltr">{normalizeSection(sec).source_value}</bdi>)</> : ''}
                   </span>
                   <span className={styles.metaBadge}>الحد الأقصى: {sec.limit} أجهزة</span>
                 </div>
@@ -264,47 +263,48 @@ export default function AdminHomeSectionsPage() {
 
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>رمز القسم البرمجي *</label>
-              <input
-                type="text"
-                required
-                dir="ltr"
-                value={formData.key}
-                onChange={(e) => setFormData({ ...formData, key: e.target.value })}
-                placeholder="رمز فريد بدون مسافات"
-                className={styles.formInput}
-                style={{ textAlign: 'start' }}
-              />
-            </div>
-
-            <div className={styles.formGroup}>
               <label className={styles.formLabel}>مصدر المنتجات</label>
               <select
                 value={formData.source}
-                onChange={(e) => setFormData({ ...formData, source: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, source: e.target.value, source_value: e.target.value === 'type' ? 'laptop' : '' })}
                 className={styles.formSelect}
               >
-                <option value="newest">الأحدث وصولاً</option>
-                <option value="type">حسب نوع الجهاز</option>
-                <option value="category">فئة محددة</option>
-                <option value="featured">الأجهزة المختارة</option>
+                {SOURCES.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </select>
             </div>
           </div>
 
           <div className={styles.formRow}>
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>قيمة المصدر (اختياري)</label>
-              <input
-                type="text"
-                dir="ltr"
-                value={formData.source_value}
-                onChange={(e) => setFormData({ ...formData, source_value: e.target.value })}
-                placeholder="نوع الجهاز أو معرف الفئة"
-                className={styles.formInput}
-                style={{ textAlign: 'start' }}
-              />
-            </div>
+            {formData.source === 'type' ? (
+              <div className={styles.formGroup}>
+                <label className={styles.formLabel}>نوع الجهاز</label>
+                <select
+                  value={formData.source_value || 'laptop'}
+                  onChange={(e) => setFormData({ ...formData, source_value: e.target.value })}
+                  className={styles.formSelect}
+                >
+                  {TYPE_CHOICES.map((t) => (
+                    <option key={t.value} value={t.value}>{t.label}</option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+            {formData.source === 'category' ? (
+              <div className={styles.formGroup}>
+                <label className={styles.formLabel}>معرّف القسم</label>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={formData.source_value}
+                  onChange={(e) => setFormData({ ...formData, source_value: e.target.value })}
+                  placeholder="gaming-laptops"
+                  className={styles.formInput}
+                  style={{ textAlign: 'start' }}
+                />
+              </div>
+            ) : null}
 
             <div className={styles.formGroup}>
               <label className={styles.formLabel}>عدد الأجهزة المعروضة</label>

@@ -1,5 +1,5 @@
 import { formatSdg, formatDate } from './formatters';
-import { ORDER_STATUS_LABELS } from './orderState';
+import { orderStatusLabel } from './orderStatusLabels';
 
 /**
  * Plain-text order summary for sharing (WhatsApp, notes). No bank details, no phone, no address:
@@ -11,7 +11,7 @@ export function buildOrderShareText(order) {
   if (!order) return '';
   const lines = [];
   lines.push(`طلب ${order.order_number} من ويكس تكنولوجي`);
-  lines.push(`الحالة: ${ORDER_STATUS_LABELS[order.status] || order.status_label || ''}`.trim());
+  lines.push(`الحالة: ${orderStatusLabel(order)}`.trim());
   if (order.created_at) lines.push(`التاريخ: ${formatDate(order.created_at)}`);
   (order.items || []).forEach((i) => {
     lines.push(`- ${i.name} × ${i.quantity}: ${formatSdg(i.line_total_sdg)}`);

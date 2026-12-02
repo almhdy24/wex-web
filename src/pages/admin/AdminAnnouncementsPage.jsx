@@ -154,8 +154,8 @@ export default function AdminAnnouncementsPage() {
     <Page className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>إدارة الإعلانات</h1>
-          <p className={styles.subtitle}>نشر الإعلانات والرسائل الترويجية في شاشات المتجر</p>
+          <h1 className={styles.title}>شريط الإعلان</h1>
+          <p className={styles.subtitle}>رسالة قصيرة تظهر أعلى الموقع، أو نافذة أو بطاقة في الرئيسية. لا تظهر في التطبيق.</p>
         </div>
         <Button variant="primary" onClick={handleAddNew}>
           <Plus size={16} />

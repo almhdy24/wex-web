@@ -143,7 +143,7 @@ export default function OrdersPage({
                 {filteredOrders.map((order) => {
                   const uiState = deriveOrderUiState(order);
                   const isPending = uiState.canUpload || (order.payment ? order.payment.can_upload : order.status === 'pending_payment');
-                  const statusLabel = uiState.label || getOrderStatusInfo(order.status).label;
+                  const statusLabel = uiState.label || getOrderStatusInfo(order.status, order.status_label).label;
                   const orderTotal = order.total_sdg ?? order.total_amount_sdg ?? 0;
                   const chipClass = getChipStyle(order.status, uiState.stage);
 

@@ -10,6 +10,7 @@ import {
   PackagePlus, Lock, TimerReset, FileUp, BadgeCheck, CircleX, PackageCheck, Store, Truck, UserCheck,
   CircleCheck, Ban, TimerOff, RotateCcw, StickyNote, RefreshCw, Clock, Eye, CircleDot,
 } from 'lucide-react';
+import { FALLBACK_STATUS_LABELS } from '../../utils/orderStatusLabels';
 
 /** Canonical event types, same order as OrderEventTypes::CANONICAL. */
 export const ORDER_EVENT_TYPES = [
@@ -62,18 +63,18 @@ export const EVENT_TYPE_META = {
   status_changed: { label: 'تغيير الحالة', icon: RefreshCw, color: 'neutral', text: 'تغيّرت حالة الطلب.' },
 };
 
-/** Order status -> chip. Labels match the customer-facing ORDER_STATUS_LABELS. */
+/** Order status -> chip. Labels come from the one fallback map (orderStatusLabels.js); the API label is applied by the caller. */
 export const ORDER_STATUS_META = {
-  pending_payment: { label: 'في انتظار التحويل البنكي', icon: Clock, color: 'warning' },
-  payment_review: { label: 'قيد المراجعة', icon: Eye, color: 'warning' },
-  confirmed: { label: 'تم التأكيد', icon: BadgeCheck, color: 'success' },
+  pending_payment: { label: FALLBACK_STATUS_LABELS.pending_payment, icon: Clock, color: 'warning' },
+  payment_review: { label: FALLBACK_STATUS_LABELS.payment_review, icon: Eye, color: 'warning' },
+  confirmed: { label: FALLBACK_STATUS_LABELS.confirmed, icon: BadgeCheck, color: 'success' },
   processing: { label: 'قيد التجهيز', icon: PackageCheck, color: 'info' },
-  ready_for_pickup: { label: 'جاهز للاستلام', icon: Store, color: 'info' },
-  out_for_delivery: { label: 'خرج للتوصيل', icon: Truck, color: 'info' },
-  delivered: { label: 'تم التسليم', icon: CircleCheck, color: 'success' },
-  completed: { label: 'تم التسليم', icon: CircleCheck, color: 'success' },
-  cancelled: { label: 'ملغي', icon: Ban, color: 'danger' },
-  expired: { label: 'منتهي الصلاحية', icon: TimerOff, color: 'danger' },
+  ready_for_pickup: { label: FALLBACK_STATUS_LABELS.ready_for_pickup, icon: Store, color: 'info' },
+  out_for_delivery: { label: FALLBACK_STATUS_LABELS.out_for_delivery, icon: Truck, color: 'info' },
+  delivered: { label: FALLBACK_STATUS_LABELS.completed, icon: CircleCheck, color: 'success' },
+  completed: { label: FALLBACK_STATUS_LABELS.completed, icon: CircleCheck, color: 'success' },
+  cancelled: { label: FALLBACK_STATUS_LABELS.cancelled, icon: Ban, color: 'danger' },
+  expired: { label: FALLBACK_STATUS_LABELS.expired, icon: TimerOff, color: 'danger' },
 };
 
 const warned = new Set();

@@ -84,7 +84,7 @@ describe('Admin New Features Component Tests', () => {
       </AuthContext.Provider>
     );
 
-    expect(html).toContain('إدارة الإعلانات');
+    expect(html).toContain('شريط الإعلان');
     expect(html).toContain('إضافة إعلان جديد');
   });
 
@@ -99,7 +99,8 @@ describe('Admin New Features Component Tests', () => {
       </AuthContext.Provider>
     );
 
-    expect(html).toContain('النشاط الأخير ومشتريات العملاء');
+    expect(html).toContain('المشتريات الأخيرة');
+    expect(html).toContain('تظهر للعملاء فقط طلبات مؤكدة وبدون أسماء');
     expect(html).toContain('شريط المشتريات');
   });
 
@@ -114,7 +115,7 @@ describe('Admin New Features Component Tests', () => {
       </AuthContext.Provider>
     );
 
-    expect(html).toContain('أقسام وصفوف الصفحة الرئيسية');
+    expect(html).toContain('ترتيب الصفحة الرئيسية');
     expect(html).toContain('إضافة قسم');
   });
 

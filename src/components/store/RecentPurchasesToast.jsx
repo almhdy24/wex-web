@@ -5,6 +5,7 @@ import { api } from '../../api/client';
 import { getProductImageUrl } from '../../utils/formatters';
 import styles from './RecentPurchasesToast.module.css';
 import { isDataSaver } from '../../utils/dataSaver';
+import { purchaseLabel } from '../../features/recentPurchases/recentPurchasesLogic';
 
 const SESSION_COUNT_KEY = 'wex_recent_purchases_session_count';
 const MAX_PER_SESSION = 3;
@@ -193,6 +194,7 @@ export default function RecentPurchasesToast({
         </div>
 
         <div className={styles.content}>
+          <span className={styles.toastLabel}>{purchaseLabel(currentItem)}</span>
           <div className={styles.toastText}>
             <span>تم شراء </span>
             <strong className={styles.highlightProduct}>{currentItem.product_name}</strong>

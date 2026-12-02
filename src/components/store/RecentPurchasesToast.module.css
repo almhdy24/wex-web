@@ -74,6 +74,13 @@
   line-height: var(--line-height-normal);
 }
 
+.toastLabel {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-block-end: 2px;
+}
+
 .toastText {
   color: var(--color-text-main);
   font-weight: 500;
