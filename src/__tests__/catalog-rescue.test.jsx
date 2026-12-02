@@ -193,7 +193,7 @@ describe('Phase 3: Catalog, Filter Sheet & Product Detail Rescue', () => {
       // Action buttons
       expect(html).toContain('أضف إلى السلة');
       expect(html).not.toContain('اطلب الآن');
-      expect(html).toContain('قارِن');
+      expect(html).toContain('قارن');
       expect(html).toContain('تُباع الأجهزة بالحالة الموضحة في هذه الصفحة.');
     });
   });

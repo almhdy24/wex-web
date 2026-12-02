@@ -66,6 +66,6 @@ describe('product page sticky bar (owner 4.7)', () => {
     expect(pos.every((p) => p > 0)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
     expect(html).toContain('خدوش خفيفة على الغطاء');
-    expect(html.indexOf('قارِن')).toBeLessThan(html.indexOf('pdp-condition'));
+    expect(html.indexOf('قارن')).toBeLessThan(html.indexOf('pdp-condition'));
   });
 });
