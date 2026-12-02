@@ -10,6 +10,7 @@ import { EMPTY_FORM, mergeApiSettings, validateBank, validateOps } from '../../f
 import { validateLimits, limitsPayload, LIMIT_RULES } from '../../features/settings/settingsLogic';
 import { fieldErrors } from '../../api/errorMapper';
 import { StoreHoursCard, RetentionCard, ReviewerCard, TrustPointsCard } from '../../features/settings/SettingsExtraCards';
+import AppUpdateCard from '../../features/settings/AppUpdateCard';
 import PolicyValuesCard from './policyValues/PolicyValuesCard';
 import { withSyncedDays } from './policyValues/policyValuesLogic';
 import { useToast } from '../../context/ToastContext';
@@ -257,6 +258,7 @@ export default function AdminSettingsPage() {
         <a href="#settings-retention">الاحتفاظ بالبيانات</a>
         <a href="#settings-policy-values">بيانات السياسات</a>
         <a href="#settings-reviewer">حساب المراجعة</a>
+        <a href="#settings-app-update">تحديث التطبيق</a>
         <a href="#settings-push">الإشعارات</a>
       </nav>
 
@@ -768,6 +770,10 @@ export default function AdminSettingsPage() {
               : p?.reviewer_account,
           }))}
         />
+      </div>
+
+      <div className={styles.anchorTarget}>
+        <AppUpdateCard settings={rawSettings} onSaved={(patch) => setRawSettings((p) => ({ ...p, ...patch }))} />
       </div>
 
       <div id="settings-push" className={styles.anchorTarget}>

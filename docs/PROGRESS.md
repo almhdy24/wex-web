@@ -8,6 +8,9 @@
 - [x] Contract tests src/__tests__/contracts.test.js (CONTRACT_DIR overrides the wex-api path; skipped with a note when the sibling is missing)
 - Open: no settings toggle exists for feature_flags (so no note added); app agent: no strings.ar.json change was needed in this part
 
+## ADMIN settings: app update card
+- [x] Card 'تحديث التطبيق' (src/features/settings/AppUpdateCard.jsx, appUpdateLogic.js): min_supported_version, latest_version, store_url; x.y.z and https validation, min>latest warning, confirm when raising min, changed keys only, API 422 inline, leave guard, staff read-only; test src/__tests__/app-update-card.test.jsx
+
 ## ROUND D (stored pages), branch fix/round-c in wex-web (owner decision: NO built-in policy text in code)
 - [x] Web: the 8 public pages (privacy, terms, returns, delivery, contact, faq, delete-account, about) render ONLY from `GET /api/v1/pages/{slug}` (StorePage, FaqPage accordion for `###` questions); `src/content/policies`, `public/policies`, `scripts/build_policies.mjs`, `docs/POLICY-EVIDENCE.md` and the policies test were deleted; 404 shows one generic state; last good response cached in localStorage; `/delete-account/request` is the real deletion form
 - [x] Admin: `/admin/pages` editor (protected badge, token picker, live preview, API validation inline, revisions drawer, leave guard) and the settings card `بيانات السياسات` (13 policy values)
