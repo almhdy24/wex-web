@@ -20,18 +20,18 @@ Status words: PASS (checked, evidence given), FAIL (known problem), PENDING (not
 
 | # | Check | How to verify | Status |
 |---|---|---|---|
-| B1 | Routes /privacy /terms /returns /delivery /contact /faq /delete-account exist, Arabic default, `?lang=en` works, visible toggle | `src/app/router.jsx`; `src/__tests__/policies.test.jsx` (language, anchors, ltr); CI screenshots | PASS in code and tests; UI proof in CI |
-| B2 | One content source; static export is current | `node scripts/build_policies.mjs --check`, then `git diff --exit-code public/policies docs/POLICY-EVIDENCE.md` after a build | PASS (version 2026-11-30.1) |
-| B3 | Every policy sentence has code evidence; evidence needles still found | `docs/POLICY-EVIDENCE.md`; `policies.test.jsx` ("evidence") | PASS |
-| B4 | No owner placeholder is left in the published text | `rg '"complete": false' public/policies/` must print nothing (it prints one hit per page that still has an open placeholder or no effective date) | FAIL until OWNER fills `values.json` (12 open: legal_entity, contact_email, hosting_country, grace_days, retention_days, return_window, refund_method, delivery_time, failed_delivery, governing_law, liability, suspension_terms; and `effective_date`) |
+| B1 | The 8 public pages (/privacy /terms /returns /delivery /contact /faq /delete-account /about) answer 200 with the full stored text in the raw HTML (static HTML from the server, no JavaScript), `?lang=en` where the admin wrote English; in the app shell the same paths work through client-side navigation | `curl -s https://<domain>/privacy` (and the other 7) shows the text; `src/app/router.jsx`; `src/__tests__/store-page.test.jsx` | PENDING live check after the upgrade request |
+| B2 | Policies live in the database, not in code: no policy text in web or app source | `src/__tests__/store-page.test.jsx` ("no built-in policy text"); production ran the upgrade request once (`POST /api/v1/internal/upgrade`, migrates and seeds the 8 pages) | PASS in code; PENDING upgrade request on production |
+| B3 | Privacy, terms and delete-account are active, complete (>= 300 characters) and the admin refuses to delete, deactivate or empty them; delete-account keeps `{{delete_account_form}}`; privacy keeps `{{contact_email}}` | Admin, Pages: the three show the `محمية` badge and an `فعّالة` status; `wex-api` PAGES-FORMAT.md | PASS in code (API + admin tests); OWNER re-reads the live text |
+| B4 | The 13 policy values are filled (an empty value prints a dash in the page) | Admin, Settings, card `بيانات السياسات`; `GET /api/v1/policies/values` has no empty required value; read each page once in the browser | OWNER (open: see `docs/OWNER-INPUT.md`) |
 | B5 | Policy URLs are public, not behind login, load in under a few seconds on mobile data, and the footer links to them | Open on a clean browser; footer has delivery, returns, privacy, terms, contact, delete account | PASS in code; verify live |
-| B6 | App links the policies: the app's "privacy policy" and "terms" rows must show the same text. Today `account_screen.dart` opens `/pages/privacy` (an API content page) | Change it to open the web page (`/privacy?lang=ar`) with `url_launcher` or render `public/policies/privacy.json` | PASS (the app reads policy_urls from /app-config; /privacy-policy redirects to /privacy on the web) |
-| B7 | Account deletion works on the web without the app | Staging: `/delete-account`, email, code, confirm; `accounts:purge` run; check anonymisation | PASS in code (API tests); PENDING live run |
-| B8 | Account deletion works in the app | App account screen, delete account, same API; then set `flags.appDeletion` true and rebuild policies | PASS in code (DeleteAccountScreen; policies flag appDeletion=true, policy test enforces the evidence). PENDING live run |
+| B6 | App links the policies: the app's "privacy policy" and "terms" rows show the same stored text (the app reads `GET /pages/{slug}` or opens the web page) | `account_screen.dart`; `/app-config` policy_urls; `/privacy-policy` redirects to `/privacy` on the web | PASS (verify against the build) |
+| B7 | Account deletion works on the web without the app | Staging: `/delete-account` (static page) links to `/delete-account/request`; email, code, confirm; `accounts:purge` run; check anonymisation | PASS in code (API tests); PENDING live run |
+| B8 | Account deletion works in the app | App account screen, delete account, same API; the stored delete-account page describes it | PASS in code (DeleteAccountScreen). PENDING live run |
 | B9 | Cancel deletion by signing in | Sign in during the grace period | PASS in code (API); PENDING live run |
 | B10 | Data export works | Account, security, download my data | PASS in code; PENDING live run |
-| B11 | Data safety answers match the code | `docs/PLAY-CONSOLE-ANSWERS.md` against `docs/DATA-MAP.md`; no analytics SDK (`policies.test.jsx`) | PASS (re-check if any SDK or field is added) |
-| B12 | Retention values: grace days and retention days in settings equal the policy text | Admin settings vs `values.json` | OWNER |
+| B11 | Data safety answers match the code | `docs/PLAY-CONSOLE-ANSWERS.md` against `docs/DATA-MAP.md`; no analytics SDK (`src/__tests__/data-safety-guards.test.js`) | PASS (re-check if any SDK or field is added) |
+| B12 | Retention values: grace days and retention days in the policy values equal the real settings | They are the same value: editing either in the admin settings updates both (server sync); the card `بيانات السياسات` and the card `الاحتفاظ بالبيانات` show the same numbers | PASS in code (API test PolicyValuesTest); OWNER confirms the numbers |
 | B13 | Content rating, target audience 18+, ads, financial features, app access, deletion forms completed | `docs/PLAY-CONSOLE-ANSWERS.md` sections 3 to 8 | PENDING (OWNER, console) |
 | B14 | Reviewer account created, tested once, then disabled; credentials only in the Play form | Admin settings, reviewer account | OWNER |
 
@@ -83,15 +83,14 @@ Release notes limit: check the console field limit when pasting. The lines above
 2. App: Play cannot return users to an older version code. Stop the staged rollout (halt rollout in the console), then publish a fixed build with a higher version code. If the bug is dangerous, set `min_supported_version` to the fixed build only after it is live, or turn on maintenance mode (`maintenance_enabled`, `maintenance_message_ar`) to protect users while fixing.
 3. API: migrations are additive with `down()`; to roll back, deploy the previous release and run `php spark migrate:rollback` only for the migrations added by this release. Prod needs `php spark migrate --all` before the new app version goes live, and `php spark audit:redact` once after the 1.12 release.
 4. Web: redeploy the previous build; service worker caches are versioned per build and clean up on activate.
-5. Policies: a wrong policy text is fixed by editing the JSON, running `node scripts/build_policies.mjs`, and redeploying; no app update is needed because the app opens the web page.
+5. Policies: a wrong policy text is fixed in the admin (Pages); every edit keeps the previous version (last 10, `السجل`) and one click restores it. No deploy and no app update is needed. After a fix, re-check the Play URLs `/privacy`, `/delete-account` and `/terms`.
 6. Decide in advance who can halt a rollout and who talks to testers.
 
 ## G. Commands that gate this document (web repo)
 
 ```
-node scripts/build_policies.mjs --check
-node node_modules/vitest/vitest.mjs run src/__tests__/policies.test.jsx
+node node_modules/vitest/vitest.mjs run src/__tests__/store-page.test.jsx src/__tests__/admin-pages-editor.test.jsx src/__tests__/policy-values-card.test.jsx src/__tests__/data-safety-guards.test.js
 node scripts/check-claims.mjs
 node scripts/check-copy.mjs
-rg '"complete": false' public/policies/    # must print nothing before release
+rg -n 'content/policies|POLICY_META|normalizePolicy' src    # must print nothing: no built-in policy text
 ```

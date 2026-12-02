@@ -1,14 +1,17 @@
 # Play Console answers (draft, Phase 5)
 
-Generated from `docs/DATA-MAP.md` and the real code. "Data-map rows" point to the numbered rows of section 1 of the data map. Play's questions and category names change; read each question in the console before pasting, and keep the answers equal to the policies at `/privacy` and to the code. Items marked TODO-OWNER need the owner (see `docs/OWNER-INPUT.md`). No credentials are written in this repository.
+Generated from `docs/DATA-MAP.md` and the real code. "Data-map rows" point to the numbered rows of section 1 of the data map. Play's questions and category names change; read each question in the console before pasting, and keep the answers equal to the policy pages stored in the database (read them at `/privacy`) and to the code. Items marked TODO-OWNER need the owner (see `docs/OWNER-INPUT.md`). No credentials are written in this repository.
 
 ## 1. Privacy policy and deletion URLs
 
 | Console field | Value |
 |---|---|
-| Privacy policy URL | `https://wex-technology.com/privacy` (TODO-OWNER confirm the production domain; page is public, Arabic by default, English with `?lang=en`) |
-| Account deletion URL (Data safety, "Delete account URL") | `https://wex-technology.com/delete-account` (public form: email, then emailed code; works without the app) |
-| Static copies of the policy text (for the app and listing) | `https://wex-technology.com/policies/*.json`, built by `node scripts/build_policies.mjs` |
+| Privacy policy URL | `https://wex-technology.com/privacy` (TODO-OWNER confirm the production domain; the server answers with static HTML of the page stored in the database, no JavaScript needed; Arabic by default, English with `?lang=en` when the admin wrote it) |
+| Account deletion URL (Data safety, "Delete account URL") | `https://wex-technology.com/delete-account` (static page explaining how to delete the account and what happens to the data, with a link to the real form at `/delete-account/request`: email, then emailed code; works without the app) |
+| Where the policy text lives | In the database (table `pages`), edited in the admin under Pages (`/admin/pages`). There is no policy text in the website code, the app code or in static JSON files. API: `GET /api/v1/pages/{slug}` |
+| Terms URL (listing, optional) | `https://wex-technology.com/terms` |
+
+After every edit of these pages in the admin, re-check that the Play URLs `/privacy`, `/delete-account` and `/terms` answer 200 with the full text in the raw HTML (`curl`, no JavaScript). The privacy, terms and delete-account pages are protected: the admin refuses to delete, deactivate or empty them. They are the owner's legal responsibility, and the privacy page must state what this document lists.
 
 ## 2. Data safety
 
@@ -16,7 +19,7 @@ Global answers
 - Does the app collect or share any of the required user data types: Yes (collects).
 - Is all of the user data collected by your app encrypted in transit: Yes. The app talks to the API over HTTPS only (default origin `https://wex-technology.com`, `lib/app/env.dart`), and the API sends HSTS in production.
 - Do you provide a way for users to request that their data is deleted: Yes. Web URL above, and the account page on the website. In-app path: pending Phase 4B; do not tick "in-app deletion" until it ships.
-- Data collected by SDKs: Google Sign-In and Firebase Cloud Messaging (Google) handle the sign-in token and the push token. No analytics, crash or ad SDK (verified; `src/__tests__/policies.test.jsx` guards the web side, `pubspec.yaml` the app side).
+- Data collected by SDKs: Google Sign-In and Firebase Cloud Messaging (Google) handle the sign-in token and the push token. No analytics, crash or ad SDK (verified; `src/__tests__/data-safety-guards.test.js` guards the web side and the app manifest, `pubspec.yaml` the app side).
 
 "Shared" below follows Play's rule that passing data to a service provider that processes it on the developer's behalf (hosting, email delivery, push delivery, Google Sign-In verification) is not "sharing". The owner confirms this reading against the current Play help text before submitting; if Play treats any row as shared, change that row and the policy text together.
 
@@ -38,7 +41,7 @@ Not collected (answer No): precise or approximate location, contacts, calendar, 
 
 Check before submitting
 - The merged release manifest (`build/app/intermediates/merged_manifests`) shows only INTERNET and POST_NOTIFICATIONS, and no `com.google.android.gms.permission.AD_ID` (Phase 5.2).
-- The Data safety form and `/privacy` list the same data. `docs/POLICY-EVIDENCE.md` is the proof.
+- The Data safety form and the stored privacy page (`/privacy`, edited in the admin) list the same data. Read the live page against `docs/DATA-MAP.md` before submitting; `docs/POLICY-EVIDENCE.md` no longer exists because the text is no longer generated from code.
 
 ## 3. Account deletion declaration
 

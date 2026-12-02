@@ -101,11 +101,15 @@ Conventions
 | GET | `/home-sections` | - | sections | app only |
 | GET | `/faq` | - | faq items | app only |
 | GET | `/pages` | - | page list | - |
-| GET | `/pages/{slug}` | - | page | app |
+| GET | `/pages/overrides` | - | `[{slug,title,updated_at}]` of active pages with a body (ETag, 60 s) | - |
+| GET | `/pages/{slug}` | - | `{slug,title,body,effective_date,updated_at,etag,lang}`; `?lang=en`; ETag + max-age 300 | app |
+| GET | `/pages/{slug}/html` | - | static HTML of the page (same as `/{slug}` for the 8 store pages) | - |
+| GET | `/policies/values` | - | the 13 owner policy values (string or `{ar,en}`), ETag | - |
 | GET | `/content/hero-slides` | - | alias | web |
 | GET | `/content/home-sections` | - | alias | web |
 | GET | `/content/faq` | - | alias | web |
 | GET | `/content/pages` | - | alias list | web |
+| GET | `/content/pages/overrides` | - | alias | web |
 | GET | `/content/pages/{slug}` | - | alias | web |
 
 ## 8. Admin and staff (`/admin/...`, admin+staff). Client: admin SPA (web repo) unless stated
@@ -164,7 +168,9 @@ Conventions
 | GET | `/admin/pages` | admin+staff | - | list | admin |
 | POST | `/admin/pages` | admin+staff | `slug,title,body,is_active` | item | admin |
 | GET | `/admin/pages/{id}` | admin+staff | - | item | - |
-| PATCH | `/admin/pages/{id}` | admin+staff | same | item | admin |
+| PATCH | `/admin/pages/{id}` | admin | `slug,title,body,title_en,body_en,effective_date,is_active` (keeps a revision) | item | admin |
+| GET | `/admin/pages/{id}/revisions` | admin | - | last 10 previous versions | admin |
+| POST | `/admin/pages/{id}/restore/{revisionId}` | admin | - | page | admin |
 | DELETE | `/admin/pages/{id}` | admin+staff | - | null | admin |
 | PATCH | `/admin/pages/{id}/toggle` | admin+staff | - | item | admin |
 | GET | `/admin/promotions` | admin | - | list (with views/clicks) | admin |
@@ -293,7 +299,14 @@ SEO meta HTML for crawlers/WhatsApp previews; used by crawlers/browsers, not by 
 |---|---|---|---|---|---|
 | GET | `/` | public | - | HTML with meta | - (crawlers) |
 | GET | `/catalog` | public | - | HTML with meta | - (crawlers) |
-| GET | `/faq` | public | - | HTML with meta | - (crawlers) |
+| GET | `/privacy` | public | - | static HTML of the admin-edited page (`?lang=en`) | - (crawlers, Play) |
+| GET | `/terms` | public | - | static HTML of the admin-edited page (`?lang=en`) | - (crawlers, Play) |
+| GET | `/returns` | public | - | static HTML of the admin-edited page (`?lang=en`) | - (crawlers, Play) |
+| GET | `/delivery` | public | - | static HTML of the admin-edited page (`?lang=en`) | - (crawlers, Play) |
+| GET | `/contact` | public | - | static HTML of the admin-edited page (`?lang=en`) | - (crawlers, Play) |
+| GET | `/faq` | public | - | static HTML of the admin-edited page (`?lang=en`) | - (crawlers, Play) |
+| GET | `/delete-account` | public | - | static HTML of the admin-edited page (`?lang=en`) | - (crawlers, Play) |
+| GET | `/about` | public | - | static HTML of the admin-edited page (`?lang=en`) | - (crawlers, Play) |
 | GET | `/products/{slug}` | public | - | HTML with meta | - (crawlers) |
 | GET | `/pages/{slug}` | public | - | HTML with meta | - (crawlers) |
 | GET | `/sitemap.xml` | public | - | XML | - (crawlers) |

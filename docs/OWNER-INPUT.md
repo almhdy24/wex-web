@@ -16,9 +16,11 @@ Placeholders for business facts. UI that depends on these stays hidden behind a 
 
 ## Phase 5: policies, Play listing, release (added 2026-11-30)
 
-How to answer: write the value next to the item and tell the agent; it goes into `src/content/policies/values.json` (policy texts) or the shop settings (live values), then `node scripts/build_policies.mjs` regenerates `public/policies/*.json` and `docs/POLICY-EVIDENCE.md`. Until a value is filled, the page shows a visible `[TODO-OWNER: ...]` marker for it. The release checklist fails while any marker is open.
+How to answer: policy text and the 13 policy values now live in the database and are edited by the owner in the admin: pages under Pages (`/admin/pages`), values under Settings, card `بيانات السياسات`. Nothing is written into the code. A value that is empty prints a dash in the page. Before the first publish the owner reads each page and fills the values below. On production the upgrade request (`POST /api/v1/internal/upgrade` with the cron token) must run once: it migrates and seeds the 8 pages. After editing, re-check the Play URLs `/privacy`, `/delete-account` and `/terms`.
 
-Policy placeholders (token id in backticks = key in `values.json`):
+- [ ] OWNER before each Play submission: open Admin, Pages, read privacy, terms and delete-account in full (they are your legal responsibility and must stay active and complete), then open `/privacy`, `/delete-account` and `/terms` on the live domain and check they answer 200 with the text.
+
+Policy values (key in backticks = `policy_values` key in the admin settings card; the token `{{key}}` prints it in a page):
 - [ ] TODO-OWNER `legal_entity`: legal name of the entity that runs the shop (privacy, terms, contact)
 - [ ] TODO-OWNER `contact_email`: public contact and privacy email address (privacy, delete-account, contact). Also needed for the Play Console contact field
 - [ ] TODO-OWNER `effective_date`: date the policies take effect (ISO, for example 2026-12-15). Set it when you publish
@@ -44,7 +46,7 @@ Play Console and release (never written in the repo):
 - [ ] TODO-OWNER reviewer account credentials for Play review: create them in admin, settings, reviewer account (the code is shown once), store the credentials in your password manager and paste them into Play Console, App access. Keep the reviewer account disabled except during review
 - [ ] TODO-OWNER support email shown on the Play listing and the developer website, if any
 - [ ] TODO-OWNER confirm there are no ad networks and no affiliate or tracking SDKs added outside the repos (ads declaration says none)
-- [ ] TODO-OWNER confirm the in-app deletion screen shipped in the app (Phase 4B), then set `flags.appDeletion` to true in `src/content/policies/meta.json`
+- [ ] TODO-OWNER confirm the in-app deletion screen shipped in the app (Phase 4B), then make sure the stored delete-account page describes it (admin, Pages)
 - [ ] API defaults to review: wex-api `SettingService` returns default texts for `policy_return`, `delivery_notes`, `policy_pickup` when unset. The web policy pages do not use them; if the app or any page shows those defaults, they are unconfirmed text
 - [ ] Android App Links: give the SHA-256 signing-certificate fingerprint(s) of the app (Play Console, App integrity, App signing key; plus the CI keystore if APKs are installed outside Play). The web team then publishes `/.well-known/assetlinks.json` (template and rules in `wex-app/docs/APP-LINKS.md`, placeholder `<SIGNING_CERT_SHA256_PLACEHOLDER>`). Until then product and order links open in the browser.
 - [ ] Store link for the in-app rating prompt: send `store_url` through `/app-config` (or give the Play Store URL for the `STORE_URL` build define). Without it the app never shows the rating prompt (no `in_app_review` package is installed).
@@ -64,7 +66,7 @@ Play Console and release (never written in the repo):
 - [ ] Production steps: run migrations 2026-12-10-000001/2, then `php spark prices:recompute --all` (or let the cron task do it).
 
 ## Owner answers applied (2026-12-01)
-- Applied in `src/content/policies/values.json`: legal_entity (ويكس تكنولوجي), contact_email (support@wex-technology.com), grace_days 14, retention_days 1825, governing_law, liability, suspension_terms, return_window, refund_method. Arabic is the owner's text; the English page uses a plain translation of each (review it).
+- Applied as the seeded defaults of the policy values (admin settings, `بيانات السياسات`): legal_entity (ويكس تكنولوجي), contact_email (support@wex-technology.com), grace_days 14, retention_days 1825, governing_law, liability, suspension_terms, return_window, refund_method. Arabic is the owner's text; the English page uses a plain translation of each (review it).
 - Settings equal the policy: `account_deletion_grace_days` 14 and `order_retention_days` 1825 (migration `2026-12-11-000001`, code defaults, test `PolicyValuesTest`). Retention 1825 days stays "to confirm with the shop accountant".
 - Mail aliases: `support@wex-technology.com` (customer contact, shown in the policy pages) and `unsubscribe@wex-technology.com` (footer of notification emails; create the mailbox or alias at the mail host).
 - Under-18 statement confirmed (privacy, children). `price_rounding_step` 5000 and `price_lock_hours` 4 confirmed.

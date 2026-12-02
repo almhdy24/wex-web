@@ -1,5 +1,8 @@
 # Returns sweep (Round C, owner policy: no returns after receipt)
 
+> Round D note: this file is a historical record of the Round C sweep. The files it cites under `src/content/policies/` and `public/policies/` were removed when the policy text moved into the database (edited in the admin Pages). The returns lint (`tools/lint_returns.py`) now guards strings, docs and the Play files, and the API refuses a page text that contradicts the return policy.
+
+
 Policy (owner, final): the shop has NO returns after receipt. The customer inspects the device at pickup or delivery. A clear technical defect not stated on the device page gets a full immediate refund by transfer to the paying account; in every other case there is no return and no refund. Shared text: `product.returnNote` in `docs/copy/strings.ar.json`; long form: `return_window` and `refund_method` in `src/content/policies/values.json` (bilingual).
 
 ## Command

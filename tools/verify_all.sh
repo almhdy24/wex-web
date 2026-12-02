@@ -111,7 +111,6 @@ done
 # h) docs consistency: routes vs openapi + API-INVENTORY, generated files in sync
 run docs-openapi "$WEX_API" php tools/check_openapi_routes.php --strict-inventory "--inventory=$WEX_WEB/docs/API-INVENTORY.md"
 run docs-tokens "$WEX_WEB" python3 scripts/gen_tokens.py --check
-run "$WEX_WEB" node scripts/build_policies.mjs --check
 # plain PHP logic checks (no framework boot, no database): order state machine, promotions, staff activity, error contract
 plain_php() { local f rc=0; for f in tests/order_logic_check.php tests/promotions_check.php tests/staff_activity_check.php tests/error_contract_check.php; do
   [ -f "$f" ] || continue; echo "-- $f"; php "$f" || rc=1; done; return $rc; }

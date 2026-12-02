@@ -1,6 +1,6 @@
 # Google Play listing (draft, Phase 5)
 
-Every sentence below is backed by code (see `docs/POLICY-EVIDENCE.md` and `docs/DATA-MAP.md`) or is a placeholder. Nothing here promises a warranty, a delivery time, a return window or a price. Lengths (counted as characters): Arabic short description 60, English short description 71 (limit 80); Arabic full description 1441, English 1889 (limit 4000). Re-count after any edit.
+Every sentence below is backed by code (see `docs/DATA-MAP.md`; policy text lives in the database and is edited in the admin) or is a placeholder. Nothing here promises a warranty, a delivery time, a return window or a price. Lengths (counted as characters): Arabic short description 60, English short description 71 (limit 80); Arabic full description 1441, English 1889 (limit 4000). Re-count after any edit.
 
 ## Store entry
 

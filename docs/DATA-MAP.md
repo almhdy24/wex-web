@@ -2,7 +2,7 @@
 
 Based only on code in wex-api (migrations, models, services, filters, Config), wex-web (`src`, `index.html`, `package.json`) and wex-app (`pubspec.yaml`, `AndroidManifest.xml`, `lib`), branch feat/release-v1. Not legal advice. "Retention" is what the code does; "owner" means the value is a setting or a business decision listed in `docs/OWNER-INPUT.md`.
 
-The policies (`src/content/policies`) and the Play Data safety answers (`docs/PLAY-CONSOLE-ANSWERS.md`) are written from this file; every policy sentence cites code in `docs/POLICY-EVIDENCE.md`. If the code changes, change this file, then the policies, then the Play answers.
+The policies live in the database (table `pages`, seeded once by the production upgrade request and edited in the admin under Pages; the website and the app contain no policy text) and the Play Data safety answers (`docs/PLAY-CONSOLE-ANSWERS.md`) are written from this file. The privacy page must state what this file lists, so when the code changes: change this file, then edit the privacy page in the admin, then the Play answers, then re-check the Play URLs `/privacy`, `/delete-account` and `/terms`. The owner values the pages print (`{{legal_entity}}`, `{{contact_email}}`, `{{grace_days}}`, `{{retention_days}}`, `{{hosting_country}}` and the rest) are edited in the admin settings card `بيانات السياسات` (API `policy_values`); `grace_days` and `retention_days` are the real deletion settings.
 
 Cron tasks (`CronRunner`, one external tick; `docs/HOSTING-LIMITS.md`): `orders:expire`, `push:work`, `push:reminders`, `alerts:sweep`, `search:reindex`, `accounts:purge`, `mail:send`, `integrity:check`, `retention:sweep` (daily), `cache:purge` (hourly), `orders:review-timeout`, `cache:suggestions`.
 
@@ -53,7 +53,7 @@ Cron tasks (`CronRunner`, one external tick; `docs/HOSTING-LIMITS.md`): `orders:
 | HelioHost (hosting) | Runs the PHP API, database, uploaded files, logs and the static web build. Receives all traffic. Server country: owner fact (`hosting_country`) | `wex-api/docs/DEPLOY_HELIOHOST.md`, `docs/HOSTING-LIMITS.md` |
 | Fonts | `@fontsource/tajawal` is a bundled package; no Google Fonts request | `package.json`, `index.html` |
 | Payments | No payment SDK or gateway: payment is a manual bank transfer; the shop's account details are shown after the order | `package.json`, `pubspec.yaml`, payment-accounts routes |
-| Analytics, crash reporting, ads | None. Verified: no gtag/Sentry/Crashlytics/Firebase Analytics/Hotjar/pixel/ads SDK in `index.html`, `package.json`, `pubspec.yaml`, `android/`; `firebase_core` is only the FCM prerequisite. Guarded by `src/__tests__/policies.test.jsx` | rg over the three repos |
+| Analytics, crash reporting, ads | None. Verified: no gtag/Sentry/Crashlytics/Firebase Analytics/Hotjar/pixel/ads SDK in `index.html`, `package.json`, `pubspec.yaml`, `android/`; `firebase_core` is only the FCM prerequisite. Guarded by `src/__tests__/data-safety-guards.test.js` | rg over the three repos |
 
 ## 3. Retention (values from code and settings)
 
@@ -78,7 +78,7 @@ Chunked: at most 500 rows per table and tick; a backlog drains over several tick
 
 ## 4. Deletion and export
 
-Web, signed in: account page, security tab: `POST /account/deletion-code` (code mailed), then `DELETE /account/request-deletion {code}` (or `{id_token}` for Google). Web, public: `/delete-account`: `POST /account/deletion-request {email}` then `POST /account/deletion-request/confirm {email, code}`; the first step answers the same whether or not the email exists. App: no deletion screen yet (Phase 4B; the policies hide the in-app sentence until `flags.appDeletion` is true).
+Web, signed in: account page, security tab: `POST /account/deletion-code` (code mailed), then `DELETE /account/request-deletion {code}` (or `{id_token}` for Google). Web, public: `/delete-account/request` (the form; the stored page at `/delete-account` links to it): `POST /account/deletion-request {email}` then `POST /account/deletion-request/confirm {email, code}`; the first step answers the same whether or not the email exists. App: see the app account screen; the stored delete-account page must describe only what exists.
 
 Request: sets `deletion_requested_at` and `deletion_scheduled_at = now + grace days`, revokes all sessions. Signing in or `POST /account/cancel-deletion` cancels it (login also notifies the owner). `accounts:purge` (cron) purges accounts past the date; legacy `DELETE /me` runs the same purge. The purge waits while the user has a confirmed, ready-for-pickup or out-for-delivery order, and cancels unpaid orders (pending payment, payment review) first.
 
@@ -108,6 +108,6 @@ Not covered by server deletion: data on the user's device (web storage is cleare
 5. Plain-text mail logs: OTP no longer in subjects; the log driver redacts codes in production and is refused in production (Resend is the production transport).
 6. Data export endpoint: fixed (`GET /account/export`).
 7. Client-side local data: web fixed (`clearPersonalData` on sign-out, wipe after a deletion request). App: sign-out clears the token; `LocalKeys.deletionExtraKeys` exists; verify in Phase 4B.
-8. App deletion entry point: OPEN (Phase 4B). The web page `/delete-account` serves as the Play Console web URL.
+8. App deletion entry point: OPEN (Phase 4B). The stored page `/delete-account` (static HTML from the server) serves as the Play Console web URL.
 9. Privacy-consent record: not implemented; not required by the current flows.
 10. Admin deactivation (`PATCH /admin/users/{id}/status`) erases nothing: unchanged by design.

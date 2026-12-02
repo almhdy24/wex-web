@@ -1,5 +1,10 @@
 # WEX release-v1 progress (hub for web, api, app; branch feat/release-v1 in all three repos)
 
+## ROUND D (stored pages), branch fix/round-c in wex-web (owner decision: NO built-in policy text in code)
+- [x] Web: the 8 public pages (privacy, terms, returns, delivery, contact, faq, delete-account, about) render ONLY from `GET /api/v1/pages/{slug}` (StorePage, FaqPage accordion for `###` questions); `src/content/policies`, `public/policies`, `scripts/build_policies.mjs`, `docs/POLICY-EVIDENCE.md` and the policies test were deleted; 404 shows one generic state; last good response cached in localStorage; `/delete-account/request` is the real deletion form
+- [x] Admin: `/admin/pages` editor (protected badge, token picker, live preview, API validation inline, revisions drawer, leave guard) and the settings card `بيانات السياسات` (13 policy values)
+- [x] Docs: PLAY-CONSOLE-ANSWERS, OWNER-INPUT, RELEASE-CHECKLIST, DATA-MAP say the policies live in the database; production needs the upgrade request once; re-check `/privacy`, `/delete-account`, `/terms` after editing
+
 ## ROUND C (market-fit copy + UX bug fixes), branch fix/round-c in wex-web, wex-api, wex-app. Runs BEFORE Play publishing.
 Brief: owner message 2026-11-30 (S1-S12 defects, Sudan market context, copy pipeline, MoneyText, AppBanner, price rounding, trust points, banned phrases, meta-verification, exit gate "ROUND C DONE - ready for the release round").
 Status: ROUND C DONE (2026-12-01). Final CI green: wex-api package+smoke MySQL 8.0 and MariaDB 10.6 (run 46543219904), wex-app verify+signed release (46543225948), wex-web ui-check (46543232141). verify_all OK 25/25, meta-verification 77/77 caught (docs/META-VERIFICATION.md), QA list docs/QA-ROUND-C.md (40 checks), owner inputs in docs/OWNER-INPUT.md.
