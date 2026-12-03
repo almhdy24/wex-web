@@ -28,7 +28,7 @@ describe('email settings payload', () => {
     expect(new Set(TEMPLATE_KEYS).size).toBe(TEMPLATE_KEYS.length);
   });
   it('words the undo toast', () => {
-    expect(toggleToastText({ email_enabled: false })).toMatch(/إيقاف/);
+    expect(toggleToastText({ email_enabled: false })).toMatch(/أُوقف/);
     expect(toggleToastText({ email_templates_enabled: { order_created: true } })).toMatch(/تأكيد إنشاء الطلب/);
   });
 });

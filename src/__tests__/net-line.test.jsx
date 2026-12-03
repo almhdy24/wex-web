@@ -113,8 +113,8 @@ describe.each(['store', 'admin'])('NetLine (%s layout)', (layout) => {
 describe('placement and style', () => {
   const read = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8');
   it('both layouts render the same line under their header', () => {
-    expect(read('layouts/StoreLayout.jsx')).toMatch(/<NetLine layout="store" \/>/);
-    expect(read('components/admin/AdminShell.jsx')).toMatch(/<\/header>\s*<NetLine layout="admin" \/>/);
+    expect(read('layouts/StoreLayout.jsx')).toMatch(/<NetLine layout="store" onViewSaved=\{viewSaved\} \/>/);
+    expect(read('components/admin/AdminShell.jsx')).toMatch(/<\/header>\s*<NetLine layout="admin" onViewSaved=\{viewSaved\} \/>/);
   });
   it('css: neutral tokens and logical properties only', () => {
     const css = read('net/NetLine.module.css');
