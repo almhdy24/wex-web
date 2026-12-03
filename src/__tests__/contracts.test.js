@@ -5,6 +5,7 @@ import {
   HAVE_CONTRACTS, SKIP_NOTE, loadContract, schemaFields, checkContract, readSrc,
 } from './helpers/contract';
 import { ORDER_STATUS_KEYS_ALL, FALLBACK_STATUS_LABELS } from '../utils/orderStatusLabels';
+import { NET_DEFAULTS, resolveNetConfig } from '../net/config.js';
 
 const d = HAVE_CONTRACTS ? describe : describe.skip;
 if (!HAVE_CONTRACTS) console.warn(SKIP_NOTE);
@@ -182,8 +183,21 @@ d('API contracts (docs/contracts) against the web', () => {
     expect(clean(r)).toEqual(OK);
   });
 
+  it('app-config network: the bundled defaults have exactly the schema keys and sit inside its ranges', () => {
+    const schema = loadContract('app-config-network');
+    expect(Object.keys(schema.properties).sort()).toEqual(Object.keys(NET_DEFAULTS).sort());
+    expect([...schema.required].sort()).toEqual(Object.keys(NET_DEFAULTS).sort());
+    for (const [key, def] of Object.entries(schema.properties)) {
+      if (key === 'probes') continue;
+      expect(NET_DEFAULTS[key], key).toBeGreaterThanOrEqual(def.minimum);
+      expect(NET_DEFAULTS[key], key).toBeLessThanOrEqual(def.maximum);
+    }
+    // a server value inside the range is taken as is
+    expect(resolveNetConfig({ slow_after_ms: 20000 }).slow_after_ms).toBe(20000);
+  });
+
   it('every contract file is covered by a test above', () => {
-    const covered = ['promotion', 'trust-point', 'shop', 'page', 'recent-purchase', 'coupon-quote', 'order-statuses', 'error-event'];
+    const covered = ['promotion', 'trust-point', 'shop', 'page', 'recent-purchase', 'coupon-quote', 'order-statuses', 'error-event', 'app-config-network'];
     const dir = process.env.CONTRACT_DIR || resolve(__dirname, '../../../wex-api/docs/contracts');
     const files = readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', ''));
     expect(files.filter((f) => !covered.includes(f))).toEqual([]);

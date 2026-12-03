@@ -151,6 +151,12 @@ export function readPageCache(slug, lang) {
   }
 }
 
+/** When the saved copy was stored (ms), or null for an entry without the stamp. Client side field, not part of the API page. */
+export function savedAt(entry) {
+  const at = entry?.cached_at;
+  return typeof at === 'number' ? at : null;
+}
+
 export function writePageCache(slug, lang, data) {
   try { localStorage.setItem(cacheKey(slug, lang), JSON.stringify({ ...data, cached_at: Date.now() })); } catch { /* storage full or blocked */ }
 }

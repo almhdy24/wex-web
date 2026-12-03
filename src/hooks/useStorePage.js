@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { useNetContext, useNetRetry } from '../net/NetProvider.jsx';
-import { clearPageCache, readPageCache, writePageCache } from '../utils/storePage';
+import { clearPageCache, readPageCache, savedAt, writePageCache } from '../utils/storePage';
 
 /**
  * @typedef {{slug: string, title: string, body: string, effective_date: string|null, updated_at: string, etag: string, lang: 'ar'|'en'}} StorePageData
@@ -62,8 +62,8 @@ export default function useStorePage(slug, lang) {
 
     // "View saved" on the network line: show the stored copy now (unless fresh data already arrived).
     // A page without a stored copy registers nothing, so the line offers no such button.
-    const unregister = monitor && cached && typeof cached.cached_at === 'number' && typeof monitor.registerSaved === 'function'
-      ? monitor.registerSaved(`page:${slug}:${lang}`, cached.cached_at, () => {
+    const unregister = monitor && cached && savedAt(cached) !== null && typeof monitor.registerSaved === 'function'
+      ? monitor.registerSaved(`page:${slug}:${lang}`, savedAt(cached), () => {
         // Immediate: no network probe for the English copy (the server may be the thing that is down).
         if (alive && !fresh) setState({ status: 'ready', page: cached, cached: true, hasEn: lang === 'en' || readPageCache(slug, 'en') !== null });
       })
