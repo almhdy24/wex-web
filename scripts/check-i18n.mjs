@@ -30,6 +30,7 @@ async function run() {
     return paths;
   }
 
+  const { STRINGS } = await import(path.join(srcDir, 'strings.g.js')); // t() keys come from the copy pipeline
   const definedArKeys = flatten(ar);
 
   function hasKey(obj, dotPath) {
@@ -83,7 +84,7 @@ async function run() {
     while ((m = tRegex.exec(content)) !== null) {
       const key = m[1];
       usedKeys.add(key);
-      if (!hasKey(ar, key)) {
+      if (!hasKey(ar, key) && !(key in STRINGS)) {
         missingKeys.push({ type: 't()', key, file: relPath });
       }
     }

@@ -152,7 +152,7 @@ export function readPageCache(slug, lang) {
 }
 
 export function writePageCache(slug, lang, data) {
-  try { localStorage.setItem(cacheKey(slug, lang), JSON.stringify(data)); } catch { /* storage full or blocked */ }
+  try { localStorage.setItem(cacheKey(slug, lang), JSON.stringify({ ...data, cached_at: Date.now() })); } catch { /* storage full or blocked */ }
 }
 
 export function clearPageCache(slug, lang) {

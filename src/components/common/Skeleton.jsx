@@ -1,5 +1,16 @@
-import React from 'react';
+import React, { useEffect, useId } from 'react';
+import { getNetMonitor } from '../../net/evidence.js';
 import styles from './Skeleton.module.css';
+
+/** A skeleton on screen = a section still loading: the network monitor times it (slow only after 12 s). */
+function useSectionLoading() {
+  const id = useId();
+  useEffect(() => {
+    const monitor = getNetMonitor();
+    monitor?.sectionStart(id);
+    return () => getNetMonitor()?.sectionEnd(id);
+  }, [id]);
+}
 
 export function Skeleton({
   variant = 'text',
@@ -8,6 +19,7 @@ export function Skeleton({
   borderRadius,
   className = '',
 }) {
+  useSectionLoading();
   const variantClass = styles[variant] || styles.text;
 
   const dynamicStyle = (width || height || borderRadius) ? {
@@ -26,6 +38,7 @@ export function Skeleton({
 }
 
 export function ProductCardSkeleton() {
+  useSectionLoading();
   return (
     // Same anatomy as ProductCard (4:3 photo, 2-line title, one line, price + 44px circle)
     // so nothing shifts when products arrive.
@@ -45,6 +58,7 @@ export function ProductCardSkeleton() {
 }
 
 export function TableSkeleton({ rows = 5, cols = 4 }) {
+  useSectionLoading();
   return (
     <div className={styles.tableSkeleton} aria-hidden="true">
       {Array.from({ length: rows }).map((_, r) => (

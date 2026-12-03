@@ -7,12 +7,14 @@ import { PushProvider } from '../context/PushContext';
 import { CartProvider } from '../context/CartContext';
 import { FavoritesProvider } from '../context/FavoritesContext';
 import { CompareProvider } from '../context/CompareContext';
+import { NetProvider } from '../net/NetProvider.jsx';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 
 export default function App() {
   return (
     <ErrorBoundary>
       <ToastProvider>
+        <NetProvider>
         <AuthProvider>
           <PushProvider>
             <CartProvider>
@@ -24,6 +26,7 @@ export default function App() {
             </CartProvider>
           </PushProvider>
         </AuthProvider>
+        </NetProvider>
       </ToastProvider>
     </ErrorBoundary>
   );

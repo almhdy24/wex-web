@@ -7,8 +7,9 @@
 
 import { parseErrorBody, TERMINAL_AUTH_CODES } from './errorMapper';
 import { newRequestId, clientHeaders } from '../utils/requestMeta';
+import { reportRequestFailure } from '../net/evidence.js';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
 
 // In-memory access token storage (never stored in localStorage/sessionStorage)
 let memoryAccessToken = null;
@@ -368,7 +369,8 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
     if (error instanceof ApiError) {
       throw error;
     }
-    // Network failure / Offline
+    // Network failure: only evidence for the network monitor, which probes on its own.
+    reportRequestFailure();
     throw new ApiError('تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.', 0, null, null, { requestId });
   }
 }

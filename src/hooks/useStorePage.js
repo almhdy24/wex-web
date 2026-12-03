@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
+import { noteSnapshot } from '../net/evidence.js';
 import { clearPageCache, readPageCache, writePageCache } from '../utils/storePage';
 
 /**
@@ -66,7 +67,10 @@ export default function useStorePage(slug, lang) {
           setState({ status: 'missing' });
           return null;
         }
-        if (cached) return finish(cached, true);
+        if (cached) {
+          noteSnapshot(typeof cached.cached_at === 'number' ? cached.cached_at : null);
+          return finish(cached, true);
+        }
         setState({ status: 'error', message: err?.message || '' });
         return null;
       });
