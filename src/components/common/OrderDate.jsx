@@ -5,7 +5,7 @@ import styles from './OrderDate.module.css';
 /**
  * Format order date line as safe string for plain-text contexts.
  */
-export function formatOrderDateLine(isoString, label = 'تم الإنشاء:') {
+export function formatOrderDateLine(isoString, label = 'تاريخ الإنشاء:') {
   if (!isoString) return '';
   const dateStr = formatDate(isoString);
   const timeStr = format12hTime(isoString);
@@ -25,7 +25,7 @@ export function formatOrderDateLine(isoString, label = 'تم الإنشاء:') {
  */
 export default function OrderDate({
   date,
-  label = 'تم الإنشاء:',
+  label = 'تاريخ الإنشاء:',
   showRelative = true,
   className = '',
 }) {

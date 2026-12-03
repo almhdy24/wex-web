@@ -105,7 +105,7 @@ export default function AdminCategoriesPage() {
       setEditModal((prev) => ({ ...prev, submitting: true }));
       if (editModal.isEdit) {
         await adminApi.updateCategory(editModal.id, payload);
-        success('تم تحديث الفئة بنجاح');
+        success('حُدّثت الفئة');
       } else {
         await adminApi.createCategory(payload);
         success('تمت إضافة الفئة بنجاح');
@@ -124,7 +124,7 @@ export default function AdminCategoriesPage() {
     try {
       setDeleteModal((prev) => ({ ...prev, loading: true }));
       await adminApi.deleteCategory(deleteModal.category.id);
-      success('تم حذف الفئة بنجاح');
+      success('حُذفت الفئة');
       setDeleteModal({ open: false, category: null, loading: false });
       fetchCategories();
     } catch (err) {

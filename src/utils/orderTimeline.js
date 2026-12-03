@@ -59,8 +59,8 @@ export function buildOrderTimeline(order) {
     { key: 'transfer', label: 'إشعار التحويل', rank: 1, at: lastTime(events, 'payment_review') },
     { key: 'review', label: 'مراجعة المحل', rank: 2, at: lastTime(events, 'confirmed') },
     { key: 'confirmed', label: 'تم التأكيد', rank: 3, at: lastTime(events, 'confirmed') },
-    { key: fulfilKey, label: isDelivery ? 'خرج للتوصيل' : 'جاهز للاستلام', rank: 4, at: lastTime(events, fulfilKey) },
-    { key: 'completed', label: isDelivery ? 'تم التسليم' : 'تم الاستلام', rank: 5, at: lastTime(events, 'completed') },
+    { key: fulfilKey, label: isDelivery ? 'قيد التوصيل' : 'جاهز للاستلام', rank: 4, at: lastTime(events, fulfilKey) },
+    { key: 'completed', label: isDelivery ? 'تم التسليم' : 'استُلم', rank: 5, at: lastTime(events, 'completed') },
   ];
 
   if (TERMINAL_BAD.includes(status)) {

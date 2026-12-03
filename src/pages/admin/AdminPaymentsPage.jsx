@@ -163,7 +163,7 @@ export default function AdminPaymentsPage() {
       await adminApi.reviewPaymentProof(currentOrder.order_number, currentProof.id, {
         action: 'approve',
       });
-      success(`تم اعتماد تحويل الطلب #${currentOrder.order_number} بنجاح`);
+      success(`اعتُمد تحويل الطلب #${currentOrder.order_number} بنجاح`);
       setApproveModalOpen(false);
       // Remove approved order from local queue and clamp current index
       setQueue((prev) => {
@@ -194,7 +194,7 @@ export default function AdminPaymentsPage() {
         action: 'reject',
         note: finalReason,
       });
-      success(`تم رفض إشعار الطلب #${currentOrder.order_number} وإبلاغ العميل`);
+      success(`رُفض إشعار الطلب #${currentOrder.order_number} وأُبلغ العميل`);
       setRejectModalOpen(false);
       setSelectedRejectReason('');
       setCustomRejectNote('');

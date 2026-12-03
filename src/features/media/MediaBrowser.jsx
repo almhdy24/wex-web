@@ -12,7 +12,7 @@ import useMediaUpload from './useMediaUpload';
 import { altStatus, formatBytes, queueSummary, thumbUrl, toggleSelection, unusedAssets } from './mediaLogic';
 import styles from './media.module.css';
 
-const STATUS_TEXT = { queued: 'في الانتظار', uploading: 'جارٍ الرفع', done: 'تم الرفع', duplicate: 'موجودة مسبقاً في المكتبة', error: '' };
+const STATUS_TEXT = { queued: 'في الانتظار', uploading: 'جارٍ الرفع', done: 'رُفعت', duplicate: 'موجودة مسبقاً في المكتبة', error: '' };
 
 /**
  * Library browser used by the picker (mode 'pick') and by the library page (mode 'manage').
@@ -51,7 +51,7 @@ export default function MediaBrowser({
       }
     },
     onCapped: (n) => warning(`أُضيف 50 ملفًا فقط، وتبقى ${n} ملفات. أعد رفعها.`),
-    onIgnored: (n) => warning(n === 1 ? 'تم تجاهل ملف ليس صورة' : `تم تجاهل ${n} ملفات ليست صوراً`),
+    onIgnored: (n) => warning(n === 1 ? 'لم يُقبل ملف ليس صورة' : `لم تُقبل ${n} ملفات ليست صوراً`),
   });
 
   useEffect(() => { onKnownChange?.(lib.items); }, [lib.items, onKnownChange]);

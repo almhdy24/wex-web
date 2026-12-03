@@ -8,7 +8,7 @@ export const FALLBACK_STATUS_LABELS = {
   payment_review: 'قيد المراجعة',
   confirmed: 'تم التأكيد',
   ready_for_pickup: 'جاهز للاستلام',
-  out_for_delivery: 'خرج للتوصيل',
+  out_for_delivery: 'قيد التوصيل',
   completed: 'تم التسليم',
   cancelled: 'ملغي',
   expired: 'منتهي الصلاحية',

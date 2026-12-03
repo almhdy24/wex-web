@@ -172,7 +172,7 @@ export default function AdminProductFormPage() {
     onSubtype(res.data?.key);
   };
   const imageActions = imgs.api;
-  const removeImage = (key) => { imageActions.remove(key); info('تم تعليم الصورة للحذف عند الحفظ', undefined, { label: 'تراجع', onClick: () => imageActions.undo(key) }); };
+  const removeImage = (key) => { imageActions.remove(key); info('عُلّمت الصورة للحذف عند الحفظ', undefined, { label: 'تراجع', onClick: () => imageActions.undo(key) }); };
   const photoActions = { ...imageActions, remove: removeImage };
 
   // ---- nav state

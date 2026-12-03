@@ -54,7 +54,7 @@ export default function UpdateToast() {
   if (reloadReady) {
     return (
       <div className={styles.bar} role="status">
-        <span>تم تحديث اللوحة. أعد التحميل بعد حفظ عملك.</span>
+        <span>صدر تحديث للوحة. أعد التحميل بعد حفظ عملك.</span>
         <button type="button" onClick={() => window.location.reload()}>إعادة التحميل</button>
       </div>
     );

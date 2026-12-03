@@ -207,7 +207,7 @@ export default function VerifyOtpPage() {
 
     try {
       const res = await authApi.requestEmailOtp(emailParam);
-      success(res.message || 'تم إرسال رمز تحقق جديد');
+      success(res.message || 'وصل رمز تحقق جديد');
       setCountdown(60);
       setDigits(['', '', '', '', '', '']);
       inputRefs.current[0]?.focus();

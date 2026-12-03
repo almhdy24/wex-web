@@ -118,7 +118,7 @@ export default function NotificationsPage() {
       await notificationsApi.markAllRead();
       setItems((prev) => prev.map((n) => ({ ...n, is_read: true })));
       push?.refreshUnreadCount();
-      success('تم تعليم كل الإشعارات كمقروءة');
+      success('عُلّمت كل الإشعارات كمقروءة');
     } catch (err) {
       toastError(err.message || 'تعذر تحديث الإشعارات');
     } finally {
@@ -271,7 +271,7 @@ export default function NotificationsPage() {
 
         {undo && (
           <div className={styles.undoBar} role="status">
-            <span>تم حذف الإشعار</span>
+            <span>حُذف الإشعار</span>
             <button type="button" onClick={undoRemove}>تراجع</button>
           </div>
         )}

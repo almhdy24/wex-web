@@ -91,7 +91,7 @@ export default function AdminShippingZonesPage() {
         fee_sdg: zone.fee_sdg,
         is_active: nextStatus,
       });
-      success(nextStatus ? 'تم تفعيل منطقة التوصيل' : 'تم إيقاف منطقة التوصيل');
+      success(nextStatus ? 'فُعّلت منطقة التوصيل' : 'أُوقفت منطقة التوصيل');
     } catch (err) {
       toastError(err.message || 'تعذر تعديل حالة المنطقة');
       fetchZones();
@@ -116,7 +116,7 @@ export default function AdminShippingZonesPage() {
       setEditModal((prev) => ({ ...prev, submitting: true }));
       if (editModal.isEdit) {
         await adminApi.updateShippingZone(editModal.id, payload);
-        success('تم تحديث منطقة التوصيل بنجاح');
+        success('حُدّثت منطقة التوصيل');
       } else {
         await adminApi.createShippingZone(payload);
         success('تمت إضافة منطقة التوصيل');
@@ -134,7 +134,7 @@ export default function AdminShippingZonesPage() {
     try {
       setDeleteDialog((prev) => ({ ...prev, loading: true }));
       await adminApi.deleteShippingZone(deleteDialog.zone.id);
-      success('تم حذف منطقة التوصيل بنجاح');
+      success('حُذفت منطقة التوصيل');
       setDeleteDialog({ open: false, zone: null, loading: false });
       fetchZones();
     } catch (err) {

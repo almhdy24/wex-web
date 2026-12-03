@@ -25,7 +25,7 @@ export default function PaymentAccountsDisplay({
     const triggerSuccess = () => {
       setCopiedKey(key);
       success({
-        title: successMsg || 'تم النسخ',
+        title: successMsg || 'نُسخ',
         detail: <LatinText>{str}</LatinText>,
         dedupeKey: `copy-${str}`,
       });

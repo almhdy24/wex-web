@@ -38,7 +38,7 @@ function useSavePatch(settings, onSaved, okText) {
       await adminApi.updateSettings(patch);
       onSaved?.(patch);
       if (previous && actionToast) {
-        actionToast(okText, { label: 'تراجع', onClick: async () => { try { await adminApi.updateSettings(previous); onSaved?.(previous); success('تم التراجع.'); } catch (e) { apiError(e, 'تعذر التراجع.'); } } });
+        actionToast(okText, { label: 'تراجع', onClick: async () => { try { await adminApi.updateSettings(previous); onSaved?.(previous); success('أُلغي التغيير.'); } catch (e) { apiError(e, 'تعذر التراجع.'); } } });
       } else {
         success(okText);
       }
@@ -59,7 +59,7 @@ export function StoreHoursCard({ settings, onSaved }) {
   const [rows, setRows] = useState(() => parseHours(settings?.store_hours));
   const [errors, setErrors] = useState({});
   useEffect(() => { setRows(parseHours(settings?.store_hours)); }, [settings?.store_hours]);
-  const { run, saving, err } = useSavePatch(settings, onSaved, 'تم حفظ ساعات العمل.');
+  const { run, saving, err } = useSavePatch(settings, onSaved, 'حُفظت ساعات العمل.');
   const set = (k, patch) => setRows((r) => ({ ...r, [k]: { ...r[k], unset: false, ...patch } }));
 
   const save = async (e) => {
@@ -119,7 +119,7 @@ export function RetentionCard({ settings, onSaved }) {
   const [vals, setVals] = useState(pick(settings));
   const [errors, setErrors] = useState({});
   useEffect(() => { setVals(pick(settings)); }, [settings?.order_retention_days, settings?.account_deletion_grace_days]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { run, saving, err } = useSavePatch(settings, onSaved, 'تم حفظ مدد الاحتفاظ بالبيانات.');
+  const { run, saving, err } = useSavePatch(settings, onSaved, 'حُفظت مدد الاحتفاظ بالبيانات.');
   const [confirmShort, setConfirmShort] = useState(false);
 
   const save = async (e, confirmShort = false) => {
@@ -180,7 +180,7 @@ export function ReviewerCard({ settings, onSaved }) {
   const [shownCode, setShownCode] = useState(''); // lives in memory only, cleared on dismiss/unmount
   const [errors, setErrors] = useState({});
   const [confirmOn, setConfirmOn] = useState(false);
-  const { run, saving, err } = useSavePatch(settings, onSaved, 'تم حفظ حساب المراجعة.');
+  const { run, saving, err } = useSavePatch(settings, onSaved, 'حُفظ حساب المراجعة.');
   useEffect(() => () => setShownCode(''), []);
   useEffect(() => { setEnabled(Boolean(settings?.reviewer_account?.enabled)); setEmail(settings?.reviewer_account?.email || ''); }, [settings?.reviewer_account?.enabled, settings?.reviewer_account?.email]);
 
@@ -236,7 +236,7 @@ export function ReviewerCard({ settings, onSaved }) {
             <span className={styles.code}>{shownCode}</span>
             <div className={styles.row}>
               <button type="button" className={hc.btn} onClick={() => copyText(shownCode)}><Copy size={16} aria-hidden="true" /> نسخ الرمز</button>
-              <button type="button" className={hc.btn} onClick={() => setShownCode('')}>تم النسخ، إخفاء</button>
+              <button type="button" className={hc.btn} onClick={() => setShownCode('')}>نُسخ، إخفاء</button>
             </div>
           </div>
         ) : null}
@@ -264,7 +264,7 @@ export function TrustPointsCard({ settings, onSaved }) {
   const [rows, setRows] = useState(() => parseTrustPoints(settings?.trust_points));
   const [errors, setErrors] = useState({});
   useEffect(() => { setRows(parseTrustPoints(settings?.trust_points)); }, [settings?.trust_points]);
-  const { run, saving, err } = useSavePatch(settings, onSaved, 'تم حفظ نقاط الثقة.');
+  const { run, saving, err } = useSavePatch(settings, onSaved, 'حُفظت نقاط الثقة.');
   const set = (i, patch) => { setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x))); setErrors({}); };
   // 422 from the API (for example a banned marketing phrase) is shown under the list.
   const serverMsg = err?.fields?.trust_points || null;

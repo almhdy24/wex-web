@@ -32,7 +32,7 @@ export default function ExportFlow({ columns, filename, loadedRows, total = null
   const finish = (rows, truncated) => {
     downloadCsv(`${filename}-${new Date().toISOString().slice(0, 10)}.csv`, buildCsv(columns, rows));
     try { onExported?.(rows.length); } catch { /* the audit call must never break the export */ }
-    success(truncated ? `تم تصدير ${fmt(rows.length)} صفاً. هذا الحد الأقصى للتصدير.` : `تم تصدير ${fmt(rows.length)} صفاً.`);
+    success(truncated ? `صُدّر ${fmt(rows.length)} صفاً. هذا الحد الأقصى للتصدير.` : `صُدّر ${fmt(rows.length)} صفاً.`);
     setOpen(false);
   };
 
@@ -79,7 +79,7 @@ export default function ExportFlow({ columns, filename, loadedRows, total = null
           {busy ? (
             <>
               <progress className={styles.progress} max={target} value={progress} aria-label="تقدم التحميل" />
-              <p className={styles.muted} role="status" aria-live="polite">تم تحميل {fmt(progress)} من {fmt(target)} صف...</p>
+              <p className={styles.muted} role="status" aria-live="polite">حُمّل {fmt(progress)} من {fmt(target)} صف...</p>
             </>
           ) : null}
           {errMsg ? <p className={styles.err} role="alert">{errMsg}</p> : null}

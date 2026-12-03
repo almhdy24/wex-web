@@ -8,7 +8,7 @@ export default function CopyField({
   label,
   value,
   copyValue,
-  toastMessage = 'تم النسخ',
+  toastMessage = 'نُسخ',
   className = '',
 }) {
   const [copied, setCopied] = useState(false);
@@ -31,7 +31,7 @@ export default function CopyField({
       }
       setCopied(true);
       showToast({
-        title: toastMessage || 'تم النسخ',
+        title: toastMessage || 'نُسخ',
         detail: textToCopy ? <LatinText>{textToCopy}</LatinText> : null,
         type: 'success',
         dedupeKey: `copy-${textToCopy}`,
@@ -63,7 +63,7 @@ export default function CopyField({
         {copied ? (
           <>
             <Check size={14} strokeWidth={2} aria-hidden="true" />
-            <span>تم</span>
+            <span>نُسخ</span>
           </>
         ) : (
           <>

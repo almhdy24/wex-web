@@ -132,7 +132,7 @@ export default function AdminPromotionFormPage() {
       } else {
         await adminApi.createPromotion(payload);
       }
-      success('تم حفظ العرض');
+      success('حُفظ العرض');
       navigate('/admin/promotions');
     } catch (err) {
       const mapped = mapApiErrors(err);

@@ -20,7 +20,7 @@ export default function PhotosSection({ images, actions, error, onWarn, onFilesA
 
   const add = async (fileList) => {
     const files = [...fileList].filter((f) => /^image\//.test(f.type));
-    if (files.length < fileList.length) onWarn?.('تم تجاهل ملفات ليست صوراً');
+    if (files.length < fileList.length) onWarn?.('لم تُقبل ملفات ليست صورًا');
     if (files.length > room) onWarn?.(`الحد الأقصى ${MAX_IMAGES} صور`);
     const take = files.slice(0, Math.max(room, 0));
     const prepared = await Promise.all(take.map(async (f) => {

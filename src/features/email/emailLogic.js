@@ -10,7 +10,7 @@ export const TEMPLATE_GROUPS = [
       { key: 'payment_approved', name: 'قبول الدفع', text: 'يعلم العميل أن الدفع قُبل وأن الطلب مؤكد.', defaultOn: true },
       { key: 'payment_rejected', name: 'رفض الدفع', text: 'يعلم العميل أن الدفع لم يُقبل ليتصرف قبل انتهاء المهلة.', defaultOn: true },
       { key: 'ready_for_pickup', name: 'جاهز للاستلام', text: 'يعلم العميل أن طلبه جاهز في المحل.', defaultOn: true },
-      { key: 'out_for_delivery', name: 'خرج للتوصيل', text: 'يعلم العميل أن طلبه في الطريق إليه.', defaultOn: false },
+      { key: 'out_for_delivery', name: 'قيد التوصيل', text: 'يعلم العميل أن طلبه في الطريق إليه.', defaultOn: false },
       { key: 'order_completed', name: 'اكتمال الطلب', text: 'رسالة شكر بعد تسليم الطلب.', defaultOn: false },
       { key: 'order_expired', name: 'انتهاء مهلة الطلب', text: 'يعلم العميل أن الطلب أُلغي لانتهاء مهلة الدفع.', defaultOn: false },
       { key: 'lock_warning', name: 'قرب انتهاء تثبيت السعر', text: 'ينبه العميل قبل أن ينتهي تثبيت السعر.', defaultOn: false },
@@ -74,9 +74,9 @@ export function applyEmailPatch(current, patch) {
 }
 
 export function toggleToastText(patch) {
-  if ('email_enabled' in patch) return patch.email_enabled ? 'تم تشغيل البريد الإلكتروني' : 'تم إيقاف البريد الإلكتروني';
+  if ('email_enabled' in patch) return patch.email_enabled ? 'شُغّل البريد الإلكتروني' : 'أُوقف البريد الإلكتروني';
   const [k, v] = Object.entries(patch.email_templates_enabled || {})[0] || [];
-  return k ? `${v ? 'تم تفعيل' : 'تم إيقاف'} رسالة ${templateName(k)}` : 'تم حفظ الإعداد';
+  return k ? `${v ? 'فُعّلت' : 'أُوقفت'} رسالة ${templateName(k)}` : 'حُفظ الإعداد';
 }
 
 /** Why a test mail failed, in words that say what to do. */

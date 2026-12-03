@@ -48,7 +48,7 @@ export default function AppUpdateCard({ settings, onSaved }) {
     try {
       await adminApi.updateSettings(payload);
       onSaved?.(payload);
-      success('تم حفظ إعدادات تحديث التطبيق.');
+      success('حُفظت إعدادات تحديث التطبيق.');
     } catch (err) {
       const d = describeApiError(err, 'تعذر الحفظ. حاول مجدداً.');
       const f = fieldErrors(err);

@@ -125,11 +125,11 @@ const PATH_PICKUP = ['pending_payment', 'payment_review', 'confirmed', 'ready_fo
 const PATH_DELIVERY = ['pending_payment', 'payment_review', 'confirmed', 'out_for_delivery', 'completed'];
 
 const STEP_LABELS = {
-  pending_payment: 'تم إنشاء الطلب',
+  pending_payment: 'أُنشئ الطلب',
   payment_review: 'استلام إشعار التحويل',
   confirmed: 'تأكيد الدفع',
   ready_for_pickup: 'جاهز للاستلام',
-  out_for_delivery: 'خرج للتوصيل',
+  out_for_delivery: 'قيد التوصيل',
   completed: 'تم التسليم',
 };
 
@@ -201,14 +201,14 @@ export function whatsappTemplates(order, ctx = {}) {
     const note = (order.proofs || order.payment_proofs || []).find((p) => p.status === 'rejected')?.review_note;
     if (note) add('rejected', 'سبب رفض الإشعار', `${hello} تعذر قبول إشعار التحويل ل${noun(order)}. السبب: ${note}`);
   }
-  if (order?.status === 'confirmed') add('confirmed', 'تم تأكيد الدفع', `${hello} تم تأكيد الدفع ل${noun(order)} ونجهّزه الآن.`);
+  if (order?.status === 'confirmed') add('confirmed', 'تأكد الدفع', `${hello} تأكد الدفع ل${noun(order)} ونجهّزه الآن.`);
   if (order?.status === 'ready_for_pickup') add('ready', 'جاهز للاستلام', `${hello} ${noun(order)} جاهز للاستلام من المحل.`);
   if (order?.status === 'out_for_delivery') {
     const c = order.courier_name ? ` المندوب: ${order.courier_name}${order.courier_phone ? ` (${order.courier_phone})` : ''}.` : '';
-    add('delivery', 'خرج للتوصيل', `${hello} ${noun(order)} خرج للتوصيل.${c}`);
+    add('delivery', 'قيد التوصيل', `${hello} ${noun(order)} قيد التوصيل.${c}`);
   }
   if (order?.status === 'completed') add('thanks', 'شكر بعد التسليم', `${hello} وصل ${noun(order)}. شكرًا لك.`);
-  if (order?.status === 'cancelled' && order.cancelled_reason) add('cancelled', 'سبب الإلغاء', `${hello} تم إلغاء ${noun(order)}. السبب: ${order.cancelled_reason}`);
+  if (order?.status === 'cancelled' && order.cancelled_reason) add('cancelled', 'سبب الإلغاء', `${hello} أُلغي ${noun(order)}. السبب: ${order.cancelled_reason}`);
   return t;
 }
 

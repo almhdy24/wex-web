@@ -28,8 +28,8 @@ export default function UndoBar() {
     try {
       const res = await current.run();
       undoStore.remove(current.id);
-      if (res && res.failed) apiError(null, `تم التراجع جزئياً. تعذر التراجع عن ${res.failed} عناصر.`);
-      else success('تم التراجع.');
+      if (res && res.failed) apiError(null, `أُلغي بعض التغييرات فقط. تعذر إلغاء ${res.failed} عناصر.`);
+      else success('أُلغي التغيير.');
     } catch (e) {
       undoStore.remove(current.id);
       apiError(e, 'تعذر التراجع. حدّث الصفحة وتحقق من الحالة.');

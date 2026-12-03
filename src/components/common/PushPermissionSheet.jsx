@@ -35,7 +35,7 @@ export default function PushPermissionSheet({
       setLocalDismissed(true);
       onClose?.();
     } else if (res?.state === 'denied') {
-      setFeedback('تم رفض الإذن من المتصفح. يمكنك تفعيله لاحقاً من إعدادات الموقع.');
+      setFeedback('رفض المتصفح الإذن. يمكنك تفعيله لاحقًا من إعدادات الموقع.');
     } else if (res?.state === 'disabled') {
       setFeedback('خدمة الإشعارات الفورية غير مفعّلة حالياً من الإدارة.');
     }

@@ -247,7 +247,7 @@ export default function ProductDetailPage({
     }
     try {
       await navigator.clipboard.writeText(pageUrl);
-      toast.success('تم نسخ الرابط');
+      toast.success('نُسخ الرابط');
     } catch {
       toast.error('تعذر نسخ الرابط من هذا المتصفح.');
     }

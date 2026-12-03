@@ -139,7 +139,7 @@ export default function AdminPaymentAccountsPage() {
         success('تمت إضافة حساب الدفع بنجاح وإرسال تنبيه للمشرفين');
       } else if (pendingAction.type === 'update') {
         await api.patch(`/admin/payment-accounts/${pendingAction.id}`, pendingAction.data);
-        success('تم تحديث بيانات الحساب البنكي بنجاح');
+        success('حُدّثت بيانات الحساب البنكي');
       }
       setModalOpen(false);
       setConfirmDialogOpen(false);
@@ -156,7 +156,7 @@ export default function AdminPaymentAccountsPage() {
   const handleToggleActive = async (acc) => {
     try {
       await api.patch(`/admin/payment-accounts/${acc.id}/toggle`, { confirm: true });
-      success(acc.is_active ? 'تم تعطيل الحساب مؤقتاً' : 'تم تفعيل الحساب لاستقبال التحويلات');
+      success(acc.is_active ? 'عُطّل الحساب مؤقتًا' : 'فُعّل الحساب لاستقبال التحويلات');
       fetchAccounts();
     } catch (err) {
       toastError(err.message || 'تعذر تغيير حالة الحساب');
@@ -173,7 +173,7 @@ export default function AdminPaymentAccountsPage() {
     if (!accountToDelete) return;
     try {
       await api.delete(`/admin/payment-accounts/${accountToDelete.id}`, { confirm: true });
-      success('تم حذف الحساب البنكي بنجاح');
+      success('حُذف الحساب البنكي');
       setDeleteDialogOpen(false);
       setAccountToDelete(null);
       fetchAccounts();
@@ -196,7 +196,7 @@ export default function AdminPaymentAccountsPage() {
     try {
       const ids = newAccounts.map((a) => a.id);
       await api.post('/admin/payment-accounts/reorder', { ids, confirm: true });
-      success('تم تحديث ترتيب الحسابات');
+      success('حُدّث ترتيب الحسابات');
     } catch (err) {
       toastError(err.message || 'فشل تحديث الترتيب');
       fetchAccounts();
@@ -208,7 +208,7 @@ export default function AdminPaymentAccountsPage() {
     setSavingNotes(true);
     try {
       await api.patch('/admin/settings', { payment_general_notes: generalNotes });
-      success('تم حفظ تعليمات الدفع العامة بنجاح');
+      success('حُفظت تعليمات الدفع العامة');
     } catch (err) {
       toastError(err.message || 'فشل حفظ التعليمات العامة');
     } finally {

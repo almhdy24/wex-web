@@ -328,7 +328,7 @@ export default function OrderDetailPage({
   }, [loading, order, location.state?.justCreated]);
 
   // Copy helper with robust fallback
-  const handleCopy = async (text, key, msg = 'تم النسخ') => {
+  const handleCopy = async (text, key, msg = 'نُسخ') => {
     if (!text) return;
     triggerHaptic(10);
     const str = String(text);
@@ -434,7 +434,7 @@ export default function OrderDetailPage({
       const res = await ordersApi.reorder(orderNumber, { idempotencyKey: attempt.key });
       const newOrder = res.data;
       reorderKeyRef.current.reportSuccess();
-      success('تم إنشاء طلب جديد');
+      success('أُنشئ طلب جديد');
       navigate(`/orders/${newOrder.order_number || newOrder.id}`, { replace: true });
     } catch (err) {
       toastError(describeApiError(err, 'تعذر إعادة الطلب. أعد المحاولة').message);
@@ -448,7 +448,7 @@ export default function OrderDetailPage({
     setCancelling(true);
     try {
       await ordersApi.cancelOrder(orderNumber);
-      success('تم إلغاء الطلب');
+      success('أُلغي الطلب');
       setCancelOpen(false);
       loadOrder(false);
     } catch (err) {
@@ -471,7 +471,7 @@ export default function OrderDetailPage({
     } catch (err) {
       if (err?.name === 'AbortError') return;
     }
-    handleCopy(text, 'share', 'تم نسخ ملخص الطلب');
+    handleCopy(text, 'share', 'نُسخ ملخص الطلب');
   };
 
   if (loading) {
@@ -573,7 +573,7 @@ export default function OrderDetailPage({
           <div className={styles.confirmedCard}>
             <CheckCircle2 size={26} className={styles.confirmedIcon} aria-hidden="true" />
             <div className={styles.confirmedInfo}>
-              <h2 className={styles.confirmedTitle}>تم تأكيد استلام الدفع</h2>
+              <h2 className={styles.confirmedTitle}>تأكد استلام الدفع</h2>
               <p className={styles.confirmedSubtitle}>
                 تمت مراجعة إشعار التحويل وتأكيد المبلغ بنجاح. طلبك قيد التجهيز الآن.
               </p>
@@ -592,7 +592,7 @@ export default function OrderDetailPage({
             <div className={styles.reviewInfo}>
               <h2 className={styles.reviewTitle}>إشعار التحويل قيد المراجعة</h2>
               <p className={styles.reviewSubtitle}>
-                تم استلام إشعار التحويل بنجاح، ويقوم فريق المتجر بمطابقة العملية وتأكيد الطلب.
+                وصل إشعار التحويل. يطابق المحل العملية ثم يؤكد الطلب.
               </p>
               <div className={styles.confirmedAmountRow}>
                 <span className={styles.confirmedAmountLabel}>المبلغ المطلوب:</span>
@@ -636,7 +636,7 @@ export default function OrderDetailPage({
 
                 <button
                   type="button"
-                  onClick={() => handleCopy(totalAmount, 'amount', 'تم نسخ المبلغ')}
+                  onClick={() => handleCopy(totalAmount, 'amount', 'نُسخ المبلغ')}
                   className={styles.copyAmountBtn}
                   title="نسخ المبلغ"
                 >
@@ -672,7 +672,7 @@ export default function OrderDetailPage({
           <div className={styles.rejectedCard}>
             <AlertCircle size={20} className={styles.dangerIcon} aria-hidden="true" />
             <div className={styles.rejectedInfo}>
-              <p className={styles.rejectedTitle}>تم رفض الإشعار السابق</p>
+              <p className={styles.rejectedTitle}>رُفض الإشعار السابق</p>
               <p className={styles.rejectedReason}>{uiState.message}</p>
               <p className={styles.rejectedActionText}>أرفق إشعارًا بديلًا أدناه لمراجعة الطلب.</p>
             </div>
@@ -703,7 +703,7 @@ export default function OrderDetailPage({
                     </bdi>
                     <button
                       type="button"
-                      onClick={() => handleCopy(acc.account_number, `acc-${acc.id || idx}`, 'تم نسخ رقم الحساب')}
+                      onClick={() => handleCopy(acc.account_number, `acc-${acc.id || idx}`, 'نُسخ رقم الحساب')}
                       className={styles.copyBtn}
                       title="نسخ رقم الحساب"
                     >
@@ -755,10 +755,10 @@ export default function OrderDetailPage({
             <h2 className={styles.sectionTitle}>حالة الدفع</h2>
             <div className={styles.proofUploadedStatus}>
               <span className={styles.successPill}>
-                تم تأكيد الدفع بنجاح.
+                تأكد الدفع.
               </span>
               <p className={styles.receiptSecondaryText}>
-                تم استلام المبلغ وتأكيد الطلب.
+                استُلم المبلغ وتأكد الطلب.
               </p>
               {(uploadedProofThumbnail || uiState.latestProof) && (
                 <PaymentProofViewer

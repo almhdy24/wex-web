@@ -8,7 +8,7 @@ describe('Customer Orders Unit Tests', () => {
       { key: 'payment_review', label: 'قيد المراجعة', variant: 'info' },
       { key: 'confirmed', label: 'تم التأكيد', variant: 'success' },
       { key: 'ready_for_pickup', label: 'جاهز للاستلام', variant: 'info' },
-      { key: 'out_for_delivery', label: 'خرج للتوصيل', variant: 'info' },
+      { key: 'out_for_delivery', label: 'قيد التوصيل', variant: 'info' },
       { key: 'completed', label: 'تم التسليم', variant: 'success' },
       { key: 'cancelled', label: 'ملغي', variant: 'danger' },
       { key: 'expired', label: 'منتهي الصلاحية', variant: 'danger' },

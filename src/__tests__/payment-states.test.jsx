@@ -266,7 +266,7 @@ describe('Phase 4: Payment States & Consistency Tests', () => {
       };
 
       const html = renderCustomerOrder(order);
-      expect(html).toContain('تم رفض الإشعار السابق');
+      expect(html).toContain('رُفض الإشعار السابق');
       expect(html).toContain('المبلغ المحول غير مطابق لقيمة الطلب');
       expect(html).toContain('ارفع إشعارًا جديدًا');
     });

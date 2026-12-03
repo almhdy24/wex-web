@@ -14,7 +14,7 @@ import { ToastContext } from '../context/ToastContext';
 // Mock authApi
 vi.mock('../api/auth', () => ({
   authApi: {
-    requestEmailOtp: vi.fn().mockResolvedValue({ message: 'تم إرسال رمز التحقق' }),
+    requestEmailOtp: vi.fn().mockResolvedValue({ message: 'وصل رمز التحقق' }),
     verifyEmailOtp: vi.fn().mockResolvedValue({
       data: {
         user: { id: 1, name: 'مستخدم تجريبي', role: 'customer' },

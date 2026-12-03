@@ -102,7 +102,7 @@ describe('error details dialog', () => {
     await open();
     await act(async () => { fireEvent.click(screen.getByText('انسخ الرقم')); });
     expect(document.execCommand).toHaveBeenCalledWith('copy');
-    expect(screen.getByText('تم النسخ')).toBeTruthy();
+    expect(screen.getByText('نُسخ')).toBeTruthy();
   });
 
   it('أرسل إلى الدعم opens WhatsApp with exactly reference, version, platform and time', async () => {

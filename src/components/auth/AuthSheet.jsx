@@ -102,7 +102,7 @@ export default function AuthSheet({ isOpen, onClose, onSuccess }) {
     try {
       await authApi.requestEmailOtp(email.trim().toLowerCase());
       setCountdown(60);
-      success('تم إرسال رمز جديد');
+      success('وصل رمز جديد');
     } catch (err) {
       setErrorMessage(err.message || 'تعذر إعادة إرسال الرمز');
     } finally {
@@ -129,7 +129,7 @@ export default function AuthSheet({ isOpen, onClose, onSuccess }) {
 
       if (res?.data?.user && res?.data?.access_token) {
         loginWithSession(res.data.user, res.data.access_token);
-        success('تم تسجيل الدخول بنجاح');
+        success('سُجّل دخولك');
         onClose();
         if (onSuccess) onSuccess(res.data.user);
       } else if (res?.data?.requires_name) {
@@ -288,7 +288,7 @@ export default function AuthSheet({ isOpen, onClose, onSuccess }) {
         {mode === 'otp' && (
           <div className={styles.otpContainer}>
             <p className={styles.otpSentText}>
-              أرسلنا رمز التحقق المكون من 6 أرقام إلى <b dir="ltr">{email}</b>
+              وصل رمز التحقق المكون من 6 أرقام إلى <b dir="ltr">{email}</b>
             </p>
 
             {needsName && (

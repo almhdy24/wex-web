@@ -27,7 +27,7 @@ One term per concept, the same on web, app and API. The shared lint (`tools/lint
 - Speak to one customer in the imperative: «أعد المحاولة»، «تحقق من اتصالك».
 - No first-person plural: نحن، لدينا، عندنا، نعرض، نعاود، نحمّل، نعيد، نواصل، سنؤكد، سنقوم، ننصح، نوصي، نرسل، نؤكد، نساعد، لم نجد، أخبرنا، إلينا، علينا، لنا، فريقنا.
 - No stiff phrases: يرجى، نقوم بـ، من فضلك قم بـ.
-- No passive at the start of a string: يتم ...، تم ... Approved status names only: «تم التأكيد»، «تم التسليم». Existing legacy strings are baselined in `tools/copy_passive_baseline.txt`; new ones fail.
+- No passive at the start of a string: يتم ...، تم ... Approved status names only: «تم التأكيد»، «تم التسليم». There is no baseline: any passive start fails.
 - Simple Fusha; one or two short sentences; neutral tone (no alarm words, no exclamation marks).
 - Network messages state the cause and the next step.
 

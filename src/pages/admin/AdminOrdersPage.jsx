@@ -34,7 +34,7 @@ const STATUS_FILTERS = [
   { key: 'payment_review', label: 'قيد المراجعة' },
   { key: 'confirmed', label: 'تم التأكيد' },
   { key: 'ready_for_pickup', label: 'جاهز للاستلام' },
-  { key: 'out_for_delivery', label: 'خرج للتوصيل' },
+  { key: 'out_for_delivery', label: 'قيد التوصيل' },
   { key: 'completed', label: 'تم التسليم' },
   { key: 'cancelled', label: 'ملغي' },
   { key: 'expired', label: 'منتهي الصلاحية' },
@@ -159,7 +159,7 @@ export default function AdminOrdersPage() {
 
   // Audit entry per export; failures only toast (the file is already saved).
   const auditExport = (rowCount) => {
-    reportExport(adminApi.logExport, 'orders', rowCount, exportFilters(filters), (e) => apiError(e, 'تم التصدير لكن تعذر تسجيله في سجل العمليات.'));
+    reportExport(adminApi.logExport, 'orders', rowCount, exportFilters(filters), (e) => apiError(e, 'صُدّر الملف لكن تعذر تسجيله في سجل العمليات.'));
   };
 
   const handleBulkExport = () => {
@@ -403,7 +403,7 @@ export default function AdminOrdersPage() {
       {selectedOrderNumbers.length > 0 && (
         <div className={styles.bulkBar} role="region" aria-label="الإجراءات الجماعية للطلبات">
           <div className={styles.bulkInfo}>
-            <span>تم تحديد {selectedOrderNumbers.length} طلب</span>
+            <span>حُدّد {selectedOrderNumbers.length} طلب</span>
           </div>
           <div className={styles.bulkActions}>
             <Button

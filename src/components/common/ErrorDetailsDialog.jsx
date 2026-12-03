@@ -37,7 +37,7 @@ export default function ErrorDetailsDialog({ requestId, onClose }) {
           <LatinText className={styles.id}>{requestId}</LatinText>
         </div>
         <div className={styles.actions}>
-          <Button variant="primary" icon={copied ? Check : Copy} onClick={onCopy}>{copied ? 'تم النسخ' : copy('err.copyRef')}</Button>
+          <Button variant="primary" icon={copied ? Check : Copy} onClick={onCopy}>{copied ? 'نُسخ' : copy('err.copyRef')}</Button>
           {wa ? (
             <a className={styles.waLink} href={wa} target="_blank" rel="noopener noreferrer">
               <MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" />

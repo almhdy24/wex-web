@@ -51,7 +51,7 @@ export default function MediaPicker({
         )
       ) : null}
       <p className={styles.hint} aria-live="polite">
-        {ids.length === 0 ? 'لم تحدد صورة بعد.' : `تم تحديد ${noun}. تُقص الصورة بنسبة ${spec.label} (${spec.name}).`}
+        {ids.length === 0 ? 'لم تحدد صورة بعد.' : `حُدّد ${noun}. تُقص الصورة بنسبة ${spec.label} (${spec.name}).`}
         {selection === 'multi' ? ` الحد الأقصى ${max}.` : ''}
       </p>
       <div className={styles.footerBtns}>

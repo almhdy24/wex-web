@@ -157,7 +157,7 @@ export default function AdminDashboardPage() {
     setSavingRate(true);
     try {
       await adminApi.updateRate(val);
-      success('تم تحديث سعر الصرف بنجاح');
+      success('حُدّث سعر الصرف');
       setRateModalOpen(false);
       setNewRateInput('');
       loadDashboard(true);
@@ -311,7 +311,7 @@ export default function AdminDashboardPage() {
           </div>
           <div className={styles.metricValue}>{formatCount(pending_reviews_count)}</div>
           <span className={styles.metricSub}>
-            {pending_reviews_count > 0 ? 'تتطلب قراراً فورياً' : 'تم التدقيق بالكامل'}
+            {pending_reviews_count > 0 ? 'تتطلب قراراً فورياً' : 'لا شيء ينتظر التدقيق'}
           </span>
         </div>
 

@@ -214,7 +214,7 @@ export function FavoritesProvider({ children }) {
   const clearFavorites = useCallback(() => {
     const ids = favoritesRef.current.map((p) => p.id);
     const prev = applyLocal([]);
-    info('تم إفراغ قائمة الأجهزة المفضلة');
+    info('أُفرغت قائمة الأجهزة المفضلة');
     if (userId) {
       // sequential and bounded by the list size (max 200): no parallel burst
       (async () => {
@@ -250,7 +250,7 @@ export function FavoritesProvider({ children }) {
       }
 
       success({
-        title: 'تم نقل الجهاز إلى سلة المشتريات',
+        title: 'نُقل الجهاز إلى السلة',
         detail: <LatinText>{product.name}</LatinText>,
         dedupeKey: `fav-cart-${product.id}`,
       });

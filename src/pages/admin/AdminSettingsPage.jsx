@@ -102,7 +102,7 @@ export default function AdminSettingsPage() {
         delivery_notes: formData.delivery_notes,
       });
       setSavedSection((prev) => ({ ...prev, shop: true }));
-      success('تم حفظ معلومات المتجر والتواصل بنجاح');
+      success('حُفظت معلومات المتجر والتواصل');
       setTimeout(() => setSavedSection((prev) => ({ ...prev, shop: false })), 4000);
     } catch (err) {
       apiError(err, 'فشل حفظ معلومات المتجر.');
@@ -126,7 +126,7 @@ export default function AdminSettingsPage() {
         extra_delivery_note: formData.extra_delivery_note || '',
       });
       setSavedSection((prev) => ({ ...prev, policies: true }));
-      success('تم حفظ نصوص الاستلام والسياسات بنجاح');
+      success('حُفظت نصوص الاستلام والسياسات');
       setTimeout(() => setSavedSection((prev) => ({ ...prev, policies: false })), 4000);
     } catch (err) {
       apiError(err, 'فشل حفظ سياسات المتجر.');
@@ -149,7 +149,7 @@ export default function AdminSettingsPage() {
         bank_account_number: formData.bank_account_number,
       });
       setSavedSection((prev) => ({ ...prev, bank: true }));
-      success('تم حفظ بيانات حساب بنكك بنجاح');
+      success('حُفظت بيانات حساب بنكك');
       setTimeout(() => setSavedSection((prev) => ({ ...prev, bank: false })), 4000);
     } catch (err) {
       apiError(err, 'فشل حفظ بيانات الحساب البنكي.');
@@ -172,11 +172,11 @@ export default function AdminSettingsPage() {
       setSavedSection((prev) => ({ ...prev, orders: true }));
       if (formData.orders_enabled !== lastOrdersEnabled.current && actionToast) {
         const prev = lastOrdersEnabled.current;
-        actionToast(formData.orders_enabled ? 'تم تفعيل استقبال الطلبات.' : 'تم إيقاف استقبال الطلبات.', { label: 'تراجع', onClick: async () => {
-          try { await adminApi.updateSettings({ orders_enabled: prev }); setFormData((p) => ({ ...p, orders_enabled: prev })); lastOrdersEnabled.current = prev; success('تم التراجع.'); } catch (er) { apiError(er, 'تعذر التراجع.'); }
+        actionToast(formData.orders_enabled ? 'فُعّل استقبال الطلبات.' : 'أُوقف استقبال الطلبات.', { label: 'تراجع', onClick: async () => {
+          try { await adminApi.updateSettings({ orders_enabled: prev }); setFormData((p) => ({ ...p, orders_enabled: prev })); lastOrdersEnabled.current = prev; success('أُلغي التغيير.'); } catch (er) { apiError(er, 'تعذر التراجع.'); }
         } });
       } else {
-        success('تم حفظ حالة استقبال الطلبات بنجاح');
+        success('حُفظت حالة استقبال الطلبات');
       }
       lastOrdersEnabled.current = formData.orders_enabled;
       setTimeout(() => setSavedSection((prev) => ({ ...prev, orders: false })), 4000);
@@ -205,7 +205,7 @@ export default function AdminSettingsPage() {
         ...limitsPayload(formData),
       });
       setSavedSection((prev) => ({ ...prev, ops: true }));
-      success('تم حفظ تفضيلات التشغيل والتسعير بنجاح');
+      success('حُفظت تفضيلات التشغيل والتسعير');
       setTimeout(() => setSavedSection((prev) => ({ ...prev, ops: false })), 4000);
     } catch (err) {
       const fe = fieldErrors(err);
@@ -315,7 +315,7 @@ export default function AdminSettingsPage() {
               {savedSection.orders && (
                 <span className={styles.savedBadge}>
                   <Check size={14} />
-                  <span>تم حفظ الحالة</span>
+                  <span>حُفظت الحالة</span>
                 </span>
               )}
             </div>
@@ -452,7 +452,7 @@ export default function AdminSettingsPage() {
               {savedSection.shop && (
                 <span className={styles.savedBadge}>
                   <Check size={14} />
-                  <span>تم حفظ التعديلات</span>
+                  <span>حُفظت التعديلات</span>
                 </span>
               )}
             </div>
@@ -527,7 +527,7 @@ export default function AdminSettingsPage() {
               {savedSection.policies && (
                 <span className={styles.savedBadge}>
                   <Check size={14} />
-                  <span>تم حفظ السياسات</span>
+                  <span>حُفظت السياسات</span>
                 </span>
               )}
             </div>
@@ -603,7 +603,7 @@ export default function AdminSettingsPage() {
               {savedSection.bank && (
                 <span className={styles.savedBadge}>
                   <Check size={14} />
-                  <span>تم حفظ التعديلات</span>
+                  <span>حُفظت التعديلات</span>
                 </span>
               )}
             </div>
@@ -729,7 +729,7 @@ export default function AdminSettingsPage() {
               {savedSection.ops && (
                 <span className={styles.savedBadge}>
                   <Check size={14} />
-                  <span>تم حفظ التعديلات</span>
+                  <span>حُفظت التعديلات</span>
                 </span>
               )}
             </div>

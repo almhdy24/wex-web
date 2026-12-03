@@ -60,11 +60,11 @@ export default function AdminSpecSchemaPage() {
 
   const run = (p, msg) => p.then(() => { if (msg) success(msg); return reload(); }).catch(fail);
   const onMove = (id, dir) => { const ids = moveId(list.map((f) => f.id), id, dir); if (ids) run(adminApi.reorderSpecFields(ids)); };
-  const onHide = (f) => run(adminApi.hideSpecField(f.id, Boolean(Number(f.is_active))), Number(f.is_active) ? 'تم إخفاء الحقل' : 'تم إظهار الحقل');
+  const onHide = (f) => run(adminApi.hideSpecField(f.id, Boolean(Number(f.is_active))), Number(f.is_active) ? 'أُخفي الحقل' : 'أُظهر الحقل');
   const onSave = async (d, isNew) => {
     if (isNew) await adminApi.createSpecField(newFieldPayload(d, category.id, type?.id));
     else await adminApi.updateSpecField(editor.id, updateFieldPayload(d));
-    success(isNew ? 'تمت إضافة الحقل' : 'تم حفظ الحقل');
+    success(isNew ? 'تمت إضافة الحقل' : 'حُفظ الحقل');
     setEditor(null);
     reload();
   };
@@ -95,7 +95,7 @@ export default function AdminSpecSchemaPage() {
               <button type="button" className={styles.btnLine} onClick={() => setNewType(null)}>إلغاء</button>
             </div>
           )}
-          {type ? <button type="button" className={styles.btnLine} onClick={() => run(adminApi.hideProductType(type.id, Boolean(Number(type.is_active))), Number(type.is_active) ? 'تم إخفاء النوع' : 'تم إظهار النوع')}>{Number(type.is_active) ? 'إخفاء النوع' : 'إظهار النوع'}</button> : null}
+          {type ? <button type="button" className={styles.btnLine} onClick={() => run(adminApi.hideProductType(type.id, Boolean(Number(type.is_active))), Number(type.is_active) ? 'أُخفي النوع' : 'أُظهر النوع')}>{Number(type.is_active) ? 'إخفاء النوع' : 'إظهار النوع'}</button> : null}
         </div>
       ) : null}
       <div className={styles.layout}>
@@ -121,7 +121,7 @@ export default function AdminSpecSchemaPage() {
         title="حذف الحقل"
         description={del ? `سيُحذف الحقل «${del.label_ar}» مع خياراته. القيم المحفوظة في الأجهزة قد لا تظهر بعد الحذف. يمكنك إخفاءه بدلاً من ذلك.` : ''}
         confirmLabel="حذف"
-        onConfirm={() => { const f = del; setDel(null); run(adminApi.deleteSpecField(f.id), 'تم حذف الحقل'); }}
+        onConfirm={() => { const f = del; setDel(null); run(adminApi.deleteSpecField(f.id), 'حُذف الحقل'); }}
         onClose={() => setDel(null)}
       />
     </Page>

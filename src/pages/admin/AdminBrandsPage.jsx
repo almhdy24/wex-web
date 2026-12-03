@@ -97,7 +97,7 @@ export default function AdminBrandsPage() {
       setEditModal((prev) => ({ ...prev, submitting: true }));
       if (editModal.isEdit) {
         await adminApi.updateBrand(editModal.id, payload);
-        success('تم تحديث الماركة بنجاح');
+        success('حُدّثت الماركة');
       } else {
         await adminApi.createBrand(payload);
         success('تمت إضافة الماركة بنجاح');
@@ -116,7 +116,7 @@ export default function AdminBrandsPage() {
     try {
       setDeleteModal((prev) => ({ ...prev, loading: true }));
       await adminApi.deleteBrand(deleteModal.brand.id);
-      success('تم حذف الماركة بنجاح');
+      success('حُذفت الماركة');
       setDeleteModal({ open: false, brand: null, loading: false });
       fetchBrands();
     } catch (err) {

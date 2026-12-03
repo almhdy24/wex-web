@@ -41,7 +41,7 @@ export default function ErrorScreen({ icon: Icon, title, message, action, reques
           <bdi dir="ltr" className={styles.referenceValue}>{requestId}</bdi>
           <button type="button" className={styles.copyBtn} onClick={handleCopy} aria-label="نسخ رقم المرجع">
             {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-            <span>{copied ? 'تم النسخ' : 'نسخ'}</span>
+            <span>{copied ? 'نُسخ' : 'نسخ'}</span>
           </button>
         </div>
       )}

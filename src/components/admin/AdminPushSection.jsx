@@ -8,7 +8,7 @@ import ConfirmDialog from './ConfirmDialog';
 import { validateBroadcast, createBroadcastSession, broadcastPayload, broadcastErrorMessage, readDryRun, broadcastConfirmText } from '../../features/email/pushComposer';
 import styles from './AdminPushSection.module.css';
 
-const STATUS_AR = { sent: 'تم الإرسال', failed: 'فشل', pending: 'في الانتظار', queued: 'في الانتظار', expired: 'منتهي', skipped: 'تم التخطي' };
+const STATUS_AR = { sent: 'أُرسل', failed: 'فشل', pending: 'في الانتظار', queued: 'في الانتظار', expired: 'منتهي', skipped: 'مُتخطّى' };
 
 export default function AdminPushSection() {
   const push = usePush();
@@ -61,7 +61,7 @@ export default function AdminPushSection() {
       const nextVal = !stats.push_enabled;
       const res = await pushApi.adminUpdateSettings({ push_enabled: nextVal });
       setStats((prev) => ({ ...prev, push_enabled: Boolean(res?.data?.push_enabled) }));
-      success(nextVal ? 'تم تفعيل الإشعارات الفورية على مستوى المتجر' : 'تم إيقاف الإشعارات الفورية على مستوى المتجر');
+      success(nextVal ? 'فُعّلت الإشعارات الفورية للمتجر' : 'أُوقفت الإشعارات الفورية للمتجر');
     } catch (err) {
       toastError(err?.message || 'تعذر تحديث الإعداد');
     } finally {
@@ -73,7 +73,7 @@ export default function AdminPushSection() {
     setSendingTest(true);
     try {
       await push?.sendTestPush();
-      success('تم إرسال الإشعار التجريبي');
+      success('وصل الإشعار التجريبي');
       loadData();
     } catch (err) {
       toastError(err?.message || 'تعذر إرسال الإشعار التجريبي');
@@ -114,7 +114,7 @@ export default function AdminPushSection() {
       session.current.reportSuccess();
       const targeted = res?.data?.targeted_users ?? 0;
       lastSent.current = { sig: `${segment}|${title.trim()}|${body.trim()}`, at: Date.now() };
-      success(`تم إرسال الإشعار الجماعي إلى ${targeted} مستخدم`);
+      success(`وصل الإشعار الجماعي إلى ${targeted} مستخدم`);
       setTitle('');
       setBody('');
       setSummary(null);
@@ -184,7 +184,7 @@ export default function AdminPushSection() {
             </span>
           </div>
           <div className={styles.statCard}>
-            <span className={styles.statLabel}>تم الإرسال (7 أيام)</span>
+            <span className={styles.statLabel}>مُرسل (7 أيام)</span>
             <strong className={styles.statValue}>{stats.last_7_days?.sent || 0}</strong>
           </div>
           <div className={styles.statCard}>

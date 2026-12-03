@@ -380,7 +380,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
       if (isAuthenticated) { try { localStorage.setItem(SAVED_PHONE_KEY, JSON.stringify({ phone: cleanPhone, at: Date.now() })); } catch { /* storage unavailable */ } }
       clearDraft();
       clearCart();
-      success('تم إنشاء الطلب. ارفع إشعار التحويل لإتمامه.');
+      success('أُنشئ الطلب. ارفع إشعار التحويل لإتمامه.');
       navigate(`/orders/${number}`, { replace: true, state: { justCreated: true } });
     } catch (err) {
       idempotency.reportError(err, sig);
@@ -605,7 +605,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
                       <p className={styles.fieldHelper}>
                         رقم المرجع: <bdi dir="ltr">{submitError.requestId}</bdi>{' '}
                         <button type="button" className={styles.linkBtn} onClick={async () => { if (await copyText(submitError.requestId)) setRefCopied(true); }}>
-                          {refCopied ? 'تم النسخ' : 'نسخ رقم المرجع'}
+                          {refCopied ? 'نُسخ' : 'نسخ رقم المرجع'}
                         </button>
                       </p>
                     )}

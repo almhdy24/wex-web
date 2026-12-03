@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -37,6 +38,10 @@ describe('copy lint: stiff phrases, plural voice, typos', () => {
     ['من فضلك قم بإدخال الرقم', 'stiff-qum-bi'],
     ['تم حفظ التغييرات', 'passive-start'],
     ['يتم رفع الصورة', 'passive-start'],
+    ['تم النسخ', 'passive-start'],
+    ['تم تحديث البيانات بنجاح.', 'passive-start'],
+    ['ويتم الحفظ تلقائيًا', 'passive-start'],
+    ['تم', 'passive-start'],
     ['الصورة جاهزة هاذا الرقم', 'typo-hatha'],
     ['هاذه الصفحة', 'typo-hatha'],
     ['جهاز جيد لاكن غالٍ', 'typo-lakin'],
@@ -60,10 +65,23 @@ describe('copy lint: stiff phrases, plural voice, typos', () => {
     'لم نجد هذه الصفحة',
     'أخبرنا بمواصفاتك',
     'أرسله إلينا عبر واتساب',
+    'أرسلنا الرمز إلى بريدك',
   ])('FAILS on first-person plural: %s', (s) => {
     const r = planted(s);
     expect(r.status, r.stdout).toBe(1);
     expect(r.stdout).toContain('[plural-voice]');
+  });
+
+  it('has no passive-start baseline: the file and its loader are gone', () => {
+    expect(existsSync(join(ROOT, 'tools', 'copy_passive_baseline.txt'))).toBe(false);
+    expect(readFileSync(LINT, 'utf8')).not.toContain('copy_passive_baseline');
+  });
+
+  it('wex-api paths report 0 fail with no baseline', () => {
+    const api = join(ROOT, '..', 'wex-api');
+    if (!existsSync(api)) return;
+    const r = spawnSync('python3', [LINT, '--web', join(ROOT, 'none'), '--api', api, '--app', join(ROOT, 'none')], { encoding: 'utf8', cwd: ROOT });
+    expect(r.stdout + r.stderr).toMatch(/lint_copy_all: 0 fail/);
   });
 
   it.each([
@@ -73,6 +91,9 @@ describe('copy lint: stiff phrases, plural voice, typos', () => {
     'من نحن',
     'تم التأكيد',
     'تم التسليم',
+    'حُفظت التغييرات.',
+    'وصل طلبك.',
+    'أُضيف إلى السلة',
     'أعد المحاولة بعد قليل',
     'ارفع إشعار التحويل. يتأكد طلبك بعد مراجعته.',
   ])('allows the fixed phrase or clean copy: %s', (s) => {

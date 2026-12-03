@@ -69,7 +69,7 @@ export default function DeleteAccountSection() {
       }
       dispatch({ type: 'SCHEDULED', scheduledAt });
       setOpen(false);
-      success('تم تسجيل طلب حذف الحساب');
+      success('سُجّل طلب حذف الحساب');
       wipeAllBrowserData();
       await logout();
     } catch (err) {
@@ -85,7 +85,7 @@ export default function DeleteAccountSection() {
       await accountApi.cancelDeletion();
       dispatch({ type: 'CANCELLED' });
       updateUserProfile({ deletion_scheduled_at: null });
-      success('تم إلغاء طلب الحذف');
+      success('أُلغي طلب الحذف');
     } catch (err) {
       dispatch({ type: 'CANCEL_FAILED', error: describeApiError(err, 'تعذر إلغاء الطلب. أعد المحاولة').message });
     }
@@ -96,7 +96,7 @@ export default function DeleteAccountSection() {
     try {
       const res = await accountApi.exportData();
       const ok = downloadExport(buildExportBlob(res?.data ?? res));
-      if (ok) success('تم تنزيل بياناتك');
+      if (ok) success('نُزّلت بياناتك');
       else toastError('تعذر تنزيل الملف على هذا المتصفح');
     } catch (err) {
       toastError(buildApiErrorToast(err, 'تعذر تصدير البيانات. أعد المحاولة'));
@@ -149,7 +149,7 @@ export default function DeleteAccountSection() {
       >
         <form id="account-delete-form" onSubmit={submit} noValidate className={styles.form}>
           <p className={styles.text}>
-            أرسلنا رمزًا من 6 أرقام إلى بريدك الإلكتروني. أدخله لتأكيد الطلب. سيُسجَّل خروجك بعد التأكيد.
+            وصل رمز من 6 أرقام إلى بريدك الإلكتروني. أدخله لتأكيد الطلب. سيُسجَّل خروجك بعد التأكيد.
           </p>
           <Input
             id="account-delete-code"

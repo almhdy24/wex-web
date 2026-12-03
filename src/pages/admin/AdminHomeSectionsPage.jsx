@@ -91,7 +91,7 @@ export default function AdminHomeSectionsPage() {
     try {
       if (editingSection) {
         await api.patch(`/admin/home-sections/${editingSection.id}`, body);
-        success('تم تحديث القسم بنجاح');
+        success('حُدّث القسم');
       } else {
         await api.post('/admin/home-sections', body);
         success('تمت إضافة القسم بنجاح');
@@ -107,7 +107,7 @@ export default function AdminHomeSectionsPage() {
   const handleToggleActive = async (sec) => {
     try {
       await api.patch(`/admin/home-sections/${sec.id}/toggle`);
-      success(sec.is_active ? 'تم إخفاء القسم' : 'تم تفعيل القسم');
+      success(sec.is_active ? 'أُخفي القسم' : 'فُعّل القسم');
       fetchSections();
     } catch (err) {
       toastError(err.message || 'فشل تغيير حالة القسم');
@@ -127,7 +127,7 @@ export default function AdminHomeSectionsPage() {
     try {
       const ids = newSections.map((s) => s.id);
       await api.post('/admin/home-sections/reorder', { ids });
-      success('تم تحديث ترتيب الأقسام');
+      success('حُدّث ترتيب الأقسام');
     } catch (err) {
       toastError(err.message || 'فشل تحديث الترتيب');
       fetchSections();
@@ -143,7 +143,7 @@ export default function AdminHomeSectionsPage() {
     if (!sectionToDelete) return;
     try {
       await api.delete(`/admin/home-sections/${sectionToDelete.id}`);
-      success('تم حذف القسم بنجاح');
+      success('حُذف القسم');
       setDeleteDialogOpen(false);
       setSectionToDelete(null);
       fetchSections();

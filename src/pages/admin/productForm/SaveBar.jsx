@@ -37,7 +37,7 @@ export default function SaveBar({ dirty, saving, savedAt, autosaveNote, error, o
       ) : null}
       <div className={styles.row}>
         <span className={styles.status} aria-live="polite">
-          {dirty ? <><span className={styles.dot} aria-hidden="true" /> غير محفوظ</> : savedAt ? `تم الحفظ ${savedAt}` : ''}
+          {dirty ? <><span className={styles.dot} aria-hidden="true" /> غير محفوظ</> : savedAt ? `حُفظ ${savedAt}` : ''}
           {autosaveNote ? <span className={styles.note}> · {autosaveNote}</span> : null}
         </span>
         <div className={styles.actions}>

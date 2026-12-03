@@ -273,7 +273,7 @@ export default function AdminProductsPage() {
         prev.map((p) => (p.id === product.id ? { ...p, is_active: nextStatus } : p))
       );
       await adminApi.updateProduct(product.id, { is_active: nextStatus });
-      success(nextStatus === 1 ? 'تم تفعيل عرض الجهاز في المتجر' : 'تم إخفاء الجهاز من المتجر');
+      success(nextStatus === 1 ? 'فُعّل عرض الجهاز في المتجر' : 'أُخفي الجهاز من المتجر');
     } catch (err) {
       apiError(err, 'تعذر تعديل حالة العرض.');
       fetchProducts();
@@ -307,7 +307,7 @@ export default function AdminProductsPage() {
         prev.map((p) => (p.id === product.id ? { ...p, is_featured: nextFeatured } : p))
       );
       await adminApi.updateProduct(product.id, { is_featured: nextFeatured });
-      success(nextFeatured === 1 ? 'تم تمييز الجهاز بالواجهة الرئيسية' : 'تم إلغاء تمييز الجهاز من الواجهة');
+      success(nextFeatured === 1 ? 'مُيّز الجهاز في الواجهة الرئيسية' : 'أُلغي تمييز الجهاز في الواجهة');
     } catch (err) {
       apiError(err, 'تعذر تعديل حالة التمييز.');
       fetchProducts();
@@ -335,7 +335,7 @@ export default function AdminProductsPage() {
   };
   const reportPartial = (r, doneText) => {
     if (r.failed.length === 0) success(doneText);
-    else apiError(r.failed[0].error, `تم تنفيذ ${r.ok.length} وتعذر تنفيذ ${r.failed.length}. راجع القائمة.`);
+    else apiError(r.failed[0].error, `نُفّذ ${r.ok.length} وتعذر تنفيذ ${r.failed.length}. راجع القائمة.`);
   };
 
   // Inline price (AED): saved on Enter or blur, undo restores the previous value.
@@ -372,7 +372,7 @@ export default function AdminProductsPage() {
     setBulkProcessing(true);
     const r = await runSequential(rows, (p) => adminApi.updateProduct(p.id, { price_aed: price }));
     setBulkProcessing(false);
-    reportPartial(r, 'تم تحديث سعر المنتجات المحددة');
+    reportPartial(r, 'حُدّث سعر الأجهزة المحددة');
     if (r.ok.length) {
       showUndo(`سعر ${r.ok.length} منتجات`, async () => {
         const u = await runSequential(r.ok, (p) => adminApi.updateProduct(p.id, { price_aed: previous[p.id] }));
@@ -426,7 +426,7 @@ export default function AdminProductsPage() {
     setBulkProcessing(true);
     const r = await runSequential(rows, (p) => adminApi.updateProduct(p.id, { is_active: activeState ? 1 : 0 }));
     setBulkProcessing(false);
-    reportPartial(r, activeState ? 'تم نشر الأجهزة المحددة' : 'تم إخفاء الأجهزة المحددة');
+    reportPartial(r, activeState ? 'نُشرت الأجهزة المحددة' : 'أُخفيت الأجهزة المحددة');
     if (r.ok.length) {
       showUndo(activeState ? `نشر ${r.ok.length} أجهزة` : `إخفاء ${r.ok.length} أجهزة`, async () => {
         const u = await runSequential(r.ok, (p) => adminApi.updateProduct(p.id, { is_active: was[p.id] }));
@@ -880,7 +880,7 @@ export default function AdminProductsPage() {
             total={stockFilter === 'in_stock' || stockFilter === 'low_stock' ? null : meta.total}
             pageSize={50}
             keyOf={(p) => p.id}
-            onExported={(n) => reportExport(adminApi.logExport, 'products', n, exportAudit, (e) => apiError(e, 'تم التصدير لكن تعذر تسجيله في سجل العمليات.'))}
+            onExported={(n) => reportExport(adminApi.logExport, 'products', n, exportAudit, (e) => apiError(e, 'صُدّر الملف لكن تعذر تسجيله في سجل العمليات.'))}
             fetchPage={stockFilter === 'in_stock' || stockFilter === 'low_stock' ? undefined : fetchExportPage}
           />
           <Link to="/admin/products/new">

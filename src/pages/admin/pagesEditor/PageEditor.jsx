@@ -99,7 +99,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
     try {
       const body = buildPayload(form, original, isNew);
       const res = isNew ? await api.post('/admin/pages', body) : await api.patch(`/admin/pages/${page.id}`, body);
-      success(isNew ? 'تم إنشاء الصفحة' : 'تم حفظ الصفحة');
+      success(isNew ? 'أُنشئت الصفحة' : 'حُفظت الصفحة');
       onSaved(res?.data || { ...(page || {}), ...body });
     } catch (err) {
       const found = fieldErrors(err);
@@ -114,7 +114,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
     setDeleting(true);
     try {
       await api.delete(`/admin/pages/${page.id}`);
-      success('تم حذف الصفحة');
+      success('حُذفت الصفحة');
       setConfirmDelete(false);
       onDeleted(page);
     } catch (err) {

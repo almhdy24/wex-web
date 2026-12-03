@@ -53,7 +53,7 @@ test.describe('09: Admin product form', () => {
     await group(page, 'بطاقة الرسوميات').getByRole('radio', { name: 'مدمج', exact: true }).click();
 
     await publishButton(page).click();
-    await expect(page.getByRole('status').filter({ hasText: 'تم نشر الجهاز' }).first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('status').filter({ hasText: 'نُشر الجهاز' }).first()).toBeVisible({ timeout: 15000 });
     await page.waitForURL(/\/admin\/products$/, { timeout: 15000 });
     await expect(page.getByText(/Validation failed/i)).toHaveCount(0);
 

@@ -182,10 +182,10 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
   const runAction = async (action, input) => {
     if (action.kind === 'status') {
       await adminApi.updateOrderStatus(orderNumber, statusPayload(action, input));
-      success(`تم تحديث حالة الطلب: ${ORDER_STATUS_LABELS[action.to] || action.to}`);
+      success(`تغيّرت حالة الطلب: ${ORDER_STATUS_LABELS[action.to] || action.to}`);
     } else if (action.kind === 'lock') {
       await adminApi.extendLock(orderNumber, Number(input.hours));
-      success(`تم تمديد تثبيت السعر ${formatHoursAr(Number(input.hours))}`);
+      success(`مُدّد تثبيت السعر ${formatHoursAr(Number(input.hours))}`);
     } else if (action.kind === 'orphan') {
       const res = await adminApi.resetOrphanOrder(orderNumber);
       success(res?.message || 'أُعيد الطلب إلى «في انتظار التحويل البنكي»');
@@ -266,7 +266,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
   const submitReview = async (payload) => {
     try {
       const res = await adminApi.reviewPaymentProof(orderNumber, reviewSheet.proof.id, payload);
-      success(payload.action === 'approve' ? 'تم اعتماد التحويل وتأكيد الطلب' : 'تم رفض التحويل');
+      success(payload.action === 'approve' ? 'اعتُمد التحويل وتأكد الطلب' : 'رُفض التحويل');
       closeReviewSheet();
       if (res?.data?.order_number) setOrder(res.data); else loadOrder(false);
     } catch (err) {
@@ -285,7 +285,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
     if (!order) return;
     const orderNum = formatOrderNumber(order.order_number);
     const summary = `طلب رقم ${orderNum}\nالعميل: ${order.customer_name || '—'} (${order.customer_phone || '—'})\nالمبلغ الإجمالي: ${formatSdg(order.total_sdg)}\nالحالة: ${ORDER_STATUS_LABELS[order.status] || order.status}\nطريقة الاستلام: ${order.delivery_type === 'delivery' ? 'توصيل' : 'استلام من المحل'}`;
-    copyText(summary).then((ok) => { if (ok) success('تم نسخ ملخص الطلب إلى الحافظة'); else apiError(null, 'تعذر النسخ. انسخ النص يدوياً.'); });
+    copyText(summary).then((ok) => { if (ok) success('نُسخ ملخص الطلب'); else apiError(null, 'تعذر النسخ. انسخ النص يدوياً.'); });
   };
 
   const handlePrintSlip = () => {
@@ -391,7 +391,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
               </h1>
               <StatusChip status={order.status} label={order.status_label || undefined} size="md" />
             </div>
-            <OrderDate date={order.created_at} label="تم الإنشاء:" showRelative />
+            <OrderDate date={order.created_at} label="تاريخ الإنشاء:" showRelative />
           </div>
 
           {/* Secondary Actions Bar (2-column equal-width row on mobile) */}

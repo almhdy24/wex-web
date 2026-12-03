@@ -84,7 +84,7 @@ export default function ImageManager({
   const retryUpload = async (item) => {
     if (await uploadOne(item)) {
       await refreshImages();
-      success('تم رفع الصورة');
+      success('رُفعت الصورة');
     }
   };
 
@@ -123,7 +123,7 @@ export default function ImageManager({
         const { okCount, failed } = await processUploadQueue(incoming);
         if (okCount > 0) {
           await refreshImages();
-          success(failed ? `تم رفع ${okCount} من الصور، وتعذر رفع ${failed}` : 'تم رفع الصور وضغطها بنجاح');
+          success(failed ? `رُفع ${okCount} من الصور، وتعذر رفع ${failed}` : 'رُفعت الصور وضُغطت');
         } else if (failed) {
           toastError('فشل رفع الصور، اضغط إعادة المحاولة على الصورة');
         }
@@ -197,7 +197,7 @@ export default function ImageManager({
     if (isEditMode) {
       try {
         await adminApi.updateProductImage(productId, targetId, { is_primary: 1 });
-        success('تم تعيين الصورة كصورة رئيسية');
+        success('صارت الصورة رئيسية');
         const refreshed = await adminApi.getProduct(productId);
         onImagesChange(refreshed.data?.images || []);
       } catch (err) {
@@ -218,7 +218,7 @@ export default function ImageManager({
       try {
         onImagesChange(images.filter((img) => img.id !== targetId));
         await adminApi.deleteProductImage(productId, targetId);
-        info('تم حذف الصورة');
+        info('حُذفت الصورة');
         const refreshed = await adminApi.getProduct(productId);
         onImagesChange(refreshed.data?.images || []);
       } catch (err) {
@@ -246,7 +246,7 @@ export default function ImageManager({
     if (isEditMode) {
       try {
         await adminApi.updateProductImage(productId, targetId, { alt: newAlt });
-        success('تم تحديث النص البديل');
+        success('حُدّث النص البديل');
       } catch (err) {
         toastError(err.message || 'فشل تحديث النص البديل');
       }

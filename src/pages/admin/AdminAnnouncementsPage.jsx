@@ -109,10 +109,10 @@ export default function AdminAnnouncementsPage() {
     try {
       if (editingItem) {
         await api.patch(`/admin/announcements/${editingItem.id}`, formData);
-        success('تم تحديث الإعلان بنجاح');
+        success('حُدّث الإعلان');
       } else {
         await api.post('/admin/announcements', formData);
-        success('تم إنشاء الإعلان بنجاح');
+        success('أُنشئ الإعلان');
       }
       setModalOpen(false);
       fetchItems();
@@ -125,7 +125,7 @@ export default function AdminAnnouncementsPage() {
   const handleToggleActive = async (item) => {
     try {
       await api.patch(`/admin/announcements/${item.id}/toggle`);
-      success(item.is_active ? 'تم إيقاف الإعلان' : 'تم تفعيل الإعلان');
+      success(item.is_active ? 'أُوقف الإعلان' : 'فُعّل الإعلان');
       fetchItems();
     } catch (err) {
       toastError(err.message || 'فشل تغيير حالة الإعلان');
@@ -141,7 +141,7 @@ export default function AdminAnnouncementsPage() {
     if (!itemToDelete) return;
     try {
       await api.delete(`/admin/announcements/${itemToDelete.id}`);
-      success('تم حذف الإعلان بنجاح');
+      success('حُذف الإعلان');
       setDeleteDialogOpen(false);
       setItemToDelete(null);
       fetchItems();

@@ -53,7 +53,7 @@ export default function AdminRecentPurchasesPage() {
       const res = await api.patch('/admin/recent-purchases/settings', enabledPayload(nextState));
       // Trust the server's stored value, not the optimistic one.
       setTickerEnabled(res?.data ? readRecentPurchasesEnabled(res.data) : nextState);
-      success(nextState ? 'تم تفعيل شريط المشتريات الأخيرة في المتجر' : 'تم تعطيل شريط المشتريات الأخيرة');
+      success(nextState ? 'فُعّل شريط المشتريات الأخيرة في المتجر' : 'عُطّل شريط المشتريات الأخيرة');
     } catch (err) {
       toastError(err.message || 'فشل حفظ الإعداد');
     } finally {
@@ -68,7 +68,7 @@ export default function AdminRecentPurchasesPage() {
       setOrders((prev) =>
         prev.map((o) => (o.order_id === order.order_id ? { ...o, ticker_hidden: newHidden } : o))
       );
-      success(newHidden ? 'تم إخفاء هذا الطلب من شريط المشتريات' : 'تم إظهار هذا الطلب في شريط المشتريات');
+      success(newHidden ? 'أُخفي هذا الطلب من شريط المشتريات' : 'أُظهر هذا الطلب في شريط المشتريات');
     } catch (err) {
       toastError(err.message || 'فشل تغيير حالة الظهور للطلب');
     }
@@ -120,7 +120,7 @@ export default function AdminRecentPurchasesPage() {
               </div>
               <div className={styles.toastTextBox}>
                 <span className={styles.toastSubText}>{purchaseLabel(orders.find((o) => !o.ticker_hidden))}</span>
-                <strong className={styles.toastTitleText}>تم شراء {orders.find((o) => !o.ticker_hidden).product_name}</strong>
+                <strong className={styles.toastTitleText}>اشتُري {orders.find((o) => !o.ticker_hidden).product_name}</strong>
               </div>
             </div>
           </div>

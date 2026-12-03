@@ -49,11 +49,11 @@ export default function PushPreferencesSection() {
     try {
       if (isSubscribed) {
         await disablePush();
-        success('تم إيقاف الإشعارات على هذا الجهاز');
+        success('أُوقفت الإشعارات على هذا الجهاز');
       } else {
         const res = await enablePush();
         if (res?.ok) {
-          success('تم تفعيل الإشعارات على هذا الجهاز');
+          success('فُعّلت الإشعارات على هذا الجهاز');
         } else if (res?.state === 'denied') {
           toastError('الإشعارات محظورة في إعدادات المتصفح');
         } else if (res?.state === 'needs-install-on-ios') {
@@ -83,7 +83,7 @@ export default function PushPreferencesSection() {
     setTesting(true);
     try {
       await sendTestPush();
-      success('تم إرسال الإشعار التجريبي');
+      success('وصل الإشعار التجريبي');
     } catch (err) {
       toastError(err?.message || 'تعذر إرسال الإشعار التجريبي');
     } finally {

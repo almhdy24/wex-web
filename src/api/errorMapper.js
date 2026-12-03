@@ -231,7 +231,7 @@ const ERROR_DEFINITIONS = {
   429: {
     code: 'TOO_MANY_REQUESTS',
     title: 'طلبات كثيرة جداً',
-    message: 'تم إرسال عدد كبير من الطلبات خلال فترة قصيرة',
+    message: 'أُرسلت طلبات كثيرة في وقت قصير',
     retryable: true,
     retryHint: 'انتظر دقيقة واحدة قبل المحاولة مرة أخرى',
   },

@@ -5,10 +5,10 @@ import { formatKhartoumStamp } from './orderCsv';
 import styles from './orders.module.css';
 
 const STATE_TEXT = {
-  done: 'تم',
+  done: 'مكتمل',
   current: 'الخطوة الحالية',
   upcoming: 'لاحقاً',
-  rejected: 'تم رفض الإشعار. بانتظار إشعار جديد',
+  rejected: 'رُفض الإشعار. بانتظار إشعار جديد',
   cancelled: 'ملغي',
   expired: 'انتهت المهلة',
 };

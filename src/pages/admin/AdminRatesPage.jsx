@@ -95,7 +95,7 @@ export default function AdminRatesPage() {
     try {
       setSubmitting(true);
       await adminApi.updateRate(newRateNum);
-      success('تم تحديث سعر الصرف وتحديث أسعار المتجر فوراً');
+      success('حُدّث سعر الصرف وأسعار المتجر فورًا');
       setConfirmOpen(false);
       setNewRateInput('');
       setPage(1);
@@ -196,7 +196,7 @@ export default function AdminRatesPage() {
                 onChange={(e) => setNewRateInput(e.target.value)}
                 required
                 dir="ltr"
-                helperText="يتم تطبيقه فوراً على جميع الأجهزة في المتجر"
+                helperText="يُطبَّق فورًا على جميع الأجهزة في المتجر"
               />
 
               {isLargeChange && (

@@ -48,7 +48,7 @@ export default function FavoritesPage() {
     });
 
     success({
-      title: `تم نقل ${pluralAr(inStockItems.length, { one: 'جهاز واحد', two: 'جهازان', few: 'أجهزة', many: 'جهازًا' })} إلى السلة`,
+      title: `نُقل ${pluralAr(inStockItems.length, { one: 'جهاز واحد', two: 'جهازان', few: 'أجهزة', many: 'جهازًا' })} إلى السلة`,
       action: {
         label: 'عرض السلة',
         onClick: () => navigate('/cart'),

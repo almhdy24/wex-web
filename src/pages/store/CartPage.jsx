@@ -99,7 +99,7 @@ export default function CartPage() {
   const handleRemoveItem = (item) => {
     removeItem(item.id);
     success({
-      title: 'تم حذف الجهاز من السلة',
+      title: 'حُذف الجهاز من السلة',
       action: {
         label: 'تراجع',
         onClick: () => addItem(item, item.quantity),
@@ -230,7 +230,7 @@ export default function CartPage() {
         {hasUnconfirmedPriceChanges && (
           <div className={styles.priceChangeBanner}>
             <NoticeLine variant="warning">
-              تم تحديث بعض الأسعار وفقًا لأحدث البيانات المتوفرة.
+              حُدّثت بعض الأسعار وفق أحدث البيانات.
             </NoticeLine>
             <button
               type="button"

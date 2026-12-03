@@ -59,7 +59,7 @@ export default function EmailCard() {
       if (undo) {
         actionToast(toggleToastText(patch), { label: 'تراجع', onClick: () => save(undoEmailPatch(before, patch), { undo: false }) });
       } else {
-        success('تم التراجع عن التغيير');
+        success('أُلغي التغيير');
       }
     } catch (e) {
       apiError(e, 'تعذر حفظ إعداد البريد');

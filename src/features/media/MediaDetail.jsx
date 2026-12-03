@@ -42,7 +42,7 @@ export default function MediaDetail({ asset, usage, picking, selected, onToggleS
     try {
       const res = await adminApi.updateMedia(asset.id, { alt_ar: alt.trim() });
       onChanged?.({ ...asset, ...(res?.data || {}), alt_ar: res?.data?.alt_ar ?? alt.trim() });
-      success('تم حفظ وصف الصورة');
+      success('حُفظ وصف الصورة');
     } catch (e) {
       apiError(e, 'تعذر حفظ وصف الصورة');
     } finally {

@@ -31,21 +31,21 @@ describe('OrderNumber Component & Formatter', () => {
 describe('OrderDate Component & Formatter', () => {
   it('formats order date line for plain text cleanly without broken parentheses', () => {
     const iso = '2026-11-23T14:30:00Z';
-    const text = formatOrderDateLine(iso, 'تم الإنشاء:');
-    expect(text).toContain('تم الإنشاء:');
+    const text = formatOrderDateLine(iso, 'تاريخ الإنشاء:');
+    expect(text).toContain('تاريخ الإنشاء:');
     expect(text).not.toContain('(');
     expect(text).not.toContain(')');
   });
 
   it('renders date and time in isolated <bdi dir="ltr">', () => {
     const iso = '2026-11-23T14:30:00Z';
-    const { container, getByText } = render(<OrderDate date={iso} label="تم الإنشاء:" showRelative />);
+    const { container, getByText } = render(<OrderDate date={iso} label="تاريخ الإنشاء:" showRelative />);
     const bdi = container.querySelector('bdi');
     expect(bdi).not.toBeNull();
     expect(bdi?.getAttribute('dir')).toBe('ltr');
     expect(bdi?.textContent?.length).toBeGreaterThan(0);
 
-    expect(getByText('تم الإنشاء:')).toBeDefined();
+    expect(getByText('تاريخ الإنشاء:')).toBeDefined();
   });
 
   // VIS-03: one LTR isolate around "date time" put ص/م at the far right, so an Arabic

@@ -272,7 +272,7 @@ export default function AccountPage() {
       if (res?.data) {
         updateUserProfile(res.data);
       }
-      success('تم إلغاء ربط حساب Google بنجاح');
+      success('أُلغي ربط حساب Google');
       setUnlinkGoogleModalOpen(false);
     } catch (err) {
       toastError(err.message || 'تعذر إلغاء ربط حساب Google');
@@ -304,7 +304,7 @@ export default function AccountPage() {
   // Handle Logout Current Device
   const handleLogoutCurrent = async () => {
     await logout();
-    success('تم تسجيل الخروج بنجاح');
+    success('سُجّل خروجك');
     navigate('/');
   };
 
@@ -321,7 +321,7 @@ export default function AccountPage() {
     const nextMode = motionMode === 'full' ? 'lite' : motionMode === 'lite' ? 'reduced' : 'full';
     setMotionMode(nextMode);
     const label = nextMode === 'full' ? 'كاملة' : nextMode === 'lite' ? 'مخففة' : 'موقوفة';
-    info(`تم تغيير وضع الحركة إلى: ${label}`);
+    info(`تغيّر وضع الحركة إلى: ${label}`);
   };
 
   // Generate initials for avatar

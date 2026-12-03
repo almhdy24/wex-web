@@ -47,7 +47,7 @@ export default function AdminPromotionsPage() {
   const move = (p, dir) => {
     const changes = reorderChanges(items, p.id, dir);
     if (changes.length === 0) return;
-    return act(() => Promise.all(changes.map((c) => adminApi.updatePromotion(c.id, { priority: c.priority }))), 'تم تغيير الترتيب');
+    return act(() => Promise.all(changes.map((c) => adminApi.updatePromotion(c.id, { priority: c.priority }))), 'تغيّر الترتيب');
   };
   const inGroup = (p) => items.filter((x) => x.placement === p.placement);
 
@@ -102,10 +102,10 @@ export default function AdminPromotionsPage() {
                 <button type="button" className={styles.iconBtn} aria-label={`تأخير «${p.title}»`} disabled={inGroup(p).at(-1)?.id === p.id} onClick={() => move(p, 'down')}><ArrowDown size={18} aria-hidden="true" /></button>
               </span>
               <button type="button" className={styles.btn} onClick={() => navigate(`/admin/promotions/${p.id}/edit`)}>تعديل</button>
-              <button type="button" className={styles.btn} onClick={() => act(() => adminApi.togglePromotion(p.id), p.is_active ? 'تم إيقاف العرض' : 'تم تفعيل العرض')}>
+              <button type="button" className={styles.btn} onClick={() => act(() => adminApi.togglePromotion(p.id), p.is_active ? 'أُوقف العرض' : 'فُعّل العرض')}>
                 {p.is_active ? 'إيقاف' : 'تفعيل'}
               </button>
-              <button type="button" className={styles.btn} onClick={() => act(() => adminApi.duplicatePromotion(p.id), 'تم نسخ العرض')}>نسخ</button>
+              <button type="button" className={styles.btn} onClick={() => act(() => adminApi.duplicatePromotion(p.id), 'نُسخ العرض')}>نسخ</button>
               <button type="button" className={`${styles.btn} ${styles.btnDanger}`} onClick={() => setToDelete(p)}>حذف</button>
             </div>
           </article>
@@ -118,7 +118,7 @@ export default function AdminPromotionsPage() {
         onConfirm={async () => {
           const id = toDelete.id;
           setToDelete(null);
-          await act(() => adminApi.deletePromotion(id), 'تم حذف العرض');
+          await act(() => adminApi.deletePromotion(id), 'حُذف العرض');
         }}
         title={`حذف «${toDelete?.title || ''}»`}
         message={`سيُحذف الإعلان «${toDelete?.title || ''}» نهائياً من ${PLACEMENTS.find((x) => x.value === toDelete?.placement)?.label || 'مكانه'}، وتُحذف إحصاءاته. لا يمكن التراجع.`}

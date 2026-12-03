@@ -159,7 +159,7 @@ export default function AdminUsersPage() {
     try {
       setRoleModal((prev) => ({ ...prev, submitting: true }));
       await adminApi.updateUserRole(roleModal.user.id, roleModal.newRole);
-      success('تم تحديث دور المستخدم بنجاح');
+      success('حُدّث دور المستخدم');
       setRoleModal({ open: false, user: null, newRole: 'customer', submitting: false });
       setUsers((prev) =>
         prev.map((u) => (u.id === roleModal.user.id ? { ...u, role: roleModal.newRole } : u))
@@ -194,7 +194,7 @@ export default function AdminUsersPage() {
     try {
       setStatusConfirm((prev) => ({ ...prev, loading: true }));
       await adminApi.updateUserStatus(targetUser.id, nextActive ? 1 : 0);
-      success(nextActive ? 'تم تنشيط الحساب بنجاح' : 'تم تعطيل الحساب');
+      success(nextActive ? 'نُشّط الحساب' : 'عُطّل الحساب');
       setUsers((prev) =>
         prev.map((u) => (u.id === targetUser.id ? { ...u, is_active: nextActive } : u))
       );

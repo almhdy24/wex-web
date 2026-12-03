@@ -50,7 +50,7 @@ export default function PolicyValuesCard({ settings, onSaved }) {
       if (payload.grace_days !== undefined) patch.account_deletion_grace_days = Number(payload.grace_days);
       if (payload.retention_days !== undefined) patch.order_retention_days = Number(payload.retention_days);
       onSaved?.(patch);
-      success('تم حفظ بيانات السياسات.');
+      success('حُفظت بيانات السياسات.');
     } catch (err) {
       const d = describeApiError(err, 'تعذر الحفظ. حاول مجدداً.');
       const f = fieldErrors(err);

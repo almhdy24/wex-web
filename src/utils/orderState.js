@@ -69,7 +69,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
         primaryAction: null,
         showBanner: false,
         countdown,
-        message: 'تم استلام الإشعار. بانتظار مراجعة المحل.',
+        message: 'وصل الإشعار. بانتظار مراجعة المحل.',
         latestProof,
         canUpload: false,
         canReview: true,
@@ -83,7 +83,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
         primaryAction: 'ارفع إشعارًا جديدًا',
         showBanner: true,
         countdown,
-        message: latestProof?.review_note || order.rejection_reason || 'تم رفض إشعار التحويل. ارفع إشعارًا جديدًا صالحًا.',
+        message: latestProof?.review_note || order.rejection_reason || 'رُفض إشعار التحويل. ارفع إشعارًا جديدًا صالحًا.',
         latestProof,
         canUpload: true,
         canReview: false,
@@ -107,7 +107,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
     if (pState === 'approved') {
       let stage = 'confirmed';
       let label = 'تم التأكيد';
-      let message = 'تم تأكيد استلام المبلغ وجارٍ تجهيز الطلب.';
+      let message = 'استُلم المبلغ، وجارٍ تجهيز الطلب.';
 
       if (rawStatus === 'processing') {
         stage = 'processing';
@@ -119,7 +119,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
         message = 'الطلب جاهز للاستلام.';
       } else if (rawStatus === 'out_for_delivery') {
         stage = 'out_for_delivery';
-        label = 'خرج للتوصيل';
+        label = 'قيد التوصيل';
         message = 'المندوب في طريقه لتسليم طلبك.';
       } else if (rawStatus === 'completed' || rawStatus === 'delivered') {
         stage = 'completed';
@@ -168,7 +168,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
       primaryAction: null,
       showBanner: false,
       countdown,
-      message: 'تم استلام الإشعار. بانتظار مراجعة المحل.',
+      message: 'وصل الإشعار. بانتظار مراجعة المحل.',
       latestProof,
       canUpload: false,
       canReview: true,
@@ -182,7 +182,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
       primaryAction: 'ارفع إشعارًا جديدًا',
       showBanner: true,
       countdown,
-      message: latestProof?.review_note || order.rejection_reason || 'تم رفض إشعار التحويل. ارفع إشعارًا جديدًا صالحًا.',
+      message: latestProof?.review_note || order.rejection_reason || 'رُفض إشعار التحويل. ارفع إشعارًا جديدًا صالحًا.',
       latestProof,
       canUpload: true,
       canReview: false,
@@ -210,7 +210,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
       primaryAction: null,
       showBanner: false,
       countdown: 0,
-      message: 'تم تأكيد استلام المبلغ وجارٍ تجهيز الطلب.',
+      message: 'استُلم المبلغ، وجارٍ تجهيز الطلب.',
       latestProof,
       canUpload: false,
       canReview: false,

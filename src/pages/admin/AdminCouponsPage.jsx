@@ -85,7 +85,7 @@ function CouponsScreen() {
       const body = couponPayload(form, existing);
       if (existing) await adminApi.updateCoupon(existing.id, body);
       else await adminApi.createCoupon(body);
-      success('تم حفظ القسيمة.');
+      success('حُفظت القسيمة.');
       setEditing(null);
       load(existing ? page : 1);
       if (!existing) setPage(1);
@@ -103,7 +103,7 @@ function CouponsScreen() {
     setPending(c.id);
     try {
       await adminApi.updateCoupon(c.id, { active: !c.active });
-      success(c.active ? 'تم إيقاف القسيمة.' : 'تم تفعيل القسيمة.');
+      success(c.active ? 'أُوقفت القسيمة.' : 'فُعّلت القسيمة.');
       load(page);
     } catch (err) {
       apiError(err, 'تعذر تغيير حالة القسيمة.');
@@ -116,7 +116,7 @@ function CouponsScreen() {
     setDeleting(true);
     try {
       await adminApi.deleteCoupon(toDelete.id);
-      success('تم حذف القسيمة.');
+      success('حُذفت القسيمة.');
       setToDelete(null);
       load(page);
     } catch (err) {

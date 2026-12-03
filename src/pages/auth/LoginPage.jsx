@@ -192,7 +192,7 @@ export default function LoginPage() {
 
     try {
       const res = await authApi.requestEmailOtp(cleanEmail);
-      success(res.message || 'تم إرسال رمز التحقق إلى بريدك الإلكتروني');
+      success(res.message || 'وصل رمز التحقق إلى بريدك الإلكتروني');
       navigate(
         `/auth/verify?email=${encodeURIComponent(cleanEmail)}&returnTo=${encodeURIComponent(from)}`,
         {

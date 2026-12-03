@@ -68,7 +68,7 @@ describe('ImageManager component', () => {
 
     await waitFor(() => {
       expect(adminApi.updateProductImage).toHaveBeenCalledWith(10, 2, { is_primary: 1 });
-      expect(mockToast.success).toHaveBeenCalledWith('تم تعيين الصورة كصورة رئيسية');
+      expect(mockToast.success).toHaveBeenCalledWith('صارت الصورة رئيسية');
     });
   });
 
@@ -110,7 +110,7 @@ describe('ImageManager component', () => {
 
     await waitFor(() => {
       expect(adminApi.updateProductImage).toHaveBeenCalledWith(5, 7, { alt: 'وصف جديد ومفصل' });
-      expect(mockToast.success).toHaveBeenCalledWith('تم تحديث النص البديل');
+      expect(mockToast.success).toHaveBeenCalledWith('حُدّث النص البديل');
     });
   });
 });

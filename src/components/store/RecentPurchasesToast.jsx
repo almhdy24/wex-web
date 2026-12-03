@@ -196,7 +196,7 @@ export default function RecentPurchasesToast({
         <div className={styles.content}>
           <span className={styles.toastLabel}>{purchaseLabel(currentItem)}</span>
           <div className={styles.toastText}>
-            <span>تم شراء </span>
+            <span>اشتُري </span>
             <strong className={styles.highlightProduct}>{currentItem.product_name}</strong>
             <span> قبل </span>
             <span className={styles.timeTag}>{timeAgo}</span>
