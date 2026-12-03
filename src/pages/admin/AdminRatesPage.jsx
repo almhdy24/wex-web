@@ -85,7 +85,7 @@ export default function AdminRatesPage() {
   const handleUpdateClick = (e) => {
     e.preventDefault();
     if (!newRateNum || newRateNum <= 0) {
-      toastError('يرجى إدخال سعر صرف صحيح أكبر من الصفر');
+      toastError('أدخل سعر صرف صحيحًا أكبر من الصفر');
       return;
     }
     setConfirmOpen(true);

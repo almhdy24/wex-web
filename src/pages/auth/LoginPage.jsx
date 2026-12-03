@@ -183,7 +183,7 @@ export default function LoginPage() {
     // A17: Trim and lowercase email
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes('@')) {
-      setErrorMsg('يرجى إدخال بريد إلكتروني صحيح');
+      setErrorMsg('أدخل بريدًا إلكترونيًا صحيحًا');
       return;
     }
 
@@ -204,7 +204,7 @@ export default function LoginPage() {
       const msg =
         err.errors?.email ||
         err.message ||
-        'تعذر الاتصال بالخادم. يرجى التحقق من اتصال الإنترنت.';
+        'تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت.';
       setErrorMsg(msg);
       toastError(msg);
     } finally {
@@ -378,7 +378,7 @@ export default function LoginPage() {
               )}
             </div>
             <p className={styles.inputHelper}>
-              سنرسل رمز تحقق مكون من 6 أرقام (بدون كلمة مرور)
+              يصلك رمز تحقق من 6 أرقام (بدون كلمة مرور)
             </p>
           </div>
 

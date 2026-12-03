@@ -63,11 +63,11 @@ export default function AuthSheet({ isOpen, onClose, onSuccess }) {
         });
       } else {
         setLoading(false);
-        setErrorMessage('خدمة تسجيل الدخول عبر Google غير مهيأة حالياً. يرجى المتابعة بالبريد الإلكتروني.');
+        setErrorMessage('خدمة تسجيل الدخول عبر Google غير مهيأة حالياً. تابع بالبريد الإلكتروني.');
       }
     } catch {
       setLoading(false);
-      setErrorMessage('تعذر الاتصال بخدمة Google. يرجى المحاولة لاحقاً أو استخدام البريد الإلكتروني.');
+      setErrorMessage('تعذر الاتصال بخدمة Google. أعد المحاولة لاحقاً أو استخدم البريد الإلكتروني.');
     }
   };
 
@@ -76,7 +76,7 @@ export default function AuthSheet({ isOpen, onClose, onSuccess }) {
     e?.preventDefault();
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
-      setErrorMessage('يرجى إدخال بريد إلكتروني صحيح');
+      setErrorMessage('أدخل بريدًا إلكترونيًا صحيحًا');
       return;
     }
 
@@ -197,7 +197,7 @@ export default function AuthSheet({ isOpen, onClose, onSuccess }) {
     <Sheet isOpen={isOpen} onClose={onClose} title="سجّل الدخول لإتمام الطلب">
       <div className={styles.container}>
         <p className={styles.subtitle}>
-          لنربط الطلب بحسابك ونرسل لك التحديثات.
+          يرتبط الطلب بحسابك وتصلك التحديثات.
         </p>
 
         {errorMessage && (

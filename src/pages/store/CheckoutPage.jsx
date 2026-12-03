@@ -459,7 +459,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
                     className={styles.input}
                     dir="ltr"
                   />
-                  <span id="checkout-phone-helper" className={styles.fieldHelper}>نتواصل معك على هذا الرقم بشأن طلبك.</span>
+                  <span id="checkout-phone-helper" className={styles.fieldHelper}>يتواصل المتجر معك على هذا الرقم بشأن طلبك.</span>
                   <FieldError id="checkout-phone-error">{errors.contact_phone}</FieldError>
                 </div>
                 <div className={styles.fieldGroup}>

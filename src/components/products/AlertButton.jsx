@@ -40,7 +40,7 @@ export default function AlertButton({ product, type, className = '' }) {
       await alertsApi.create({ productId: product.id, type, targetPrice });
       setDone(true);
       setSheet(false);
-      toast.success(isStock ? 'سنرسل إشعارًا عند توفر الجهاز.' : copy('product.alert.on'));
+      toast.success(isStock ? 'يصلك إشعار عند توفر الجهاز.' : copy('product.alert.on'));
     } catch (err) {
       const info = describeApiError(err);
       if (info.status === 401) {

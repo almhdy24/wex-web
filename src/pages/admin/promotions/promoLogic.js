@@ -2,7 +2,7 @@
 
 /** Client-neutral placements: WHERE a banner shows. WHO sees it is the separate platform field. */
 export const PLACEMENTS = [
-  { value: 'home_hero', label: 'الرئيسية: بنر رئيسي' },
+  { value: 'home_hero', label: 'الرئيسية: إعلان رئيسي' },
   { value: 'home_strip', label: 'الرئيسية: شريط إعلان' },
   { value: 'store_inline', label: 'المتجر: بين المنتجات' },
   { value: 'cart_promo', label: 'السلة' },

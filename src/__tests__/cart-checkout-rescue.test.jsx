@@ -133,7 +133,7 @@ describe('Phase 4: Cart, Checkout & Auth Sheet Rescue', () => {
       expect(html).toContain('تأكيد الطلب');
       expect(html).toContain('التواصل');
       expect(html).toContain('رقم الهاتف');
-      expect(html).toContain('نتواصل معك على هذا الرقم بشأن طلبك.');
+      expect(html).toContain('يتواصل المتجر معك على هذا الرقم بشأن طلبك.');
       expect(html).toContain('0912345678');
       expect(html).toContain('ملاحظات (اختياري)');
 
@@ -165,7 +165,7 @@ describe('Phase 4: Cart, Checkout & Auth Sheet Rescue', () => {
       );
 
       expect(html).toContain('سجّل الدخول لإتمام الطلب');
-      expect(html).toContain('لنربط الطلب بحسابك ونرسل لك التحديثات.');
+      expect(html).toContain('يرتبط الطلب بحسابك وتصلك التحديثات.');
       expect(html).toContain('المتابعة باستخدام Google');
       expect(html).toContain('المتابعة بالبريد الإلكتروني');
     });

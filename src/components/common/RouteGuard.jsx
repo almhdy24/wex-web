@@ -53,7 +53,7 @@ export function RoleGuard({ allowedRoles = ['admin'], children }) {
           <div className={styles.forbiddenCard}>
             <h2 className={styles.forbiddenTitle}>هذه الصفحة مخصصة لإدارة المتجر</h2>
             <p className={styles.forbiddenText}>
-              حسابك الحالي مسجل كعميل. يرجى العودة إلى واجهة المتجر للتسوق ومتابعة طلباتك.
+              حسابك الحالي مسجل كعميل. عد إلى واجهة المتجر للتسوق ومتابعة طلباتك.
             </p>
             <Link to="/">
               <Button variant="primary" size="md">

@@ -104,7 +104,7 @@ describe('Cart & Checkout System Unit Tests', () => {
       expect(html).toContain('الخطوة 1 من 3');
       expect(html).toContain('التواصل');
       expect(html).toContain('رقم الهاتف');
-      expect(html).toContain('نتواصل معك على هذا الرقم بشأن طلبك.');
+      expect(html).toContain('يتواصل المتجر معك على هذا الرقم بشأن طلبك.');
       expect(html).toMatch(/autoComplete="tel"/i);
       expect(html).toContain('ملخص الطلب');
       expect(html).toContain('الإجمالي');

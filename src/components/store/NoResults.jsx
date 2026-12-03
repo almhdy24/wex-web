@@ -31,7 +31,7 @@ export default function NoResults({ query = '', onClear }) {
     <div className={styles.wrap}>
       <EmptyState
         title="لا توجد أجهزة مطابقة. جرّب تغيير التصفية."
-        description={query ? `لم نجد نتائج عن «${query}». تحقق من الكتابة أو جرّب كلمة أقصر.` : 'جرّب إزالة بعض عوامل التصفية أو تصفّح قسمًا آخر.'}
+        description={query ? `لا توجد نتائج عن «${query}». تحقق من الكتابة أو جرّب كلمة أقصر.` : 'جرّب إزالة بعض عوامل التصفية أو تصفّح قسمًا آخر.'}
         action={<Button variant="secondary" onClick={onClear}>مسح التصفية</Button>}
       />
       <nav className={styles.cats} aria-label="الأقسام">
@@ -41,7 +41,7 @@ export default function NoResults({ query = '', onClear }) {
       </nav>
       {wa ? (
         <div className={styles.ask}>
-          <p className={styles.askText}>لم تجد ما تبحث عنه؟ راسلنا على واتساب ونساعدك في إيجاد الجهاز المناسب.</p>
+          <p className={styles.askText}>لم تجد ما تبحث عنه؟ راسلنا على واتساب، ويساعدك الدعم في إيجاد الجهاز المناسب.</p>
           <a className={styles.waLink} href={wa} target="_blank" rel="noopener noreferrer">
             <MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>راسلنا على واتساب</span>

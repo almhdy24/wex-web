@@ -43,7 +43,7 @@ export default function AdminCategoriesPage() {
       const res = await adminApi.getCategories();
       setCategories(res.data || []);
     } catch (err) {
-      setError(err.message || 'تعذر الاتصال بالخادم. يرجى إعادة المحاولة.');
+      setError(err.message || 'تعذر الاتصال بالخادم. أعد المحاولة.');
     } finally {
       setLoading(false);
     }
@@ -89,7 +89,7 @@ export default function AdminCategoriesPage() {
     e.preventDefault();
     const { name_ar, name_en, slug, sort_order, is_active } = editModal.formData;
     if (!name_ar.trim()) {
-      toastError('يرجى إدخال اسم الفئة بالعربية');
+      toastError('أدخل اسم الفئة بالعربية');
       return;
     }
 

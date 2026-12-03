@@ -138,7 +138,7 @@ export const ADMIN_ROUTES = [
   },
   {
     path: '/admin/promotions',
-    title: 'العروض والبنرات',
+    title: 'العروض والإعلانات',
     group: 'storefront',
     icon: 'Megaphone',
     allowedRoles: ['admin'],

@@ -115,7 +115,7 @@ export default function AdminPaymentAccountsPage() {
   const handleFormSubmit = (e) => {
     e.preventDefault();
     if (!formData.bank_name.trim() || !formData.account_name.trim() || !formData.account_number.trim()) {
-      toastError('يرجى ملء جميع الحقول المطلوبة (اسم البنك، صاحب الحساب، رقم الحساب)');
+      toastError('املأ جميع الحقول المطلوبة (اسم البنك، صاحب الحساب، رقم الحساب)');
       return;
     }
     setPendingAction({
@@ -480,7 +480,7 @@ export default function AdminPaymentAccountsPage() {
               type="text"
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              placeholder="مثال: يرجى كتابة رقم الطلب في خانة الغرض"
+              placeholder="مثال: اكتب رقم الطلب في خانة الغرض"
               className={styles.formInput}
             />
           </div>

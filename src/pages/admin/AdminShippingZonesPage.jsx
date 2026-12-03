@@ -102,7 +102,7 @@ export default function AdminShippingZonesPage() {
     e.preventDefault();
     const { state_name_ar, fee_sdg, is_active } = editModal.formData;
     if (!state_name_ar.trim()) {
-      toastError('يرجى إدخال اسم الولاية أو المنطقة');
+      toastError('أدخل اسم الولاية أو المنطقة');
       return;
     }
 

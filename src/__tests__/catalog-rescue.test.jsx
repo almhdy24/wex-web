@@ -167,7 +167,7 @@ describe('Phase 3: Catalog, Filter Sheet & Product Detail Rescue', () => {
       const html = renderProductDetail();
 
       expect(html).toContain('487,500 ج.س');
-      expect(html).toContain('السعر قابل للتغيير حتى إتمام الطلب، ثم يُثبَّت لمدة 4 ساعات.');
+      expect(html).toContain('قد يتغير السعر قبل إتمام الطلب. بعد الطلب يثبت السعر 4 ساعات.');
       // Must not leak the price lock explanation here per Principle 1
       expect(html).not.toContain('يبقى السعر ثابتًا لمدة');
     });

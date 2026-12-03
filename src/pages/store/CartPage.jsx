@@ -279,7 +279,7 @@ export default function CartPage() {
 
         {/* Price notice */}
         <NoticeLine variant="secondary" className={styles.priceNoticeRow}>
-          السعر قابل للتغيير حتى تأكيد الطلب.
+          قد يتغير السعر قبل إتمام الطلب.
         </NoticeLine>
 
         {shopInfo?.orders_enabled === false && (

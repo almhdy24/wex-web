@@ -150,7 +150,7 @@ export default function AdminDashboardPage() {
     e.preventDefault();
     const val = Number(newRateInput);
     if (!val || val <= 0) {
-      toastError('يرجى إدخال سعر صرف صحيح');
+      toastError('أدخل سعر صرف صحيحًا');
       return;
     }
 

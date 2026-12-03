@@ -673,7 +673,7 @@ export default function OrderDetailPage({
             <div className={styles.rejectedInfo}>
               <p className={styles.rejectedTitle}>تم رفض الإشعار السابق</p>
               <p className={styles.rejectedReason}>{uiState.message}</p>
-              <p className={styles.rejectedActionText}>يرجى إرفاق إشعار بديل أدناه لمراجعة الطلب.</p>
+              <p className={styles.rejectedActionText}>أرفق إشعارًا بديلًا أدناه لمراجعة الطلب.</p>
             </div>
           </div>
         )}

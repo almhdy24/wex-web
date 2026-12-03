@@ -165,8 +165,8 @@ describe('admin form: visibility and platform', () => {
   });
 
   it.each([
-    ['app', 'هذا البنر يظهر في التطبيق فقط'],
-    ['web', 'هذا البنر يظهر في الموقع فقط'],
+    ['app', 'هذا الإعلان يظهر في التطبيق فقط.'],
+    ['web', 'هذا الإعلان يظهر في الموقع فقط.'],
   ])('warns when platform is %s', async (platform, warn) => {
     mountForm(row(1, { platform }));
     expect(await screen.findByText(warn)).toBeTruthy();

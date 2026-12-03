@@ -1,0 +1,243 @@
+# Ratchet baseline for rule passive-start (legacy strings that begin with «تم»/«يتم»; each line is one existing string).
+# path-substring|rule|reason|text-needle      New passive strings are NOT covered: they fail. Rewrite a string, then delete its line.
+
+src/api/errorMapper.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال عدد كبير من الطلبات خلال فترة ق
+src/components/account/DeleteAccountSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تسجيل طلب حذف الحساب
+src/components/account/DeleteAccountSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إلغاء طلب الحذف
+src/components/account/DeleteAccountSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تنزيل بياناتك
+src/components/account/PushPreferencesSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إيقاف الإشعارات على هذا الجهاز
+src/components/account/PushPreferencesSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تفعيل الإشعارات على هذا الجهاز
+src/components/account/PushPreferencesSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال الإشعار التجريبي
+src/components/admin/AdminPushSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم الإرسال
+src/components/admin/AdminPushSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم التخطي
+src/components/admin/AdminPushSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تفعيل الإشعارات الفورية على مستوى الم
+src/components/admin/AdminPushSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إيقاف الإشعارات الفورية على مستوى الم
+src/components/admin/AdminPushSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال الإشعار التجريبي
+src/components/admin/AdminPushSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال الإشعار الجماعي إلى X مستخدم
+src/components/admin/AdminPushSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم الإرسال (7 أيام)
+src/components/admin/ImageManager.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم رفع الصورة
+src/components/admin/ImageManager.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم رفع X من الصور، وتعذر رفع X
+src/components/admin/ImageManager.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم رفع الصور وضغطها بنجاح
+src/components/admin/ImageManager.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تعيين الصورة كصورة رئيسية
+src/components/admin/ImageManager.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الصورة
+src/components/admin/ImageManager.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث النص البديل
+src/components/admin/UpdateToast.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث اللوحة. أعد التحميل بعد حفظ عمل
+src/components/auth/AuthSheet.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال رمز جديد
+src/components/auth/AuthSheet.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تسجيل الدخول بنجاح
+src/components/common/CopyField.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم النسخ
+src/components/common/CopyField.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم
+src/components/common/ErrorDetailsDialog.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم النسخ
+src/components/common/OrderDate.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم الإنشاء:
+src/components/common/PushPermissionSheet.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم رفض الإذن من المتصفح. يمكنك تفعيله لا
+src/components/policy/pageUi.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم استلام الطلب
+src/components/store/PaymentAccountsDisplay.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم النسخ
+src/components/store/RecentPurchasesToast.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم شراء
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تدقيق واعتماد كافة التحويلات البنكية
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم التحويل إلى حساب غير مخصص للمتجر
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ المنتج بنجاح كمسودة
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث المخزون بنجاح
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الصورة
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ الإعدادات بنجاح
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ رقم الحساب
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث ترتيب الحسابات بنجاح
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تغيير حالة تفعيل الحساب
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ بيانات الحساب بنجاح
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الحساب البنكي بنجاح
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ الإعلان بنجاح
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تغيير حالة تفعيل الإعلان
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الإعلان بنجاح
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث حالة ظهور الطلب في الشريط
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث حالة شريط المشتريات الأخيرة بنج
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ القسم بنجاح
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف القسم بنجاح
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ نص الصفحة بنجاح
+src/content/admin.ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم النسخ
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم النسخ
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم شراء {product} قبل {time}
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم التحديث بنجاح
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ العنوان بنجاح
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تسجيل الخروج بنجاح
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث البيانات بنجاح
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث البيانات بنجاح.
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تسجيل الدخول بنجاح
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تسجيل الدخول بنجاح.
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال رمز التحقق
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال رمز التحقق إلى بريدك الإلكتروني
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إنشاء الطلب بنجاح
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تسجيل الطلب وتثبيت السعر بنجاح.
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم رفع إشعار التحويل بنجاح
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إلغاء الطلب بنجاح
+src/content/ar.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إلغاء الطلب بنجاح.
+src/content/common/buttons.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم الحفظ
+src/content/common/buttons.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم النسخ
+src/context/FavoritesContext.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إفراغ قائمة الأجهزة المفضلة
+src/context/FavoritesContext.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نقل الجهاز إلى سلة المشتريات
+src/features/email/EmailCard.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم التراجع عن التغيير
+src/features/email/emailLogic.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تشغيل البريد الإلكتروني
+src/features/email/emailLogic.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إيقاف البريد الإلكتروني
+src/features/email/emailLogic.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ الإعداد
+src/features/export/ExportFlow.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تصدير X صفاً. هذا الحد الأقصى للتصدير
+src/features/export/ExportFlow.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تصدير X صفاً.
+src/features/media/MediaBrowser.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم الرفع
+src/features/media/MediaBrowser.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تجاهل ملف ليس صورة
+src/features/media/MediaBrowser.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تجاهل X ملفات ليست صوراً
+src/features/media/MediaDetail.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ وصف الصورة
+src/features/media/MediaPicker.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديد X. تُقص الصورة بنسبة X (X).
+src/features/orders/OrderTimeline.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم
+src/features/orders/OrderTimeline.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم رفض الإشعار. بانتظار إشعار جديد
+src/features/orders/orderLogic.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إنشاء الطلب
+src/features/orders/orderLogic.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تأكيد الدفع
+src/features/settings/AppUpdateCard.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ إعدادات تحديث التطبيق.
+src/features/settings/SettingsExtraCards.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم التراجع.
+src/features/settings/SettingsExtraCards.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ ساعات العمل.
+src/features/settings/SettingsExtraCards.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ مدد الاحتفاظ بالبيانات.
+src/features/settings/SettingsExtraCards.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ حساب المراجعة.
+src/features/settings/SettingsExtraCards.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ نقاط الثقة.
+src/features/settings/SettingsExtraCards.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم النسخ، إخفاء
+src/features/undo/UndoBar.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم التراجع جزئياً. تعذر التراجع عن X عنا
+src/features/undo/UndoBar.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم التراجع.
+src/pages/admin/AdminAnnouncementsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث الإعلان بنجاح
+src/pages/admin/AdminAnnouncementsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إنشاء الإعلان بنجاح
+src/pages/admin/AdminAnnouncementsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إيقاف الإعلان
+src/pages/admin/AdminAnnouncementsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تفعيل الإعلان
+src/pages/admin/AdminAnnouncementsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الإعلان بنجاح
+src/pages/admin/AdminBrandsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث الماركة بنجاح
+src/pages/admin/AdminBrandsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الماركة بنجاح
+src/pages/admin/AdminCategoriesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث الفئة بنجاح
+src/pages/admin/AdminCategoriesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الفئة بنجاح
+src/pages/admin/AdminCouponsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ القسيمة.
+src/pages/admin/AdminCouponsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إيقاف القسيمة.
+src/pages/admin/AdminCouponsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تفعيل القسيمة.
+src/pages/admin/AdminCouponsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف القسيمة.
+src/pages/admin/AdminDashboardPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث سعر الصرف بنجاح
+src/pages/admin/AdminDashboardPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم التدقيق بالكامل
+src/pages/admin/AdminHomeSectionsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث القسم بنجاح
+src/pages/admin/AdminHomeSectionsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إخفاء القسم
+src/pages/admin/AdminHomeSectionsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تفعيل القسم
+src/pages/admin/AdminHomeSectionsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث ترتيب الأقسام
+src/pages/admin/AdminHomeSectionsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف القسم بنجاح
+src/pages/admin/AdminOrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث حالة الطلب: X
+src/pages/admin/AdminOrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تمديد تثبيت السعر X
+src/pages/admin/AdminOrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم اعتماد التحويل وتأكيد الطلب
+src/pages/admin/AdminOrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم رفض التحويل
+src/pages/admin/AdminOrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ ملخص الطلب إلى الحافظة
+src/pages/admin/AdminOrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم الإنشاء:
+src/pages/admin/AdminOrdersPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم التصدير لكن تعذر تسجيله في سجل العملي
+src/pages/admin/AdminPaymentAccountsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث بيانات الحساب البنكي بنجاح
+src/pages/admin/AdminPaymentAccountsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تعطيل الحساب مؤقتاً
+src/pages/admin/AdminPaymentAccountsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تفعيل الحساب لاستقبال التحويلات
+src/pages/admin/AdminPaymentAccountsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الحساب البنكي بنجاح
+src/pages/admin/AdminPaymentAccountsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث ترتيب الحسابات
+src/pages/admin/AdminPaymentAccountsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ تعليمات الدفع العامة بنجاح
+src/pages/admin/AdminPaymentsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم اعتماد تحويل الطلب #X بنجاح
+src/pages/admin/AdminPaymentsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم رفض إشعار الطلب #X وإبلاغ العميل
+src/pages/admin/AdminProductFormPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تعليم الصورة للحذف عند الحفظ
+src/pages/admin/AdminProductsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تفعيل عرض الجهاز في المتجر
+src/pages/admin/AdminProductsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إخفاء الجهاز من المتجر
+src/pages/admin/AdminProductsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تمييز الجهاز بالواجهة الرئيسية
+src/pages/admin/AdminProductsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إلغاء تمييز الجهاز من الواجهة
+src/pages/admin/AdminProductsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تنفيذ X وتعذر تنفيذ X. راجع القائمة.
+src/pages/admin/AdminProductsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث سعر المنتجات المحددة
+src/pages/admin/AdminProductsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نشر الأجهزة المحددة
+src/pages/admin/AdminProductsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إخفاء الأجهزة المحددة
+src/pages/admin/AdminProductsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم التصدير لكن تعذر تسجيله في سجل العملي
+src/pages/admin/AdminPromotionFormPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ العرض
+src/pages/admin/AdminPromotionsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تغيير الترتيب
+src/pages/admin/AdminPromotionsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إيقاف العرض
+src/pages/admin/AdminPromotionsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تفعيل العرض
+src/pages/admin/AdminPromotionsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ العرض
+src/pages/admin/AdminPromotionsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف العرض
+src/pages/admin/AdminRatesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث سعر الصرف وتحديث أسعار المتجر ف
+src/pages/admin/AdminRatesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|يتم تطبيقه فوراً على جميع الأجهزة في الم
+src/pages/admin/AdminRecentPurchasesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تفعيل شريط المشتريات الأخيرة في المتج
+src/pages/admin/AdminRecentPurchasesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تعطيل شريط المشتريات الأخيرة
+src/pages/admin/AdminRecentPurchasesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إخفاء هذا الطلب من شريط المشتريات
+src/pages/admin/AdminRecentPurchasesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إظهار هذا الطلب في شريط المشتريات
+src/pages/admin/AdminSettingsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ معلومات المتجر والتواصل بنجاح
+src/pages/admin/AdminSettingsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ نصوص الاستلام والسياسات بنجاح
+src/pages/admin/AdminSettingsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ بيانات حساب بنكك بنجاح
+src/pages/admin/AdminSettingsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تفعيل استقبال الطلبات.
+src/pages/admin/AdminSettingsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إيقاف استقبال الطلبات.
+src/pages/admin/AdminSettingsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم التراجع.
+src/pages/admin/AdminSettingsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ حالة استقبال الطلبات بنجاح
+src/pages/admin/AdminSettingsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ تفضيلات التشغيل والتسعير بنجاح
+src/pages/admin/AdminSettingsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ الحالة
+src/pages/admin/AdminSettingsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ التعديلات
+src/pages/admin/AdminSettingsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ السياسات
+src/pages/admin/AdminShippingZonesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تفعيل منطقة التوصيل
+src/pages/admin/AdminShippingZonesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إيقاف منطقة التوصيل
+src/pages/admin/AdminShippingZonesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث منطقة التوصيل بنجاح
+src/pages/admin/AdminShippingZonesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف منطقة التوصيل بنجاح
+src/pages/admin/AdminSpecSchemaPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إخفاء الحقل
+src/pages/admin/AdminSpecSchemaPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إظهار الحقل
+src/pages/admin/AdminSpecSchemaPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ الحقل
+src/pages/admin/AdminSpecSchemaPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إخفاء النوع
+src/pages/admin/AdminSpecSchemaPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إظهار النوع
+src/pages/admin/AdminSpecSchemaPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الحقل
+src/pages/admin/AdminUsersPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث دور المستخدم بنجاح
+src/pages/admin/AdminUsersPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تنشيط الحساب بنجاح
+src/pages/admin/AdminUsersPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تعطيل الحساب
+src/pages/admin/pagesEditor/PageEditor.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إنشاء الصفحة
+src/pages/admin/pagesEditor/PageEditor.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ الصفحة
+src/pages/admin/pagesEditor/PageEditor.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الصفحة
+src/pages/admin/policyValues/PolicyValuesCard.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ بيانات السياسات.
+src/pages/admin/productForm/PhotosSection.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تجاهل ملفات ليست صوراً
+src/pages/admin/productForm/SaveBar.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم الحفظ X
+src/pages/admin/productForm/useProductSave.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ الجهاز، وتعذر إكمال X من عمليات ا
+src/pages/admin/productForm/useProductSave.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ المسودة
+src/pages/admin/productForm/useProductSave.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نشر الجهاز
+src/pages/admin/productForm/useProductSave.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حفظ الجهاز
+src/pages/auth/LoginPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال رمز التحقق إلى بريدك الإلكتروني
+src/pages/auth/VerifyOtpPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال رمز تحقق جديد
+src/pages/errors/ErrorScreen.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم النسخ
+src/pages/store/AccountPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إلغاء ربط حساب Google بنجاح
+src/pages/store/AccountPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تسجيل الخروج بنجاح
+src/pages/store/AccountPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تغيير وضع الحركة إلى: X
+src/pages/store/CartPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الجهاز من السلة
+src/pages/store/CartPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تحديث بعض الأسعار وفقًا لأحدث البيانا
+src/pages/store/CheckoutPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إنشاء الطلب. ارفع إشعار التحويل لإتما
+src/pages/store/CheckoutPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم النسخ
+src/pages/store/FavoritesPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نقل X)} إلى السلة
+src/pages/store/NotificationsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تعليم كل الإشعارات كمقروءة
+src/pages/store/NotificationsPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الإشعار
+src/pages/store/OrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم النسخ
+src/pages/store/OrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إنشاء طلب جديد
+src/pages/store/OrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إلغاء الطلب
+src/pages/store/OrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ ملخص الطلب
+src/pages/store/OrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ المبلغ
+src/pages/store/OrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ رقم الحساب
+src/pages/store/OrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تأكيد استلام الدفع
+src/pages/store/OrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم استلام إشعار التحويل بنجاح، ويقوم فري
+src/pages/store/OrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم رفض الإشعار السابق
+src/pages/store/OrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تأكيد الدفع بنجاح.
+src/pages/store/OrderDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم استلام المبلغ وتأكيد الطلب.
+src/pages/store/ProductDetailPage.jsx|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ الرابط
+src/utils/orderState.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم استلام الإشعار. بانتظار مراجعة المحل.
+src/utils/orderState.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم رفض إشعار التحويل. ارفع إشعارًا جديدً
+src/utils/orderState.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تأكيد استلام المبلغ وجارٍ تجهيز الطلب
+src/utils/orderTimeline.js|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم الاستلام
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف المنتج
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم استلام طلبك
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم رفع إشعار التحويل
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تأكيد طلبك.
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم النسخ
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ رقم الحساب
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال إشعار تجريبي
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال هذا الطلب من قبل. راجع طلباتك ق
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ رقم المرجع
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ رابط الجهاز
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إلغاء التنبيه
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تطبيق الكوبون X
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال هذا الطلب من قبل
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إرسال طلب الإعادة من قبل. راجع طلباتك
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تسجيل طلب الحذف
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم إلغاء طلب الحذف
+lib/core/strings.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ بياناتك
+lib/features/notifications/notifications_screen.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم حذف الإشعار
+lib/features/orders/domain/order_timeline.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم استلام الطلب
+lib/features/orders/domain/order_timeline.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم رفض الإشعار. ارفع إشعارًا جديدًا قبل
+lib/features/orders/presentation/order_detail_screen.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم تأكيد طلبك.
+lib/features/orders/presentation/order_detail_screen.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم استلام طلبك
+lib/features/orders/presentation/order_detail_screen.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ رقم الطلب
+lib/features/orders/presentation/order_detail_screen.dart|passive-start|legacy wording, rewrite pending (docs/copy/COPY-REVIEW.md gaps)|تم نسخ رقم الحساب

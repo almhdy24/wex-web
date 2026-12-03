@@ -55,8 +55,8 @@ export default function AdminPromotionsPage() {
     <Page className={styles.page}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>العروض والبنرات</h1>
-          <p className={styles.sub}>بنرات الصفحة الرئيسية والمتجر والسلة: جدولة، معاينة، وإحصاءات النقرات.</p>
+          <h1 className={styles.title}>العروض والإعلانات</h1>
+          <p className={styles.sub}>إعلانات الصفحة الرئيسية والمتجر والسلة: جدولة، معاينة، وإحصاءات النقرات.</p>
         </div>
         <Link to="/admin/promotions/new" className={`${styles.btn} ${styles.btnPrimary}`}>إضافة عرض</Link>
       </header>
@@ -121,7 +121,7 @@ export default function AdminPromotionsPage() {
           await act(() => adminApi.deletePromotion(id), 'تم حذف العرض');
         }}
         title={`حذف «${toDelete?.title || ''}»`}
-        message={`سيُحذف البنر «${toDelete?.title || ''}» نهائياً من ${PLACEMENTS.find((x) => x.value === toDelete?.placement)?.label || 'مكانه'}، وتُحذف إحصاءاته. لا يمكن التراجع.`}
+        message={`سيُحذف الإعلان «${toDelete?.title || ''}» نهائياً من ${PLACEMENTS.find((x) => x.value === toDelete?.placement)?.label || 'مكانه'}، وتُحذف إحصاءاته. لا يمكن التراجع.`}
         confirmText="تأكيد الحذف"
         variant="danger"
       />

@@ -3,7 +3,7 @@ import { mapApiError } from '../api/errorMapper';
 
 describe('Shared Arabic Api Error Mapper', () => {
   it('maps HTTP 401 to Arabic session expired message', () => {
-    expect(mapApiError({ status: 401 })).toBe('انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً');
+    expect(mapApiError({ status: 401 })).toBe('انتهت صلاحية الجلسة. سجّل الدخول مجدداً');
   });
 
   it('maps HTTP 403 to Arabic forbidden message', () => {
@@ -21,7 +21,7 @@ describe('Shared Arabic Api Error Mapper', () => {
 
   it('maps HTTP 422 to Arabic validation message', () => {
     expect(mapApiError({ status: 422 })).toBe('راجع الحقول المحددة');
-    expect(mapApiError({ status: 422 }, undefined, { context: 'upload' })).toBe('الملف المرفق ليس صورة صالحة، يرجى رفع صورة بصيغة JPG أو PNG أو WebP');
+    expect(mapApiError({ status: 422 }, undefined, { context: 'upload' })).toBe('الملف المرفق ليس صورة صالحة. ارفع صورة بصيغة JPG أو PNG أو WebP');
   });
 
   it('maps HTTP 429 to Arabic rate limit exceeded message', () => {
@@ -29,7 +29,7 @@ describe('Shared Arabic Api Error Mapper', () => {
   });
 
   it('maps network error (status 0) to Arabic connection error message', () => {
-    expect(mapApiError({ status: 0 })).toBe('تعذر الاتصال بالخادم، يرجى التحقق من اتصالك بالإنترنت');
+    expect(mapApiError({ status: 0 })).toBe('تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت');
   });
 
   it('preserves existing server Arabic error messages', () => {
@@ -40,7 +40,7 @@ describe('Shared Arabic Api Error Mapper', () => {
   it('never leaks raw JS TypeError or function errors to users', () => {
     const jsError = new TypeError('productsApi.getShopSettings is not a function');
     const mapped = mapApiError(jsError);
-    expect(mapped).toBe('حدث خطأ غير متوقع، يرجى المحاولة لاحقاً');
+    expect(mapped).toBe('حدث خطأ غير متوقع. أعد المحاولة لاحقاً');
     expect(mapped).not.toMatch(/is not a function|TypeError|undefined/);
   });
 

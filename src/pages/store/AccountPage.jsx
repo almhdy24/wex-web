@@ -208,7 +208,7 @@ export default function AccountPage() {
     if (phone.trim()) {
       cleanPhone = normalizeSudanPhone(phone.trim());
       if (!isValidSudanPhone(cleanPhone)) {
-        errs.phone = 'يرجى إدخال رقم هاتف سوداني صحيح (09 أو 01 يتبعه 8 أرقام)';
+        errs.phone = 'أدخل رقم هاتف سودانيًا صحيحًا (09 أو 01 يتبعه 8 أرقام)';
       }
     }
 

@@ -37,7 +37,7 @@ export default class ErrorBoundary extends Component {
           </div>
           <h2 className={styles.title}>حدث خطأ غير متوقع</h2>
           <p className={styles.message}>
-            نعتذر عن المشكلة. يمكنك إعادة تحميل الصفحة أو المحاولة مرة أخرى.
+            حدثت مشكلة. أعد تحميل الصفحة أو حاول مرة أخرى.
           </p>
           <div className={styles.actions}>
             <Button

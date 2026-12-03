@@ -95,7 +95,7 @@ export const adminAr = {
     approveConfirmDesc: 'سيتم تأكيد الطلب وتحديث حالته مباشرة وإشعار العميل باستلام المبلغ.',
     rejectReasonTitle: 'تحديد سبب رفض الإشعار',
     rejectReasonDesc: 'سيتم إرسال هذا السبب إلى العميل ليتمكن من رفع إشعار جديد أو تصحيح المبلغ.',
-    rejectReasonRequired: 'يرجى اختيار أو كتابة سبب الرفض لإبلاغ العميل به',
+    rejectReasonRequired: 'اختر أو اكتب سبب الرفض لإبلاغ العميل به',
     rejectionChips: [
       'المبلغ المحول أقل من المطلوب',
       'الإشعار غير واضح أو الصورة غير مقروءة',
@@ -219,7 +219,7 @@ export const adminAr = {
     oldPrice: 'السعر الحالي',
     newPrice: 'السعر بعد التحديث',
     priceDifference: 'فرق السعر',
-    largeChangeWarning: 'تنبيه: التغيير المطلوب يتجاوز 10% من السعر الحالي. يرجى التأكد من الرقم.',
+    largeChangeWarning: 'تنبيه: التغيير المطلوب يتجاوز 10% من السعر الحالي. تأكد من الرقم.',
     confirmRateTitle: 'تأكيد تحديث سعر الصرف العام',
     confirmRateDesc: 'سيتم تحديث أسعار جميع الأجهزة مباشرة بناءً على السعر الجديد. هل أنت متأكد؟',
     rateHistoryTitle: 'سجل التغييرات السابقة',
@@ -329,12 +329,12 @@ export const adminAr = {
     forbiddenTitle: 'غير مصرح بالدخول',
     forbiddenDesc: 'إدارة حسابات الدفع مقتصرة على مديري النظام. لا تملك الصلاحية الكافية للوصول.',
     emptyTitle: 'لا توجد حسابات بنكية مسجلة',
-    emptyDesc: 'يرجى إضافة حساب بنكي واحد على الأقل ليتمكن العملاء من سداد قيمة الطلبات.',
+    emptyDesc: 'أضف حسابًا بنكيًا واحدًا على الأقل ليتمكن العملاء من سداد قيمة الطلبات.',
     reorderSuccess: 'تم تحديث ترتيب الحسابات بنجاح',
     toggleSuccess: 'تم تغيير حالة تفعيل الحساب',
     saveSuccess: 'تم حفظ بيانات الحساب بنجاح',
     deleteSuccess: 'تم حذف الحساب البنكي بنجاح',
-    validationError: 'يرجى ملء جميع الحقول المطلوبة (اسم البنك، اسم صاحب الحساب، رقم الحساب)',
+    validationError: 'املأ جميع الحقول المطلوبة (اسم البنك، اسم صاحب الحساب، رقم الحساب)',
   },
 
   announcements: {
@@ -367,7 +367,7 @@ export const adminAr = {
     deleteSuccess: 'تم حذف الإعلان بنجاح',
     deleteConfirmTitle: 'تأكيد حذف الإعلان',
     deleteConfirmDesc: 'سيتم إزالة هذا الإعلان نهائياً من المتجر. هل أنت متأكد؟',
-    validationError: 'يرجى إدخال عنوان الإعلان ونص الرسالة',
+    validationError: 'أدخل عنوان الإعلان ونص الرسالة',
   },
 
   recentPurchases: {
@@ -421,7 +421,7 @@ export const adminAr = {
     deleteSuccess: 'تم حذف القسم بنجاح',
     deleteConfirmTitle: 'تأكيد حذف القسم',
     deleteConfirmDesc: 'سيتم حذف هذا القسم من الصفحة الرئيسية. هل أنت متأكد؟',
-    validationError: 'يرجى إدخال معرّف القسم وعنوانه',
+    validationError: 'أدخل معرّف القسم وعنوانه',
   },
 
   pages: {
@@ -442,7 +442,7 @@ export const adminAr = {
       refund: 'سياسة الاستلام والتسليم',
       about: 'عن المحل',
     },
-    validationError: 'يرجى كتابة عنوان الصفحة ومحتواها',
+    validationError: 'اكتب عنوان الصفحة ومحتواها',
   },
 
   common: {

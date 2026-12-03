@@ -95,7 +95,7 @@ export function mapApiError(error, defaultMessage = 'تعذر إتمام الع�
     if (typeof console !== 'undefined' && console.error) {
       console.error('[mapApiError] Non-ApiError caught:', error);
     }
-    return 'حدث خطأ غير متوقع، يرجى المحاولة لاحقاً';
+    return 'حدث خطأ غير متوقع. أعد المحاولة لاحقاً';
   }
 
   // If already string
@@ -114,7 +114,7 @@ export function mapApiError(error, defaultMessage = 'تعذر إتمام الع�
     case 'VALIDATION_FAILED': {
       if (hasArabic(serverMsg)) return serverMsg;
       const first = Object.values(fieldErrors(error))[0];
-      return first && hasArabic(first) ? first : 'يرجى مراجعة الحقول المحددة';
+      return first && hasArabic(first) ? first : 'راجع الحقول المحددة';
     }
     case 'ACCOUNT_INACTIVE':
       return hasArabic(serverMsg) ? serverMsg : 'الحساب غير نشط، اتصل بالمحل';
@@ -139,7 +139,7 @@ export function mapApiError(error, defaultMessage = 'تعذر إتمام الع�
   // Map by HTTP status code
   switch (status) {
     case 401:
-      return 'انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً';
+      return 'انتهت صلاحية الجلسة. سجّل الدخول مجدداً';
     case 403:
       return 'لا تملك صلاحية الوصول إلى هذا الطلب';
     case 404:
@@ -149,16 +149,16 @@ export function mapApiError(error, defaultMessage = 'تعذر إتمام الع�
     case 413:
       return 'حجم الملف أكبر من المسموح، صغّر الصورة وحاول مرة أخرى';
     case 422:
-      return context === 'upload' ? 'الملف المرفق ليس صورة صالحة، يرجى رفع صورة بصيغة JPG أو PNG أو WebP' : 'راجع الحقول المحددة';
+      return context === 'upload' ? 'الملف المرفق ليس صورة صالحة. ارفع صورة بصيغة JPG أو PNG أو WebP' : 'راجع الحقول المحددة';
     case 429:
       return 'تجاوزت الحد المسموح من المحاولات';
     case 500:
     case 502:
     case 503:
     case 504:
-      return 'حدث خطأ في الخادم، يرجى المحاولة لاحقاً';
+      return 'حدث خطأ في الخادم. أعد المحاولة لاحقاً';
     case 0:
-      return 'تعذر الاتصال بالخادم، يرجى التحقق من اتصالك بالإنترنت';
+      return 'تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت';
     default:
       return defaultMessage;
   }
@@ -168,21 +168,21 @@ const ERROR_DEFINITIONS = {
   0: {
     code: 'NETWORK_ERROR',
     title: 'تعذر الاتصال بالخادم',
-    message: 'تعذر الاتصال بالخادم، يرجى التحقق من اتصالك بالإنترنت',
+    message: 'تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت',
     retryable: true,
     retryHint: 'تحقق من اتصال الإنترنت وحاول مرة أخرى',
   },
   400: {
     code: 'BAD_REQUEST',
     title: 'طلب غير صالح',
-    message: 'البيانات المرسلة غير صحيحة، يرجى مراجعة المدخلات',
+    message: 'البيانات المرسلة غير صحيحة. راجع المدخلات',
     retryable: false,
     retryHint: 'تأكد من صحة البيانات وحاول مجدداً',
   },
   401: {
     code: 'UNAUTHORIZED',
     title: 'انتهت صلاحية الجلسة',
-    message: 'انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً',
+    message: 'انتهت صلاحية الجلسة. سجّل الدخول مجدداً',
     retryable: false,
     retryHint: 'سجل الدخول للمتابعة',
   },
@@ -224,7 +224,7 @@ const ERROR_DEFINITIONS = {
   422: {
     code: 'UNPROCESSABLE_ENTITY',
     title: 'خطأ في التحقق من البيانات',
-    message: 'يرجى مراجعة الحقول المطلوبة والتأكد من صحة المدخلات',
+    message: 'راجع الحقول المطلوبة وتأكد من صحة المدخلات',
     retryable: false,
     retryHint: 'أكمل جميع الحقول المطلوبة بشكل صحيح',
   },
@@ -233,28 +233,28 @@ const ERROR_DEFINITIONS = {
     title: 'طلبات كثيرة جداً',
     message: 'تم إرسال عدد كبير من الطلبات خلال فترة قصيرة',
     retryable: true,
-    retryHint: 'يرجى الانتظار دقيقة واحدة قبل المحاولة مرة أخرى',
+    retryHint: 'انتظر دقيقة واحدة قبل المحاولة مرة أخرى',
   },
   500: {
     code: 'INTERNAL_SERVER_ERROR',
     title: 'خطأ داخلي في الخادم',
     message: 'حدث خطأ في الخادم أثناء معالجة الطلب، نعمل على معالجته',
     retryable: true,
-    retryHint: 'يرجى الانتظار والمحاولة بعد قليل',
+    retryHint: 'انتظر ثم حاول بعد قليل',
   },
   502: {
     code: 'BAD_GATEWAY',
     title: 'الخدمة غير متاحة مؤقتًا',
     message: 'الخادم غير قادر على الاستجابة مؤقتاً',
     retryable: true,
-    retryHint: 'يرجى إعادة المحاولة بعد لحظات',
+    retryHint: 'أعد المحاولة بعد لحظات',
   },
   503: {
     code: 'SERVICE_UNAVAILABLE',
     title: 'الخدمة غير متوفرة',
     message: 'الخدمة متوقفة مؤقتاً لأعمال الصيانة والتحديث',
     retryable: true,
-    retryHint: 'يرجى المحاولة بعد قليل',
+    retryHint: 'أعد المحاولة بعد قليل',
   },
   504: {
     code: 'GATEWAY_TIMEOUT',
@@ -268,7 +268,7 @@ const ERROR_DEFINITIONS = {
 const DEFAULT_ERROR = {
   code: 'UNKNOWN_ERROR',
   title: 'حدث خطأ غير متوقع',
-  message: 'حدث خطأ غير متوقع، يرجى المحاولة لاحقاً',
+  message: 'حدث خطأ غير متوقع. أعد المحاولة لاحقاً',
   retryable: true,
   retryHint: 'أعد المحاولة لاحقًا أو اتصل بالمحل',
 };
@@ -330,7 +330,7 @@ export function errorMapper(error) {
       status: 500,
       code: 'UNEXPECTED_ERROR',
       title: 'حدث خطأ غير متوقع',
-      message: 'حدث خطأ غير متوقع، يرجى المحاولة لاحقاً',
+      message: 'حدث خطأ غير متوقع. أعد المحاولة لاحقاً',
       retryable: true,
       retryHint: 'أعد المحاولة لاحقاً أو أعد تحميل الصفحة',
       toString() {

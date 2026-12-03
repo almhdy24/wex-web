@@ -83,7 +83,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
         primaryAction: 'ارفع إشعارًا جديدًا',
         showBanner: true,
         countdown,
-        message: latestProof?.review_note || order.rejection_reason || 'تم رفض إشعار التحويل. يرجى رفع إشعار جديد صالح.',
+        message: latestProof?.review_note || order.rejection_reason || 'تم رفض إشعار التحويل. ارفع إشعارًا جديدًا صالحًا.',
         latestProof,
         canUpload: true,
         canReview: false,
@@ -97,7 +97,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
         primaryAction: 'ارفع إشعار التحويل',
         showBanner: true,
         countdown,
-        message: 'يرجى تحويل المبلغ ورفع إشعار التحويل قبل انتهاء المهلة.',
+        message: 'حوّل المبلغ وارفع إشعار التحويل قبل انتهاء المهلة.',
         latestProof: null,
         canUpload: true,
         canReview: false,
@@ -124,7 +124,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
       } else if (rawStatus === 'completed' || rawStatus === 'delivered') {
         stage = 'completed';
         label = 'تم التسليم';
-        message = 'تم تسليم الطلب بنجاح. شكراً لتسوقك معنا.';
+        message = 'تم التسليم. شكرًا لطلبك.';
       }
 
       return {
@@ -182,7 +182,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
       primaryAction: 'ارفع إشعارًا جديدًا',
       showBanner: true,
       countdown,
-      message: latestProof?.review_note || order.rejection_reason || 'تم رفض إشعار التحويل. يرجى رفع إشعار جديد صالح.',
+      message: latestProof?.review_note || order.rejection_reason || 'تم رفض إشعار التحويل. ارفع إشعارًا جديدًا صالحًا.',
       latestProof,
       canUpload: true,
       canReview: false,
@@ -196,7 +196,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
       primaryAction: 'ارفع إشعار التحويل',
       showBanner: true,
       countdown,
-      message: 'يرجى تحويل المبلغ ورفع إشعار التحويل قبل انتهاء المهلة.',
+      message: 'حوّل المبلغ وارفع إشعار التحويل قبل انتهاء المهلة.',
       latestProof: null,
       canUpload: true,
       canReview: false,
@@ -252,7 +252,7 @@ export function deriveOrderUiState(order, now = Date.now(), serverTimeOffset = 0
       primaryAction: null,
       showBanner: false,
       countdown: 0,
-      message: 'تم تسليم الطلب بنجاح. شكراً لتسوقك معنا.',
+      message: 'تم التسليم. شكرًا لطلبك.',
       latestProof,
       canUpload: false,
       canReview: false,

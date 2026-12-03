@@ -197,12 +197,12 @@ export async function performTokenRefresh(optionalRefreshToken = null) {
             onAuthFailedCallback(401);
           }
           broadcastAuthEvent({ type: 'LOGOUT' });
-          throw apiErrorFromBody(envelope, response, 'انتهت صلاحية جلسة الدخول، يرجى تسجيل الدخول مجدداً', refreshId);
+          throw apiErrorFromBody(envelope, response, 'انتهت صلاحية جلسة الدخول. سجّل الدخول مجدداً', refreshId);
         }
 
         // Temporary 5xx server errors or 429 rate limit: preserve session
         if (response.status >= 500 || response.status === 429) {
-          throw apiErrorFromBody(envelope, response, 'حدث خطأ مؤقت في الخادم، يرجى المحاولة لاحقاً', refreshId);
+          throw apiErrorFromBody(envelope, response, 'حدث خطأ مؤقت في الخادم. أعد المحاولة لاحقاً', refreshId);
         }
 
         if (!response.ok || !envelope?.success) {
@@ -330,7 +330,7 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
         if (refreshError instanceof ApiError && refreshError.status !== 401) {
           throw refreshError;
         }
-        throw new ApiError('انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً', 401);
+        throw new ApiError('انتهت صلاحية الجلسة. سجّل الدخول مجدداً', 401);
       }
     }
 
@@ -349,14 +349,14 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
       json = await response.json();
     } catch {
       if (!response.ok) {
-        throw apiErrorFromBody(null, response, 'حدث خطأ في الخادم، يرجى المحاولة لاحقاً', requestId);
+        throw apiErrorFromBody(null, response, 'حدث خطأ في الخادم. أعد المحاولة لاحقاً', requestId);
       }
       return { success: true, data: null, message: '' };
     }
 
     if (!response.ok || (json && json.success === false)) {
       throw apiErrorFromBody(json, response, response.status >= 500
-        ? 'حدث خطأ في الخادم، يرجى المحاولة لاحقاً'
+        ? 'حدث خطأ في الخادم. أعد المحاولة لاحقاً'
         : 'تعذر إتمام العملية المطلوبة', requestId);
     }
 

@@ -196,7 +196,7 @@ export default function ProductDetailPage({
         <EmptyState
           icon={Package}
           title="المنتج غير متوفر"
-          description="لم نجد هذا الجهاز. ربما بيع أو أن الرابط غير صحيح."
+          description="هذا الجهاز غير موجود. ربما بيع أو أن الرابط غير صحيح."
           action={<Button variant="primary" onClick={() => navigate('/products')}>تصفّح الأجهزة</Button>}
         />
       </Page>

@@ -68,11 +68,11 @@ export default function VerifyOtpPage() {
   const handleVerify = useCallback(
     async (codeToVerify, currentName = name) => {
       if (!emailParam) {
-        setErrorMsg('البريد الإلكتروني مفقود. يرجى العودة لصفحة تسجيل الدخول.');
+        setErrorMsg('البريد الإلكتروني مفقود. عد لصفحة تسجيل الدخول.');
         return;
       }
       if (codeToVerify.length !== 6) {
-        setErrorMsg('يرجى إدخال رمز التحقق المكون من 6 أرقام');
+        setErrorMsg('أدخل رمز التحقق المكون من 6 أرقام');
         return;
       }
 
@@ -117,7 +117,7 @@ export default function VerifyOtpPage() {
 
           // A10: Network failure toast only
           if (err.isNetworkError || !err.response) {
-            toastError('تعذر الاتصال بالخادم. يرجى التحقق من اتصال الإنترنت.');
+            toastError('تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت.');
           }
         }
       } finally {

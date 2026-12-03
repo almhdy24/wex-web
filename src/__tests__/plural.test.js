@@ -34,13 +34,13 @@ describe('plural (shared table with tools/plural_ar.py)', () => {
 describe('t() strings', () => {
   it('returns seeded copy and fills placeholders', () => {
     expect(t('cart.added')).toBe('أُضيف إلى السلة');
-    expect(t('notify.paid', { orderNo: 'WEX-1' })).toBe('تم تأكيد دفعك للطلب WEX-1.');
+    expect(t('notify.paid', { orderNo: 'WEX-1' })).toBe('تأكد دفع الطلب WEX-1.');
   });
   it('throws on unknown key or missing placeholder', () => {
     expect(() => t('nope')).toThrow();
     expect(() => t('notify.paid')).toThrow();
   });
   it('seeded with 133 keys', () => {
-    expect(Object.keys(STRINGS)).toHaveLength(133);
+    expect(Object.keys(STRINGS)).toHaveLength(140);
   });
 });

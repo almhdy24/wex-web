@@ -5,13 +5,13 @@ import styles from './ErrorState.module.css';
 
 export default function ErrorState({
   title = 'حصل خطأ في التحميل',
-  message = 'حدث خطأ في الاتصال، يرجى المحاولة مرة أخرى.',
+  message = 'حدث خطأ في الاتصال. أعد المحاولة مرة أخرى.',
   onRetry,
   className = '',
 }) {
   // Sanitize any raw JS error messages that may have leaked
   const cleanMessage = (/is not a function|undefined|null|NaN|\[object|Failed to fetch|Network Error/i.test(message))
-    ? 'حدث خطأ غير متوقع، يرجى المحاولة لاحقاً'
+    ? 'حدث خطأ غير متوقع. أعد المحاولة لاحقاً'
     : message;
 
   return (

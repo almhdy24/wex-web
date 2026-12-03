@@ -85,7 +85,7 @@ describe('shared toast system', () => {
     await act(async () => { fireEvent.click(screen.getByText('التفاصيل')); });
     expect(screen.getByText('req_5')).toBeTruthy();
     expect(screen.queryByText('خطأ في الخادم')).toBeNull();
-    await act(async () => { fireEvent.click(screen.getByText('نسخ الرقم')); });
+    await act(async () => { fireEvent.click(screen.getByText('انسخ الرقم')); });
     expect(writeText).toHaveBeenCalledWith('req_5');
   });
 

@@ -207,7 +207,7 @@ export function whatsappTemplates(order, ctx = {}) {
     const c = order.courier_name ? ` المندوب: ${order.courier_name}${order.courier_phone ? ` (${order.courier_phone})` : ''}.` : '';
     add('delivery', 'خرج للتوصيل', `${hello} ${noun(order)} خرج للتوصيل.${c}`);
   }
-  if (order?.status === 'completed') add('thanks', 'شكر بعد التسليم', `${hello} شكراً لتسوقك معنا. تم تسليم ${noun(order)}.`);
+  if (order?.status === 'completed') add('thanks', 'شكر بعد التسليم', `${hello} وصل ${noun(order)}. شكرًا لك.`);
   if (order?.status === 'cancelled' && order.cancelled_reason) add('cancelled', 'سبب الإلغاء', `${hello} تم إلغاء ${noun(order)}. السبب: ${order.cancelled_reason}`);
   return t;
 }

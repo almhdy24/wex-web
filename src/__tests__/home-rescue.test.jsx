@@ -144,7 +144,7 @@ describe('HomePage Rescue Verification (Phase 2)', () => {
     // the four shared steps (docs/copy/strings.ar.json)
     expect(html).toContain('أضف الجهاز إلى السلة وأكمل بياناتك.');
     expect(html).toContain('حوّل المبلغ كاملًا خلال مدة تثبيت السعر.');
-    expect(html).toContain('ارفع إشعار التحويل، وسنؤكد طلبك بعد التحقق منه.');
+    expect(html).toContain('ارفع إشعار التحويل. يتأكد طلبك بعد مراجعته.');
     expect(html).toContain('عاين جهازك عند الاستلام من المحل أو عبر التوصيل.');
 
     // Shop Block

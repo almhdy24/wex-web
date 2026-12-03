@@ -17,7 +17,7 @@ describe('admin navigation (C.5 area 4)', () => {
   it('puts the named entries under their headings', () => {
     expect(titles(admin, 'sales')).toEqual(expect.arrayContaining(['الطلبات', 'المدفوعات', 'المشتريات الأخيرة', 'القسائم']));
     expect(titles(admin, 'catalog')).toEqual(expect.arrayContaining(['المنتجات', 'الأقسام', 'المكتبة']));
-    expect(titles(admin, 'storefront')).toEqual(['العروض والبنرات', 'ترتيب الصفحة الرئيسية', 'شريط الإعلان']);
+    expect(titles(admin, 'storefront')).toEqual(['العروض والإعلانات', 'ترتيب الصفحة الرئيسية', 'شريط الإعلان']);
     expect(titles(admin, 'system')).toEqual(expect.arrayContaining(['الصفحات', 'الإعدادات']));
   });
 

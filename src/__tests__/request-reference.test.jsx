@@ -92,7 +92,7 @@ describe('error details dialog', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     await open();
     expect(screen.getByText(ID)).toBeTruthy();
-    await act(async () => { fireEvent.click(screen.getByText('نسخ الرقم')); });
+    await act(async () => { fireEvent.click(screen.getByText('انسخ الرقم')); });
     expect(writeText).toHaveBeenCalledWith(ID);
   });
 
@@ -100,14 +100,14 @@ describe('error details dialog', () => {
     Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
     document.execCommand = vi.fn(() => true);
     await open();
-    await act(async () => { fireEvent.click(screen.getByText('نسخ الرقم')); });
+    await act(async () => { fireEvent.click(screen.getByText('انسخ الرقم')); });
     expect(document.execCommand).toHaveBeenCalledWith('copy');
     expect(screen.getByText('تم النسخ')).toBeTruthy();
   });
 
-  it('أرسل للدعم opens WhatsApp with exactly reference, version, platform and time', async () => {
+  it('أرسل إلى الدعم opens WhatsApp with exactly reference, version, platform and time', async () => {
     await open();
-    const href = screen.getByText('أرسل للدعم').closest('a').getAttribute('href');
+    const href = screen.getByText('أرسل إلى الدعم').closest('a').getAttribute('href');
     expect(href.startsWith('https://wa.me/249911111111?text=')).toBe(true);
     const text = decodeURIComponent(href.split('?text=')[1]);
     const lines = text.split('\n');
@@ -121,7 +121,7 @@ describe('error details dialog', () => {
   it('the support button is hidden without a shop number', async () => {
     config = { whatsapp_number: '' };
     await open();
-    expect(screen.queryByText('أرسل للدعم')).toBeNull();
-    expect(screen.getByText('نسخ الرقم')).toBeTruthy();
+    expect(screen.queryByText('أرسل إلى الدعم')).toBeNull();
+    expect(screen.getByText('انسخ الرقم')).toBeTruthy();
   });
 });

@@ -17,6 +17,18 @@ import sys
 from wexcommon import AR, EMOJI_RE, HERE, Report, allowed, list_files, load_allowlist, parse_roots, read_text
 
 HAS_AR = re.compile(f"[{AR}]")
+PASSIVE_START = re.compile(f"^\\s*[\u0648\u0641]?(?:\u064a\u062a\u0645|\u062a\u0645)(?![{AR}])(?!\\s+(?:\u0627\u0644\u062a\u0623\u0643\u064a\u062f|\u0627\u0644\u062a\u0633\u0644\u064a\u0645)(?![{AR}]))")
+_PL = (
+    "(?<!\u0645\u0646 )\u0646\u062d\u0646|\u0644\u062f\u064a\u0646\u0627|\u0639\u0646\u062f\u0646\u0627|\u0646\u0639\u0631\u0636|\u0646\u0639\u0627\u0648\u062f|\u0646\u062d\u0645\u0651\u0644|\u0646\u062d\u0645\u0644|\u0646\u0639\u064a\u062f|\u0646\u0648\u0627\u0635\u0644|"
+    "\u0646\u0646\u0635\u062d|\u0646\u0648\u0635\u064a|\u0646\u0642\u062f\u0651\u0645|\u0646\u0642\u062f\u0645|\u0646\u0648\u0641\u0651\u0631|\u0646\u0648\u0641\u0631|\u0646\u0636\u0645\u0646|\u0646\u062d\u062a\u0641\u0638|\u0646\u0631\u0633\u0644|"
+    "\u0646\u062a\u0648\u0627\u0635\u0644|\u0646\u0633\u062a\u0642\u0628\u0644|\u0646\u062d\u0631\u0635|\u0646\u0633\u0639\u0649|\u0646\u0624\u0643\u062f|\u0646\u0628\u062d\u062b|\u0646\u062a\u0623\u0643\u062f|\u0646\u0631\u0627\u062c\u0639|\u0646\u062a\u062d\u0642\u0642|"
+    "\u0646\u0623\u0633\u0641|\u0646\u0639\u062a\u0630\u0631|\u0646\u0634\u0643\u0631\u0643|\u0646\u0631\u062d\u0628|\u064a\u0633\u0639\u062f\u0646\u0627|\u0646\u0633\u0627\u0639\u062f\u0643|\u0646\u062e\u0628\u0631\u0643|\u0646\u0628\u0644\u063a\u0643|\u0646\u0628\u0630\u0644|"
+    "\u0644\u0645 \u0646\u062c\u062f|\u0648\u062c\u062f\u0646\u0627|\u0623\u062e\u0628\u0631\u0646\u0627|\u0623\u062e\u0628\u0631\u0648\u0646\u0627|\u0625\u0644\u064a\u0646\u0627|\u0639\u0644\u064a\u0646\u0627|\u0644\u0646\u0627|"
+    "\u0641\u0631\u064a\u0642\u0646\u0627|\u0645\u062a\u062c\u0631\u0646\u0627|\u062e\u062f\u0645\u0627\u062a\u0646\u0627|\u0623\u062c\u0647\u0632\u062a\u0646\u0627|\u0623\u0633\u0639\u0627\u0631\u0646\u0627|"
+    "\u0633\u0646\u0624\u0643\u062f|\u0633\u0646\u0639\u0631\u0636|\u0633\u0646\u0639\u064a\u062f|\u0633\u0646\u062a\u0648\u0627\u0635\u0644|\u0633\u0646\u0642\u0648\u0645|\u0633\u0646\u0631\u0633\u0644|\u0633\u0646\u0628\u0644\u063a\u0643|\u0633\u0646\u0639\u0644\u0645\u0643|\u0633\u0646\u0639\u0644\u0645|"
+    "(?<!\u062a\u0648\u0627\u0635\u0644 )\u0645\u0639\u0646\u0627|(?<!\u0627\u062a\u0635\u0644 )\u0628\u0646\u0627|\u0631\u0627\u0633\u0644\u0646\u0627(?! \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628)|\u0645\u0646\u0627"
+)
+PLURAL_VOICE = re.compile(f"(?<![{AR}])[\u0648\u0641]?(?:{_PL})(?![{AR}])")
 RULES = [
     ("space-before-punct", re.compile(f"(?<=[{AR}\\d]) +[،؟!:؛]"), "FAIL", "space before ، ؟ ! : ؛"),
     ("space-before-dot", re.compile(f"(?<=[{AR}]) +\\.(?![\\w.])"), "FAIL", "space before a full stop"),
@@ -30,6 +42,13 @@ RULES = [
     ("emoji", EMOJI_RE, "FAIL", "emoji"),
     ("no-space-after-punct", re.compile(f"[،؟؛](?=[{AR}A-Za-z0-9])"), "FAIL", "missing space after ، ؟ ؛"),
     ("alan-typo", re.compile(f"(?<![{AR}])\u0627\u0644\u0627\u0646(?![{AR}])"), "FAIL", "\u0627\u0644\u0627\u0646 -> \u0627\u0644\u0622\u0646 (missing madda; the standalone word only)"),
+    ("stiff-yarja", re.compile(f"(?<![{AR}])\u064a\u0631\u062c\u0649(?![{AR}])"), "FAIL", "stiff «\u064a\u0631\u062c\u0649»: write the imperative directly (e.g. «\u0627\u0646\u062a\u0638\u0631»)"),
+    ("stiff-naqoom", re.compile(f"(?<![{AR}])[\u0648\u0641]?\u0646\u0642\u0648\u0645(?![{AR}])"), "FAIL", "stiff «\u0646\u0642\u0648\u0645 \u0628\u0640» (and first-person plural): use the plain verb"),
+    ("stiff-qum-bi", re.compile(f"\u0645\u0646 \u0641\u0636\u0644\u0643 \u0642\u0645 \u0628"), "FAIL", "stiff «\u0645\u0646 \u0641\u0636\u0644\u0643 \u0642\u0645 \u0628\u0640»: use the imperative"),
+    ("passive-start", PASSIVE_START, "FAIL", "string starts with a passive «\u064a\u062a\u0645/\u062a\u0645» (only the status names «\u062a\u0645 \u0627\u0644\u062a\u0623\u0643\u064a\u062f» and «\u062a\u0645 \u0627\u0644\u062a\u0633\u0644\u064a\u0645» are allowed): name the doer or the result"),
+    ("plural-voice", PLURAL_VOICE, "FAIL", "first-person plural voice (we/our): speak to the customer in the imperative; fixed phrases allowed: «\u062a\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627», «\u0627\u062a\u0635\u0644 \u0628\u0646\u0627», «\u0631\u0627\u0633\u0644\u0646\u0627 \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628»"),
+    ("typo-lakin", re.compile(f"(?<![{AR}])[\u0648\u0641]?\u0644\u0627\u0643\u0646(?![{AR}])"), "FAIL", "\u0644\u0627\u0643\u0646 -> \u0644\u0643\u0646"),
+    ("typo-hatha", re.compile(f"(?<![{AR}])[\u0648\u0641]?\u0647\u0627\u0630(?:\u0627|\u0647|\u064a)(?![{AR}])"), "FAIL", "\u0647\u0627\u0630\u0627 -> \u0647\u0630\u0627 (\u0647\u0627\u0630\u0647 -> \u0647\u0630\u0647)"),
     ("ellipsis", re.compile(r"\.\.\."), "WARN", "three dots (only allowed in «جارٍ ...» and helper fields)"),
 ]
 
@@ -223,6 +242,9 @@ def targets(web, api, app):
             if rel.startswith("public/") and p.suffix == ".json":
                 continue
             res.append((p, rel, "web"))
+        shared = web / "docs/copy/strings.ar.json"
+        if shared.exists():
+            res.append((shared, "docs/copy/strings.ar.json", "web"))
     if app.exists():
         for p in list_files(app, {".dart"}, ("lib",)):
             if p.name.endswith(".g.dart"):
@@ -249,7 +271,7 @@ def main():
     if not gloss.exists():
         gloss = web / "docs/copy-glossary.json"
     rep = Report("lint_copy_all")
-    allow = load_allowlist(HERE / "copy_allowlist.txt")
+    allow = load_allowlist(HERE / "copy_allowlist.txt") + load_allowlist(HERE / "copy_passive_baseline.txt")
     flags = {}
     fp = HERE / "copy_flags.json"
     if fp.exists():
@@ -267,7 +289,7 @@ def main():
             s0 = s
             if re.match(r"^\[?\^?\[", s) or "[0-9" in s or "\\d" in s or "٠-٩" in s:
                 continue
-            ellipsis_ok = bool(re.match(r"^\s*جار[يٍ]\b.*\.\.\.\s*$", s))
+            ellipsis_ok = bool(re.match(r"^\s*جار[يٍ](?![ء-ي]).*\.\.\.\s*(?:\{\w+\}%?)?\s*$", s))
             for name, pat, level, msg, *_ in RULES + [g[:4] for g in grules]:
                 m = pat.search(s)
                 if not m:

@@ -41,7 +41,7 @@ export default function AdminBrandsPage() {
       const res = await adminApi.getBrands();
       setBrands(res.data || []);
     } catch (err) {
-      setError(err.message || 'تعذر الاتصال بالخادم. يرجى إعادة المحاولة.');
+      setError(err.message || 'تعذر الاتصال بالخادم. أعد المحاولة.');
     } finally {
       setLoading(false);
     }
@@ -83,7 +83,7 @@ export default function AdminBrandsPage() {
     e.preventDefault();
     const { name, slug, is_active } = editModal.formData;
     if (!name.trim()) {
-      toastError('يرجى إدخال اسم الماركة');
+      toastError('أدخل اسم الماركة');
       return;
     }
 
