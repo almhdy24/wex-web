@@ -1,0 +1,28 @@
+/* The four admin banner colours, defined once: banner, admin preview and the swatches in the banner form use these.
+   dark = ink gradient, navy, gold, light = white card with a thin border. Values come from the Navy tokens. */
+:root {
+  --promo-dark-bg: var(--hero-gradient);
+  --promo-dark-fg: var(--v2-surface);
+  --promo-dark-fg-soft: #D6DEEC;
+  --promo-dark-cta-bg: var(--v2-sun500);
+  --promo-dark-cta-fg: var(--v2-ink900);
+
+  --promo-navy-bg: var(--v2-navy700);
+  --promo-navy-fg: var(--v2-surface);
+  --promo-navy-fg-soft: #D6DEEC;
+  --promo-navy-cta-bg: var(--v2-surface);
+  --promo-navy-cta-fg: var(--v2-ink900);
+
+  --promo-gold-bg: var(--v2-sun500);
+  --promo-gold-fg: var(--v2-ink900);
+  --promo-gold-fg-soft: #1F2A44;
+  --promo-gold-cta-bg: var(--v2-ink900);
+  --promo-gold-cta-fg: var(--v2-surface);
+
+  --promo-light-bg: var(--v2-surface);
+  --promo-light-fg: var(--v2-ink900);
+  --promo-light-fg-soft: #4A5568;
+  --promo-light-border: var(--v2-line);
+  --promo-light-cta-bg: var(--v2-navy600);
+  --promo-light-cta-fg: var(--v2-surface);
+}

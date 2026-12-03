@@ -29,6 +29,7 @@ RULES = [
     ("arabic-digits", re.compile("[٠-٩۰-۹]"), "FAIL", "Arabic-Indic digits (use Western 0-9)"),
     ("emoji", EMOJI_RE, "FAIL", "emoji"),
     ("no-space-after-punct", re.compile(f"[،؟؛](?=[{AR}A-Za-z0-9])"), "FAIL", "missing space after ، ؟ ؛"),
+    ("alan-typo", re.compile(f"(?<![{AR}])\u0627\u0644\u0627\u0646(?![{AR}])"), "FAIL", "\u0627\u0644\u0627\u0646 -> \u0627\u0644\u0622\u0646 (missing madda; the standalone word only)"),
     ("ellipsis", re.compile(r"\.\.\."), "WARN", "three dots (only allowed in «جارٍ ...» and helper fields)"),
 ]
 

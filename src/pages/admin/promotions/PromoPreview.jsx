@@ -2,9 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { ChevronDown, ChevronUp, Monitor, Smartphone } from 'lucide-react';
 import PromoBanner from '../../../components/promo/PromoBanner';
+import { PHONE_REFERENCE_WIDTH, trackWidth } from '../../../components/promo/bannerLayout';
 import styles from './PromoPreview.module.css';
 
-const DESIGN = { mobile: 343, desktop: 1200 };
+/** Phone preview = the track of a 375px phone inside the 16px page margin, so it matches the storefront card exactly. */
+const DESIGN = { mobile: trackWidth(PHONE_REFERENCE_WIDTH), desktop: 1200 };
 
 /** Renders children at the design width and scales them down to the container width (never up). */
 function ScaledFrame({ designWidth, children }) {

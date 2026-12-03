@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import PromoBanner from './PromoBanner';
 import { promotionsApi, promoHref } from '../../api/promotions';
+import { isDataSaver } from '../../utils/dataSaver';
+import { AUTOPLAY_MS, GAP, autoplayAllowed, indexFromScroll, nextIndex } from './bannerLayout';
 import styles from './PromoCarousel.module.css';
 
 function useLarge() {
@@ -26,35 +28,46 @@ export function usePromotions(placement) {
   return items;
 }
 
-/** CSS scroll-snap carousel (viewport 92% so the next banner peeks), 5s autoplay that pauses on touch/hover. */
+/**
+ * CSS scroll-snap carousel. Layout numbers are in bannerLayout.js: the active card starts at the page margin,
+ * the next one peeks 24px from the end edge, 8px between cards. 6s autoplay pauses on touch/hover/hidden tab and
+ * is off for reduced motion and data saver; it loops only with 3+ banners.
+ */
 export function PromoCarousel({ placement, whatsapp }) {
   const items = usePromotions(placement);
   const large = useLarge();
   const track = useRef(null);
   const paused = useRef(false);
   const [index, setIndex] = useState(0);
+  const count = items ? items.length : 0;
+
+  const slideSize = useCallback(() => {
+    const slide = track.current?.firstElementChild;
+    return slide ? slide.getBoundingClientRect().width : 0;
+  }, []);
 
   const onScroll = useCallback(() => {
     const el = track.current;
-    if (!el) return;
-    const slide = el.firstElementChild;
-    if (!slide) return;
-    const i = Math.round(Math.abs(el.scrollLeft) / (slide.getBoundingClientRect().width + 8));
-    setIndex(i);
-  }, []);
+    const w = slideSize();
+    if (!el || !w) return;
+    setIndex(indexFromScroll(el.scrollLeft, w, el.children.length));
+  }, [slideSize]);
 
   useEffect(() => {
-    if (!items || items.length < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    if (!autoplayAllowed({ count, reducedMotion, saveData: isDataSaver() })) return undefined;
     const id = window.setInterval(() => {
       const el = track.current;
       if (!el || paused.current || document.hidden) return;
-      const slide = el.firstElementChild;
-      const step = slide.getBoundingClientRect().width + 8;
-      const next = (Math.round(Math.abs(el.scrollLeft) / step) + 1) % items.length;
-      el.scrollTo({ left: (document.dir === 'rtl' || getComputedStyle(el).direction === 'rtl' ? -1 : 1) * next * step, behavior: 'smooth' });
-    }, 5000);
+      const w = slideSize();
+      if (!w) return;
+      const next = nextIndex(indexFromScroll(el.scrollLeft, w, count), count);
+      if (next === null) return;
+      const rtl = document.dir === 'rtl' || getComputedStyle(el).direction === 'rtl';
+      el.scrollTo({ left: (rtl ? -1 : 1) * next * (w + GAP), behavior: 'smooth' });
+    }, AUTOPLAY_MS);
     return () => window.clearInterval(id);
-  }, [items]);
+  }, [count, slideSize]);
 
   useEffect(() => {
     if (items && items[index]) promotionsApi.track(items[index].id, 'view');

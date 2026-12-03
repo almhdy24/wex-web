@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
+import './promoColors.css';
 import styles from './PromoBanner.module.css';
 
 function two(n) {
@@ -23,7 +24,7 @@ function useCountdown(endsAt, enabled) {
 /**
  * Promotion banner shared by the store and the admin live preview.
  * variant: "banner" (default) | "compact" (72px row) | "strip" (36px announcement).
- * size: "sm" (172px) | "lg" (360px, desktop hero).
+ * size: "sm" (phone card: image templates 2:1, text template 132 to 200) | "lg" (360px, desktop hero).
  */
 export default function PromoBanner({ promo, size = 'sm', variant = 'banner', as: Tag = 'a', href, onClick }) {
   const {

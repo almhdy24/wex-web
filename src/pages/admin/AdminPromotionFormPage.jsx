@@ -10,7 +10,7 @@ import ActionPicker from './promotions/ActionPicker';
 import EndPicker from './promotions/EndPicker';
 import {
   ACTIONS, EMPTY_PROMO, LAYOUTS, LIMITS, PLACEMENTS, PLATFORMS, THEMES,
-  imageWarnings, isoToLocalInput, mapApiErrors, newPromoForm, payloadFrom, previewPromoFrom, validatePromo,
+  TYPO_NOTE, fixAlan, fixPromoTypos, imageWarnings, isoToLocalInput, mapApiErrors, newPromoForm, payloadFrom, previewPromoFrom, validatePromo,
 } from './promotions/promoLogic';
 import styles from './AdminPromotions.module.css';
 
@@ -36,11 +36,14 @@ function Field({ label, error, note, count, max, required, children }) {
   );
 }
 
-function Picker({ value, options, onChange, label }) {
+const SWATCH = { ink: 'dark', navy: 'navy', sun: 'gold', paper: 'light' };
+
+function Picker({ value, options, onChange, label, swatches = false }) {
   return (
     <div className={styles.chips} role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className={`${styles.pick} ${value === o.value ? styles.pickOn : ''}`} onClick={() => onChange(o.value)}>
+          {swatches ? <span className={styles.swatch} style={{ background: `var(--promo-${SWATCH[o.value]}-bg)` }} aria-hidden="true" /> : null}
           {o.label}
         </button>
       ))}
@@ -76,7 +79,17 @@ export default function AdminPromotionFormPage() {
     return () => { ok = false; };
   }, [id, isEdit, toastError]);
 
+  const [typoFixed, setTypoFixed] = useState({});
+  const fixField = (k) => {
+    const v = fixAlan(form[k]);
+    if (v === form[k]) return;
+    setForm((f) => ({ ...f, [k]: v }));
+    setTypoFixed((t) => ({ ...t, [k]: true }));
+  };
+  const note = (k) => (typoFixed[k] ? TYPO_NOTE : undefined);
+
   const set = (k, v) => {
+    setTypoFixed((t) => (t[k] ? { ...t, [k]: false } : t));
     setForm((f) => ({ ...f, [k]: v }));
     setErrors((e) => (e[k] ? { ...e, [k]: undefined } : e));
   };
@@ -95,6 +108,11 @@ export default function AdminPromotionFormPage() {
   }, [loading]);
 
   const save = async () => {
+    const fx = fixPromoTypos(form);
+    if (fx.fixed.length) {
+      setForm(fx.form);
+      setTypoFixed((t) => ({ ...t, ...Object.fromEntries(fx.fixed.map((k) => [k, true])) }));
+    }
     const errs = validatePromo(form, { hasImage: Boolean(mediaAsset?.url) });
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
@@ -146,18 +164,18 @@ export default function AdminPromotionFormPage() {
       <div className={styles.stack}>
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>المحتوى</h2>
-          <Field label="العنوان" required error={errors.title} count={form.title.length} max={LIMITS.title}>
-            <input className={`${styles.input} ${inv('title')}`} value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="مثال: لابتوب يناسب شغلك ودراستك" aria-invalid={Boolean(errors.title) || undefined} />
+          <Field label="العنوان" required error={errors.title} note={note('title')} count={form.title.length} max={LIMITS.title}>
+            <input className={`${styles.input} ${inv('title')}`} value={form.title} onChange={(e) => set('title', e.target.value)} onBlur={() => fixField('title')} placeholder="مثال: لابتوب يناسب شغلك ودراستك" aria-invalid={Boolean(errors.title) || undefined} />
           </Field>
-          <Field label="الوصف (اختياري)" error={errors.subtitle} count={form.subtitle.length} max={LIMITS.subtitle}>
-            <input className={`${styles.input} ${inv('subtitle')}`} value={form.subtitle} onChange={(e) => set('subtitle', e.target.value)} />
+          <Field label="الوصف (اختياري)" error={errors.subtitle} note={note('subtitle')} count={form.subtitle.length} max={LIMITS.subtitle}>
+            <input className={`${styles.input} ${inv('subtitle')}`} value={form.subtitle} onChange={(e) => set('subtitle', e.target.value)} onBlur={() => fixField('subtitle')} />
           </Field>
           <div className={styles.row2}>
             <Field label="الشارة (اختياري)" error={errors.badge_text} count={form.badge_text.length} max={LIMITS.badge_text}>
               <input className={`${styles.input} ${inv('badge_text')}`} value={form.badge_text} onChange={(e) => set('badge_text', e.target.value)} placeholder="مثال: عرض محدود" />
             </Field>
-            <Field label="نص الزر" required={form.action_type !== 'none'} error={errors.cta_label} count={form.cta_label.length} max={LIMITS.cta_label}>
-              <input className={`${styles.input} ${inv('cta_label')}`} value={form.cta_label} onChange={(e) => set('cta_label', e.target.value)} placeholder="مثال: تصفّح الآن" />
+            <Field label="نص الزر" required={form.action_type !== 'none'} error={errors.cta_label} note={note('cta_label')} count={form.cta_label.length} max={LIMITS.cta_label}>
+              <input className={`${styles.input} ${inv('cta_label')}`} value={form.cta_label} onChange={(e) => set('cta_label', e.target.value)} onBlur={() => fixField('cta_label')} placeholder="مثال: تصفّح الآن" />
             </Field>
           </div>
         </section>
@@ -170,7 +188,7 @@ export default function AdminPromotionFormPage() {
             </select>
           </Field>
           <Field label="القالب"><Picker value={form.layout} options={LAYOUTS} onChange={(v) => set('layout', v)} label="قالب العرض" /></Field>
-          <Field label="اللون"><Picker value={form.theme} options={THEMES} onChange={(v) => set('theme', v)} label="لون العرض" /></Field>
+          <Field label="اللون"><Picker value={form.theme} options={THEMES} onChange={(v) => set('theme', v)} label="لون العرض" swatches /></Field>
           {needsImage ? (
             <>
               <MediaField

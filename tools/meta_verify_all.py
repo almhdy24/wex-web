@@ -217,6 +217,7 @@ def build_cases(c):
     cp("Arabic-Indic digits", "`لديك ٣ طلبات`", "لديك ٣ طلبات", "arabic-digits", r"arabic-digits.*FILE", "jsx")
     cp("emoji in copy", "`تم ✅`", "تم ✅", "emoji", r"emoji.*FILE")
     cp("missing space after ،", "`الاسم،الهاتف`", "الاسم،الهاتف", "no-space-after-punct", r"no-space-after-punct.*FILE")
+    cp("typo الان (missing madda)", "`تصفح الان`", "تصفح الان", "alan-typo", r"alan-typo.*FILE", "jsx")
     cp("glossary fail word (dialect)", "`عايز تكمل`", "عايز تكمل", r"glossary:عايز", r"glossary:عايز.*FILE")
     cp("glossary fail word (currency)", "`٥٠٠ جنيه` spelled `جنيه`", "السعر 500 جنيه", r"glossary:جنيه", r"glossary:جنيه.*FILE")
     cp("glossary fail word (hamza)", "`انشاء حساب`", "انشاء حساب", r"glossary:انشاء", r"glossary:انشاء.*FILE", "jsx")

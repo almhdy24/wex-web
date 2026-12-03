@@ -1,19 +1,21 @@
-.wrap { display: grid; gap: 12px; }
+/* Layout numbers live in bannerLayout.js (PAGE_MARGIN 16 is given by the page, PEEK 24, GAP 8). */
+.wrap { display: grid; gap: 12px; --promo-peek: 24px; --promo-gap: 8px; }
 .track {
   display: flex;
-  gap: 8px;
+  gap: var(--promo-gap);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scroll-padding-inline-start: 0;
   scrollbar-width: none;
-  padding-inline: 4px;
+  overscroll-behavior-x: contain;
 }
 .track::-webkit-scrollbar { display: none; }
-.slide { flex: 0 0 92%; scroll-snap-align: center; min-inline-size: 0; }
+.slide { flex: 0 0 calc(100% - var(--promo-peek) - var(--promo-gap)); scroll-snap-align: start; min-inline-size: 0; }
 .single .slide { flex-basis: 100%; }
 @media (min-width: 768px) { .slide { flex-basis: 100%; } }
 .dots { display: flex; justify-content: center; gap: 4px; }
 .dot { block-size: 3px; inline-size: 6px; border-radius: 2px; background: var(--v2-line); border: 0; padding: 0; transition: inline-size var(--v2-motion-base) ease; }
 .dotOn { inline-size: 20px; background: var(--v2-ink900); }
-.skeleton { block-size: 172px; border-radius: var(--v2-radius-card); background: var(--v2-sunken); }
+.skeleton { block-size: 132px; border-radius: var(--v2-radius-card); background: var(--v2-sunken); }
 @media (min-width: 768px) { .skeleton { block-size: 360px; } }
 @media (prefers-reduced-motion: reduce) { .dot { transition: none; } .track { scroll-behavior: auto; } }

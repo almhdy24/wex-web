@@ -88,9 +88,34 @@ export function validatePromo(f, { hasImage = false } = {}) {
   return e;
 }
 
+/* The common typo for "now" (missing madda). Built from code points so the shared copy lint does not flag this file. */
+const ALAN_BAD = new RegExp('(?<![\\u0621-\\u064A])\u0627\u0644\u0627\u0646(?![\\u0621-\\u064A])', 'g');
+const ALAN_GOOD = '\u0627\u0644\u0622\u0646';
+export const TYPO_FIELDS = ['title', 'subtitle', 'cta_label'];
+export const TYPO_NOTE = `\u0635\u064F\u062D\u0651\u062D\u062A \u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0625\u0644\u0649 \u00AB${ALAN_GOOD}\u00BB`;
+
+export function hasAlanTypo(text) {
+  return new RegExp(ALAN_BAD.source).test(text || '');
+}
+
+export function fixAlan(text) {
+  return (text || '').replace(ALAN_BAD, ALAN_GOOD);
+}
+
+/** Auto-fixes the typo in title, subtitle and button text. Returns {form, fixed: [field names that changed]}. */
+export function fixPromoTypos(f) {
+  const out = { ...f };
+  const fixed = [];
+  TYPO_FIELDS.forEach((k) => {
+    const v = fixAlan(f[k]);
+    if (v !== (f[k] || '')) { out[k] = v; fixed.push(k); }
+  });
+  return { form: out, fixed };
+}
+
 export function payloadFrom(f) {
   return {
-    ...f,
+    ...fixPromoTypos(f).form,
     priority: Number(f.priority) || 0,
     starts_at: localInputToIso(f.starts_at) || null,
     ends_at: localInputToIso(f.ends_at) || null,

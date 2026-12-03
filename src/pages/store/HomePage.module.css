@@ -730,7 +730,7 @@
   }
 }
 
-.promoSlot { display: grid; gap: 12px; padding-inline: 12px; margin-block: 12px; }
+.promoSlot { display: grid; gap: 12px; padding-inline: 16px; margin-block: 12px; }
 
 /* Request a device: last block, quiet card */
 .requestCard {
