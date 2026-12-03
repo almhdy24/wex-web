@@ -1,3 +1,4 @@
+import { t } from '../../../utils/strings';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { adminApi } from '../../../api/admin';
 import { describeApiError } from '../../../api/errorMapper';
@@ -37,7 +38,8 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
   const save = useCallback(async (status) => {
     if (busy.current) { queued.current = status; return; } // an autosave is in flight: run this save right after it
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      setSaveError({ message: 'لا يوجد اتصال بالإنترنت. تم الاحتفاظ بالتغييرات على هذا الجهاز، أعد المحاولة عند عودة الاتصال', kind: 'offline' });
+      // The shared network line (src/net) explains the state; the form only keeps what the user typed.
+      setSaveError({ message: t('net.device_offline'), kind: 'offline' });
       return;
     }
     const draft = status === 'draft';

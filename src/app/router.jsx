@@ -10,7 +10,6 @@ import { ADMIN_ROUTES } from './adminRoutes';
 import { ProtectedRoute, RoleGuard, GuestRoute } from '../components/common/RouteGuard';
 import NotFoundPage from '../pages/errors/NotFoundPage';
 import RouteErrorPage from '../pages/errors/RouteErrorPage';
-import OfflinePage from '../pages/errors/OfflinePage';
 import Skeleton from '../components/common/Skeleton';
 
 // Page Loader Fallback
@@ -203,7 +202,6 @@ export const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      { path: 'offline', element: <OfflinePage /> },
       { path: '404', element: <NotFoundPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

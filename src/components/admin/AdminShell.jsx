@@ -1,3 +1,4 @@
+import NetLine from '../../net/NetLine.jsx';
 import { dashboardCache } from '../../features/dashboard/sharedDashboard';
 import { visibleExchangeRate } from '../../features/dashboard/dashboardLogic';
 import { undoStore } from '../../features/undo/undoStore';
@@ -646,6 +647,7 @@ export default function AdminShell({ children }) {
             </button>
           </div>
         </header>
+        <NetLine layout="admin" />
 
         {/* Page Main Content */}
         <div className={styles.pageContent} id="admin-main-content">

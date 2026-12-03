@@ -174,7 +174,6 @@ const ROUTES = [
   { name: '18-notifications', path: '/notifications', ...customer },
   { name: '19-faq', path: '/faq' },
   { name: '20-login', path: '/login' },
-  { name: '21-offline', path: '/offline' },
   { name: '22-not-found', path: '/this-page-does-not-exist' },
   // Admin
   { name: '30-admin-dashboard', path: '/admin', ...admin },

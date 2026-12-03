@@ -55,6 +55,9 @@ registerRoute(
   new NetworkOnly()
 );
 
+// Health check of the network monitor: never cached, a cached 204 would hide a dead server.
+registerRoute(({ url }) => url.pathname.endsWith('/api/v1/health'), new NetworkOnly());
+
 // Banners: always the network (the API answers max-age=0 + ETag), never a stale copy.
 registerRoute(({ url }) => url.pathname.startsWith('/api/v1/promotions'), new NetworkOnly());
 
@@ -248,11 +251,6 @@ self.addEventListener('message', (event) => {
 });
 
 
-// Navigation that fails with nothing cached (first visit offline): static offline page.
-setCatchHandler(async ({ request }) => {
-  if (request.destination === 'document') {
-    const offline = await caches.match('/offline.html', { ignoreSearch: true });
-    if (offline) return offline;
-  }
-  return Response.error();
-});
+// No offline page and no message of our own: the service worker never speaks for the network.
+// A failed request stays a failed request; the page decides what to show (src/net).
+setCatchHandler(async () => Response.error());

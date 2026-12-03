@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { WifiOff, X, Share } from 'lucide-react';
+import { X, Share } from 'lucide-react';
 import styles from './PwaPrompt.module.css';
 import { hasSeenIosHint, isIosBrowser, markIosHintSeen } from '../../utils/installHint';
 
@@ -7,17 +7,10 @@ export default function PwaPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
   const [showIosBanner, setShowIosBanner] = useState(false);
-  const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [waitingWorker, setWaitingWorker] = useState(null);
 
   useEffect(() => {
-    const handleOnline = () => setIsOffline(false);
-    const handleOffline = () => setIsOffline(true);
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
     // Listen for Service Worker update
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistration?.().then((reg) => {
@@ -67,8 +60,6 @@ export default function PwaPrompt() {
     window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
@@ -102,13 +93,6 @@ export default function PwaPrompt() {
 
   return (
     <>
-      {isOffline && (
-        <div className={styles.offlineBanner} role="status" aria-live="polite">
-          <WifiOff size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>أنت في وضع عدم الاتصال حالياً. يتم عرض البيانات المحفوظة فقط.</span>
-        </div>
-      )}
-
       {updateAvailable && (
         <div className={styles.updateCard} role="status" aria-live="polite">
           <span className={styles.updateText}>يتوفر تحديث جديد للمتجر</span>

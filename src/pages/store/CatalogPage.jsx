@@ -252,9 +252,7 @@ export default function CatalogPage({ initialProducts = null, initialLoading = n
           <div className={styles.sheetContent}>
             {draftFacets.error && (
               <p className={styles.moreError} role="alert">
-                {draftFacets.error.status === 0
-                  ? 'لا يوجد اتصال. يمكنك تطبيق التصفية وتظهر الأعداد عند عودة الاتصال.'
-                  : 'تعذر تحديث الأعداد. يمكنك تطبيق التصفية على أي حال.'}
+                تعذر تحديث الأعداد. يمكنك تطبيق التصفية على أي حال.
               </p>
             )}
             <FacetFilters state={draft} facets={draftFacets.facets} loading={draftFacets.loading} brands={brands} onChange={setDraft} idPrefix="sheet" />

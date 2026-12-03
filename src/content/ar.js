@@ -44,12 +44,9 @@ export const ar = {
     twoItems: 'جهازان',
     threeToTenItems: '{count} أجهزة',
     moreItems: '{count} جهازًا',
-    offlineTitle: 'لا يوجد اتصال بالشبكة',
-    offlineDesc: 'تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.',
     notFoundTitle: 'الصفحة غير موجودة',
     notFoundDesc: 'لم يتم العثور على الصفحة المطلوبة.',
     errorGeneric: 'حدث خطأ غير متوقع. حاول مرة أخرى.',
-    connectionError: 'تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.',
   },
 
   navigation: {
@@ -590,7 +587,6 @@ export const ar = {
     addedToFavoritesTitle: 'أُضيف إلى المفضلة',
     copiedTitle: 'تم النسخ',
     closeToast: 'إغلاق',
-    connectionError: 'تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.',
   },
 };
 

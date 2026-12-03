@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import BottomTabBar from '../components/common/BottomTabBar';
 import SplashScreen from '../components/common/SplashScreen';
+import NetLine from '../net/NetLine.jsx';
 import PwaPrompt from '../components/common/PwaPrompt';
 import ScrollToTop from '../components/common/ScrollToTop';
 import DesktopHeader from '../components/desktop/DesktopHeader';
@@ -22,7 +23,6 @@ import { productsApi } from '../api/products';
 import { api } from '../api/client';
 import { notificationsApi } from '../api/notifications';
 import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
 import { useViewport } from '../hooks/useViewport';
 import { ar } from '../content/ar';
 import styles from './StoreLayout.module.css';
@@ -31,7 +31,6 @@ export default function StoreLayout() {
   const location = useLocation();
   const { isAuthenticated, loading: authLoading } = useAuth();
   const { isDesktop } = useViewport();
-  const { success: toastSuccess, info: toastInfo } = useToast();
 
   const [showSplash, setShowSplash] = useState(() => {
     try {
@@ -64,25 +63,6 @@ export default function StoreLayout() {
   const prevPathRef = useRef(location.pathname);
   const [navDirection, setNavDirection] = useState('forward');
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
-
-  // Network connection status listeners
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const handleOnline = () => {
-      toastSuccess('عاد الاتصال بالإنترنت');
-    };
-    const handleOffline = () => {
-      toastInfo('انقطع الاتصال بالإنترنت');
-    };
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, [toastSuccess, toastInfo]);
 
   // Detect virtual on-screen keyboard via visualViewport (mobile/tablet only)
   useEffect(() => {
@@ -246,6 +226,7 @@ export default function StoreLayout() {
         )}
 
         <DesktopHeader onOpenCart={() => setIsCartDrawerOpen(true)} shopInfo={shopInfo} />
+        <NetLine layout="store" />
         {shopInfo && shopInfo.orders_enabled === false && (
           <div style={{ maxWidth: '1200px', marginInline: 'auto', paddingInline: 'var(--space-4)', width: '100%' }}>
             <OrdersDisabledBanner message={shopInfo.orders_disabled_message} />
@@ -299,6 +280,7 @@ export default function StoreLayout() {
       )}
 
       <div className={styles.appShell} style={{ '--bottom-offset': bottomOffset }}>
+        <NetLine layout="store" />
         {shopInfo && shopInfo.orders_enabled === false && (
           <div style={{ paddingInline: 'var(--space-4)' }}>
             <OrdersDisabledBanner message={shopInfo.orders_disabled_message} />
