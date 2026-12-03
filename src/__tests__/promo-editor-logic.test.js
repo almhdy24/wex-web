@@ -91,10 +91,10 @@ describe('list: date range, reorder by priority', () => {
     expect(dateRangeText({ starts_at: '2026-11-26T23:48:00.000Z', ends_at: '2026-11-30T10:00:00.000Z' })).toContain('إلى');
   });
   const list = [
-    { id: 1, placement: 'web_hero', priority: 0 },
-    { id: 2, placement: 'web_hero', priority: 0 },
-    { id: 3, placement: 'home_hero', priority: 5 },
-    { id: 4, placement: 'web_hero', priority: 0 },
+    { id: 1, placement: 'home_hero', priority: 0 },
+    { id: 2, placement: 'home_hero', priority: 0 },
+    { id: 3, placement: 'home_strip', priority: 5 },
+    { id: 4, placement: 'home_hero', priority: 0 },
   ];
   it('moving up within a placement gives the group distinct descending priorities', () => {
     const ch = reorderChanges(list, 2, 'up');

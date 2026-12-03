@@ -1,13 +1,11 @@
 // Pure helpers for the promotions admin: option lists, client validation, time conversion.
 
+/** Client-neutral placements: WHERE a banner shows. WHO sees it is the separate platform field. */
 export const PLACEMENTS = [
-  { value: 'home_hero', label: 'الرئيسية: بنر رئيسي (تطبيق)' },
-  { value: 'home_strip', label: 'الرئيسية: شريط إعلان (تطبيق)' },
-  { value: 'store_inline', label: 'المتجر: بين المنتجات (تطبيق)' },
-  { value: 'cart_promo', label: 'السلة (تطبيق)' },
-  { value: 'web_hero', label: 'الموقع: بنر رئيسي' },
-  { value: 'web_strip', label: 'الموقع: شريط إعلان' },
-  { value: 'web_inline', label: 'الموقع: بين المنتجات' },
+  { value: 'home_hero', label: 'الرئيسية: بنر رئيسي' },
+  { value: 'home_strip', label: 'الرئيسية: شريط إعلان' },
+  { value: 'store_inline', label: 'المتجر: بين المنتجات' },
+  { value: 'cart_promo', label: 'السلة' },
 ];
 export const LAYOUTS = [
   { value: 'text', label: 'نص فقط' },
@@ -114,8 +112,10 @@ export function fixPromoTypos(f) {
 }
 
 export function payloadFrom(f) {
+  // `visibility` is a read-only API field; it is never sent back.
+  const { visibility: _visibility, ...rest } = fixPromoTypos(f).form; // eslint-disable-line no-unused-vars
   return {
-    ...fixPromoTypos(f).form,
+    ...rest,
     priority: Number(f.priority) || 0,
     starts_at: localInputToIso(f.starts_at) || null,
     ends_at: localInputToIso(f.ends_at) || null,
@@ -245,4 +245,17 @@ export function reorderChanges(items, id, dir) {
     .map((x, k) => ({ id: x.id, priority: next.length - k, was: Number(x.priority) || 0 }))
     .filter((x) => x.priority !== x.was)
     .map(({ id: xid, priority }) => ({ id: xid, priority }));
+}
+
+/** Status note for a hidden banner: the API's reason_ar, or '' when visible or when the API sent nothing. */
+export function hiddenReasonText(p) {
+  const v = p?.visibility;
+  if (!v || v.visible) return '';
+  return typeof v.reason_ar === 'string' ? v.reason_ar : '';
+}
+
+/** "Shown in" chip text from the API (label_ar), or '' when absent. */
+export function visibilityLabel(p) {
+  const l = p?.visibility?.label_ar;
+  return typeof l === 'string' ? l : '';
 }

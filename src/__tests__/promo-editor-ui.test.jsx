@@ -51,7 +51,7 @@ describe('promotion editor screen', () => {
 
 describe('preview and end picker', () => {
   it('the mini preview can collapse and is sticky', () => {
-    const out = renderToStaticMarkup(<PromoPreview promo={previewPromoFrom(EMPTY_PROMO, null)} placement="web_hero" />);
+    const out = renderToStaticMarkup(<PromoPreview promo={previewPromoFrom(EMPTY_PROMO, null)} placement="home_hero" />);
     expect(out).toContain('aria-expanded="true"');
     expect(rule(css('src/pages/admin/promotions/PromoPreview.module.css'), '.preview')).toContain('position: sticky');
   });

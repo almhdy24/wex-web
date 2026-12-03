@@ -7,7 +7,7 @@ import Page from '../../components/common/Page';
 import ErrorState from '../../components/common/ErrorState';
 import { Skeleton } from '../../components/common/Skeleton';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
-import { PLACEMENTS, dateRangeText, reorderChanges } from './promotions/promoLogic';
+import { PLACEMENTS, dateRangeText, hiddenReasonText, reorderChanges, visibilityLabel } from './promotions/promoLogic';
 import styles from './AdminPromotions.module.css';
 
 const STATUS_CLASS = { نشط: 'chipActive', مجدول: 'chipScheduled', منتهي: 'chipEnded', متوقف: 'chipPaused' };
@@ -81,6 +81,12 @@ export default function AdminPromotionsPage() {
                 <span className={`${styles.chip} ${styles[STATUS_CLASS[p.status]] || ''}`}>{p.status}</span>
                 <span>{PLACEMENTS.find((x) => x.value === p.placement)?.label || p.placement}</span>
               </div>
+              {visibilityLabel(p) ? (
+                <div className={styles.line}>
+                  <span className={`${styles.chip} ${styles.chipScheduled}`} data-testid="promo-visibility-chip">{visibilityLabel(p)}</span>
+                </div>
+              ) : null}
+              {hiddenReasonText(p) ? <p className={styles.warn} role="status" data-testid="promo-visibility-note">{hiddenReasonText(p)}</p> : null}
               <div className={styles.line}>
                 <span className={styles.range}>{dateRangeText(p)}</span>
               </div>

@@ -38,7 +38,7 @@ export default function OffersPage() {
       <AppBar tone="navy" title="العروض الحالية" showBack backTo="/" showCart />
       <Page className={styles.container}>
         <h1 className={styles.title}>العروض الحالية</h1>
-        <PromoCarousel placement="web_hero" whatsapp={ctx.shopInfo?.whatsapp} />
+        <PromoCarousel placement="home_hero" whatsapp={ctx.shopInfo?.whatsapp} />
         {error ? (
           <ErrorState message={error} onRetry={load} />
         ) : products === null ? (

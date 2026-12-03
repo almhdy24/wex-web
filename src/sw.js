@@ -55,6 +55,9 @@ registerRoute(
   new NetworkOnly()
 );
 
+// Banners: always the network (the API answers max-age=0 + ETag), never a stale copy.
+registerRoute(({ url }) => url.pathname.startsWith('/api/v1/promotions'), new NetworkOnly());
+
 // Products carry prices and stock: network first (fresh when online), short cache fallback
 // only for slow/offline connections. Never hours-old prices.
 const PRODUCT_CACHE_MAX_AGE_SECONDS = 10 * 60;

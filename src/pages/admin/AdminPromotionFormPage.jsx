@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { adminApi } from '../../api/admin';
 import MediaField from '../../features/media/MediaField';
+import { t } from '../../utils/strings';
 import { useToast } from '../../context/ToastContext';
 import Page from '../../components/common/Page';
 import { Skeleton } from '../../components/common/Skeleton';
@@ -9,7 +10,7 @@ import PromoPreview from './promotions/PromoPreview';
 import ActionPicker from './promotions/ActionPicker';
 import EndPicker from './promotions/EndPicker';
 import {
-  ACTIONS, EMPTY_PROMO, LAYOUTS, LIMITS, PLACEMENTS, PLATFORMS, THEMES,
+  ACTIONS, EMPTY_PROMO, hiddenReasonText, visibilityLabel, LAYOUTS, LIMITS, PLACEMENTS, PLATFORMS, THEMES,
   TYPO_NOTE, fixAlan, fixPromoTypos, imageWarnings, isoToLocalInput, mapApiErrors, newPromoForm, payloadFrom, previewPromoFrom, validatePromo,
 } from './promotions/promoLogic';
 import styles from './AdminPromotions.module.css';
@@ -50,6 +51,8 @@ function Picker({ value, options, onChange, label, swatches = false }) {
     </div>
   );
 }
+
+const PLATFORM_WARN = { app: 'promo.platform.app.warn', web: 'promo.platform.web.warn' };
 
 export default function AdminPromotionFormPage() {
   const { id } = useParams();
@@ -228,6 +231,9 @@ export default function AdminPromotionFormPage() {
               <input className={styles.input} type="number" inputMode="numeric" value={form.priority} onChange={(e) => set('priority', e.target.value)} dir="ltr" />
             </Field>
           </div>
+          {PLATFORM_WARN[form.platform] ? <p className={styles.warn} role="status">{t(PLATFORM_WARN[form.platform])}</p> : null}
+          {visibilityLabel(form) ? <span className={`${styles.chip} ${styles.chipScheduled}`} data-testid="promo-visibility-chip">{visibilityLabel(form)}</span> : null}
+          {hiddenReasonText(form) ? <p className={styles.warn} role="status" data-testid="promo-visibility-note">{hiddenReasonText(form)}</p> : null}
           <EndPicker
             start={form.starts_at} end={form.ends_at}
             onStart={(v) => set('starts_at', v)} onEnd={(v) => set('ends_at', v)}

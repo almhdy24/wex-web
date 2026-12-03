@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { catalogApi } from '../api/catalog';
+import { promotionsApi } from '../api/promotions';
 
 /**
  * @typedef {object} AppConfig
@@ -23,6 +24,7 @@ export function useAppConfig() {
     let alive = true;
     catalogApi.getAppConfig()
       .then((res) => {
+        promotionsApi.noteVersion(res?.data?.promotions_version);
         if (alive) setState({ config: { ...DEFAULTS, ...(res?.data || {}) }, loaded: true });
       })
       .catch(() => {

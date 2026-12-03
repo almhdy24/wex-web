@@ -28,7 +28,7 @@ async function mount(n, w = 360, items = mk(n)) {
   promotionsApi.list.mockResolvedValue(items);
   document.documentElement.dir = 'rtl';
   vi.useFakeTimers(); // before render so the autoplay interval is a fake one
-  const view = render(<PromoCarousel placement="web_hero" />);
+  const view = render(<PromoCarousel placement="home_hero" />);
   await act(async () => { await vi.advanceTimersByTimeAsync(0); }); // flush the mocked list() promise
   screen.getByLabelText('العروض');
   const track = view.container.querySelector('[class*="track"]');

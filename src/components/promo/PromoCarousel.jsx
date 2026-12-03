@@ -22,8 +22,12 @@ export function usePromotions(placement) {
   const [items, setItems] = useState(null);
   useEffect(() => {
     let ok = true;
-    promotionsApi.list(placement).then((r) => ok && setItems(r));
-    return () => { ok = false; };
+    const load = () => promotionsApi.list(placement).then((r) => ok && setItems(r));
+    load();
+    const off = promotionsApi.subscribe?.(load);
+    const onVisible = () => { if (document.visibilityState === 'visible') load(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { ok = false; off?.(); document.removeEventListener('visibilitychange', onVisible); };
   }, [placement]);
   return items;
 }
@@ -109,8 +113,8 @@ export function PromoCarousel({ placement, whatsapp }) {
 
 PromoCarousel.propTypes = { placement: PropTypes.string.isRequired, whatsapp: PropTypes.string };
 
-/** web_strip announcement (36px). */
-export function PromoStrip({ placement = 'web_strip', whatsapp }) {
+/** home_strip announcement (36px). */
+export function PromoStrip({ placement = 'home_strip', whatsapp }) {
   const items = usePromotions(placement);
   useEffect(() => {
     if (items && items[0]) promotionsApi.track(items[0].id, 'view');
@@ -121,8 +125,8 @@ export function PromoStrip({ placement = 'web_strip', whatsapp }) {
 }
 PromoStrip.propTypes = { placement: PropTypes.string, whatsapp: PropTypes.string };
 
-/** One in-list promo spanning the full grid row (web_inline). */
-export function PromoInline({ placement = 'web_inline', whatsapp }) {
+/** One in-list promo spanning the full grid row (store_inline). */
+export function PromoInline({ placement = 'store_inline', whatsapp }) {
   const items = usePromotions(placement);
   useEffect(() => {
     if (items && items[0]) promotionsApi.track(items[0].id, 'view');

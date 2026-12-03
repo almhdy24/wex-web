@@ -236,7 +236,7 @@ export default function HomePage({
 
       <div className={styles.promoSlot}>
         <PromoStrip whatsapp={shopInfo?.whatsapp} />
-        <PromoCarousel placement="web_hero" whatsapp={shopInfo?.whatsapp} />
+        <PromoCarousel placement="home_hero" whatsapp={shopInfo?.whatsapp} />
       </div>
 
       <div className={styles.trustSlot}><TrustPoints /></div>

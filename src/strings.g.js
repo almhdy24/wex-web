@@ -131,6 +131,8 @@ export const STRINGS = {
   "update.failed": "تعذّر بدء التحديث. تحقق من اتصالك ثم أعد المحاولة.",
   "err.sendSupport": "أرسل للدعم",
   "err.support.msg": "الرقم المرجعي: {ref}\nإصدار التطبيق: {version}\nالمنصة: {platform}\nالوقت: {time}",
+  "promo.platform.app.warn": "هذا البنر يظهر في التطبيق فقط",
+  "promo.platform.web.warn": "هذا البنر يظهر في الموقع فقط",
 };
 
 export const PLURAL_NOUNS = {

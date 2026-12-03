@@ -211,7 +211,7 @@ export default function CatalogPage({ initialProducts = null, initialLoading = n
                     <React.Fragment key={product.id}>
                       <ProductCard product={product} index={idx} />
                       {(idx + 1) % 8 === 0 ? (
-                        <div className={styles.inlinePromo}><PromoInline placement="web_inline" /></div>
+                        <div className={styles.inlinePromo}><PromoInline placement="store_inline" /></div>
                       ) : null}
                     </React.Fragment>
                   ))}

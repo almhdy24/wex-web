@@ -1,0 +1,24 @@
+{
+  "_note": "ONE banner as the API returns it (platform all, placement home_hero, image). Shared by the web contract test and the app model test (Flutter Promotion.fromJson reads the same keys).",
+  "meta": { "promotions_version": "v7" },
+  "data": [
+    {
+      "id": 11,
+      "placement": "home_hero",
+      "platform": "all",
+      "title": "خصم على اللابتوبات",
+      "subtitle": "عروض لفترة محدودة",
+      "badge_text": "عرض محدود",
+      "cta_label": "تصفّح الآن",
+      "action_type": "category",
+      "action_value": "laptops",
+      "layout": "image",
+      "theme": "navy",
+      "image_url": "/uploads/promotions/hero-11.webp",
+      "image_alt": "لابتوبات بخصم",
+      "show_countdown": false,
+      "ends_at": null,
+      "priority": 0
+    }
+  ]
+}
