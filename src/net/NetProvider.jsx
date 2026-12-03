@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { createNetMonitor } from './monitor.js';
 import { registerNetMonitor } from './evidence.js';
 import { API_BASE_URL } from '../api/client';
@@ -54,4 +54,22 @@ export function useNetState() {
   );
 }
 
-const IDLE = Object.freeze({ kind: null, since: 0, snapshotAt: null });
+const IDLE = Object.freeze({ kind: null, since: 0, snapshotAt: null, dismissed: false });
+
+/** Callback for the layouts' NetLine: render the saved copies and hide the line for the episode. */
+export function useViewSaved() {
+  const { monitor } = useNetContext();
+  return useCallback(() => { monitor?.viewSaved(); }, [monitor]);
+}
+
+/**
+ * Re-run a page's own fetch when the user presses retry on the network line. The handler decides whether the page needs it
+ * (a page that already shows fresh data ignores it). Does nothing without a NetProvider.
+ * @param {() => void} handler
+ */
+export function useNetRetry(handler) {
+  const { monitor } = useNetContext();
+  const ref = useRef(handler);
+  ref.current = handler;
+  useEffect(() => (monitor && typeof monitor.onRetry === 'function' ? monitor.onRetry(() => ref.current()) : undefined), [monitor]);
+}

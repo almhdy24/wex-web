@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNetRetry } from '../net/NetProvider.jsx';
 
 /**
  * @template T
@@ -102,6 +103,13 @@ export function useCursorList(fetchPage, resetKey, { initial = null } = {}) {
   }, []);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  // The network line's retry re-runs the first page when it failed or is still loading; shown items are left alone.
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  useNetRetry(() => {
+    const cur = stateRef.current;
+    if (cur.error || (cur.loading && cur.items.length === 0)) setAttempt((n) => n + 1);
+  });
 
   return { ...state, loadMore, retry };
 }

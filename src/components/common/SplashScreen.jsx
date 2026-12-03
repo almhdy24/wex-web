@@ -7,7 +7,7 @@ import styles from './SplashScreen.module.css';
  *
  * Designed to represent WEX Technology with world-class e-commerce elegance.
  * - Zero artificial minimum delay: exits immediately once critical initialization completes (isReady=true)
- * - Safety ceiling timeout: ensures slow networks or API hangs never trap the customer
+ * - Safety ceiling timeout: ensures a slow start or an API hang never traps the customer
  * - Pre-hydration and layout-shift prevention: aligns with root canvas
  * - Full Arabic RTL support and refined bilingual typography
  * - Accessible: supports reduced motion, semantic status role, keyboard Escape/Enter and tap to skip
@@ -53,7 +53,7 @@ export default function SplashScreen({
     }
   }, [isReady, handleClose]);
 
-  // Safety ceiling: never lock user out if API is slow or hangs
+  // Safety ceiling: never lock the user out if the start is slow
   useEffect(() => {
     const safetyTimer = setTimeout(() => {
       handleClose();
@@ -62,7 +62,7 @@ export default function SplashScreen({
     return () => clearTimeout(safetyTimer);
   }, [maxWaitMs, handleClose]);
 
-  // Slow network notice: show polite reassurance if initialization exceeds threshold
+  // Neutral progress note after a delay. It says nothing about the network: the one network message is src/net/NetLine.
   useEffect(() => {
     const noticeTimer = setTimeout(() => {
       setShowSlowNotice(true);

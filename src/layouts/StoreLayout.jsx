@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import BottomTabBar from '../components/common/BottomTabBar';
 import SplashScreen from '../components/common/SplashScreen';
 import NetLine from '../net/NetLine.jsx';
+import { useViewSaved } from '../net/NetProvider.jsx';
 import PwaPrompt from '../components/common/PwaPrompt';
 import ScrollToTop from '../components/common/ScrollToTop';
 import DesktopHeader from '../components/desktop/DesktopHeader';
@@ -28,6 +29,7 @@ import { ar } from '../content/ar';
 import styles from './StoreLayout.module.css';
 
 export default function StoreLayout() {
+  const viewSaved = useViewSaved();
   const location = useLocation();
   const { isAuthenticated, loading: authLoading } = useAuth();
   const { isDesktop } = useViewport();
@@ -226,7 +228,7 @@ export default function StoreLayout() {
         )}
 
         <DesktopHeader onOpenCart={() => setIsCartDrawerOpen(true)} shopInfo={shopInfo} />
-        <NetLine layout="store" />
+        <NetLine layout="store" onViewSaved={viewSaved} />
         {shopInfo && shopInfo.orders_enabled === false && (
           <div style={{ maxWidth: '1200px', marginInline: 'auto', paddingInline: 'var(--space-4)', width: '100%' }}>
             <OrdersDisabledBanner message={shopInfo.orders_disabled_message} />
@@ -280,7 +282,7 @@ export default function StoreLayout() {
       )}
 
       <div className={styles.appShell} style={{ '--bottom-offset': bottomOffset }}>
-        <NetLine layout="store" />
+        <NetLine layout="store" onViewSaved={viewSaved} />
         {shopInfo && shopInfo.orders_enabled === false && (
           <div style={{ paddingInline: 'var(--space-4)' }}>
             <OrdersDisabledBanner message={shopInfo.orders_disabled_message} />

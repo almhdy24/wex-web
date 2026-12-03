@@ -13,7 +13,7 @@ import { probeInternet, checkHealth } from './probe.js';
  * Probes run when a condition starts (or while a line is shown, to retry). A healthy page never polls.
  *
  * @typedef {'slow_network'|'slow_server'|'no_internet'|'device_offline'|'server_down'} ProblemKind
- * @typedef {{kind: ProblemKind|'back_online'|null, since: number, snapshotAt: number|null}} NetState
+ * @typedef {{kind: ProblemKind|'back_online'|null, since: number, snapshotAt: number|null, dismissed?: boolean}} NetState
  */
 
 const PROBLEMS = new Set(['slow_network', 'slow_server', 'no_internet', 'device_offline', 'server_down']);
@@ -35,7 +35,12 @@ export function createNetMonitor(opts) {
   const t0 = Date.now();
 
   /** @type {NetState} */
-  let state = { kind: null, since: 0, snapshotAt: null };
+  let state = { kind: null, since: 0, snapshotAt: null, dismissed: false };
+  /** Saved copies a page can show instead of live data: id -> {at, apply}. snapshotAt follows the newest one. */
+  const saved = new Map();
+  let noted = null;
+  const retryFns = new Set();
+  let retryVersion = 0;
   const listeners = new Set();
   const timers = new Set();
   const sections = new Map();
@@ -51,6 +56,12 @@ export function createNetMonitor(opts) {
   let devTimer = null;
   let failTimer = null;
 
+  function refreshSnapshotAt() {
+    const times = [...saved.values()].map((e) => e.at).filter((n) => Number.isFinite(n));
+    if (noted !== null && Number.isFinite(noted)) times.push(noted);
+    const at = times.length ? Math.max(...times) : null;
+    if (at !== state.snapshotAt) setState({ snapshotAt: at });
+  }
   const emit = () => listeners.forEach((fn) => fn());
   const setState = (/** @type {Partial<NetState>} */ patch) => { state = { ...state, ...patch }; emit(); };
   const graceLeft = () => Math.max(0, t0 + cfg.grace_first_ms - Date.now());
@@ -70,7 +81,7 @@ export function createNetMonitor(opts) {
     clearT(backTimer); backTimer = null;
     const continuing = isProblem(state.kind);
     if (!continuing) attempt = 0;
-    setState({ kind, since: continuing ? state.since : Date.now() });
+    setState({ kind, since: continuing ? state.since : Date.now(), dismissed: continuing ? Boolean(state.dismissed) : false });
     scheduleRetry();
   }
 
@@ -82,10 +93,10 @@ export function createNetMonitor(opts) {
     const visibleFor = Date.now() - state.since;
     clearT(retryTimer); retryTimer = null;
     if (visibleFor > cfg.back_online_min_visible_ms) {
-      setState({ kind: 'back_online', since: Date.now() });
-      backTimer = setT(() => { backTimer = null; if (state.kind === 'back_online') setState({ kind: null }); }, cfg.back_online_show_ms);
+      setState({ kind: 'back_online', since: Date.now(), dismissed: false });
+      backTimer = setT(() => { backTimer = null; if (state.kind === 'back_online') setState({ kind: null, dismissed: false }); }, cfg.back_online_show_ms);
     } else {
-      setState({ kind: null });
+      setState({ kind: null, dismissed: false });
     }
   }
 
@@ -229,9 +240,32 @@ export function createNetMonitor(opts) {
     },
     retryNow() {
       clearT(retryTimer); retryTimer = null;
+      // The line's retry also re-runs the current page's own fetch (pages subscribe with onRetry).
+      retryVersion += 1;
+      retryFns.forEach((fn) => fn(retryVersion));
       return recheck().then(scheduleRetry);
     },
-    noteSnapshot(/** @type {number|null} */ at) { setState({ snapshotAt: at }); },
+    getRetryVersion: () => retryVersion,
+    /** Pages that fetch their own data subscribe here; returns the unsubscribe function. */
+    onRetry(/** @type {(version: number) => void} */ fn) { retryFns.add(fn); return () => { retryFns.delete(fn); }; },
+    noteSnapshot(/** @type {number|null} */ at) { noted = at; refreshSnapshotAt(); },
+    /**
+     * A page that can render a saved copy registers it (id, saved-at time, apply). While registered, the line can
+     * offer "view saved" and shows the age. Returns the unregister function.
+     */
+    registerSaved(/** @type {string} */ id, /** @type {number} */ at, /** @type {() => void} */ apply) {
+      saved.set(id, { at, apply });
+      refreshSnapshotAt();
+      return () => { if (saved.get(id)?.apply === apply) { saved.delete(id); refreshSnapshotAt(); } };
+    },
+    hasSaved: () => saved.size > 0,
+    /** "View saved": every registered page renders its saved copy and the line is hidden for the rest of the episode. */
+    viewSaved() {
+      if (destroyed || saved.size === 0) return false;
+      [...saved.values()].forEach((e) => e.apply());
+      setState({ dismissed: true });
+      return true;
+    },
     destroy() {
       destroyed = true;
       timers.forEach(clearTimeout);

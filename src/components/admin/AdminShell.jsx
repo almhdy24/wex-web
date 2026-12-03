@@ -1,4 +1,5 @@
 import NetLine from '../../net/NetLine.jsx';
+import { useViewSaved } from '../../net/NetProvider.jsx';
 import { dashboardCache } from '../../features/dashboard/sharedDashboard';
 import { visibleExchangeRate } from '../../features/dashboard/dashboardLogic';
 import { undoStore } from '../../features/undo/undoStore';
@@ -88,6 +89,7 @@ const ICON_MAP = {
 };
 
 export default function AdminShell({ children }) {
+  const viewSaved = useViewSaved();
   const { user, logout } = useAuth();
   const { config: appConfig } = useAppConfig();
   const navigate = useNavigate();
@@ -647,7 +649,7 @@ export default function AdminShell({ children }) {
             </button>
           </div>
         </header>
-        <NetLine layout="admin" />
+        <NetLine layout="admin" onViewSaved={viewSaved} />
 
         {/* Page Main Content */}
         <div className={styles.pageContent} id="admin-main-content">

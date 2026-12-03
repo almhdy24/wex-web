@@ -27,7 +27,7 @@ export function ageText(at, now = Date.now()) {
  */
 export default function NetLine({ layout = 'store', onViewSaved }) {
   const { monitor, whatsapp } = useNetContext();
-  const { kind, snapshotAt } = useNetState();
+  const { kind, snapshotAt, dismissed } = useNetState();
   // The live region stays mounted so screen readers announce the text when it appears.
   const text = kind ? t(TEXT[kind]) : '';
   const problem = isProblem(kind);
@@ -39,7 +39,7 @@ export default function NetLine({ layout = 'store', onViewSaved }) {
       className={`${styles.line} ${layout === 'admin' ? styles.admin : styles.store}`}
       role="status"
       aria-live="polite"
-      hidden={!kind}
+      hidden={!kind || Boolean(dismissed)}
       data-net-kind={kind || ''}
     >
       {kind && <span className={styles.text}>{text}</span>}

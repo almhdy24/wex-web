@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client';
-import { noteSnapshot } from '../net/evidence.js';
+import { useNetContext, useNetRetry } from '../net/NetProvider.jsx';
 import { clearPageCache, readPageCache, writePageCache } from '../utils/storePage';
 
 /**
@@ -30,6 +30,15 @@ export default function useStorePage(slug, lang) {
   const [state, setState] = useState(/** @type {StorePageState} */ ({ status: 'loading' }));
   const [attempt, setAttempt] = useState(0);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  // The monitor comes from context (not the module singleton): child effects run before the provider registers it.
+  const { monitor } = useNetContext();
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  // The network line's retry re-runs this fetch unless fresh data is already on screen.
+  useNetRetry(() => {
+    const cur = stateRef.current;
+    if (cur.status !== 'ready' || cur.cached) reload();
+  });
 
   useEffect(() => {
     let alive = true;
@@ -44,10 +53,21 @@ export default function useStorePage(slug, lang) {
         .catch(() => readPageCache(slug, 'en') !== null);
     };
 
+    let fresh = false;
     const finish = async (page, fromCache) => {
+      if (!fromCache) fresh = true;
       const hasEn = await probeEn(page.lang);
       if (alive) setState({ status: 'ready', page, cached: fromCache, hasEn });
     };
+
+    // "View saved" on the network line: show the stored copy now (unless fresh data already arrived).
+    // A page without a stored copy registers nothing, so the line offers no such button.
+    const unregister = monitor && cached && typeof cached.cached_at === 'number' && typeof monitor.registerSaved === 'function'
+      ? monitor.registerSaved(`page:${slug}:${lang}`, cached.cached_at, () => {
+        // Immediate: no network probe for the English copy (the server may be the thing that is down).
+        if (alive && !fresh) setState({ status: 'ready', page: cached, cached: true, hasEn: lang === 'en' || readPageCache(slug, 'en') !== null });
+      })
+      : null;
 
     const options = cached?.etag ? { headers: { 'If-None-Match': cached.etag } } : undefined;
     api.get(endpoint(slug, lang), options)
@@ -68,14 +88,13 @@ export default function useStorePage(slug, lang) {
           return null;
         }
         if (cached) {
-          noteSnapshot(typeof cached.cached_at === 'number' ? cached.cached_at : null);
           return finish(cached, true);
         }
         setState({ status: 'error', message: err?.message || '' });
         return null;
       });
-    return () => { alive = false; };
-  }, [slug, lang, attempt]);
+    return () => { alive = false; if (unregister) unregister(); };
+  }, [slug, lang, attempt, monitor]);
 
   return [state, reload];
 }

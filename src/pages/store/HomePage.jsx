@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useNetRetry } from '../../net/NetProvider.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -72,12 +73,18 @@ export default function HomePage({
   // Categories that really have products (a tile for an empty category is a dead end).
   const [liveTypes, setLiveTypes] = useState(() => CATEGORY_TILES.map((c) => c.type).filter((tp) => initialProducts.some((p) => p?.type === tp)));
   const [recent] = useState(() => getRecentlyViewed().slice(0, 8));
+  const [attempt, setAttempt] = useState(0);
+  const needsLoad = useRef(false);
+  needsLoad.current = loading || Boolean(error) || products.length === 0;
+  // The network line's retry re-runs the home fetch when the page is still loading, failed or came back empty.
+  useNetRetry(() => { if (needsLoad.current) setAttempt((n) => n + 1); });
 
   useEffect(() => {
     let isMounted = true;
     async function loadData() {
       try {
         setLoading(true);
+        setError(null);
         const typeProbes = CATEGORY_TILES.map((c) => productsApi.getProducts({ type: c.type, per_page: 1 })
           .then((r) => (Array.isArray(r?.data) && r.data.length > 0 ? c.type : null))
           .catch(() => null));
@@ -115,7 +122,7 @@ export default function HomePage({
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [attempt]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -145,9 +152,9 @@ export default function HomePage({
     return (
       <Page className={styles.container}>
         <ErrorState
-          title="تعذّر الاتصال"
+          title="تعذّر تحميل الصفحة"
           message={error}
-          onRetry={() => window.location.reload()}
+          onRetry={() => setAttempt((n) => n + 1)}
         />
       </Page>
     );
