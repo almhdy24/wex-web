@@ -1,4 +1,5 @@
 import { describeApiError, fieldErrors } from '../api/errorMapper';
+import { t } from './strings';
 
 /**
  * Checkout failures reduced to what the page can act on. API contract: {error:{code,message,fields,request_id}}.
@@ -69,10 +70,15 @@ export function classifyCheckoutError(error) {
   if (info.code === 'RATE_LIMITED' || info.status === 429) {
     return { ...base, kind: 'rate', action: 'retry', message: info.message };
   }
+  // The request may have reached the server: say the order is being verified and never resubmit by ourselves.
+  // A manual retry reuses the same Idempotency-Key (utils/idempotency), so it cannot create a second order.
   if (info.status === 0) {
-    return { ...base, kind: 'network', action: 'retry', message: 'تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة؛ لن يُنشأ طلب مكرر.' };
+    return { ...base, kind: 'network', action: 'orders', message: t('order.verifying') };
   }
-  if (info.showReference || (typeof info.status === 'number' && info.status >= 500)) {
+  if (typeof info.status === 'number' && info.status >= 500) {
+    return { ...base, kind: 'server', action: 'orders', message: t('order.verifying') };
+  }
+  if (info.showReference) {
     return { ...base, kind: 'server', action: 'retry', message: info.message };
   }
   if (info.status === 409) {

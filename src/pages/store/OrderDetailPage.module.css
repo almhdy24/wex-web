@@ -1071,3 +1071,18 @@
   gap: var(--space-3);
   margin-block-start: var(--space-4);
 }
+
+.linkBtn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-inline-end: var(--space-3, 12px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--wex-navy);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -1,4 +1,5 @@
 import { describeApiError, fieldErrors } from '../api/errorMapper';
+import { t } from './strings';
 
 /** Receipt upload failure -> what happened + what to do (POST /orders/{no}/payment-proof). */
 export function uploadErrorMessage(error) {
@@ -9,7 +10,7 @@ export function uploadErrorMessage(error) {
   if (info.status === 409) return 'انتهت مهلة تثبيت السعر لهذا الطلب. أعد الطلب بالسعر الحالي.';
   if (info.status === 404 || info.status === 403) return 'الطلب غير موجود.';
   if (info.status === 429) return 'محاولات الرفع كثيرة. انتظر بضع دقائق ثم أعد المحاولة.';
-  if (info.status === 0) return 'تعذر الاتصال. تحقق من الإنترنت ثم أعد رفع الصورة.';
+  if (info.status === 0 || info.status >= 500) return t('receipt.failed');
   return info.message;
 }
 

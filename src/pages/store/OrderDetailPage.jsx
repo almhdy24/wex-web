@@ -42,6 +42,7 @@ import Money from '../../components/common/Money';
 import { buildOrderTimeline } from '../../utils/orderTimeline';
 import { buildOrderShareText } from '../../utils/orderShare';
 import { createIdempotencySession } from '../../utils/idempotency';
+import { t } from '../../utils/strings';
 import { uploadErrorMessage, isOrderNotFound, shouldRefreshOnFocus } from '../../utils/orderErrors';
 import { describeApiError } from '../../api/errorMapper';
 import styles from './OrderDetailPage.module.css';
@@ -788,6 +789,16 @@ export default function OrderDetailPage({
               {uploadError && (
                 <p className={styles.uploadErrorText} role="alert">
                   {uploadError}
+                </p>
+              )}
+              {uploadError === t('receipt.failed') && (
+                <p className={styles.uploadNotice}>
+                  {proofFile && (
+                    <button type="button" className={styles.linkBtn} onClick={handleUploadSubmit} disabled={uploading}>{t('net.retry')}</button>
+                  )}
+                  {orderHelpUrl && (
+                    <a className={styles.linkBtn} href={orderHelpUrl} target="_blank" rel="noopener noreferrer">{t('net.whatsapp')}</a>
+                  )}
                 </p>
               )}
 

@@ -91,6 +91,7 @@ export const STRINGS = {
   "net.whatsapp": "راسلنا على واتساب",
   "order.verifying": "طلبك قيد التحقق ولن يُرسل مرتين. لا داعي لإعادة إرساله.",
   "receipt.failed": "تعذّر رفع إشعار التحويل. الصورة محفوظة، أعد المحاولة أو أرسلها عبر واتساب.",
+  "receipt.whatsappText": "هذا إشعار التحويل للطلب {orderNo}.",
   "account.dataSaver": "توفير البيانات",
   "account.dataSaver.hint": "صور أصغر دون تحميل مسبق.",
   "checkout.whatsappFallback": "اطلب عبر واتساب",

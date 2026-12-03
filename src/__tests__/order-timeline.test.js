@@ -41,7 +41,7 @@ describe('order upload and refresh rules', () => {
     expect(uploadErrorMessage(new ApiError('', 422))).toMatch(/JPG/);
     expect(uploadErrorMessage(new ApiError('', 409))).toMatch(/مهلة/);
     expect(uploadErrorMessage(new ApiError('', 429))).toMatch(/كثيرة/);
-    expect(uploadErrorMessage(new ApiError('', 0))).toMatch(/الاتصال/);
+    expect(uploadErrorMessage(new ApiError('', 0))).toMatch(/الصورة محفوظة/);
   });
   it('another customer\'s order (403) and a missing one (404) are both "not found"', () => {
     expect(isOrderNotFound(new ApiError('', 403))).toBe(true);
