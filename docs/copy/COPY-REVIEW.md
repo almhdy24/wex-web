@@ -67,6 +67,7 @@ Network states state the cause and the next step in one or two short sentences, 
 | `net.no_internet` | الشبكة متصلة لكن بلا إنترنت. تحقق من رصيد الباقة أو جرّب شبكة أخرى. | network connected, no internet (Wi-Fi without internet, finished data bundle) |
 | `net.device_offline` | لا توجد شبكة على هاتفك. أوقف وضع الطيران أو فعّل بيانات الهاتف أو Wi-Fi. | no network interface (airplane mode, data and Wi-Fi off) |
 | `net.server_down` | تعذّر الوصول إلى خادم المتجر، والمشكلة ليست في اتصالك. اطلب عبر واتساب أو تصفّح البيانات المحفوظة. | shop server unreachable, not the user's connection |
+| `net.host_unreachable` | تعذّر الوصول إلى المتجر من هذه الشبكة، واتصالك بالإنترنت سليم. جرّب بيانات الهاتف، وتُعاد المحاولة تلقائيًا. | on Wi-Fi, internet works, nothing of ours reachable (dead IPv6 route, router DNS, filtering): try mobile data; retried automatically |
 | `net.back_online` | عاد الاتصال. | connection restored |
 | `net.age` | آخر تحديث قبل {age} | age chip, impersonal; {age} comes from ageLabel |
 | `net.retry` | أعد المحاولة | action |
