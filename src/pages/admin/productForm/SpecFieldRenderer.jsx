@@ -5,6 +5,7 @@ import ChipMultiSelect from '../../../components/admin/ChipMultiSelect';
 import Picker from '../../../components/admin/Picker';
 import InlineAddOption from '../../../components/admin/InlineAddOption';
 import { normalizeNumberInput } from './numberInput';
+import { normalizeField } from './schemaShape';
 import { CATALOG_KEYS, catalogOptions, catalogPatch, catalogSummary } from '../../../data/laptopCatalog';
 import { OTHER, OTHER_SUFFIX, selectableOptions, selectsOther, normalizerHint } from './specModel';
 import styles from './SpecFields.module.css';
@@ -88,7 +89,9 @@ function CatalogModelField({ field, kind, specs, id, invalid, onChange, onPatch,
  * multiselect = array, select = string, number, range {min,max}, boolean. `onOther(key, text)` writes `<key>_other`;
  * `onAddOption(field, label)` persists a custom option and resolves {value,label}.
  */
-export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther, onAddOption, onPatch, fields = [], lastValue, error }) {
+export default function SpecFieldRenderer({ field: rawField, specs = {}, onChange, onOther, onAddOption, onPatch, fields = [], lastValue, error, productType }) {
+  // idempotent: callers that skip the data layer (tests, previews) still get a typed field
+  const field = normalizeField(rawField, productType);
   const id = fieldDomId(`spec_data.${field.key}`);
   const value = specs[field.key];
   const invalid = Boolean(error);

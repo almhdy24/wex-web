@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { adminApi } from '../../../api/admin';
 import { FALLBACK_GRADES } from './payload';
+import { normalizeSchemas } from './schemaShape';
 import { roundingStepFrom } from '../../../features/products/finalPrice';
 
 const unwrap = (r) => (r && r.data !== undefined ? r.data : r);
@@ -15,7 +16,7 @@ export default function useProductData() {
     try {
       const res = await adminApi.getAdminSpecSchema();
       const map = {};
-      (unwrap(res) || []).forEach((s) => { map[s.type] = s; });
+      normalizeSchemas(unwrap(res) || []).forEach((s) => { map[s.type] = s; });
       const grades = res?.meta?.condition_grades;
       setState((p) => ({ ...p, schemas: map, schemaReady: true, grades: Array.isArray(grades) && grades.length ? grades : p.grades, schemaError: null }));
     } catch (e) {
