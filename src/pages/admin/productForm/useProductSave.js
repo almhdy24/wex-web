@@ -4,7 +4,7 @@ import { adminApi } from '../../../api/admin';
 import { describeApiError } from '../../../api/errorMapper';
 import { useToast } from '../../../context/ToastContext';
 import { shouldAutosave, statusAfterSave } from './autosaveGuard';
-import { buildProductPayload, validateProduct, classifySaveError, firstErrorKey } from './payload';
+import { buildProductPayload, validateProduct, classifySaveError, firstErrorKey, missingForPublish } from './payload';
 
 const AUTOSAVE_MS = 25000;
 const clock = () => new Date().toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
@@ -13,7 +13,7 @@ const clock = () => new Date().toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'nu
  * Save pipeline: client validation -> create/PATCH -> image sync -> navigate, plus silent server autosave
  * (is_draft) that only ever runs for new products or products that are already drafts (never unpublishes).
  */
-export default function useProductSave({ form, fields, categoryId, privateKeys, pid, setPid, serverStatus, imgs, dirty, markClean, onDone, onFirstError, schemaReload, onStatus, onAutosaved }) {
+export default function useProductSave({ form, fields, categoryId, privateKeys, pid, setPid, serverStatus, imgs, dirty, markClean, onDone, onFirstError, schemaReload, onStatus, onAutosaved, onSaved, addAnother }) {
   const { success, warning } = useToast();
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
@@ -25,7 +25,9 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
   const [autoBusy, setAutoBusy] = useState(false);
 
   const persist = useCallback(async (status) => {
-    const payload = buildProductPayload(form, { fields, categoryId, status, editing: Boolean(pid) });
+    // a draft never needs a finished name: an empty or too short one gets a dated placeholder
+    const named = status === 'draft' && form.name.trim().length < 3 ? { ...form, name: `مسودة ${clock()}` } : form;
+    const payload = buildProductPayload(named, { fields, categoryId, status, editing: Boolean(pid) });
     const res = pid ? await adminApi.updateProduct(pid, payload) : await adminApi.createProduct(payload);
     const id = pid || res.data?.id;
     if (id && id !== pid) setPid(id);
@@ -43,10 +45,18 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
       return;
     }
     const draft = status === 'draft';
-    const clientErrors = validateProduct(form, fields, { draft });
+    if (draft && !form.type) {
+      // nothing to file the draft under yet: it stays on this device (local draft) until a category is chosen
+      markClean();
+      success('حُفظت المسودة على هذا الجهاز. اختر الفئة لحفظها في الخادم');
+      return;
+    }
+    // Save draft never blocks on validation; only a publish does, and it says exactly what is missing.
+    const clientErrors = draft ? {} : validateProduct(form, fields, { draft: false });
     if (Object.keys(clientErrors).length) {
+      const missing = missingForPublish(form, fields).map((m) => m.label);
       setErrors(clientErrors);
-      setSaveError({ message: 'راجع الحقول المحددة بالأحمر ثم احفظ مرة أخرى', kind: 'validation' });
+      setSaveError({ message: `ينقص للنشر: ${missing.slice(0, 6).join('، ')}${missing.length > 6 ? ` و${missing.length - 6} أخرى` : ''}`, kind: 'validation' });
       onFirstError(firstErrorKey(clientErrors, privateKeys), clientErrors);
       return;
     }
@@ -63,7 +73,8 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
         warning(`حُفظ الجهاز، وتعذر إكمال ${failed} من عمليات الصور.`);
         onDone({ id, stay: true });
       } else {
-        success(draft ? 'حُفظت المسودة' : status === 'published' ? 'نُشر الجهاز' : 'حُفظ الجهاز');
+        onSaved?.(id, status);
+        success(draft ? 'حُفظت المسودة' : status === 'published' ? 'نُشر الجهاز' : 'حُفظ الجهاز', undefined, status === 'published' ? { label: 'إضافة جهاز مشابه', onClick: () => addAnother?.(id) } : undefined);
         onDone({ id, stay: draft });
       }
     } catch (err) {
@@ -77,7 +88,7 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
       busy.current = false;
       setSaving(false);
     }
-  }, [form, fields, privateKeys, persist, imgs, markClean, onDone, onFirstError, success, warning]);
+  }, [form, fields, privateKeys, persist, imgs, markClean, onDone, onFirstError, onSaved, addAnother, success, warning]);
 
   const saveRef = useRef(save);
   saveRef.current = save;

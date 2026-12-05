@@ -197,7 +197,7 @@ d('API contracts (docs/contracts) against the web', () => {
   });
 
   it('every contract file is covered by a test above', () => {
-    const covered = ['promotion', 'trust-point', 'shop', 'page', 'recent-purchase', 'coupon-quote', 'order-statuses', 'error-event', 'app-config-network'];
+    const covered = ['promotion', 'trust-point', 'shop', 'page', 'recent-purchase', 'coupon-quote', 'order-statuses', 'error-event', 'app-config-network', 'spec-schema' /* admin-spec-choice-fields.test.jsx */];
     const dir = process.env.CONTRACT_DIR || resolve(__dirname, '../../../wex-api/docs/contracts');
     const files = readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', ''));
     expect(files.filter((f) => !covered.includes(f))).toEqual([]);

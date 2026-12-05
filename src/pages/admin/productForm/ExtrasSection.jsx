@@ -31,7 +31,7 @@ function IncludedItems({ value, onChange }) {
 }
 
 /** Section 5: warranty, included items, public notes, PRIVATE block, visibility, featured. */
-export default function ExtrasSection({ form, fields, errors, set, setSpec, setOther, onAddOption }) {
+export default function ExtrasSection({ confirm = new Set(), form, fields, errors, set, setSpec, setOther, onAddOption }) {
   const { privateFields, extraFields } = splitFields(fields, form.specs);
   const rend = (f) => (
     <SpecFieldRenderer key={f.key} field={f} specs={form.specs} error={errors[`spec_data.${f.key}`] || errors[`spec_data.${f.key}_other`]} onChange={setSpec} onOther={setOther} onAddOption={onAddOption} />
@@ -59,7 +59,7 @@ export default function ExtrasSection({ form, fields, errors, set, setSpec, setO
         <legend className={styles.legend}><Lock size={14} aria-hidden="true" /> للإدارة فقط · لا تظهر للعملاء</legend>
         <div className={styles.grid2}>
           {privateFields.map(rend)}
-          <FormField name="serial_number" label="الرقم التسلسلي" error={errors.serial_number}>
+          <FormField name="serial_number" label="الرقم التسلسلي" error={errors.serial_number} confirm={confirm.has('serial_number') ? 'راجعه قبل النشر' : null}>
             <input id="f-serial_number" className={styles.input} dir="ltr" maxLength={64} value={form.serial_number} onChange={(e) => set('serial_number', e.target.value)} />
           </FormField>
         </div>

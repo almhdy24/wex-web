@@ -16,12 +16,15 @@ export function filterOptions(options, q) {
 }
 
 export const PICKER_OTHER = 'other';
-/** Up to this many options the picker shows chips; more open a searchable bottom sheet. */
+/** Up to this many options the picker shows chips. */
 export const CHIP_MAX = 8;
+/** Above CHIP_MAX and up to this many: a native select (no keyboard). More than this: a searchable bottom sheet. */
+export const SELECT_MAX = 30;
 
 /**
- * The single admin picker. It never opens from a text input: chips for short lists, a button + bottom sheet
- * (search box, scrolling list) for long ones, so it works the same in an installed PWA and a Chrome tab on Android.
+ * The single admin picker. It never opens from a text input: chips up to 8 options, a native select up to 30, and a
+ * button + bottom sheet (search box, scrolling list) above that or when new options can be created, so it works the same
+ * in an installed PWA and a Chrome tab on Android. A choice field never shows a text input.
  * - value: selected option value. A saved value that is not in `options` is shown as the current selection (never an error).
  * - allowOther: adds an "other" entry that reveals a text box (otherText / onOtherText).
  * - onCreate(text) -> Promise<{value,label}|void>: sheet offers to add the typed text as a new option.
@@ -39,7 +42,8 @@ export default function Picker({
   const legacy = cur && cur !== PICKER_OTHER && !known && mapped === null ? [{ value: cur, label: cur, legacy: true }] : [];
   const all = useMemo(() => [...legacy, ...options], [legacy.length ? cur : '', options]); // eslint-disable-line react-hooks/exhaustive-deps
   const selected = all.find((o) => String(o.value) === selectedValue);
-  const useSheet = options.length > CHIP_MAX || Boolean(onCreate); // adding an option needs the sheet's search box
+  const useSheet = options.length > SELECT_MAX || Boolean(onCreate); // adding an option needs the sheet's search box
+  const useSelect = !useSheet && options.length > CHIP_MAX;
 
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
@@ -107,6 +111,31 @@ export default function Picker({
       onChange={(e) => onOtherText?.(e.target.value)}
     />
   ) : null;
+
+  if (useSelect) {
+    return (
+      <div className={styles.wrap}>
+        <select
+          id={id}
+          className={`${styles.native} ${invalid ? styles.invalid : ''}`}
+          aria-label={ariaLabel}
+          aria-invalid={invalid || undefined}
+          disabled={disabled}
+          value={cur === PICKER_OTHER && allowOther ? PICKER_OTHER : selectedValue}
+          onChange={(e) => {
+            const v = e.target.value;
+            if (v === '') clear();
+            else onChange?.(v, all.find((o) => String(o.value) === v) || { value: v, label: otherLabel });
+          }}
+        >
+          <option value="">{placeholder}</option>
+          {all.map((o) => <option key={o.value} value={String(o.value)}>{o.label}</option>)}
+          {allowOther ? <option value={PICKER_OTHER}>{otherLabel}</option> : null}
+        </select>
+        {otherInput}
+      </div>
+    );
+  }
 
   if (!useSheet) {
     const chips = allowOther ? [...all, { value: PICKER_OTHER, label: otherLabel }] : all;

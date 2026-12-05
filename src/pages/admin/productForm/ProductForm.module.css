@@ -428,3 +428,25 @@
 .input {
   scroll-margin-block: calc(var(--admin-topbar-h) + 96px);
 }
+
+/* collapsed "More details" row (specs and basics) */
+.moreRow {
+  inline-size: 100%; min-block-size: 48px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  padding-inline: var(--space-3); border: 1px dashed var(--wex-border); border-radius: var(--radius-input); background: transparent;
+  color: var(--wex-navy); font: inherit; font-weight: var(--weight-bold); cursor: pointer;
+}
+.moreRow:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.moreCount { font-weight: normal; color: var(--wex-muted, #6b7685); font-size: var(--text-sm); }
+
+/* fields copied from another product that must be confirmed */
+.confirm { border-radius: var(--radius-input); outline: 2px solid var(--wex-warning); outline-offset: 4px; }
+.confirmNote { color: var(--wex-navy); font-size: var(--text-sm); font-weight: var(--weight-bold); }
+
+/* price quick adjust chips */
+.quickRow { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.quickChip {
+  min-block-size: 44px; min-inline-size: 56px; padding-inline: var(--space-3); border: 1px solid var(--wex-border); border-radius: var(--radius-control);
+  background: var(--wex-white); color: var(--wex-navy); font: inherit; cursor: pointer; direction: ltr;
+}
+.quickChip:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.suggest { align-self: flex-start; }

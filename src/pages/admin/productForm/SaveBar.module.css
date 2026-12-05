@@ -112,3 +112,9 @@
     padding-inline: var(--space-6);
   }
 }
+
+.missing {
+  inline-size: 100%; min-block-size: 44px; padding-inline: var(--space-3); border: 0; border-radius: var(--radius-control);
+  background: var(--wex-warning-bg); color: var(--wex-warning); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-bold); text-align: start; cursor: pointer;
+}
+.missing:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }

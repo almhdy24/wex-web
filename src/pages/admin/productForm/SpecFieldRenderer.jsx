@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import SegmentedControl from '../../../components/admin/SegmentedControl';
 import ChipMultiSelect from '../../../components/admin/ChipMultiSelect';
 import Picker from '../../../components/admin/Picker';
 import InlineAddOption from '../../../components/admin/InlineAddOption';
 import { normalizeNumberInput } from './numberInput';
+import { CATALOG_KEYS, catalogOptions, catalogPatch, catalogSummary } from '../../../data/laptopCatalog';
 import { OTHER, OTHER_SUFFIX, selectableOptions, selectsOther, normalizerHint } from './specModel';
 import styles from './SpecFields.module.css';
 
@@ -42,12 +43,52 @@ function NumberInput({ field, value, onChange, id, invalid, required, describedB
   );
 }
 
+const PICK_OTHER = 'other';
+
+/**
+ * Processor / graphics model: a picker over the small catalog (narrowed by the chosen family), so there is nothing to
+ * type for known models. An unknown model is typed through "other" and stored as plain text. Picking a known model
+ * fills the related fields the schema has (family, generation, cores, base speed).
+ */
+function CatalogModelField({ field, kind, specs, id, invalid, onChange, onPatch, fields }) {
+  const value = String(specs[field.key] ?? '');
+  const options = catalogOptions(kind, specs);
+  const known = options.some((o) => o.value === value);
+  const [forceOther, setForceOther] = useState(false);
+  const typing = forceOther || (value !== '' && !known && !catalogOptions(kind, {}).some((o) => o.value === value));
+  const summary = catalogSummary(kind, value);
+  return (
+    <>
+      <Picker
+        id={id}
+        options={options}
+        value={typing ? PICK_OTHER : value}
+        ariaLabel={field.label}
+        invalid={invalid}
+        clearable
+        allowOther
+        otherText={typing ? value : ''}
+        otherPlaceholder="اكتب الموديل"
+        onOtherText={(t) => onChange(field.key, t)}
+        onChange={(v) => {
+          if (v === PICK_OTHER) { setForceOther(true); onChange(field.key, ''); return; }
+          setForceOther(false);
+          onChange(field.key, v);
+          const patch = v ? catalogPatch(kind, v, fields) : {};
+          if (Object.keys(patch).length) onPatch?.(patch);
+        }}
+      />
+      {summary ? <span className={styles.help}>{summary}</span> : null}
+    </>
+  );
+}
+
 /**
  * One schema field -> its control. value/onChange use the spec_data shapes (see specModel.js):
  * multiselect = array, select = string, number, range {min,max}, boolean. `onOther(key, text)` writes `<key>_other`;
  * `onAddOption(field, label)` persists a custom option and resolves {value,label}.
  */
-export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther, onAddOption, error }) {
+export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther, onAddOption, onPatch, fields = [], lastValue, error }) {
   const id = fieldDomId(`spec_data.${field.key}`);
   const value = specs[field.key];
   const invalid = Boolean(error);
@@ -55,7 +96,11 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
   const noteId = `note-${id}`;
   const otherErr = error && String(error).startsWith('اكتب');
   const note = error || hint || field.help;
-  const opts = selectableOptions(field, value);
+  const base = selectableOptions(field, value);
+  // the value used last time for this category comes first: one tap repeats it
+  const first = lastValue !== undefined && lastValue !== '' ? base.find((o) => String(o.value) === String(lastValue)) : null;
+  const opts = first ? [first, ...base.filter((o) => o !== first)] : base;
+  const catalogKind = CATALOG_KEYS[field.key] && field.type === 'text' ? CATALOG_KEYS[field.key] : null;
   const other = selectsOther(field, value);
   const set = (v) => onChange(field.key, v);
   const addOption = onAddOption
@@ -71,7 +116,12 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
   const optionsWithOther = field.allow_other ? [...opts, { value: OTHER, label: 'أخرى' }] : opts;
 
   let control;
-  switch (field.type) {
+  if (catalogKind) {
+    control = <CatalogModelField field={field} kind={catalogKind} specs={specs} id={id} invalid={invalid} onChange={onChange} onPatch={onPatch} fields={fields} />;
+  } else if ((field.type === 'select' || field.type === 'multiselect') && !opts.length && !field.allow_other) {
+    // a choice field without options is a schema problem: say so, never fall back to a text input
+    control = <span id={id} className={styles.help} role="status">لا توجد خيارات لهذا الحقل بعد. أضفها من إدارة المواصفات.</span>;
+  } else switch (field.type) {
     case 'multiselect':
       control = (
         <ChipMultiSelect id={id} options={optionsWithOther} value={value} onChange={set} ariaLabel={field.label} invalid={invalid}>

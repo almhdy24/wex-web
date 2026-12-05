@@ -7,7 +7,7 @@ import styles from './SaveBar.module.css';
  * Sticky bottom action bar. `.stickyBottomBar` sits above the mobile tab bar (offset var) and is safe-area padded;
  * toasts render at the top so they never cover it. The persistent error panel lives INSIDE the bar.
  */
-export default function SaveBar({ dirty, saving, savedAt, autosaveNote, error, onCopyRef, onDismissError, onDraft, draftLabel = 'حفظ كمسودة', onPublish, publishLabel, errorAction }) {
+export default function SaveBar({ dirty, saving, savedAt, autosaveNote, error, onCopyRef, onDismissError, onDraft, draftLabel = 'حفظ كمسودة', onPublish, publishLabel, errorAction, missing = [], onMissing }) {
   const ref = useRef(null);
   // publish the bar height so page padding always clears it (error panel, text scale, wrapped buttons)
   useEffect(() => {
@@ -34,6 +34,11 @@ export default function SaveBar({ dirty, saving, savedAt, autosaveNote, error, o
             <button type="button" className={styles.errBtn} aria-label="إغلاق" onClick={onDismissError}><X size={14} aria-hidden="true" /></button>
           </div>
         </div>
+      ) : null}
+      {missing.length ? (
+        <button type="button" className={styles.missing} onClick={() => onMissing?.(missing[0])}>
+          {missing.length === 1 ? `ينقص حقل واحد للنشر: ${missing[0].label}` : `ينقص ${missing.length} حقول للنشر، أولها: ${missing[0].label}`}
+        </button>
       ) : null}
       <div className={styles.row}>
         <span className={styles.status} aria-live="polite">

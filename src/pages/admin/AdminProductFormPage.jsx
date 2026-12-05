@@ -26,8 +26,9 @@ import useImageList from './productForm/useImageList';
 import useKeyboardOpen from './productForm/useKeyboardOpen';
 import useLocalDraft, { clearDraftKey, publicSnapshot } from './productForm/useLocalDraft';
 import useProductSave from './productForm/useProductSave';
-import { EMPTY_FORM, TYPE_SLUG, SECTION_IDS, SECTION_LABELS, productToForm, sectionsWithErrors, sectionOfField } from './productForm/payload';
-import { buildProductName, typoWarning, duplicateWarning } from './productForm/formLogic';
+import { EMPTY_FORM, TYPE_SLUG, SECTION_IDS, SECTION_LABELS, productToForm, sectionsWithErrors, sectionOfField, missingForPublish } from './productForm/payload';
+import { rememberDefaults, loadDefaults, applyDefaults } from './productForm/defaultsMemory';
+import { buildProductName, nameSpecParts, typoWarning, duplicateWarning } from './productForm/formLogic';
 import { isEmptyValue, isFieldVisible, carrySpecs, unknownSpecKeys, OTHER_SUFFIX } from './productForm/specModel';
 import { liveItems } from './productForm/imageState';
 import { fieldDomId } from './productForm/SpecFieldRenderer';
@@ -61,6 +62,10 @@ export default function AdminProductFormPage() {
   const [active, setActive] = useState('type');
   const [loadError, setLoadError] = useState(null);
   const [reloadTick, setReloadTick] = useState(0);
+  // fields of a copied product that must be confirmed (changed or looked at) before it is published
+  const [confirm, setConfirm] = useState(() => new Set());
+  const [defaultsTick, setDefaultsTick] = useState(0);
+  const appliedDefaults = useRef('');
   const [confirmHide, setConfirmHide] = useState(false);
   const [pendingChange, setPendingChange] = useState(null);
   const [savedSnap, setSavedSnap] = useState(null); // form as last stored by autosave: equal again means clean
@@ -88,6 +93,7 @@ export default function AdminProductFormPage() {
       setForm(productToForm(p, { duplicate: !id }));
       setServerFinal(id && Number(p.final_price_sdg) > 0 ? { aed: Number(p.price_aed), final: Number(p.final_price_sdg) } : null);
       if (id) { serverStatus.current = productToForm(p).status; imgs.load(p.images || []); }
+      if (!id) setConfirm(new Set(['name', 'sku', 'serial_number', 'stock_quantity', 'images']));
       setDirty(false); // copies only count as edited after the first change (no autosave of an untouched copy)
     }).catch((e) => { if (live) setLoadError(describeApiError(e, 'تعذر تحميل بيانات الجهاز')); }).finally(() => live && setLoading(false));
     return () => { live = false; };
@@ -123,6 +129,8 @@ export default function AdminProductFormPage() {
   const S = useProductSave({
     form, fields, categoryId, privateKeys, pid, setPid, serverStatus, imgs, dirty: isDirty, markClean, onDone,
     onFirstError: focusError, schemaReload: data.reloadSchema,
+    onSaved: () => { rememberDefaults(form, fields); setDefaultsTick((n) => n + 1); },
+    addAnother: (savedId) => navigate(`/admin/products/new?copy=${savedId}`),
     onAutosaved: (f) => setSavedSnap(JSON.stringify(f)),
     onStatus: (st) => setForm((f) => (f.status === st ? f : { ...f, status: st })),
   });
@@ -130,7 +138,7 @@ export default function AdminProductFormPage() {
 
   // ---- field handlers
   const clearErr = (...keys) => setErrors((p) => (keys.some((k) => p[k]) ? Object.fromEntries(Object.entries(p).filter(([k]) => !keys.includes(k))) : p));
-  const set = (name, value) => { setDirty(true); setForm((f) => ({ ...f, [name]: value })); clearErr(name); };
+  const set = (name, value) => { setDirty(true); setForm((f) => ({ ...f, [name]: value })); clearErr(name); setConfirm((c) => (c.has(name) ? new Set([...c].filter((x) => x !== name)) : c)); };
   const setSpec = (key, value) => { setDirty(true); setForm((f) => ({ ...f, specs: { ...f.specs, [key]: typeof value === 'function' ? value(f.specs[key]) : value } })); clearErr(`spec_data.${key}`, `spec_data.${key}${OTHER_SUFFIX}`); };
   const setOther = (key, text) => setSpec(`${key}${OTHER_SUFFIX}`, text);
   const setSpecs = (more) => { setDirty(true); setForm((f) => ({ ...f, specs: { ...f.specs, ...more } })); };
@@ -148,12 +156,23 @@ export default function AdminProductFormPage() {
   const onSubtype = (sub) => { if (sub !== form.subcategory) changeType({ type: form.type, subcategory: sub }); };
   const onNameEdit = (v) => { setNameTouched(true); set('name', v); };
 
+  // a new product starts from the values last used for its category (no dirty flag: an untouched form stays clean)
+  const defaults = useMemo(() => loadDefaults(form.type, form.subcategory), [form.type, form.subcategory, defaultsTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const key = `${form.type}|${form.subcategory}`;
+    if (!form.type || id || copyId || loading || !fields.length || appliedDefaults.current === key) return;
+    appliedDefaults.current = key;
+    const patch = applyDefaults(form.specs, defaults, fields);
+    if (!Object.keys(patch).length && !defaults.condition) return;
+    setForm((f) => ({ ...f, specs: { ...f.specs, ...patch }, condition: defaults.condition || f.condition, condition_grade: f.condition_grade || defaults.condition_grade || '' }));
+  }, [form.type, form.subcategory, fields, defaults, id, copyId, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const brandName = data.brands.find((b) => String(b.id) === String(form.brand_id))?.name || form.brand_text || '';
   useEffect(() => {
     if (nameTouched) return;
-    const auto = buildProductName(brandName, form.specs.model);
+    const auto = buildProductName(brandName, form.specs.model, nameSpecParts(fields, form.specs));
     setForm((f) => (f.name === auto ? f : { ...f, name: auto }));
-  }, [brandName, form.specs.model, nameTouched]);
+  }, [brandName, form.specs, fields, nameTouched]);
 
   const similar = useSimilarNames(form.name, nameTouched || editing);
   const nameWarn = useMemo(() => typoWarning(form.name) || duplicateWarning(form.name, similar, editing ? form.name : ''), [form.name, similar, editing]);
@@ -217,6 +236,17 @@ export default function AdminProductFormPage() {
   const isPublished = editing && serverStatus.current === 'published';
   const hiddenMode = form.status === 'archived';
   const publishLabel = hiddenMode ? 'حفظ كمخفي' : editing && serverStatus.current === 'published' ? 'حفظ التعديلات' : 'نشر';
+  const missing = missingForPublish(form, fields);
+  const publish = () => {
+    // a copy must get its own name (and photos) first, so two identical products are never published by mistake
+    if (confirm.has('name') || (confirm.has('images') && liveItems(imgs.images).length === 0)) {
+      const what = [confirm.has('name') ? 'اسم النسخة' : null, confirm.has('images') && liveItems(imgs.images).length === 0 ? 'صور النسخة' : null].filter(Boolean).join(' و');
+      S.setSaveError({ message: `راجع ${what} قبل النشر`, kind: 'validation' });
+      focusError(confirm.has('name') ? 'name' : 'images');
+      return;
+    }
+    S.save(hiddenMode ? 'archived' : 'published');
+  };
   const sec = (sid, body) => <FormSection id={sid} title={SECTION_LABELS[sid]} subtitle={SECTION_SUB[sid]} invalid={errSections.has(sid)}>{body}</FormSection>;
 
   return (
@@ -248,10 +278,10 @@ export default function AdminProductFormPage() {
         </div>
         <div className={styles.main}>
           {sec('type', <TypeSection form={form} errors={errors} typeDefs={typeDefs} isAdmin={isAdmin} onType={onType} onSubtype={onSubtype} onCreateType={createType} quick={quick} onQuick={setQuick} />)}
-          {sec('basics', <BasicsSection form={form} errors={errors} set={set} setSpec={setSpec} brands={data.brands} onAddBrand={data.addBrand} hasModel={fields.some((f) => f.key === 'model')} nameWarn={nameWarn} onNameEdit={onNameEdit} rate={data.rate} step={data.step} serverFinal={serverFinal} grades={data.grades} quick={quick} />)}
-          {sec('photos', <PhotosSection images={imgs.images} actions={photoActions} error={errors.images} onWarn={info} onFilesAdded={() => clearErr('images')} />)}
-          {sec('specs', <SpecsSection form={form} fields={fields} errors={errors} setSpec={setSpec} setOther={setOther} setSpecs={setSpecs} onAddOption={addOption} quick={quick} schemaError={data.schemaError} schemaReady={data.schemaReady} unknownKeys={unknownSpecKeys(fields, form.specs)} onRetry={data.reloadSchema} onError={(e) => apiError(e, 'تعذر تحميل الجهاز')} />)}
-          {quick ? null : sec('extras', <ExtrasSection form={form} fields={fields} errors={errors} set={set} setSpec={setSpec} setOther={setOther} onAddOption={addOption} />)}
+          {sec('basics', <BasicsSection form={form} errors={errors} set={set} setSpec={setSpec} brands={data.brands} onAddBrand={data.addBrand} hasModel={fields.some((f) => f.key === 'model')} nameWarn={nameWarn} onNameEdit={onNameEdit} rate={data.rate} step={data.step} serverFinal={serverFinal} grades={data.grades} quick={quick} confirm={confirm} />)}
+          {sec('photos', <PhotosSection images={imgs.images} actions={photoActions} error={errors.images} onWarn={info} onFilesAdded={() => { clearErr('images'); setConfirm((c) => new Set([...c].filter((x) => x !== 'images'))); }} confirm={confirm.has('images') ? 'أضف صور هذا الجهاز قبل النشر' : null} />)}
+          {sec('specs', <SpecsSection form={form} fields={fields} errors={errors} setSpec={setSpec} setOther={setOther} setSpecs={setSpecs} onAddOption={addOption} quick={quick} schemaError={data.schemaError} schemaReady={data.schemaReady} unknownKeys={unknownSpecKeys(fields, form.specs)} onRetry={data.reloadSchema} onError={(e) => apiError(e, 'تعذر تحميل الجهاز')} defaults={defaults} />)}
+          {quick ? null : sec('extras', <ExtrasSection confirm={confirm} form={form} fields={fields} errors={errors} set={set} setSpec={setSpec} setOther={setOther} onAddOption={addOption} />)}
         </div>
       </div>
       <SaveBar
@@ -264,7 +294,9 @@ export default function AdminProductFormPage() {
         onDismissError={() => S.setSaveError(null)}
         draftLabel={isPublished ? 'إخفاء عن المتجر' : 'حفظ كمسودة'}
         onDraft={() => (isPublished ? setConfirmHide(true) : S.save('draft'))}
-        onPublish={() => S.save(hiddenMode ? 'archived' : 'published')}
+        missing={missing}
+        onMissing={(m) => focusError(m.key)}
+        onPublish={publish}
         publishLabel={publishLabel}
         errorAction={S.saveError?.kind === 'schema_outdated' ? { label: 'إعادة تحميل المواصفات', onClick: data.reloadSchema } : null}
       />

@@ -7,7 +7,8 @@ import Picker from '../components/admin/Picker';
 afterEach(cleanup);
 
 const few = [{ value: '4', label: '4 GB' }, { value: '8', label: '8 GB' }, { value: '16', label: '16 GB' }];
-const many = Array.from({ length: 12 }, (_, i) => ({ value: String(i + 4), label: `الجيل ${i + 4}` }));
+const mid = Array.from({ length: 12 }, (_, i) => ({ value: String(i + 4), label: `الجيل ${i + 4}` }));
+const many = Array.from({ length: 40 }, (_, i) => ({ value: String(i + 4), label: `الجيل ${i + 4}` }));
 
 function Host(props) {
   const [v, setV] = useState(props.initial ?? '');
@@ -44,7 +45,31 @@ describe('Picker chips (up to 8 options)', () => {
   });
 });
 
-describe('Picker sheet (more than 8 options)', () => {
+describe('Picker native select (9 to 30 options)', () => {
+  it('renders a native select, never a text input, and no keyboard-opening control', () => {
+    const spy = vi.fn();
+    render(<Host options={mid} spy={spy} />);
+    const sel = screen.getByRole('combobox');
+    expect(sel.tagName).toBe('SELECT');
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByRole('radio')).toBeNull();
+    fireEvent.change(sel, { target: { value: '10' } });
+    expect(spy).toHaveBeenCalledWith('10');
+    fireEvent.change(sel, { target: { value: '' } });
+    expect(spy).toHaveBeenLastCalledWith('');
+  });
+  it('maps a typed legacy value, keeps an unknown saved value selectable, and offers other', () => {
+    render(<Host options={[{ value: '16', label: '16 GB' }, ...mid]} initial="16gb" allowOther />);
+    expect(screen.getByRole('combobox').value).toBe('16');
+    cleanup();
+    render(<Host options={mid} initial="الجيل 99" allowOther />);
+    expect(screen.getByRole('combobox').value).toBe('الجيل 99');
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'other' } });
+    expect(screen.getByPlaceholderText('اكتب القيمة')).toBeTruthy();
+  });
+});
+
+describe('Picker sheet (more than 30 options)', () => {
   it('opens from a button, focuses the dialog, filters with search and selects then closes', () => {
     const spy = vi.fn();
     render(<Host options={many} spy={spy} />);

@@ -50,13 +50,40 @@ export function properCase(text) {
     .join(' ');
 }
 
-export function buildProductName(brandName, model) {
+/** Name = brand + model, then the key specs (e.g. "i5 8GB 256GB"). Without a model the name stays empty until one is typed. */
+export function buildProductName(brandName, model, keySpecs = []) {
   const b = String(brandName || '').trim();
   const m = String(model || '').trim();
   if (!m) return b ? properCase(b) : '';
   // Don't repeat the brand when the model already starts with it.
   const joined = m.toLowerCase().startsWith(b.toLowerCase()) ? m : `${b} ${m}`;
-  return properCase(joined);
+  const tail = (keySpecs || []).map((x) => String(x || '').trim()).filter(Boolean).join(' ');
+  return properCase(joined) + (tail ? ` ${tail}` : '');
+}
+
+const compact = (label) => String(label || '').replace(/\s+/g, '');
+
+/** Short spec parts for the auto name: processor family, RAM, storage ("i5", "8GB", "256GB"), from the chosen option labels. */
+export function nameSpecParts(fields = [], specs = {}) {
+  const label = (key) => {
+    const f = fields.find((x) => x.key === key);
+    const v = specs[key];
+    if (!f || v === undefined || v === '' || v === 'other') return '';
+    const o = (f.options || []).find((x) => String(x.value) === String(v));
+    return o ? o.label : String(v);
+  };
+  const cpu = label('cpu_family').replace(/^Core\s+/i, '').replace(/^Ryzen\s+/i, 'Ryzen ').replace(/^Apple\s+/i, '');
+  return [cpu, compact(label('ram_gb')), compact(label('storage_gb'))].filter(Boolean);
+}
+
+/** A suggested unique-looking SKU: brand letters, model digits/letters, year+month and a short counter ("HP-440G7-2612-A1"). */
+export function suggestSku(brandName, model, now = new Date(), salt = '') {
+  const b = String(brandName || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase();
+  const m = String(model || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8).toUpperCase();
+  if (!b && !m) return '';
+  const ym = `${String(now.getFullYear()).slice(2)}${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const tail = salt || Math.floor(now.getTime() / 1000).toString(36).slice(-3).toUpperCase();
+  return [b, m, ym, tail].filter(Boolean).join('-');
 }
 
 /** Returns a warning when a Latin word is a near-miss of a known brand/series (e.g. BROPOOK). */

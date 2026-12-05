@@ -145,6 +145,18 @@ export function validateProduct(form, fields = [], { draft = false } = {}) {
   return { ...e, ...validateSpecs(fields, form.specs, { draft }) };
 }
 
+/**
+ * What a publish still needs, as short Arabic names in on-screen order (photos are recommended, not required by the API).
+ * Mirrors validateProduct (publish rules) so the Publish button can say what is missing instead of failing silently.
+ */
+export function missingForPublish(form, fields = []) {
+  const errs = validateProduct(form, fields, { draft: false });
+  const out = [];
+  Object.keys(errs).forEach((k) => out.push({ key: k, label: fieldLabel(k, fields) || errs[k] }));
+  const rank = (k) => SECTION_IDS.indexOf(sectionOfField(k));
+  return out.sort((a, b) => rank(a.key) - rank(b.key));
+}
+
 export function sectionOfField(key, privateKeys = new Set()) {
   if (key.startsWith('spec_data.')) {
     const base = key.slice(10).replace(/_other$/, '');

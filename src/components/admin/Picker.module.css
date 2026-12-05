@@ -44,3 +44,8 @@
 .create { color: var(--wex-primary); justify-content: flex-start; }
 .empty, .err { margin: var(--space-2) 0 0; font-size: var(--text-sm); }
 .err { color: var(--wex-danger); }
+.native {
+  inline-size: 100%; box-sizing: border-box; min-block-size: 48px; padding-inline: var(--space-3);
+  border: 1px solid var(--wex-border); border-radius: var(--radius-input); background: var(--wex-white); color: var(--wex-navy); font: inherit; font-size: var(--text-body);
+}
+.native:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }

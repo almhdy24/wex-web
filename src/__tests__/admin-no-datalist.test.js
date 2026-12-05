@@ -15,9 +15,9 @@ describe('no datalist or text-with-list controls (unreliable on Android PWAs)', 
     const bad = files.filter((f) => /<datalist|<[a-zA-Z][^>]*\slist=/.test(readFileSync(f, 'utf8')));
     expect(bad).toEqual([]);
   });
-  it('admin screens use the shared Picker, not native <select> or the old text Combobox', () => {
+  it('admin screens use the shared Picker (the only file allowed a native <select>), never the old text Combobox', () => {
     const admin = files.filter((f) => /[\\/](pages[\\/]admin|components[\\/]admin|features[\\/](settings|media|orders))[\\/]/.test(f));
-    const bad = admin.filter((f) => /<select[\s>]|admin\/Combobox|from '\.\/Combobox'/.test(readFileSync(f, 'utf8')));
+    const bad = admin.filter((f) => !/components[\\/]admin[\\/]Picker\.jsx$/.test(f) && /<select[\s>]|admin\/Combobox|from '\.\/Combobox'/.test(readFileSync(f, 'utf8')));
     expect(bad).toEqual([]);
   });
 });
