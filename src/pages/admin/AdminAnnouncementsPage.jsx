@@ -18,6 +18,7 @@ import Page from '../../components/common/Page';
 import FieldError from '../../components/admin/FieldError';
 import useServerErrors from '../../hooks/useServerErrors';
 import styles from './AdminAnnouncementsPage.module.css';
+import Picker from '../../components/admin/Picker';
 
 export default function AdminAnnouncementsPage() {
   const { success, error: toastError } = useToast();
@@ -275,28 +276,22 @@ export default function AdminAnnouncementsPage() {
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
               <label className={styles.formLabel}>النوع</label>
-              <select
+              <Picker
+                ariaLabel="النوع"
                 value={formData.kind}
-                onChange={(e) => setFormData({ ...formData, kind: e.target.value })}
-                className={styles.formSelect}
-              >
-                <option value="info">معلومة (أزرق)</option>
-                <option value="promo">ترويجي (أخضر)</option>
-                <option value="warning">تحذير (برتقالي)</option>
-              </select>
+                onChange={(v) => setFormData({ ...formData, kind: v })}
+                options={[{ value: 'info', label: 'معلومة (أزرق)' }, { value: 'promo', label: 'ترويجي (أخضر)' }, { value: 'warning', label: 'تحذير (برتقالي)' }]}
+              />
             </div>
 
             <div className={styles.formGroup}>
               <label className={styles.formLabel}>مكان الظهور</label>
-              <select
+              <Picker
+                ariaLabel="مكان الظهور"
                 value={formData.placement}
-                onChange={(e) => setFormData({ ...formData, placement: e.target.value })}
-                className={styles.formSelect}
-              >
-                <option value="banner">شريط علوي (تحت القائمة)</option>
-                <option value="toast">إشعار منبثق (أسفل الشاشة)</option>
-                <option value="home">بطاقة في الصفحة الرئيسية</option>
-              </select>
+                onChange={(v) => setFormData({ ...formData, placement: v })}
+                options={[{ value: 'banner', label: 'شريط علوي (تحت القائمة)' }, { value: 'toast', label: 'إشعار منبثق (أسفل الشاشة)' }, { value: 'home', label: 'بطاقة في الصفحة الرئيسية' }]}
+              />
             </div>
           </div>
 

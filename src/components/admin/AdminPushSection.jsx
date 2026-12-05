@@ -7,6 +7,7 @@ import { describeApiError } from '../../api/errorMapper';
 import ConfirmDialog from './ConfirmDialog';
 import { validateBroadcast, createBroadcastSession, broadcastPayload, broadcastErrorMessage, readDryRun, broadcastConfirmText } from '../../features/email/pushComposer';
 import styles from './AdminPushSection.module.css';
+import Picker from './Picker';
 
 const STATUS_AR = { sent: 'أُرسل', failed: 'فشل', pending: 'في الانتظار', queued: 'في الانتظار', expired: 'منتهي', skipped: 'مُتخطّى' };
 
@@ -214,14 +215,10 @@ export default function AdminPushSection() {
             {fieldErrs.title ? <span role="alert" className={styles.fieldErr}>{fieldErrs.title}</span> : null}
           </label>
 
-          <label className={styles.field}>
+          <div className={styles.field}>
             <span>الفئة المستهدفة</span>
-            <select value={segment} onChange={(e) => setSegment(e.target.value)}>
-              <option value="customers">جميع العملاء</option>
-              <option value="with-open-orders">العملاء ذوو الطلبات المفتوحة</option>
-              <option value="all">الجميع (العملاء والإدارة)</option>
-            </select>
-          </label>
+            <Picker ariaLabel="الفئة المستهدفة" value={segment} onChange={(v) => setSegment(v)} options={[{ value: 'customers', label: 'جميع العملاء' }, { value: 'with-open-orders', label: 'العملاء ذوو الطلبات المفتوحة' }, { value: 'all', label: 'الجميع (العملاء والإدارة)' }]} />
+          </div>
         </div>
 
         <label className={styles.field}>

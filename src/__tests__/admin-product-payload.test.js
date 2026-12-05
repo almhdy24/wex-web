@@ -42,7 +42,7 @@ describe('validation and errors', () => {
   it('maps API fields and finds the first error in section order, private specs go to extras', () => {
     const m = mapApiFieldErrors({ 'spec_data.connection': ['اختر قيمة'], sku: 'x' });
     expect(m['spec_data.connection']).toBe('اختر قيمة');
-    expect(m.sku).toBe('رمز المنتج: قيمة غير صحيحة');
+    expect(m.sku).toBe('رمز المنتج: عدّل القيمة ثم احفظ');
     expect(firstErrorKey({ sku: 'a', 'spec_data.connection': 'b', type: 'c' })).toBe('type');
     expect(firstErrorKey({ 'spec_data.imei': 'a', 'spec_data.connection': 'b' }, new Set(['imei']))).toBe('spec_data.connection');
   });

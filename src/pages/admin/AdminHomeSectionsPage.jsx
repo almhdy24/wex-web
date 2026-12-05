@@ -18,6 +18,7 @@ import FieldError from '../../components/admin/FieldError';
 import useServerErrors from '../../hooks/useServerErrors';
 import { SOURCES, TYPE_CHOICES, sourceLabel, normalizeSection, sectionPayload } from '../../features/homeSections/homeSectionsLogic';
 import styles from './AdminHomeSectionsPage.module.css';
+import Picker from '../../components/admin/Picker';
 
 export default function AdminHomeSectionsPage() {
   const { success, error: toastError } = useToast();
@@ -264,15 +265,12 @@ export default function AdminHomeSectionsPage() {
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
               <label className={styles.formLabel}>مصدر المنتجات</label>
-              <select
+              <Picker
+                ariaLabel="مصدر المنتجات"
                 value={formData.source}
-                onChange={(e) => setFormData({ ...formData, source: e.target.value, source_value: e.target.value === 'type' ? 'laptop' : '' })}
-                className={styles.formSelect}
-              >
-                {SOURCES.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
+                onChange={(v) => setFormData({ ...formData, source: v, source_value: v === 'type' ? 'laptop' : '' })}
+                options={SOURCES.map((o) => ({ value: o.value, label: o.label }))}
+              />
             </div>
           </div>
 
@@ -280,15 +278,12 @@ export default function AdminHomeSectionsPage() {
             {formData.source === 'type' ? (
               <div className={styles.formGroup}>
                 <label className={styles.formLabel}>نوع الجهاز</label>
-                <select
+                <Picker
+                  ariaLabel="نوع الجهاز"
                   value={formData.source_value || 'laptop'}
-                  onChange={(e) => setFormData({ ...formData, source_value: e.target.value })}
-                  className={styles.formSelect}
-                >
-                  {TYPE_CHOICES.map((t) => (
-                    <option key={t.value} value={t.value}>{t.label}</option>
-                  ))}
-                </select>
+                  onChange={(v) => setFormData({ ...formData, source_value: v })}
+                  options={TYPE_CHOICES.map((t) => ({ value: t.value, label: t.label }))}
+                />
               </div>
             ) : null}
             {formData.source === 'category' ? (

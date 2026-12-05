@@ -188,7 +188,7 @@ export function mapApiFieldErrors(fields, specFields = []) {
   if (!fields || typeof fields !== 'object') return out;
   Object.entries(fields).forEach(([k, v]) => {
     const t = Array.isArray(v) ? v[0] : v;
-    if (typeof t === 'string' && t) out[k] = hasArabic(t) ? t : `${fieldLabel(k, specFields) ? `${fieldLabel(k, specFields)}: ` : ''}قيمة غير صحيحة`;
+    if (typeof t === 'string' && t) out[k] = hasArabic(t) ? t : `${fieldLabel(k, specFields) ? `${fieldLabel(k, specFields)}: ` : ''}عدّل القيمة ثم احفظ`;
   });
   return out;
 }

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
-import { filterOptions } from '../../../components/admin/Combobox';
+import { filterOptions } from '../../../components/admin/Picker';
 import { uiErrorText } from '../../../utils/uiError';
 import FormField from './FormField';
 import { CATEGORY_CARDS, typeIcon } from './typeIcons';

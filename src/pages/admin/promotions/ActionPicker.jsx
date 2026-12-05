@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { adminApi } from '../../../api/admin';
-import Combobox from '../../../components/admin/Combobox';
+import Picker from '../../../components/admin/Picker';
 import { MAX_WHATSAPP, validateActionValue, whatsappMessageWith } from './promoLogic';
 import styles from '../AdminPromotions.module.css';
 
@@ -45,9 +45,9 @@ export default function ActionPicker({ type, value, onChange, error, invalidClas
 
   let control = null;
   if (type === 'product') {
-    control = <Combobox ariaLabel="المنتج" placeholder="ابحث باسم المنتج" options={productRows} value={value} invalid={Boolean(inline)} onChange={(v) => { setTouched(true); onChange(v); }} />;
+    control = <Picker ariaLabel="المنتج" placeholder="اختر المنتج" searchPlaceholder="ابحث باسم المنتج" options={productRows} value={value} invalid={Boolean(inline)} onChange={(v) => { setTouched(true); onChange(v); }} />;
   } else if (type === 'category') {
-    control = <Combobox ariaLabel="القسم" placeholder="اختر القسم" options={categoryRows} value={value} invalid={Boolean(inline)} onChange={(v) => { setTouched(true); onChange(v); }} />;
+    control = <Picker ariaLabel="القسم" placeholder="اختر القسم" options={categoryRows} value={value} invalid={Boolean(inline)} onChange={(v) => { setTouched(true); onChange(v); }} />;
   } else if (type === 'url') {
     control = (
       <input className={`${styles.input} ${inline ? invalidClass : ''}`} type="url" inputMode="url" dir="ltr" placeholder="https://" value={value}
@@ -62,7 +62,7 @@ export default function ActionPicker({ type, value, onChange, error, invalidClas
           onChange={(e) => onChange(e.target.value)} onBlur={() => setTouched(true)} aria-invalid={Boolean(inline) || undefined} />
         <div className={styles.helperRow}>
           <span className={styles.note}>إضافة اسم منتج إلى الرسالة</span>
-          <Combobox ariaLabel="إضافة اسم منتج إلى الرسالة" placeholder="اختر منتجاً" options={products} value=""
+          <Picker ariaLabel="إضافة اسم منتج إلى الرسالة" placeholder="اختر منتجاً" options={products} value=""
             onChange={(_, opt) => { if (opt?.label) onChange(whatsappMessageWith(value, opt.label)); }} />
         </div>
         <span className={styles.count}>{String(value || '').length}/{MAX_WHATSAPP}</span>

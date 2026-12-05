@@ -14,6 +14,7 @@ import {
   TYPO_NOTE, fixAlan, fixPromoTypos, imageWarnings, isoToLocalInput, mapApiErrors, newPromoForm, payloadFrom, previewPromoFrom, validatePromo,
 } from './promotions/promoLogic';
 import styles from './AdminPromotions.module.css';
+import OptionPicker from '../../components/admin/Picker';
 
 function Field({ label, error, note, count, max, required, children }) {
   let extra = null;
@@ -186,9 +187,7 @@ export default function AdminPromotionFormPage() {
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>الشكل</h2>
           <Field label="مكان الظهور" required error={errors.placement}>
-            <select className={`${styles.select} ${inv('placement')}`} value={form.placement} onChange={(e) => set('placement', e.target.value)}>
-              {PLACEMENTS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-            </select>
+            <OptionPicker ariaLabel="مكان الظهور" invalid={Boolean(errors.placement)} value={form.placement} onChange={(v) => set('placement', v)} options={PLACEMENTS.map((p) => ({ value: p.value, label: p.label }))} />
           </Field>
           <Field label="القالب"><Picker value={form.layout} options={LAYOUTS} onChange={(v) => set('layout', v)} label="قالب العرض" /></Field>
           <Field label="اللون"><Picker value={form.theme} options={THEMES} onChange={(v) => set('theme', v)} label="لون العرض" swatches /></Field>

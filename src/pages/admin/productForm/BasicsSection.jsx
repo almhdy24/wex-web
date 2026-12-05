@@ -1,6 +1,6 @@
 import React from 'react';
 import { Minus, Plus } from 'lucide-react';
-import Combobox from '../../../components/admin/Combobox';
+import Picker from '../../../components/admin/Picker';
 import SegmentedControl from '../../../components/admin/SegmentedControl';
 import { formatSdg } from '../../../utils/formatters';
 import { customerFinalPrice } from '../../../features/products/finalPrice';
@@ -30,12 +30,13 @@ export default function BasicsSection({ form, errors, set, setSpec, brands, onAd
   return (
     <div className={styles.grid2}>
       <FormField name="brand_id" label="الماركة" error={errors.brand_id}>
-        <Combobox
+        <Picker
           id="f-brand_id"
           options={brandOptions}
           value={form.brand_id}
           ariaLabel="الماركة"
-          placeholder="اختر الماركة أو اكتب اسماً جديداً"
+          placeholder="اختر الماركة"
+          searchPlaceholder="ابحث عن ماركة أو اكتب اسماً جديداً"
           createLabel="إضافة ماركة"
           invalid={Boolean(errors.brand_id)}
           onCreate={onAddBrand}

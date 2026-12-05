@@ -15,6 +15,7 @@ import {
 import useMediaQuery from '../../hooks/useMediaQuery';
 import { useAppConfig, flagOn } from '../../hooks/useAppConfig';
 import styles from '../../features/coupons/coupons.module.css';
+import Picker from '../../components/admin/Picker';
 
 const PAGE_SIZE = 20;
 const PILL = { نشط: 'pillOn', مجدول: 'pillWarn', منتهي: 'pillOff', متوقف: 'pillOff', مستنفد: 'pillWarn' };
@@ -222,10 +223,7 @@ function CouponsScreen() {
           </Field>
           <div className={styles.grid2}>
             <Field id="cp-type" label="نوع الخصم" error={errors.type}>
-              <select id="cp-type" className={styles.input} value={form.type} onChange={(e) => set('type', e.target.value)}>
-                <option value="percent">نسبة مئوية</option>
-                <option value="fixed">مبلغ ثابت (ج.س)</option>
-              </select>
+              <Picker id="cp-type" ariaLabel="نوع الخصم" value={form.type} onChange={(v) => set('type', v)} options={[{ value: 'percent', label: 'نسبة مئوية' }, { value: 'fixed', label: 'مبلغ ثابت (ج.س)' }]} />
             </Field>
             <Field id="cp-value" label={form.type === 'percent' ? 'النسبة (من 1 إلى 90)' : 'المبلغ (ج.س)'} error={errors.value}>
               <input id="cp-value" className={`${styles.input} ${errors.value ? styles.bad : ''}`} inputMode="numeric" dir="ltr" value={form.value} onChange={(e) => set('value', e.target.value)} aria-invalid={Boolean(errors.value)} />

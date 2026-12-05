@@ -11,6 +11,7 @@ import useMediaLibrary from './useMediaLibrary';
 import useMediaUpload from './useMediaUpload';
 import { altStatus, formatBytes, queueSummary, thumbUrl, toggleSelection, unusedAssets } from './mediaLogic';
 import styles from './media.module.css';
+import Picker from '../../components/admin/Picker';
 
 const STATUS_TEXT = { queued: 'في الانتظار', uploading: 'جارٍ الرفع', done: 'رُفعت', duplicate: 'موجودة مسبقاً في المكتبة', error: '' };
 
@@ -152,12 +153,8 @@ export default function MediaBrowser({
             <input id="media-search" ref={searchRef} type="search" className={styles.input} value={lib.q} onChange={(e) => lib.setQ(e.target.value)} placeholder="اسم الملف أو وصف الصورة" enterKeyHint="search" />
           </div>
           <div className={styles.field} style={{ flexBasis: 120 }}>
-            <label className={styles.fieldLabel} htmlFor="media-sort">الترتيب</label>
-            <select id="media-sort" className={styles.select} value={lib.sort} onChange={(e) => lib.setSort(e.target.value)}>
-              <option value="newest">الأحدث أولاً</option>
-              <option value="oldest">الأقدم أولاً</option>
-              <option value="largest">الأكبر حجماً</option>
-            </select>
+            <span className={styles.fieldLabel}>الترتيب</span>
+            <Picker id="media-sort" ariaLabel="الترتيب" value={lib.sort} onChange={(v) => lib.setSort(v)} options={[{ value: 'newest', label: 'الأحدث أولاً' }, { value: 'oldest', label: 'الأقدم أولاً' }, { value: 'largest', label: 'الأكبر حجماً' }]} />
           </div>
         </div>
         <div className={styles.row}>

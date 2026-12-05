@@ -2,14 +2,13 @@ import React from 'react';
 import { Minus, Plus } from 'lucide-react';
 import SegmentedControl from '../../../components/admin/SegmentedControl';
 import ChipMultiSelect from '../../../components/admin/ChipMultiSelect';
-import Combobox from '../../../components/admin/Combobox';
+import Picker from '../../../components/admin/Picker';
 import InlineAddOption from '../../../components/admin/InlineAddOption';
 import { normalizeNumberInput } from './numberInput';
 import { OTHER, OTHER_SUFFIX, selectableOptions, selectsOther, normalizerHint } from './specModel';
 import styles from './SpecFields.module.css';
 
 export const fieldDomId = (key) => `f-${String(key).replace(/[.]/g, '-')}`;
-const SEGMENTED_MAX = 6;
 const norm = (t) => String(t || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
 function NumberInput({ field, value, onChange, id, invalid, required, describedBy }) {
@@ -54,6 +53,7 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
   const invalid = Boolean(error);
   const hint = normalizerHint(field);
   const noteId = `note-${id}`;
+  const otherErr = error && String(error).startsWith('اكتب');
   const note = error || hint || field.help;
   const opts = selectableOptions(field, value);
   const other = selectsOther(field, value);
@@ -82,11 +82,20 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
     case 'select':
       control = (
         <>
-          {optionsWithOther.length > SEGMENTED_MAX ? (
-            <Combobox id={id} options={optionsWithOther} value={value ?? ''} onChange={(v) => set(v)} ariaLabel={field.label} invalid={invalid} placeholder="اختر أو ابحث" />
-          ) : (
-            <SegmentedControl id={id} options={optionsWithOther} value={value} onChange={set} ariaLabel={field.label} clearable invalid={invalid} />
-          )}
+          <Picker
+            id={id}
+            options={opts}
+            value={value ?? ''}
+            onChange={(v) => set(v)}
+            ariaLabel={field.label}
+            invalid={invalid}
+            clearable
+            allowOther={Boolean(field.allow_other)}
+            otherId={fieldDomId(`spec_data.${field.key}${OTHER_SUFFIX}`)}
+            otherInvalid={Boolean(otherErr)}
+            otherText={specs[field.key + OTHER_SUFFIX] ?? ''}
+            onOtherText={(t) => onOther?.(field.key, t)}
+          />
           {addOption ? <div className={styles.addRow}><InlineAddOption onAdd={addOption} label="خيار آخر" /></div> : null}
         </>
       );
@@ -135,7 +144,6 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
       control = <input id={id} className={styles.input} autoComplete="off" enterKeyHint="next" maxLength={field.max_length || 120} value={value ?? ''} aria-invalid={invalid || undefined} aria-required={field.required || undefined} aria-describedby={note ? noteId : undefined} onChange={(e) => set(e.target.value)} />;
   }
 
-  const otherErr = error && String(error).startsWith('اكتب');
   return (
     <div id={`field-${id}`} className={`${styles.field} ${invalid ? styles.invalid : ''}`} data-field={`spec_data.${field.key}`}>
       <label htmlFor={id} className={styles.label}>
@@ -143,7 +151,7 @@ export default function SpecFieldRenderer({ field, specs = {}, onChange, onOther
         {field.required ? <span className={styles.req} aria-hidden="true">*</span> : null}
       </label>
       {control}
-      {other ? (
+      {other && field.type !== 'select' ? (
         <input
           id={fieldDomId(`spec_data.${field.key}${OTHER_SUFFIX}`)}
           className={styles.input}

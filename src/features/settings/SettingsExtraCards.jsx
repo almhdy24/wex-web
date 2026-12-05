@@ -12,6 +12,7 @@ import {
 } from './settingsLogic';
 import hc from '../hosting/hosting.module.css';
 import styles from './settings.module.css';
+import Picker from '../../components/admin/Picker';
 
 function SaveError({ err }) {
   if (!err) return null;
@@ -287,13 +288,10 @@ export function TrustPointsCard({ settings, onSaved }) {
         {rows.map((r, i) => (
           <div key={i} className={styles.dayRow}>
             <div className={styles.dayInputs} role="group" aria-label={`النقطة ${i + 1}`}>
-              <label className={styles.field}>
+              <div className={styles.field}>
                 <span className={styles.help}>الأيقونة</span>
-                <select className={styles.input} value={r.icon} onChange={(e) => set(i, { icon: e.target.value })}>
-                  {TRUST_ICONS.some((x) => x.value === r.icon) ? null : <option value={r.icon}>{r.icon}</option>}
-                  {TRUST_ICONS.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
-                </select>
-              </label>
+                <Picker ariaLabel="الأيقونة" value={r.icon} onChange={(v) => set(i, { icon: v })} options={TRUST_ICONS.map((x) => ({ value: x.value, label: x.label }))} />
+              </div>
               <label className={styles.field}>
                 <span className={styles.help}>العنوان ({r.title.length}/{TRUST_LIMITS.title})</span>
                 <input className={`${styles.input} ${errors[i]?.title ? styles.bad : ''}`} value={r.title} maxLength={TRUST_LIMITS.title + 12} onChange={(e) => set(i, { title: e.target.value })} aria-invalid={Boolean(errors[i]?.title)} />

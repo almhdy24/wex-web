@@ -41,8 +41,8 @@ test.describe('09: Admin product form', () => {
     await page.locator('#f-price_aed').fill('1500');
 
     // 4. specs (required for laptops)
-    await page.getByRole('combobox', { name: 'المعالج', exact: true }).click();
-    await page.getByRole('option', { name: 'Core i5', exact: true }).click();
+    await page.getByRole('button', { name: /^المعالج/ }).click();
+    await page.getByRole('dialog').getByRole('option', { name: 'Core i5', exact: true }).click();
     await group(page, 'حجم الرام').getByRole('radio', { name: '8 GB', exact: true }).click();
     await group(page, 'سعة التخزين').getByRole('radio', { name: '256 GB', exact: true }).click();
     // storage type is a multi-choice chip group (aria-pressed buttons), not a radio group

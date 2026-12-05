@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { whatsappTemplates, whatsappHref } from './orderLogic';
 import styles from './orders.module.css';
+import Picker from '../../components/admin/Picker';
 
 /** WhatsApp to the customer with a prefilled Arabic template the staff can read before sending. */
 export default function WhatsAppMessage({ order, shopName }) {
@@ -16,10 +17,8 @@ export default function WhatsAppMessage({ order, shopName }) {
   if (!href) return null;
   return (
     <div className={styles.wa}>
-      <label className={styles.label} htmlFor="wa-template">رسالة واتساب للعميل</label>
-      <select id="wa-template" className={styles.select} value={current.id} onChange={(e) => setId(e.target.value)}>
-        {templates.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-      </select>
+      <div className={styles.label}>رسالة واتساب للعميل</div>
+      <Picker id="wa-template" ariaLabel="رسالة واتساب للعميل" value={current.id} onChange={(v) => setId(v)} options={templates.map((t) => ({ value: t.id, label: t.label }))} />
       <p className={styles.preview} dir="rtl">{current.text}</p>
       <a className={styles.link} href={href} target="_blank" rel="noopener noreferrer">
         <MessageCircle size={16} aria-hidden="true" />

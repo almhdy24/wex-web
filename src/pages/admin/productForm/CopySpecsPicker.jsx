@@ -3,6 +3,7 @@ import { Copy } from 'lucide-react';
 import { adminApi } from '../../../api/admin';
 import { copyableSpecs } from './specModel';
 import styles from './ProductForm.module.css';
+import Picker from '../../../components/admin/Picker';
 
 /** "نسخ المواصفات من جهاز سابق": lists recent devices of the same type; copies only schema-valid, public keys. */
 export default function CopySpecsPicker({ type, subcategory, fields, onCopy, onError }) {
@@ -44,10 +45,15 @@ export default function CopySpecsPicker({ type, subcategory, fields, onCopy, onE
   }
   return (
     <div className={styles.copyRow}>
-      <select className={styles.input} aria-label="اختر جهازاً" disabled={busy || !items} defaultValue="" onChange={(e) => pick(e.target.value)}>
-        <option value="">{items ? (items.length ? 'اختر جهازاً' : 'لا توجد أجهزة سابقة') : 'جارٍ التحميل...'}</option>
-        {(items || []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-      </select>
+      <Picker
+        ariaLabel="اختر جهازاً"
+        disabled={busy || !items}
+        value=""
+        placeholder={items ? (items.length ? 'اختر جهازاً' : 'لا توجد أجهزة سابقة') : 'جارٍ التحميل...'}
+        searchPlaceholder="ابحث باسم الجهاز"
+        options={(items || []).map((p) => ({ value: String(p.id), label: p.name }))}
+        onChange={(v) => v && pick(v)}
+      />
       <button type="button" className={styles.linkBtn} onClick={() => setOpen(false)}>إلغاء</button>
     </div>
   );

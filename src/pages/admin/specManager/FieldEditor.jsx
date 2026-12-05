@@ -7,6 +7,7 @@ import { uiErrorText } from '../../../utils/uiError';
 import OptionsManager from './OptionsManager';
 import { FIELD_TYPES, FLAGS, GROUPS, hasOptions, makeKey, validKey, emptyFieldDraft, draftFromRow } from './specManagerLogic';
 import styles from './SpecManager.module.css';
+import Picker from '../../../components/admin/Picker';
 
 /** Create / edit one field. Key and type are fixed after creation (the API rejects changes). */
 export default function FieldEditor({ field, onClose, onSave, onToast }) {
@@ -62,11 +63,9 @@ export default function FieldEditor({ field, onClose, onSave, onToast }) {
             </div>
           </>
         ) : null}
-        <label className={styles.lbl}>المجموعة
-          <select className={styles.input} value={d.group_key} onChange={(e) => up('group_key', e.target.value)}>
-            {GROUPS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
-        </label>
+        <div className={styles.lbl}>المجموعة
+          <Picker ariaLabel="المجموعة" value={d.group_key} onChange={(v) => up('group_key', v)} options={GROUPS.map(([k, l]) => ({ value: k, label: l }))} />
+        </div>
         <label className={styles.lbl}>الوحدة
           <input className={styles.input} value={d.unit} maxLength={20} onChange={(e) => up('unit', e.target.value)} />
         </label>
