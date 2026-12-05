@@ -4,7 +4,8 @@ import { adminApi } from '../../../api/admin';
 import { describeApiError } from '../../../api/errorMapper';
 import { useToast } from '../../../context/ToastContext';
 import { shouldAutosave, statusAfterSave } from './autosaveGuard';
-import { buildProductPayload, validateProduct, classifySaveError, firstErrorKey, missingForPublish } from './payload';
+import { buildProductPayload, validateProduct, validateOne, classifySaveError, firstErrorKey, missingForPublish } from './payload';
+import { missingSummary } from '../../../utils/formValidation';
 
 const AUTOSAVE_MS = 25000;
 const clock = () => new Date().toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
@@ -18,6 +19,7 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
   const [errors, setErrors] = useState({});
+  const [attempted, setAttempted] = useState(false); // a Publish was tapped: the summary line and live recount start
   const [savedAt, setSavedAt] = useState('');
   const [autosaveNote, setAutosaveNote] = useState('');
   const busy = useRef(false);
@@ -54,9 +56,9 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
     // Save draft never blocks on validation; only a publish does, and it says exactly what is missing.
     const clientErrors = draft ? {} : validateProduct(form, fields, { draft: false });
     if (Object.keys(clientErrors).length) {
-      const missing = missingForPublish(form, fields).map((m) => m.label);
+      setAttempted(true);
       setErrors(clientErrors);
-      setSaveError({ message: `ينقص للنشر: ${missing.slice(0, 6).join('، ')}${missing.length > 6 ? ` و${missing.length - 6} أخرى` : ''}`, kind: 'validation' });
+      setSaveError(null); // the summary line next to the buttons says what is missing; no second red panel
       onFirstError(firstErrorKey(clientErrors, privateKeys), clientErrors);
       return;
     }
@@ -90,6 +92,17 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
     }
   }, [form, fields, privateKeys, persist, imgs, markClean, onDone, onFirstError, onSaved, addAnother, success, warning]);
 
+  /** Blur of one field: show its message (or clear it). Nothing runs while typing. */
+  const validateField = useCallback((key) => {
+    const msg = validateOne(form, fields, key);
+    setErrors((p) => {
+      if (!msg && !p[key]) return p;
+      const n = { ...p };
+      if (msg) n[key] = msg; else delete n[key];
+      return n;
+    });
+  }, [form, fields]);
+
   const saveRef = useRef(save);
   saveRef.current = save;
 
@@ -121,5 +134,5 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
     return () => window.clearTimeout(t);
   }, [canAuto, form, fields, persist, serverStatus, onAutosaved]);
 
-  return { save, saving: saving || autoBusy, saveError, setSaveError, errors, setErrors, savedAt, autosaveNote, schemaReload };
+  return { save, validateField, attempted, summary: missingSummary(missingForPublish(form, fields).length), saving: saving || autoBusy, saveError, setSaveError, errors, setErrors, savedAt, autosaveNote, schemaReload };
 }

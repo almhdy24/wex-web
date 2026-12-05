@@ -6,6 +6,7 @@ import LaptopSvg from '../common/LaptopSvg';
 import { useCart } from '../../context/CartContext';
 import { formatSdg } from '../../utils/formatters';
 import { ar } from '../../content/ar';
+import DiscountLabel from '../store/DiscountLabel';
 import { appDiscountPercent, appDiscountAmount } from '../../utils/shopSettings';
 import styles from './CartDrawer.module.css';
 
@@ -129,7 +130,7 @@ export default function CartDrawer({ isOpen, onClose, shopInfo = null }) {
 
               {discount > 0 && (
                 <div className={`${styles.summaryRow} ${styles.discountRow}`}>
-                  <span className={styles.summaryLabel}>خصم التطبيق ({discountPercent}%)</span>
+                  <span className={styles.summaryLabel}><DiscountLabel percent={discountPercent} /></span>
                   <span className={styles.discountValue}>- {formatSdg(discount)}</span>
                 </div>
               )}

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Check, FolderTree } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import { useToast } from '../../context/ToastContext';
+import { calmServerMessage } from '../../utils/formValidation';
 import Modal from '../../components/common/Modal';
 import StatusChip from '../../components/admin/StatusChip';
 import DataList from '../../components/admin/DataList';
@@ -113,7 +114,7 @@ export default function AdminCategoriesPage() {
       setEditModal((prev) => ({ ...prev, open: false }));
       fetchCategories();
     } catch (err) {
-      toastError(err.message || 'فشل حفظ الفئة');
+      toastError(calmServerMessage(err.message));
     } finally {
       setEditModal((prev) => ({ ...prev, submitting: false }));
     }
@@ -128,7 +129,7 @@ export default function AdminCategoriesPage() {
       setDeleteModal({ open: false, category: null, loading: false });
       fetchCategories();
     } catch (err) {
-      toastError(err.message || 'فشل حذف الفئة');
+      toastError(calmServerMessage(err.message));
       setDeleteModal((prev) => ({ ...prev, loading: false }));
     }
   };

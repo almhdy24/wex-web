@@ -12,9 +12,10 @@ import LeaveGuard from '../productForm/LeaveGuard';
 import PolicyArticle from '../../../components/policy/PolicyArticle';
 import { fillTokens, PAGE_BODY_MAX, PAGE_TITLE_MAX } from '../../../utils/storePage';
 import {
-  FORMAT_HELP, FORMAT_NOTE, LEGAL_BANNER, PROTECTED_HINT, PAGE_TOKENS, TOKEN_GROUPS, buildPayload, canSave, formFromPage, insertAtCursor,
+  FORMAT_HELP, FORMAT_NOTE, LEGAL_BANNER, PROTECTED_HINT, PAGE_TOKENS, TOKEN_GROUPS, buildPayload, formFromPage, insertAtCursor,
   isDirty, isProtectedSlug, previewValues, validateForm,
 } from './pagesLogic';
+import { firstInvalidKey, focusInvalidField, calmServerMessage } from '../../../utils/formValidation';
 import RevisionsDrawer from './RevisionsDrawer';
 import styles from './PageEditor.module.css';
 
@@ -50,12 +51,19 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
   const protectedPage = isProtectedSlug(slug);
   const dirty = isDirty(form, original);
   const clientErrors = useMemo(() => validateForm(form, { isNew, protectedPage }), [form, isNew, protectedPage]);
-  const errors = { ...serverErrors, ...(dirty ? clientErrors : {}) };
+  // errors show after the person leaves a field or taps Save, never while typing
+  const [touched, setTouched] = useState({});
+  const [attempted, setAttempted] = useState(false);
+  const shownClient = Object.fromEntries(Object.entries(clientErrors).filter(([k]) => attempted || touched[k]));
+  const errors = { ...serverErrors, ...shownClient };
+  const ID_KEY = { 'page-slug': 'slug', 'page-title': lang === 'en' ? 'title_en' : 'title', 'page-body': lang === 'en' ? 'body_en' : 'body', 'page-date': 'effective_date' };
+  const onBlurField = (e) => { const k = ID_KEY[e.target?.id]; if (k) setTouched((t) => (t[k] ? t : { ...t, [k]: true })); };
   const bodyKey = lang === 'en' ? 'body_en' : 'body';
   const titleKey = lang === 'en' ? 'title_en' : 'title';
   const bodyValue = form[bodyKey];
   const readOnly = !isAdmin;
-  const savable = isAdmin && canSave(form, original, { isNew, protectedPage }) && Object.keys(clientErrors).length === 0 && !saving;
+  const changed = isNew || isDirty(form, original);
+  const savable = isAdmin && changed && !saving; // validation answers the tap instead of silently disabling the button
 
   const set = useCallback((key, value) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -94,6 +102,13 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
 
   const save = async () => {
     if (!savable) return;
+    if (Object.keys(clientErrors).length) {
+      setAttempted(true);
+      const key = firstInvalidKey(clientErrors, ['slug', 'title', 'title_en', 'body', 'body_en', 'effective_date']);
+      const id = Object.keys(ID_KEY).find((i) => ID_KEY[i] === key);
+      window.setTimeout(() => focusInvalidField(id || key), 30);
+      return;
+    }
     setSaving(true);
     setServerErrors({});
     try {
@@ -104,7 +119,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
     } catch (err) {
       const found = fieldErrors(err);
       if (Object.keys(found).length) setServerErrors(found);
-      else toastError(err.message || 'تعذر حفظ الصفحة');
+      else toastError(calmServerMessage(err.message));
     } finally {
       setSaving(false);
     }
@@ -141,7 +156,7 @@ export default function PageEditor({ page, initialSlug = '', values, isAdmin, on
   const titleText = isNew ? NEW_TITLE : page.title;
 
   return (
-    <div className={styles.editor}>
+    <div className={styles.editor} onBlur={onBlurField}>
       <LeaveGuard when={dirty} message="توجد تغييرات غير محفوظة" />
 
       <div className={styles.head}>

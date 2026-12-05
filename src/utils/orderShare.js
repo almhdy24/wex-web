@@ -16,7 +16,7 @@ export function buildOrderShareText(order) {
   (order.items || []).forEach((i) => {
     lines.push(`- ${i.name} × ${i.quantity}: ${formatSdg(i.line_total_sdg)}`);
   });
-  if (Number(order.discount_sdg) > 0) lines.push(`خصم التطبيق: - ${formatSdg(order.discount_sdg)}`);
+  if (Number(order.discount_sdg) > 0) lines.push(`خصم المتجر: - ${formatSdg(order.discount_sdg)}`);
   if (Number(order.coupon_discount_sdg) > 0) lines.push(`رمز الخصم${order.coupon_code ? ` ${order.coupon_code}` : ''}: - ${formatSdg(order.coupon_discount_sdg)}`);
   if (Number(order.delivery_fee_sdg) > 0) lines.push(`رسوم التوصيل: ${formatSdg(order.delivery_fee_sdg)}`);
   lines.push(`الإجمالي: ${formatSdg(order.total_sdg)}`);

@@ -52,7 +52,7 @@
 .imageContainer {
   position: relative;
   aspect-ratio: 4 / 3;
-  background: var(--wex-ice);
+  background: var(--wex-white); /* neutral: a white studio photo must not show as a box on a grey card */
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -242,6 +242,8 @@
   flex-wrap: wrap;
   column-gap: 8px;
   padding-block: 4px 12px;
+  padding-inline-end: 52px; /* room for the add button */
+  min-block-size: 44px;
 }
 
 .priceRow :global(span[aria-label]) {
@@ -266,11 +268,11 @@
   white-space: nowrap;
 }
 
-/* Add: on the photo corner (bottom end) */
+/* Add: in the card body, bottom end beside the price. It never overlaps the photo. */
 .addCartBtn {
   position: absolute;
-  inset-block-end: 4px;
-  inset-inline-end: 4px;
+  inset-block-end: 6px;
+  inset-inline-end: 8px;
   z-index: 3;
   box-shadow: var(--shadow-sm);
   flex: none;

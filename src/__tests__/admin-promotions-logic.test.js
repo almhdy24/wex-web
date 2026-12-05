@@ -36,7 +36,7 @@ describe('promotion form rules', () => {
 describe('compare-at price rule on the product form', () => {
   const base = { ...EMPTY_FORM, name: 'HP ProBook 440', type: 'laptop', condition: 'new', price_aed: '1000', stock_quantity: 1 };
   it('must be larger than the selling price', () => {
-    expect(validateProduct({ ...base, compare_at_price: '900' }).compare_at_price).toMatch(/أكبر/);
+    expect(validateProduct({ ...base, compare_at_price: '900' }).compare_at_price).toMatch(/يزيد/);
     expect(validateProduct({ ...base, compare_at_price: '1200' }).compare_at_price).toBeUndefined();
     expect(validateProduct({ ...base, compare_at_price: '' }).compare_at_price).toBeUndefined();
   });

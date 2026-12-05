@@ -14,6 +14,7 @@ import {
   TYPO_NOTE, fixAlan, fixPromoTypos, imageWarnings, isoToLocalInput, mapApiErrors, newPromoForm, payloadFrom, previewPromoFrom, validatePromo,
 } from './promotions/promoLogic';
 import styles from './AdminPromotions.module.css';
+import { focusFirstFieldMessage } from '../../utils/formValidation';
 import OptionPicker from '../../components/admin/Picker';
 
 function Field({ label, error, note, count, max, required, children }) {
@@ -121,6 +122,7 @@ export default function AdminPromotionFormPage() {
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
       toastError('تحقق من الحقول المظللة بالأحمر');
+      window.setTimeout(() => focusFirstFieldMessage(), 60);
       return;
     }
     setSaving(true);
@@ -140,6 +142,7 @@ export default function AdminPromotionFormPage() {
       if (Object.keys(mapped).length) {
         setErrors(mapped);
         toastError('تحقق من الحقول المظللة بالأحمر');
+        window.setTimeout(() => focusFirstFieldMessage(), 60);
       } else {
         apiError(err, 'تعذر حفظ العرض');
       }
@@ -245,7 +248,7 @@ export default function AdminPromotionFormPage() {
         </section>
       </div>
 
-      <div ref={barRef} className={styles.bar} role="region" aria-label="حفظ العرض">
+      <div ref={barRef} className={styles.bar} data-action-bar role="region" aria-label="حفظ العرض">
         <Link to="/admin/promotions" className={`${styles.barBtn} ${styles.barGhost}`}>إلغاء</Link>
         <button type="button" className={`${styles.barBtn} ${styles.barPrimary}`} onClick={save} disabled={saving}>
           {saving ? 'جاري الحفظ...' : 'حفظ العرض'}

@@ -112,7 +112,7 @@ describe('Desktop Shell & Navigation Components', () => {
       expect(html).toContain('Dell Latitude 7420');
       expect(html).toContain('450,000 ج.س');
       expect(html).toContain('المجموع');
-      expect(html).toContain('خصم التطبيق (3%)');
+      expect(html).toContain('خصم المتجر <bdi dir="ltr">3%</bdi>');
       expect(html).toContain('متابعة');
       expect(html).toContain('عرض السلة');
     });

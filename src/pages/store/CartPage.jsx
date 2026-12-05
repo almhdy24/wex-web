@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext';
 import { formatSdg, getProductImageUrl } from '../../utils/formatters';
 import { getProductUrl } from '../../utils/productUrl';
 import { pluralAr } from '../../utils/pluralAr';
+import DiscountLabel from '../../components/store/DiscountLabel';
 import { normalizeShopInfo, appDiscountPercent, appDiscountAmount } from '../../utils/shopSettings';
 import { productsApi } from '../../api/products';
 import { swrCache } from '../../utils/swrCache';
@@ -258,7 +259,7 @@ export default function CartPage() {
           </div>
 
           <div className={styles.summaryRow}>
-            <span className={styles.summaryLabel}>خصم التطبيق ({discountPercent}%)</span>
+            <span className={styles.summaryLabel}><DiscountLabel percent={discountPercent} /></span>
             <span className={styles.discountPill}>
               - <Price value={discount} size="md" tone="success" />
             </span>

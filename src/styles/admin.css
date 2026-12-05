@@ -50,3 +50,18 @@
 .admin-root [role="button"] {
   min-height: 44px;
 }
+
+/* Action bars (publish / save / cancel) are ALWAYS visible. No hide-on-scroll, no hide-on-idle, no tap-to-reveal.
+   With the on-screen keyboard open they sit right above it (--kb-inset from useKeyboardInset); when the visible area is
+   too small for that, they go inline at the end of the form. They are fixed or sticky only, never transformed away. */
+html[data-kbd='open'] .stickyBottomBar,
+html[data-kbd='open'] [data-action-bar] {
+  bottom: var(--kb-inset, 0px);
+  inset-block-end: var(--kb-inset, 0px);
+}
+
+html[data-kbd='small'] .stickyBottomBar,
+html[data-kbd='small'] [data-action-bar] {
+  position: static;
+  inset-inline: auto;
+}

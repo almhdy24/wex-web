@@ -37,6 +37,7 @@ import { addRecentlyViewed, getRecentlyViewed } from '../../utils/localList';
 import { formatDaysAr, formatHoursAr } from '../../utils/arabicDuration';
 import { t as copy } from '../../utils/strings';
 import { isDataSaver } from '../../utils/dataSaver';
+import { specSummary } from '../../utils/specSummary';
 import styles from './ProductDetailPage.module.css';
 
 /** Specs for the page: schema groups from the label map, or flat legacy rows for older products. */
@@ -58,11 +59,15 @@ function RelatedRow({ id, title, items }) {
   return (
     <section className={styles.section} aria-labelledby={id}>
       <h2 id={id} className={styles.sectionTitle}>{title}</h2>
-      <div className={styles.row}>
-        {items.map((rel, idx) => (
-          <div key={rel.id} className={styles.rowCard}><ProductCard product={rel} index={idx} /></div>
-        ))}
-      </div>
+      {items.length === 1 ? (
+        <div className={styles.rowSingle}><ProductCard product={items[0]} index={0} /></div>
+      ) : (
+        <div className={styles.row}>
+          {items.map((rel, idx) => (
+            <div key={rel.id} className={styles.rowCard}><ProductCard product={rel} index={idx} /></div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -223,7 +228,7 @@ export default function ProductDetailPage({
   const zonesText = shippingZones.length > 0 ? shippingZones.map((z) => z.zone_name || z.name).join('، ') : 'حسب مناطق التوصيل المتاحة عند إتمام الطلب';
   const pageUrl = typeof window !== 'undefined' ? `${window.location.origin}/products/${encodeURIComponent(product.slug)}` : '';
   const waNumber = config.whatsapp_number || shopInfo?.whatsapp || '';
-  const waAsk = buildWhatsAppLink(waNumber, `السلام عليكم، أستفسر عن هذا الجهاز: ${product.name}\n${pageUrl}`);
+  const waAsk = buildWhatsAppLink(waNumber, copy('product.askMessage', { name: product.name }) + `\n${pageUrl}`);
 
   const handleAdd = () => {
     if (outOfStock || ordersDisabled) return;
@@ -257,10 +262,10 @@ export default function ProductDetailPage({
   const showCompare = flagOn(config, 'compare');
   const showWishlist = flagOn(config, 'wishlist');
 
-  const summary = keyRows.slice(0, 3).map((r) => (r.chips ? r.chips.join('، ') : r.value)).filter(Boolean).join(' · ');
+  const summary = specSummary(product);
   const gradeInfo = (schema.grades || []).find((g) => g.value === product.condition_grade) || null;
   const conditionNotes = typeof product.condition_notes === 'string' ? product.condition_notes.trim() : '';
-  const showCondition = Boolean(gradeInfo?.explain || conditionNotes || supportDays > 0);
+  const showCondition = Boolean(conditionLabel || gradeInfo || conditionNotes || supportDays > 0);
   const included = Array.isArray(product.included_items) ? product.included_items : [];
   const ctaDisabled = ordersDisabled;
 
@@ -309,15 +314,16 @@ export default function ProductDetailPage({
 
             {/* 3. condition chips */}
             {conditionLabel || product.condition_grade ? (
-              <div className={styles.metaRow}>
+              <a className={styles.metaRow} href="#pdp-condition" aria-label={`${conditionLabel || ''} ${gradeInfo?.label || ''}. عرض تفاصيل الحالة`.replace(/\s+/g, ' ').trim()}
+                onClick={(e) => { const el = document.getElementById('pdp-condition'); if (el) { e.preventDefault(); el.scrollIntoView?.({ behavior: 'smooth', block: 'start' }); } }}>
                 {conditionLabel ? <Tag tone="neutral">{conditionLabel}</Tag> : null}
                 <ConditionGrade grade={product.condition_grade} grades={schema.grades} />
-              </div>
+              </a>
             ) : null}
 
             {/* 4. ONE compact row: three equal chip buttons */}
             <div className={styles.chipRow}>
-              {!outOfStock && showAlerts ? <AlertButton product={product} type="price_drop" className={styles.chipBtn} /> : null}
+              {!outOfStock && showAlerts ? <AlertButton product={product} type="price_drop" className={styles.alertLight} /> : null}
               {showCompare ? (
                 <button type="button" className={`${styles.chipBtn} ${inComp ? styles.chipBtnOn : ''}`} onClick={handleCompare} aria-pressed={inComp}>
                   <GitCompare size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -334,6 +340,7 @@ export default function ProductDetailPage({
             {showCondition ? (
               <section className={`${styles.section} ${styles.card}`} aria-labelledby="pdp-condition">
                 <h2 id="pdp-condition" className={styles.sectionTitle}>{copy('product.section.condition')}</h2>
+                {conditionLabel && !gradeInfo?.explain && !conditionNotes ? <p className={styles.cardText}>{conditionLabel}</p> : null}
                 {gradeInfo?.explain ? <p className={styles.cardText}><strong>{gradeInfo.label}</strong>{': '}{gradeInfo.explain}</p> : null}
                 {conditionNotes ? <p className={styles.cardText}>{conditionNotes}</p> : null}
                 {supportDays > 0 ? <p className={styles.support}>دعم بعد البيع لمدة {formatDaysAr(supportDays)}</p> : null}
@@ -398,8 +405,9 @@ export default function ProductDetailPage({
           ) : (
             <>
               {waAsk ? (
-                <a className={styles.waBtn} href={waAsk} target="_blank" rel="noopener noreferrer" aria-label={copy('product.ask')} title={copy('product.ask')}>
-                  <MessageCircle size={22} strokeWidth={1.75} aria-hidden="true" />
+                <a className={styles.waBtn} href={waAsk} target="_blank" rel="noopener noreferrer" aria-label={copy('product.ask')} title={copy('product.askDevice')} data-testid="pdp-ask">
+                  <MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <span className={styles.waHint}>اسأل</span>
                 </a>
               ) : null}
               {!priceInView ? (

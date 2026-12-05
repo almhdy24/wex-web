@@ -100,7 +100,7 @@ export default function ProductCard({ product, index, style = {} }) {
       style={{ '--i': itemIndex, ...style }}
     >
       {/* Media: 4:3 photo. Heart top-start, condition top-end, stock chip bottom-start (only when 2 or fewer
-          are left), add button on the bottom-end corner. */}
+          are left), the add button sits in the card body (bottom end, beside the price), never on the photo. */}
       <div className={styles.imageContainer}>
         <Link to={getProductUrl(product)} className={styles.mediaLink} tabIndex={-1} aria-hidden="true">
           <div className={styles.imageInner}>
@@ -151,18 +151,6 @@ export default function ProductCard({ product, index, style = {} }) {
           </div>
         )}
 
-        {!isOutOfStock && (
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className={`${styles.addCartBtn} ${isAdded ? styles.addedBtn : ''}`}
-            aria-label={isAdded ? copy('cart.added') : `${copy('product.addToCart')}: ${product.name}`}
-            title={copy('product.addToCart')}
-            disabled={isAdded}
-          >
-            {isAdded ? <Check size={20} strokeWidth={2.25} aria-hidden="true" /> : <ShoppingCart size={19} strokeWidth={2} aria-hidden="true" />}
-          </button>
-        )}
       </div>
 
       <Link to={getProductUrl(product)} className={styles.cardLink}>
@@ -186,6 +174,19 @@ export default function ProductCard({ product, index, style = {} }) {
           </div>
         </div>
       </Link>
+
+      {!isOutOfStock && (
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          className={`${styles.addCartBtn} ${isAdded ? styles.addedBtn : ''}`}
+          aria-label={isAdded ? copy('cart.added') : `${copy('product.addToCart')}: ${product.name}`}
+          title={copy('product.addToCart')}
+          disabled={isAdded}
+        >
+          {isAdded ? <Check size={20} strokeWidth={2.25} aria-hidden="true" /> : <ShoppingCart size={19} strokeWidth={2} aria-hidden="true" />}
+        </button>
+      )}
     </article>
   );
 }

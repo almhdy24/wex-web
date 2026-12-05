@@ -96,9 +96,25 @@ export function appDiscountPercent(info) {
   return Math.min(50, Math.max(0, Math.round(n)));
 }
 
-/** Discount amount in SDG for a subtotal, using the admin percentage. */
+/** Nearest grid step, half up, zero allowed (mirror of wex-api PriceService::roundGrid). */
+export function roundGrid(amount, step) {
+  const st = Math.max(1, Math.floor(Number(step)) || 1);
+  if (!(amount > 0)) return 0;
+  return st === 1 ? amount : Math.floor((2 * amount + st) / (2 * st)) * st;
+}
+
+/**
+ * Store discount in SDG for a subtotal: the EXACT server rule (PricingService::calculateOrderTotals), so the cart, the
+ * checkout estimate, the server quote and the order always show the same amount:
+ *   after = min(subtotal, roundGrid(floor(subtotal * (100 - pct) / 100), step)); discount = subtotal - after.
+ * `step` is shop info `price_rounding_step`; unknown means no grid (1).
+ */
 export function appDiscountAmount(subtotal, info) {
-  return Math.round((Number(subtotal) || 0) * appDiscountPercent(info) / 100);
+  const sub = Math.max(0, Math.round(Number(subtotal) || 0));
+  const pct = appDiscountPercent(info);
+  if (!(pct > 0) || sub <= 0) return 0;
+  const after = Math.min(sub, roundGrid(Math.floor((sub * (100 - Math.min(100, pct))) / 100), info?.price_rounding_step));
+  return sub - after;
 }
 
 /**

@@ -14,6 +14,7 @@ import AppUpdateCard from '../../features/settings/AppUpdateCard';
 import PolicyValuesCard from './policyValues/PolicyValuesCard';
 import { withSyncedDays } from './policyValues/policyValuesLogic';
 import { useToast } from '../../context/ToastContext';
+import { focusFirstFieldMessage } from '../../utils/formValidation';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import Stepper from '../../components/admin/Stepper';
@@ -140,7 +141,7 @@ export default function AdminSettingsPage() {
     e.preventDefault();
     const ve = validateBank(formData);
     setValidationErrors(ve);
-    if (Object.keys(ve).length) { toastError('أكمل بيانات الحساب البنكي قبل الحفظ.'); return; }
+    if (Object.keys(ve).length) { toastError('أكمل بيانات الحساب البنكي قبل الحفظ.'); window.setTimeout(() => focusFirstFieldMessage(), 60); return; }
     try {
       setSavingSection((prev) => ({ ...prev, bank: true }));
       await adminApi.updateSettings({
@@ -193,7 +194,7 @@ export default function AdminSettingsPage() {
     const ve = validateOps(formData);
     const limitErrors = validateLimits(formData);
     setValidationErrors({ ...ve, ...limitErrors });
-    if (Object.keys(limitErrors).length && !Object.keys(ve).length) { toastError('راجع حدود التشغيل الظاهرة بالأحمر.'); return; }
+    if (Object.keys(limitErrors).length && !Object.keys(ve).length) { toastError('راجع حدود التشغيل الظاهرة بالأحمر.'); window.setTimeout(() => focusFirstFieldMessage(), 60); return; }
     if (Object.keys(ve).length) { toastError('لم تُحمَّل القيم الحالية. حدّث الصفحة ثم أعد المحاولة.'); return; }
     try {
       setSavingSection((prev) => ({ ...prev, ops: true }));
@@ -654,7 +655,7 @@ export default function AdminSettingsPage() {
                   min={0}
                   max={50}
                   onChange={(val) => setFormData((prev) => ({ ...prev, app_discount_percent: val }))}
-                  ariaLabel="تعديل نسبة خصم التطبيق"
+                  ariaLabel="تعديل نسبة خصم المتجر"
                 />
                 <span style={{ fontSize: '11px', color: 'var(--color-slate-500)' }}>
                   خصم تلقائي يطبق على سلة الطلب في المتجر (افتراضي 3%)

@@ -74,7 +74,7 @@ describe('Phase 4: Cart, Checkout & Auth Sheet Rescue', () => {
 
       expect(html).toContain('السلة');
       expect(html).toContain('المجموع (جهاز واحد)');
-      expect(html).toContain('خصم التطبيق (3%)');
+      expect(html).toContain('خصم المتجر <bdi dir="ltr">3%</bdi>');
       expect(html).toContain('الإجمالي');
       expect(html).toContain('إضافة منتجات أخرى');
       expect(html).toContain('متابعة');
@@ -140,7 +140,7 @@ describe('Phase 4: Cart, Checkout & Auth Sheet Rescue', () => {
       // Summary Card
       expect(html).toContain('ملخص الطلب');
       expect(html).toContain('المجموع');
-      expect(html).toContain('خصم التطبيق (3%)');
+      expect(html).toContain('خصم المتجر <bdi dir="ltr">3%</bdi>');
       expect(html).toContain('رسوم التوصيل');
       expect(html).toContain('الإجمالي');
 

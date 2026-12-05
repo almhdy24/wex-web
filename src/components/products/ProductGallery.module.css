@@ -139,3 +139,23 @@
   border-radius: 3px;
   background: var(--wex-primary);
 }
+
+/* no photo: a compact strip, not a 4:3 empty box that fills the first screen */
+.stageEmpty {
+  aspect-ratio: auto;
+  block-size: 96px;
+}
+.stageEmpty .placeholder {
+  flex-direction: row;
+  gap: var(--space-3);
+  padding-inline: var(--space-4);
+}
+.stageEmpty .placeholder svg {
+  inline-size: 56px;
+  block-size: 56px;
+  flex: none;
+}
+.placeholderText {
+  font-size: var(--text-sm);
+  color: var(--wex-text-secondary);
+}

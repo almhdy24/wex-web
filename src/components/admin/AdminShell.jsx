@@ -4,6 +4,7 @@ import { dashboardCache } from '../../features/dashboard/sharedDashboard';
 import { visibleExchangeRate } from '../../features/dashboard/dashboardLogic';
 import { undoStore } from '../../features/undo/undoStore';
 import useFocusRefresh from '../../hooks/useFocusRefresh';
+import useKeyboardInset from './keyboardInset';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -206,6 +207,7 @@ export default function AdminShell({ children }) {
   // S9: badge refresh on load and on focus (no polling, no chime on first load)
   const prevCountRef = useRef(-1);
   const pollRef = useRef(null);
+  useKeyboardInset(); // action bars follow the on-screen keyboard; they are never hidden
   const shellFocus = useFocusRefresh(() => pollRef.current?.());
 
   useEffect(() => {

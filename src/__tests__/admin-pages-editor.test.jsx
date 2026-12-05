@@ -177,8 +177,11 @@ describe('page editor', () => {
     expect(screen.getByRole('switch').disabled).toBe(true);
     expect(screen.queryByRole('button', { name: /^حذف/ })).toBeNull();
     fireEvent.change(screen.getByLabelText('نص الصفحة'), { target: { value: '' } });
-    expect(screen.getByRole('button', { name: 'حفظ التغييرات' }).disabled).toBe(true);
-    expect(screen.getByText('هذه الصفحة مطلوبة ولا يمكن أن يكون نصها فارغًا')).toBeTruthy();
+    // typing shows nothing; the tap on Save answers with the message and sends nothing
+    expect(screen.queryByText('هذه الصفحة مطلوبة ولا يمكن أن يكون نصها فارغًا')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'حفظ التغييرات' }));
+    expect(await screen.findByText('هذه الصفحة مطلوبة ولا يمكن أن يكون نصها فارغًا')).toBeTruthy();
+    expect(calls.find((c) => c.m === 'PATCH' || c.m === 'PUT')).toBeUndefined();
   });
 
   it('unprotected page: delete asks for confirmation naming the page, then deletes', async () => {

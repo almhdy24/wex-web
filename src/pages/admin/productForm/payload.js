@@ -1,6 +1,7 @@
 // Pure form <-> API mapping for the product form: empty state, API->form, form->payload,
 // client validation and server error mapping (error.fields), with section routing for scroll/focus.
 import { hasArabic } from './formLogic';
+import { calmServerMessage } from '../../../utils/formValidation';
 import { cleanSpecs, validateSpecs, isEmptyValue } from './specModel';
 
 export const TYPE_SLUG = { laptop: 'laptops', phone: 'phones', accessory: 'accessories' };
@@ -116,33 +117,45 @@ export function buildProductPayload(form, { fields = [], categoryId = null, stat
 
 const MAX_PRICE = 10000000;
 
-/** Client validation with the API's field names (`spec_data.<key>` for specs). */
+/** Names that are placeholders, not products ("مسودة 14:20" is what an unnamed draft gets). */
+export const isPlaceholderName = (n) => /^(مسودة(\s|$)|منتج جديد$|بدون اسم$|غير مسمى$|test$|asdf+$|x+$)/i.test(String(n || '').trim());
+
+/**
+ * Client validation with the API's field names (`spec_data.<key>` for specs). Every message says what to do and can be
+ * fixed on screen. Run it on blur (one field) and on Publish (all); never while typing, never for a draft.
+ */
 export function validateProduct(form, fields = [], { draft = false } = {}) {
   const e = {};
-  const name = form.name.trim();
-  if (!name) e.name = 'اسم الجهاز مطلوب';
-  else if (name.length < 3) e.name = 'اسم الجهاز قصير جداً';
-  else if (name.length > 191) e.name = 'اسم الجهاز طويل جداً';
-  if (!form.type) e.type = 'اختر نوع المنتج';
   if (draft) return e;
-
-  if (form.type === 'accessory' && !form.subcategory) e.subcategory = 'اختر نوع الملحق';
-  if (!CONDITIONS.some((c) => c.value === form.condition)) e.condition = 'اختر حالة الجهاز';
+  const name = form.name.trim();
+  if (!name) e.name = 'اكتب اسم الجهاز كما سيظهر للعميل';
+  else if (name.length < 3) e.name = 'اكتب اسماً من 3 أحرف على الأقل';
+  else if (name.length > 191) e.name = 'الاسم أطول من 191 حرفاً، اختصره';
+  else if (isPlaceholderName(name)) e.name = 'غيّر الاسم المؤقت إلى اسم الجهاز الحقيقي';
+  if (!form.type) e.type = 'اختر الفئة: حواسيب أو هواتف أو ملحقات';
+  if (form.type === 'accessory' && !form.subcategory) e.subcategory = 'اختر نوع الملحق من القائمة';
+  if (!CONDITIONS.some((c) => c.value === form.condition)) e.condition = 'اختر حالة الجهاز: جديد أو مستعمل مستورد أو مجدد';
   const price = Number(form.price_aed);
-  if (form.price_aed === '' || !Number.isFinite(price) || price <= 0) e.price_aed = 'أدخل السعر';
-  else if (!Number.isInteger(price)) e.price_aed = 'السعر رقم صحيح بدون كسور';
-  else if (price > MAX_PRICE) e.price_aed = 'السعر كبير جداً';
+  if (form.price_aed === '' || form.price_aed == null) e.price_aed = 'اكتب السعر بالدرهم';
+  else if (!Number.isFinite(price) || price <= 0) e.price_aed = 'السعر يجب أن يزيد على صفر';
+  else if (!Number.isInteger(price)) e.price_aed = 'اكتب السعر رقماً صحيحاً بدون كسور';
+  else if (price > MAX_PRICE) e.price_aed = 'السعر كبير جداً، راجع الأصفار';
   if (form.compare_at_price !== '' && Number(form.compare_at_price) !== 0) {
     const c = Number(form.compare_at_price);
-    if (!Number.isInteger(c) || c <= 0) e.compare_at_price = 'السعر قبل الخصم رقم صحيح';
-    else if (Number.isFinite(price) && c <= price) e.compare_at_price = 'السعر قبل الخصم أكبر من سعر البيع';
+    if (!Number.isInteger(c) || c <= 0) e.compare_at_price = 'اكتب السعر قبل الخصم رقماً صحيحاً أو اتركه فارغاً';
+    else if (Number.isFinite(price) && price > 0 && c <= price) e.compare_at_price = `السعر قبل الخصم يجب أن يزيد على سعر البيع (${price})`;
   }
   const stock = Number(form.stock_quantity);
-  if (!Number.isInteger(stock) || stock < 0 || stock > 100000) e.stock_quantity = 'الكمية رقم صحيح بين 0 و 100000';
+  if (form.stock_quantity === '' || !Number.isInteger(stock) || stock < 0 || stock > 100000) e.stock_quantity = 'اكتب الكمية رقماً صحيحاً من 0 إلى 100000';
   if (form.warranty_days !== '' && !(Number.isInteger(Number(form.warranty_days)) && Number(form.warranty_days) >= 0 && Number(form.warranty_days) <= 3650)) {
-    e.warranty_days = 'المدة بالأيام بين 0 و 3650';
+    e.warranty_days = 'اكتب المدة بالأيام رقماً من 0 إلى 3650 أو اتركها فارغة';
   }
   return { ...e, ...validateSpecs(fields, form.specs, { draft }) };
+}
+
+/** Error of ONE field after blur: its current message or none (so a fixed field clears). */
+export function validateOne(form, fields, key) {
+  return validateProduct(form, fields)[key] || '';
 }
 
 /**
@@ -200,7 +213,15 @@ export function mapApiFieldErrors(fields, specFields = []) {
   if (!fields || typeof fields !== 'object') return out;
   Object.entries(fields).forEach(([k, v]) => {
     const t = Array.isArray(v) ? v[0] : v;
-    if (typeof t === 'string' && t) out[k] = hasArabic(t) ? t : `${fieldLabel(k, specFields) ? `${fieldLabel(k, specFields)}: ` : ''}عدّل القيمة ثم احفظ`;
+    if (typeof t !== 'string' || !t) return;
+    const label = fieldLabel(k, specFields);
+    const spec = specFields.find((f) => f.key === k.replace(/^spec_data\./, '').replace(/_other$/, ''));
+    if (spec && ['select', 'multiselect'].includes(spec.type) && !k.endsWith('_other')) {
+      // the server could not match the value: it is fixed by tapping an option, so name the option group
+      out[k] = `اختر ${spec.label} من الخيارات المعروضة`;
+    } else {
+      out[k] = hasArabic(t) ? t : `${label ? `${label}: ` : ''}عدّل القيمة ثم احفظ`;
+    }
   });
   return out;
 }
@@ -220,7 +241,9 @@ export function classifySaveError(err, describe, specFields = []) {
   if (kind === 'conflict' && !Object.keys(fieldErrs).length && /sku|رمز المنتج/i.test(info.message)) {
     fieldErrs.sku = info.message;
   }
-  return { kind, message: info.message, requestId: info.requestId, code: info.code, status: info.status, fieldErrors: fieldErrs };
+  // never raw JSON or English: one calm Arabic line, the reference id travels separately
+  const message = calmServerMessage(info.message);
+  return { kind, message, requestId: info.requestId, code: info.code, status: info.status, fieldErrors: fieldErrs };
 }
 
 export const hasContent = (form) =>

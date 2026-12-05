@@ -134,7 +134,13 @@ export function cleanSpecs(fields = [], specs = {}) {
   return out;
 }
 
-const REQ = 'هذا الحقل مطلوب';
+/** What to do for a missing required spec: tap an option for choices, type for the rest. */
+const missingText = (f) => {
+  if (f.type === 'select' || f.type === 'multiselect') return `اختر ${f.label} من الخيارات`;
+  if (f.type === 'boolean') return `اختر نعم أو لا: ${f.label}`;
+  if (f.type === 'range') return `اكتب الحد الأدنى والأعلى: ${f.label}`;
+  return `اكتب ${f.label}`;
+};
 
 /** Arabic range copy that also reads well when min or max is missing. */
 export function rangeText(f) {
@@ -155,7 +161,7 @@ export function validateSpecs(fields = [], specs = {}, { draft = false } = {}) {
     const k = `spec_data.${f.key}`;
     const v = specs[f.key];
     if (isEmptyValue(v) && v !== false) {
-      if (f.required) e[k] = `${REQ}: ${f.label}`;
+      if (f.required) e[k] = missingText(f);
       return;
     }
     if (f.type === 'number') {
@@ -167,10 +173,10 @@ export function validateSpecs(fields = [], specs = {}, { draft = false } = {}) {
     if (f.type === 'range') {
       const min = numOrNull(v?.min);
       const max = numOrNull(v?.max);
-      if (min === null || max === null || min > max) e[k] = 'أدخل حدّاً أدنى لا يتجاوز الحد الأعلى';
+      if (min === null || max === null || min > max) e[k] = `${f.label}: اكتب حداً أدنى لا يزيد على الحد الأعلى`;
     }
     if (selectsOther(f, v) && !String(specs[f.key + OTHER_SUFFIX] ?? '').trim()) {
-      e[`spec_data.${f.key}${OTHER_SUFFIX}`] = `اكتب القيمة الأخرى: ${f.label}`;
+      e[`spec_data.${f.key}${OTHER_SUFFIX}`] = `اكتب القيمة في خانة «أخرى»: ${f.label}`;
     }
   });
   return e;

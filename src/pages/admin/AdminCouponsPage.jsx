@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import { describeApiError, fieldErrors } from '../../api/errorMapper';
 import { useToast } from '../../context/ToastContext';
+import { focusFirstFieldMessage } from '../../utils/formValidation';
 import Page from '../../components/common/Page';
 import ErrorState from '../../components/common/ErrorState';
 import { Skeleton } from '../../components/common/Skeleton';
@@ -78,7 +79,7 @@ function CouponsScreen() {
     if (savingRef.current) return;
     const v = validateCoupon(form);
     setErrors(v);
-    if (Object.keys(v).length) return;
+    if (Object.keys(v).length) { window.setTimeout(() => focusFirstFieldMessage(), 60); return; }
     savingRef.current = true;
     setSaving(true);
     setFormErr(null);
@@ -92,6 +93,7 @@ function CouponsScreen() {
       if (!existing) setPage(1);
     } catch (err) {
       setErrors((prev) => ({ ...prev, ...fieldErrors(err) }));
+      window.setTimeout(() => focusFirstFieldMessage(), 60);
       setFormErr(describeApiError(err, 'تعذر حفظ القسيمة. حاول مجدداً.'));
     } finally {
       savingRef.current = false;

@@ -131,6 +131,50 @@ walkFiles(SRC_DIR, ['.jsx'], (filePath) => {
   }
 });
 
+// 9. Action bars are always visible (Round C.6): no rule may hide, transform away or fade a sticky action bar, and the
+//    bar components may not listen to scroll/idle to hide themselves.
+const BAR_SELECTOR = /(stickyBottomBar|data-action-bar|\.actionBar|mobileStickyActions)/;
+walkFiles(SRC_DIR, ['.css'], (filePath) => {
+  const css = fs.readFileSync(filePath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    // desktop-only rules (min-width media) may swap the mobile bar for an inline one
+    .replace(/@media\s*\(min-width[^)]*\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+  const relPath = path.relative(process.cwd(), filePath);
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!BAR_SELECTOR.test(m[1])) continue;
+    if (/display:\s*none|visibility:\s*hidden|opacity:\s*0\b|transform:\s*translate/.test(m[2])) {
+      errors.push(`[Action Bar Hidden] ${relPath}: rule "${m[1].trim().slice(0, 60)}" hides or moves an action bar away`);
+    }
+  }
+});
+for (const rel of ['src/pages/admin/productForm/SaveBar.jsx', 'src/components/admin/StickyActionBar.jsx', 'src/features/orders/OrderActionBar.jsx']) {
+  const fp = path.resolve(process.cwd(), rel);
+  if (!fs.existsSync(fp)) continue;
+  const js = fs.readFileSync(fp, 'utf8');
+  if (/addEventListener\(\s*['"](scroll|touchmove|wheel)['"]/.test(js) || /hidden\s*=\s*\{?\s*(idle|scrolled|hide)/i.test(js)) {
+    errors.push(`[Action Bar Hidden] ${rel}: hide-on-scroll/idle logic found`);
+  }
+}
+
+// 10. Narrow-screen overflow (320 and 360 px): on the product page, cart and product card no mobile rule may fix a
+//     width above 320px, and the action row grid must use minmax(0, 1fr) columns (no nowrap three-in-a-row).
+for (const rel of ['src/pages/store/ProductDetailPage.module.css', 'src/pages/store/CartPage.module.css', 'src/components/products/ProductCard.module.css']) {
+  const fp = path.resolve(process.cwd(), rel);
+  if (!fs.existsSync(fp)) continue;
+  const css = fs.readFileSync(fp, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/@media\s*\(min-width[^)]*\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    for (const d of m[2].matchAll(/(?:^|;|\s)(width|min-width|inline-size|min-inline-size|flex-basis)\s*:\s*(\d+)px/g)) {
+      if (Number(d[2]) > 320) errors.push(`[Narrow Overflow] ${rel}: "${m[1].trim().slice(0, 50)}" sets ${d[1]}: ${d[2]}px (> 320px)`);
+    }
+    if (/\bchipRow\b/.test(m[1]) && /grid-auto-flow:\s*column/.test(m[2])) {
+      errors.push(`[Narrow Overflow] ${rel}: .chipRow must be a two-column minmax(0,1fr) grid, not an auto-flow row`);
+    }
+    if (/\bchipBtn\b/.test(m[1]) && /white-space:\s*nowrap/.test(m[2])) {
+      errors.push(`[Narrow Overflow] ${rel}: .chipBtn must wrap (nowrap clips long Arabic labels at 320px)`);
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error('\n❌ Layout & CSS Contract Check Failed:');
   for (const err of errors) {
@@ -138,6 +182,6 @@ if (errors.length > 0) {
   }
   process.exit(1);
 } else {
-  console.log('✅ Layout & CSS Contract Check: All rules PASS (button row, chip positioning, admin & storefront clearance, bidi isolation, greeting sanitization)');
+  console.log('✅ Layout & CSS Contract Check: All rules PASS (button row, chip positioning, admin & storefront clearance, bidi isolation, greeting sanitization, always-visible action bars, 320/360px overflow)');
   process.exit(0);
 }

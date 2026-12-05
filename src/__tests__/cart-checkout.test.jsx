@@ -83,7 +83,7 @@ describe('Cart & Checkout System Unit Tests', () => {
       expect(html).toContain('السلة');
       expect(html).toContain('Dell Latitude 7420');
       expect(html).toContain('850,000 ج.س');
-      expect(html).toContain('خصم التطبيق (3%)');
+      expect(html).toContain('خصم المتجر <bdi dir="ltr">3%</bdi>');
       expect(html).toContain('المجموع (جهاز واحد)');
       expect(html).toContain('الإجمالي');
     });

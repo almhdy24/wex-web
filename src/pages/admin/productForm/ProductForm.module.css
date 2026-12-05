@@ -6,10 +6,6 @@
   scroll-margin-block-start: calc(var(--admin-topbar-h) + 120px);
 }
 
-.sectionInvalid {
-  border-color: var(--wex-danger);
-}
-
 .sectionHead {
   margin-block-end: var(--space-4);
 }
@@ -412,13 +408,9 @@
   font-size: var(--text-sm);
 }
 
-/* On-screen keyboard open (phones): nothing sticky may cover the focused field. */
+/* On-screen keyboard open (phones): the section nav un-sticks; the action bar is NEVER hidden (see admin.css, html[data-kbd]). */
 .page[data-kbd='true'] .navWrap {
   position: static;
-}
-
-.page[data-kbd='true'] :global(.stickyBottomBar) {
-  display: none;
 }
 
 .page[data-kbd='true'] {

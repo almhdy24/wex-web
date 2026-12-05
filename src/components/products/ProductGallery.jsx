@@ -42,7 +42,7 @@ export default function ProductGallery({ images, name, type = 'laptop', badge = 
 
   return (
     <div className={styles.gallery}>
-      <div className={styles.stage}>
+      <div className={`${styles.stage} ${hasPhotos ? '' : styles.stageEmpty}`}>
         {badge ? <div className={styles.badge}>{badge}</div> : null}
         {actions ? <div className={styles.actions}>{actions}</div> : null}
         {hasPhotos ? (
@@ -75,7 +75,7 @@ export default function ProductGallery({ images, name, type = 'laptop', badge = 
             ) : null}
           </>
         ) : (
-          <div className={styles.placeholder}><ProductTypeSvg type={type} /></div>
+          <div className={styles.placeholder}><ProductTypeSvg type={type} /><span className={styles.placeholderText}>لا توجد صورة لهذا الجهاز بعد</span></div>
         )}
       </div>
 

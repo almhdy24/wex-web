@@ -532,7 +532,7 @@ export default function AdminPaymentsPage() {
       {/* ====================================================================
           Phone Sticky Bottom Actions Bar (< 768px)
           ==================================================================== */}
-      <div className={styles.mobileStickyActions}>
+      <div className={styles.mobileStickyActions} data-action-bar>
         <Button
           variant="primary"
           size="lg"

@@ -517,7 +517,7 @@ export default function AdminOrderDetailPage({ initialOrder = null, initialLoadi
                   </div>
                   {order.discount_sdg > 0 && (
                     <div className={styles.breakdownRow}>
-                      <span>خصم التطبيق:</span>
+                      <span>خصم المتجر:</span>
                       <span className={styles.discountText}>- {formatSdg(order.discount_sdg)}</span>
                     </div>
                   )}

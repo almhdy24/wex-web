@@ -1,3 +1,4 @@
+import DiscountLabel from './DiscountLabel';
 import React, { useId, useState } from 'react';
 import { ChevronDown, Tag as TagIcon, X } from 'lucide-react';
 import Money from '../common/Money';
@@ -107,7 +108,7 @@ export default function CheckoutSummary({ items, totals, loading, deliveryChosen
             <dd><Money value={totals.subtotal} size="md" tone="navy" /></dd>
           </div>
           <div className={styles.row}>
-            <dt>خصم التطبيق ({totals.appDiscountPercent}%)</dt>
+            <dt><DiscountLabel percent={totals.appDiscountPercent} /></dt>
             <dd className={styles.discount}>- <Money value={totals.appDiscount} size="md" tone="success" /></dd>
           </div>
           {totals.couponDiscount > 0 && (

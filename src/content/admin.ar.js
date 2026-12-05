@@ -241,7 +241,7 @@ export const adminAr = {
     operationsSection: 'سياسات الأسعار والطلبات',
     lockHours: 'مهلة تثبيت السعر (بالساعات)',
     priceLockHours: 'مهلة تثبيت السعر (بالساعات)',
-    appDiscountPercent: 'نسبة خصم التطبيق (%)',
+    appDiscountPercent: 'نسبة خصم المتجر (%)',
     roundingStepSdg: 'تقريب الأسعار لأقرب (ج.س)',
     roundingStep: 'تقريب الأسعار لأقرب (ج.س)',
     ordersControlSection: 'التحكم في استقبال الطلبات',

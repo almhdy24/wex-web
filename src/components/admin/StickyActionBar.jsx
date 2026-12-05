@@ -48,7 +48,7 @@ export default function StickyActionBar({
     <div
       role="region"
       aria-label={ariaLabel}
-      className={`${styles.actionBar} stickyBottomBar ${className}`}
+      className={`${styles.actionBar} stickyBottomBar ${className}`} data-action-bar
     >
       <div className={styles.inner}>
         {children ? (

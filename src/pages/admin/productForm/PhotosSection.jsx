@@ -11,7 +11,7 @@ import styles from './ProductForm.module.css';
  * Section 3: compact dropzone + sortable grid. Files are compressed locally and queued; they upload on save
  * (one request per file, so each tile shows its own state/error). Delete is soft with Undo until save.
  */
-export default function PhotosSection({ images, actions, error, onWarn, onFilesAdded, confirm }) {
+export default function PhotosSection({ images, actions, error, onWarn, onFilesAdded, confirm, published = false }) {
   const input = useRef(null);
   const [over, setOver] = useState(false);
   const [selected, setSelected] = useState(null);
@@ -61,6 +61,7 @@ export default function PhotosSection({ images, actions, error, onWarn, onFilesA
         isOpen={pickerOpen} onClose={() => setPickerOpen(false)} usage="product" selection="multi" max={Math.max(room, 1)} title="اختيار صور الجهاز"
         onConfirm={(assets) => { setPickerOpen(false); actions.addFromLibrary(assets); onFilesAdded?.(); }}
       />
+      {published && liveItems(images).length === 0 ? <span className={styles.confirmNote} role="status" data-testid="no-photo-warning">هذا الجهاز منشور بلا صورة، وسيظهر في المتجر بمساحة فارغة. أضف صورة واحدة على الأقل</span> : null}
       {confirm && !error ? <span className={styles.confirmNote} role="status">{confirm}</span> : null}
       {error ? <span className={styles.fieldError} role="alert">{error}</span> : null}
       {images.length > 0 ? (

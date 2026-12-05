@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Copy, X } from 'lucide-react';
 import Button from '../../../components/common/Button';
+import { missingSummary } from '../../../utils/formValidation';
 import styles from './SaveBar.module.css';
 
 /**
@@ -20,7 +21,7 @@ export default function SaveBar({ dirty, saving, savedAt, autosaveNote, error, o
     return () => { ro.disconnect(); document.documentElement.style.removeProperty('--savebar-h'); };
   }, []);
   return (
-    <div ref={ref} className={`${styles.stickyBottomBar} stickyBottomBar`} role="region" aria-label="إجراءات الحفظ">
+    <div ref={ref} className={`${styles.stickyBottomBar} stickyBottomBar`} data-action-bar role="region" aria-label="إجراءات الحفظ">
       {error ? (
         <div className={styles.error} role="alert">
           <p className={styles.errMsg}>{error.message}</p>
@@ -36,8 +37,8 @@ export default function SaveBar({ dirty, saving, savedAt, autosaveNote, error, o
         </div>
       ) : null}
       {missing.length ? (
-        <button type="button" className={styles.missing} onClick={() => onMissing?.(missing[0])}>
-          {missing.length === 1 ? `ينقص حقل واحد للنشر: ${missing[0].label}` : `ينقص ${missing.length} حقول للنشر، أولها: ${missing[0].label}`}
+        <button type="button" className={styles.missing} aria-label={`${missingSummary(missing.length)}. المس للانتقال إلى أول حقل`} onClick={() => onMissing?.(missing)}>
+          {missingSummary(missing.length)}
         </button>
       ) : null}
       <div className={styles.row}>

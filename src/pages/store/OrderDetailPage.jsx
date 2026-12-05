@@ -1,3 +1,4 @@
+import DiscountLabel from '../../components/store/DiscountLabel';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate, useLocation, useOutletContext } from 'react-router-dom';
 import {
@@ -931,7 +932,7 @@ export default function OrderDetailPage({
                 </li>
               ))}
               {Number(order.discount_sdg) > 0 && (
-                <li className={styles.summaryRow}><span>خصم التطبيق</span><span>- <Money value={order.discount_sdg} size="sm" tone="success" /></span></li>
+                <li className={styles.summaryRow}><span><DiscountLabel percent={order.app_discount_percent_snapshot} /></span><span>- <Money value={order.discount_sdg} size="sm" tone="success" /></span></li>
               )}
               {Number(order.coupon_discount_sdg) > 0 && (
                 <li className={styles.summaryRow}><span>رمز الخصم <bdi dir="ltr">{order.coupon_code}</bdi></span><span>- <Money value={order.coupon_discount_sdg} size="sm" tone="success" /></span></li>

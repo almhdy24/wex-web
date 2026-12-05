@@ -124,11 +124,14 @@ describe('publish and draft', () => {
   it('Publish says which required fields are missing and sends nothing', async () => {
     mount('/admin/products/new?type=laptop');
     await ready();
-    expect(screen.getByRole('button', { name: /ينقص .* للنشر/ })).toBeTruthy();
+    // nothing is red and no summary shows before the person touched anything or tapped Publish
+    expect(screen.queryByRole('button', { name: /ينقص/ })).toBeNull();
+    expect(document.querySelector('[aria-invalid="true"]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'نشر' }));
-    const alert = await screen.findByText(/ينقص للنشر:/);
-    expect(alert.textContent).toMatch(/اسم الجهاز/);
-    expect(alert.textContent).toMatch(/السعر/);
+    const summary = await screen.findByRole('button', { name: /ينقص/ });
+    expect(summary.textContent).toMatch(/^ينقص (\d+ حقول|\d+ حقلاً|حقلان|حقل واحد)$/);
+    expect(document.querySelector('[data-field="name"] [role="alert"]').textContent).toMatch(/اكتب اسم الجهاز/);
+    expect(document.querySelector('[data-field="price_aed"] [role="alert"]').textContent).toMatch(/اكتب السعر/);
     expect(api.createProduct).not.toHaveBeenCalled();
   });
 

@@ -32,6 +32,8 @@ import { buildProductName, nameSpecParts, typoWarning, duplicateWarning } from '
 import { isEmptyValue, isFieldVisible, carrySpecs, unknownSpecKeys, OTHER_SUFFIX } from './productForm/specModel';
 import { liveItems } from './productForm/imageState';
 import { fieldDomId } from './productForm/SpecFieldRenderer';
+import { focusInvalidField } from '../../utils/formValidation';
+import { validateProduct } from './productForm/payload';
 import styles from './productForm/ProductForm.module.css';
 
 const SECTION_SUB = {
@@ -237,6 +239,22 @@ export default function AdminProductFormPage() {
   const hiddenMode = form.status === 'archived';
   const publishLabel = hiddenMode ? 'حفظ كمخفي' : editing && serverStatus.current === 'published' ? 'حفظ التعديلات' : 'نشر';
   const missing = missingForPublish(form, fields);
+  // validate ONE field when the person leaves it (not while typing, not for a draft)
+  const onFieldBlur = (e) => {
+    const box = e.target?.closest?.('[data-field]');
+    if (!box || box.contains(e.relatedTarget)) return;
+    const key = box.getAttribute('data-field');
+    if (key) S.validateField(key);
+    if (key === 'sku') checkSku(form.sku.trim());
+  };
+  // SKU must be unique: asked of the server on blur, answered on the field itself
+  const checkSku = (sku) => {
+    if (!sku) return;
+    adminApi.getProducts({ q: sku, per_page: 5 }).then((r) => {
+      const clash = (r.data || []).find((p) => String(p.sku || '').toLowerCase() === sku.toLowerCase() && String(p.id) !== String(pid));
+      if (clash) setErrors((p) => ({ ...p, sku: 'رمز المنتج مستخدم لجهاز آخر، اكتب رمزاً مختلفاً' }));
+    }).catch(() => {});
+  };
   const publish = () => {
     // a copy must get its own name (and photos) first, so two identical products are never published by mistake
     if (confirm.has('name') || (confirm.has('images') && liveItems(imgs.images).length === 0)) {
@@ -247,7 +265,7 @@ export default function AdminProductFormPage() {
     }
     S.save(hiddenMode ? 'archived' : 'published');
   };
-  const sec = (sid, body) => <FormSection id={sid} title={SECTION_LABELS[sid]} subtitle={SECTION_SUB[sid]} invalid={errSections.has(sid)}>{body}</FormSection>;
+  const sec = (sid, body) => <FormSection id={sid} title={SECTION_LABELS[sid]} subtitle={SECTION_SUB[sid]}>{body}</FormSection>;
 
   return (
     <Page className={styles.page} data-kbd={kbd ? 'true' : 'false'}>
@@ -276,10 +294,10 @@ export default function AdminProductFormPage() {
           <SectionNav className={styles.navWrap} sections={navSections} activeId={active} onSelect={goTo} progress={progress} />
           <PreviewCard form={form} fields={fields} rate={data.rate} step={data.step} serverFinal={serverFinal} cover={imgs.cover} grades={data.grades} />
         </div>
-        <div className={styles.main}>
+        <div className={styles.main} onBlur={onFieldBlur}>
           {sec('type', <TypeSection form={form} errors={errors} typeDefs={typeDefs} isAdmin={isAdmin} onType={onType} onSubtype={onSubtype} onCreateType={createType} quick={quick} onQuick={setQuick} />)}
           {sec('basics', <BasicsSection form={form} errors={errors} set={set} setSpec={setSpec} brands={data.brands} onAddBrand={data.addBrand} hasModel={fields.some((f) => f.key === 'model')} nameWarn={nameWarn} onNameEdit={onNameEdit} rate={data.rate} step={data.step} serverFinal={serverFinal} grades={data.grades} quick={quick} confirm={confirm} />)}
-          {sec('photos', <PhotosSection images={imgs.images} actions={photoActions} error={errors.images} onWarn={info} onFilesAdded={() => { clearErr('images'); setConfirm((c) => new Set([...c].filter((x) => x !== 'images'))); }} confirm={confirm.has('images') ? 'أضف صور هذا الجهاز قبل النشر' : null} />)}
+          {sec('photos', <PhotosSection published={form.status === 'published' || serverStatus.current === 'published'} images={imgs.images} actions={photoActions} error={errors.images} onWarn={info} onFilesAdded={() => { clearErr('images'); setConfirm((c) => new Set([...c].filter((x) => x !== 'images'))); }} confirm={confirm.has('images') ? 'أضف صور هذا الجهاز قبل النشر' : null} />)}
           {sec('specs', <SpecsSection form={form} fields={fields} errors={errors} setSpec={setSpec} setOther={setOther} setSpecs={setSpecs} onAddOption={addOption} quick={quick} schemaError={data.schemaError} schemaReady={data.schemaReady} unknownKeys={unknownSpecKeys(fields, form.specs)} onRetry={data.reloadSchema} onError={(e) => apiError(e, 'تعذر تحميل الجهاز')} defaults={defaults} />)}
           {quick ? null : sec('extras', <ExtrasSection confirm={confirm} form={form} fields={fields} errors={errors} set={set} setSpec={setSpec} setOther={setOther} onAddOption={addOption} />)}
         </div>
@@ -294,8 +312,8 @@ export default function AdminProductFormPage() {
         onDismissError={() => S.setSaveError(null)}
         draftLabel={isPublished ? 'إخفاء عن المتجر' : 'حفظ كمسودة'}
         onDraft={() => (isPublished ? setConfirmHide(true) : S.save('draft'))}
-        missing={missing}
-        onMissing={(m) => focusError(m.key)}
+        missing={S.attempted ? missing : []}
+        onMissing={(list) => { const errs = validateProduct(form, fields); setErrors(errs); window.setTimeout(() => focusInvalidField(list[0]?.key) || focusError(list[0]?.key), 60); }}
         onPublish={publish}
         publishLabel={publishLabel}
         errorAction={S.saveError?.kind === 'schema_outdated' ? { label: 'إعادة تحميل المواصفات', onClick: data.reloadSchema } : null}

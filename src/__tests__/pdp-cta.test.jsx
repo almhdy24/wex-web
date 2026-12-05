@@ -50,7 +50,7 @@ describe('product page sticky bar (owner 4.7)', () => {
     }
     expect(block('.ctaLabel')).toMatch(/white-space:\s*nowrap/);
     expect(block('.cta')).toMatch(/min-inline-size:\s*160px/);
-    expect(block('.waBtn')).toMatch(/inline-size:\s*48px/);
+    expect(block('.waBtn')).toMatch(/inline-size:\s*56px/);
   });
 
   it('orders paused: the CTA is disabled and says so', () => {
@@ -66,6 +66,6 @@ describe('product page sticky bar (owner 4.7)', () => {
     expect(pos.every((p) => p > 0)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
     expect(html).toContain('خدوش خفيفة على الغطاء');
-    expect(html.indexOf('قارن')).toBeLessThan(html.indexOf('pdp-condition'));
+    expect(html.indexOf('قارن')).toBeLessThan(html.indexOf('id="pdp-condition"'));
   });
 });

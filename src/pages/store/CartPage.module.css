@@ -200,6 +200,8 @@
 
 .itemBottomRow {
   display: flex;
+  flex-wrap: wrap; /* stepper and line price stack instead of overflowing at 320px */
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
   margin-top: 8px;
@@ -240,8 +242,10 @@
   height: 44px;
   position: relative;
   border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--wex-text-secondary);
+  background: var(--wex-white);
+  color: var(--wex-primary);
+  font-size: var(--text-xl);
+  font-weight: 800;
   border: none;
   display: flex;
   align-items: center;
@@ -255,10 +259,17 @@
   inset: -4px;
 }
 
+/* one disabled look for both buttons, from the tokens (no opacity tricks) */
 .stepperMinusBtn:disabled,
 .stepperPlusBtn:disabled {
-  opacity: 0.4;
+  background: transparent;
+  color: var(--wex-disabled);
   cursor: not-allowed;
+}
+.stepperMinusBtn:focus-visible,
+.stepperPlusBtn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .stepperCount {

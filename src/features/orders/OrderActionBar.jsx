@@ -26,7 +26,7 @@ export default function OrderActionBar({ actions, hint, busy, onAction }) {
   const inline = !wide && primary?.id === 'review:approve' ? secondary.filter((a) => a.id === 'review:reject') : [];
   if (!primary && secondary.length === 0) return null;
   return (
-    <div ref={ref} className={`${styles.bar} stickyBottomBar`} role="region" aria-label="إجراءات الطلب">
+    <div ref={ref} className={`${styles.bar} stickyBottomBar`} data-action-bar role="region" aria-label="إجراءات الطلب">
       {hint ? <p className={styles.barHint}>{hint}</p> : null}
       <div className={styles.barRow}>
         <div className={styles.barActions}>
