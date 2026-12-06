@@ -90,8 +90,29 @@ loaded in one query), response compression (gzip/br on).
 | Splash gate (first visit) | auth + shop (~600-900 ms) + 240 ms | none | code |
 | Shopper background precache | 209 files (56 admin) | storefront only | live sw.js / vite config |
 
-**Live curl after the changes: not measured yet** (nothing was deployed in this round). After uploading, rerun the
-commands in section 6 and fill the table; do not count an improvement before that.
+**Live after upload** (2026-12-06, build `2065f12`, same phone, same method, before Cloudflare rules):
+
+| URL | before: bytes on wire / warm TTFB | after: bytes on wire / warm TTFB | note |
+|---|---|---|---|
+| `/` HTML | 2,758 B / 628 ms | 2,824 B / 635 ms (median of 8) | origin, not edge-cached (owner action 4) |
+| main JS `index-*.js` | 91,253 B / 418 ms | 66,743 B / 433 ms | -27% bytes |
+| `vendor-react-*.js` | 61,325 B | 63,366 B | unchanged (React) |
+| main CSS | 18,527 B | 7,820 B | -58% bytes |
+| font Regular (preloaded) | 235,924 B uncompressed | 56,912 B WOFF2 | -76% |
+| font SemiBold (preloaded) | 244,616 B uncompressed | 61,120 B WOFF2 | -75% |
+| card image | 35,988 B `_thumb.jpg` | 23,308 B `_480.webp` | -35% |
+| `/api/v1/health` | 654 ms | 617 ms (median of 8) | origin distance unchanged |
+| `/api/v1/products?per_page=12` | 590 ms | 640 ms | still `DYNAMIC`: needs owner action 3 |
+| `/api/v1/products/{slug}` | 600 ms, no-store | 658 ms, public max-age=60 + ETag | cacheable now |
+| `/api/v1/shop`, `/categories` | 663 / 603 ms | 719 / 631 ms | `DYNAMIC` |
+
+First-visit bytes for the 2 preloaded fonts + main JS + React + main CSS: 636.4 KB before, 250.0 KB after (-61%). API latency is unchanged, as
+expected: Cloudflare still sends every API call to the origin until the cache rules in section 5 are added, and the
+browser cache is still forced to 4 h (`max-age=14400`, owner action 1).
+
+Found by the live check: Apache mod_deflate appends `-gzip` to the ETag, so `If-None-Match` never matched and every
+revalidation downloaded the full body (all catalog endpoints, also before this round). Fixed in `HttpCache::matches`
+(wex-api `8862af0`, needs the next API upload).
 
 **Budget not met**: home first-load JS target 150 KB gzip, measured 166.6 KB. React (65.8 KB) + React Router
 (33.5 KB, measured alone) are 99 KB of the total; getting the app code under ~50 KB needs per-page copy splitting or
