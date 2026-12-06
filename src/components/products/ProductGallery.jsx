@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Maximize2 } from 'lucide-react';
-import { ProductTypeSvg } from '../common';
+import ProductTypeSvg from '../common/ProductTypeSvg';
 import Lightbox from '../common/Lightbox';
 import { imageSources } from '../../utils/imageVariants';
 import styles from './ProductGallery.module.css';

@@ -94,7 +94,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  animation: slideInForward var(--motion-base, 250ms) var(--ease-standard) forwards;
+  animation: slideInForward var(--motion-fast, 150ms) var(--ease-standard) forwards;
 }
 
 .screenContentBackward {
@@ -102,7 +102,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  animation: slideInBackward var(--motion-base, 250ms) var(--ease-standard) forwards;
+  animation: slideInBackward var(--motion-fast, 150ms) var(--ease-standard) forwards;
 }
 
 @keyframes slideInForward {
@@ -173,4 +173,9 @@
   animation: none !important;
   opacity: 1 !important;
   transform: none !important;
+}
+
+/* holds the desktop header's height while its chunk loads (no layout jump) */
+.desktopHeaderSlot {
+  block-size: calc(var(--desktop-top-bar-height, 36px) + var(--desktop-header-height, 72px));
 }

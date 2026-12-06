@@ -2,7 +2,7 @@
   opacity: 0;
   transform: translateY(8px);
   transition-property: opacity, transform;
-  transition-duration: 300ms;
+  transition-duration: var(--motion-fast, 150ms);
   transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   will-change: opacity, transform;
 }

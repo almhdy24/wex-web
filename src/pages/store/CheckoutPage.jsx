@@ -11,6 +11,8 @@ import { formatSdg, normalizeSudanPhone, toAsciiDigits } from '../../utils/forma
 import { normalizeShopInfo, appDiscountPercent, appDiscountAmount } from '../../utils/shopSettings';
 import AppBar from '../../components/common/AppBar';
 import Button from '../../components/common/Button';
+import Money from '../../components/common/Money';
+import { authApi } from '../../api/auth';
 import Page from '../../components/common/Page';
 import Skeleton from '../../components/common/Skeleton';
 import StickyBar from '../../components/common/StickyBar';
@@ -29,9 +31,9 @@ import styles from './CheckoutPage.module.css';
 const SAVED_PHONE_KEY = 'wex_saved_contact_phone';
 const LEGACY_ADDRESS_KEY = 'wex_checkout_draft';
 const STEPS = [
-  { n: 1, label: 'التواصل' },
-  { n: 2, label: 'الاستلام والتوصيل' },
-  { n: 3, label: 'الدفع' },
+  { n: 1, label: 'رقم التواصل', action: 'متابعة إلى الاستلام' },
+  { n: 2, label: 'الاستلام', action: 'متابعة إلى الدفع' },
+  { n: 3, label: 'الدفع', action: 'تأكيد الطلب' },
 ];
 
 const PHONE_TTL_MS = 90 * 24 * 3600 * 1000;
@@ -137,6 +139,15 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
   const goToStep = useCallback((n, replace = false) => {
     setSearchParams(n === 1 ? {} : { step: String(n) }, { replace });
   }, [setSearchParams]);
+  // A known valid phone (account or the last order) skips the contact step once; a small row on step 2 edits it.
+  const phoneKnown = Boolean(phone) && phone === (readSavedPhone() || user?.phone || '') && Object.keys(validateContact({ phone, notes: '' })).length === 0;
+  const skipDone = useRef(false);
+  useEffect(() => {
+    if (skipDone.current) return;
+    skipDone.current = true;
+    if (phoneKnown && !searchParams.get('step')) goToStep(2, true);
+  }, [phoneKnown, searchParams, goToStep]);
+  const [notesOpen, setNotesOpen] = useState(() => Boolean(draft.notes));
 
   // Draft survives back navigation and reloads of the tab (sessionStorage, cleared on success).
   useEffect(() => {
@@ -378,6 +389,8 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
       idempotency.reportSuccess();
       successRef.current = true;
       if (isAuthenticated) { try { localStorage.setItem(SAVED_PHONE_KEY, JSON.stringify({ phone: cleanPhone, at: Date.now() })); } catch { /* storage unavailable */ } }
+      // remember the phone on the account when it has none yet (next checkout starts at the delivery step); silent
+      if (isAuthenticated && !user?.phone) authApi.updateMe({ phone: cleanPhone }).catch(() => {});
       clearDraft();
       clearCart();
       success('أُنشئ الطلب. ارفع إشعار التحويل لإتمامه.');
@@ -406,7 +419,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
 
   return (
     <div className={styles.pageWrapper}>
-      <AppBar tone="navy" overlap={36} title="تأكيد الطلب" showBack backTo="/cart" />
+      <AppBar tone="navy" overlap={36} title="تأكيد الطلب" showBack backTo="/cart" showCart={false} />
 
       <Page className={styles.container}>
         <nav aria-label="خطوات تأكيد الطلب" className={styles.progress}>
@@ -417,8 +430,18 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
                 className={`${styles.stepItem} ${s.n === step ? styles.stepActive : ''} ${s.n < step ? styles.stepDone : ''}`}
                 aria-current={s.n === step ? 'step' : undefined}
               >
-                <span className={styles.stepNum} aria-hidden="true">{s.n < step ? <Check size={14} /> : s.n}</span>
-                <span className={styles.stepLabel}>{s.label}</span>
+                {s.n < step ? (
+                  // a finished step: tap to go back and change it
+                  <button type="button" className={styles.stepBack} onClick={() => goToStep(s.n)} disabled={submitting} aria-label={`الرجوع إلى خطوة ${s.label}`}>
+                    <span className={styles.stepNum} aria-hidden="true"><Check size={14} /></span>
+                    <span className={styles.stepLabel}>{s.label}</span>
+                  </button>
+                ) : (
+                  <>
+                    <span className={styles.stepNum} aria-hidden="true">{s.n}</span>
+                    <span className={styles.stepLabel}>{s.label}</span>
+                  </>
+                )}
               </li>
             ))}
           </ol>
@@ -451,7 +474,11 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
                     autoComplete="tel"
                     enterKeyHint="next"
                     value={phone}
-                    onChange={(e) => patch({ phone: toAsciiDigits(e.target.value) })}
+                    onChange={(e) => {
+                      const v = toAsciiDigits(e.target.value);
+                      patch({ phone: v });
+                      if (errors.contact_phone && !validateContact({ phone: v, notes: '' }).contact_phone) setErrors(({ contact_phone: _drop, ...rest }) => rest);
+                    }}
                     onBlur={handlePhoneBlur}
                     aria-invalid={Boolean(errors.contact_phone)}
                     aria-describedby={errors.contact_phone ? 'checkout-phone-error checkout-phone-helper' : 'checkout-phone-helper'}
@@ -462,8 +489,9 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
                   <span id="checkout-phone-helper" className={styles.fieldHelper}>يتواصل المتجر معك على هذا الرقم بشأن طلبك.</span>
                   <FieldError id="checkout-phone-error">{errors.contact_phone}</FieldError>
                 </div>
+                {notesOpen ? (
                 <div className={styles.fieldGroup}>
-                  <label htmlFor="checkout-notes-input" className={styles.fieldLabel}>ملاحظات (اختياري)</label>
+                  <label htmlFor="checkout-notes-input" className={styles.fieldLabel}>ملاحظة على الطلب (اختياري)</label>
                   <textarea
                     id="checkout-notes-input"
                     name="notes"
@@ -471,19 +499,29 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
                     maxLength={NOTES_MAX}
                     autoComplete="off"
                     enterKeyHint="enter"
+                    autoFocus={!notes}
                     value={notes}
                     onChange={(e) => patch({ notes: e.target.value })}
                     aria-invalid={Boolean(errors.customer_notes)}
-                    aria-describedby={errors.customer_notes ? 'checkout-notes-error checkout-notes-count' : 'checkout-notes-count'}
+                    aria-describedby={[errors.customer_notes ? 'checkout-notes-error' : '', notes.length ? 'checkout-notes-count' : ''].filter(Boolean).join(' ') || undefined}
                     placeholder="أي تعليمات إضافية بخصوص الطلب"
                     className={styles.textarea}
                   />
-                  <span id="checkout-notes-count" className={styles.fieldHelper} dir="ltr">{notes.length}/{NOTES_MAX}</span>
+                  {notes.length > 0 && <span id="checkout-notes-count" className={styles.fieldHelper} dir="ltr">{notes.length}/{NOTES_MAX}</span>}
                   <FieldError id="checkout-notes-error">{errors.customer_notes}</FieldError>
                 </div>
+                ) : (
+                  <button type="button" className={styles.linkBtn} onClick={() => setNotesOpen(true)}>أضف ملاحظة</button>
+                )}
               </section>
             )}
 
+            {step === 2 && (
+              <div className={styles.contactRow}>
+                <span>رقم التواصل: <bdi dir="ltr">{normalizeSudanPhone(phone)}</bdi></span>
+                <button type="button" className={styles.linkBtn} onClick={() => goToStep(1)}>تعديل</button>
+              </div>
+            )}
             {step === 2 && (
               <section className={styles.sectionCard} aria-labelledby="checkout-step-heading">
                 <h2 id="checkout-step-heading" tabIndex={-1} className={styles.sectionHeading}>طريقة الاستلام</h2>
@@ -615,11 +653,6 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
                 )}
               </section>
             )}
-            <div className={styles.inlineActions}>
-              <Button type="submit" variant="secondary" disabled={submitting || (step === 3 && (blocked || unavailable))}>
-                {step < 3 ? 'متابعة' : 'تأكيد الطلب'}
-              </Button>
-            </div>
           </form>
 
           <aside className={styles.summaryAside} aria-label="ملخص الطلب">
@@ -640,13 +673,15 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
           </aside>
         </div>
 
-        <StickyBar hideOnInput>
+        {/* the ONE primary action: the step's action and the total, always visible (also while typing) */}
+        <StickyBar>
           <div className={styles.barStack}>
           {disabledReason && <p id="checkout-disabled-reason" className={styles.reason}>{disabledReason}</p>}
           <div className={styles.actions}>
-            {step > 1 && (
-              <Button variant="secondary" onClick={() => goToStep(step - 1)} disabled={submitting}>السابق</Button>
-            )}
+            <span className={styles.barTotal} aria-live="polite">
+              <span className={styles.barTotalLabel}>الإجمالي</span>
+              {quote.loading ? <span className={styles.barTotalPending}>…</span> : <Money value={totals.total} size="md" tone="primary" />}
+            </span>
             <Button
               type="submit"
               form="checkout-step-form"
@@ -657,7 +692,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
               disabled={submitting || items.length === 0 || (step === 3 && (blocked || unavailable))}
               className={styles.primaryAction}
             >
-              {step < 3 ? 'متابعة' : submitting ? 'جارٍ إنشاء الطلب...' : 'تأكيد الطلب'}
+              {submitting ? 'جارٍ إنشاء الطلب...' : STEPS[step - 1].action}
             </Button>
           </div>
           </div>

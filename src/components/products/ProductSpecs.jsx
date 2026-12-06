@@ -1,6 +1,6 @@
 import React from 'react';
 import SpecValue from '../../utils/formatSpecValue';
-import { Tag } from '../common';
+import Tag from '../common/Tag';
 import styles from './ProductSpecs.module.css';
 
 /**

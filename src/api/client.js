@@ -8,7 +8,7 @@
 import { parseErrorBody, TERMINAL_AUTH_CODES } from './errorMapper';
 import { newRequestId, clientHeaders } from '../utils/requestMeta';
 import { reportRequestFailure } from '../net/evidence.js';
-import { isAdminContext, describeAdminError } from '../admin/adminErrors.js';
+import { adminErrors } from '../admin/errorHook.js';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
 
@@ -120,7 +120,8 @@ function finishError(err, method, url) {
   if (!err.method) err.method = String(method || 'GET').toUpperCase();
   if (!err.path) err.path = pathOf(url);
   if (err.serverMessage === null) err.serverMessage = err.message;
-  if (isAdminContext()) err.message = describeAdminError(err, { fallback: err.message }).message;
+  const admin = adminErrors();
+  if (admin) err.message = admin.describeAdminError(err, { fallback: err.message }).message;
   return err;
 }
 
@@ -428,7 +429,30 @@ async function apiClientInner(endpoint, options = {}, retryOn401 = true) {
 // components mounting together (layout, banner, toast) share one request. Only calls
 // without an AbortSignal or custom headers are shared, so cancellation stays per-caller.
 const inflightGets = new Map();
+
+// Early requests (Round C.7): src/app/prefetch.js asks for a route's public catalog data while the route's JS is
+// still downloading. The answer is kept here for WARM_MS so the page that mounts a moment later reuses it instead of
+// asking again. Public catalog GETs only (never cart, orders, price locks or anything per user).
+const WARM_MS = 15000;
+export const PREFETCHABLE = /^\/(products(\/[^/?]+(\/related)?)?|brands|categories|shop|shipping-zones|content\/home-sections|announcements|promotions)(\?|$)/;
+const warmGets = new Map();
+export function prefetchGet(endpoint) {
+  if (!PREFETCHABLE.test(endpoint) || warmGets.has(endpoint)) return;
+  const p = apiClient(endpoint, { method: 'GET' });
+  warmGets.set(endpoint, p);
+  p.catch(() => warmGets.delete(endpoint));
+  setTimeout(() => { if (warmGets.get(endpoint) === p) warmGets.delete(endpoint); }, WARM_MS);
+}
+/** The early answer for `endpoint` while it is warm (every caller in the WARM_MS window shares it: the layout and
+ * the page both read /shop). After the window the network is asked again. */
+function takeWarm(endpoint) {
+  return warmGets.get(endpoint) || null;
+}
+export function _resetWarm() { warmGets.clear(); }
+
 function dedupedGet(endpoint, options) {
+  const warm = takeWarm(endpoint);
+  if (warm) return warm;
   if (options?.signal || options?.headers) {
     return apiClient(endpoint, { ...options, method: 'GET' });
   }

@@ -25,7 +25,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useToast } from '../../context/ToastContext';
-import { useMotionMode } from '../../motion';
+import { useMotionMode } from '../../motion/useMotionMode';
 import { authApi } from '../../api/auth';
 import { ordersApi } from '../../api/orders';
 import Page from '../../components/common/Page';

@@ -13,8 +13,7 @@
   border-radius: var(--radius-card);
   overflow: hidden;
   box-sizing: border-box;
-  animation: wexRise 300ms both;
-  animation-delay: calc(var(--i, 0) * 40ms);
+  animation: wexRise var(--motion-fast, 150ms) both; /* no per-card delay: content is never held back */
   transition: transform var(--motion-fast) var(--ease-standard), box-shadow var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard);
 }
 

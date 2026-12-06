@@ -1,22 +1,24 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import BottomTabBar from '../components/common/BottomTabBar';
-import SplashScreen from '../components/common/SplashScreen';
 import NetLine from '../net/NetLine.jsx';
 import { useViewSaved } from '../net/NetProvider.jsx';
-import PwaPrompt from '../components/common/PwaPrompt';
 import ScrollToTop from '../components/common/ScrollToTop';
-import DesktopHeader from '../components/desktop/DesktopHeader';
-import CartDrawer from '../components/desktop/CartDrawer';
-import PendingOrderBanner from '../components/common/PendingOrderBanner';
-import CompareTray from '../components/compare/CompareTray';
-import {
-  AnnouncementBanner,
-  AnnouncementToast,
-  OrdersDisabledBanner,
-  RecentPurchasesToast,
-  StoreFooter,
-} from '../components/store';
+
+// Round C.7 perf: widgets that are not needed to show the page load after it (own chunks, no fallback UI).
+// shown only when the shop has an announcement or paused orders
+const AnnouncementBanner = lazy(() => import('../components/store/AnnouncementBanner'));
+const OrdersDisabledBanner = lazy(() => import('../components/store/OrdersDisabledBanner'));
+// desktop-only chrome: phones never download it
+const DesktopHeader = lazy(() => import('../components/desktop/DesktopHeader'));
+const StoreFooter = lazy(() => import('../components/store/StoreFooter'));
+const PwaPrompt = lazy(() => import('../components/common/PwaPrompt'));
+const CartDrawer = lazy(() => import('../components/desktop/CartDrawer'));
+const PendingOrderBanner = lazy(() => import('../components/common/PendingOrderBanner'));
+const CompareTray = lazy(() => import('../components/compare/CompareTray'));
+const AnnouncementToast = lazy(() => import('../components/store/AnnouncementToast'));
+const RecentPurchasesToast = lazy(() => import('../components/store/RecentPurchasesToast'));
+const Later = ({ children }) => <Suspense fallback={null}>{children}</Suspense>;
 import { normalizeShopInfo } from '../utils/shopSettings';
 import { organizationLd, setJsonLd } from '../utils/seo';
 import { ordersApi } from '../api/orders';
@@ -34,31 +36,14 @@ export default function StoreLayout() {
   const { isAuthenticated, loading: authLoading } = useAuth();
   const { isDesktop } = useViewport();
 
-  const [showSplash, setShowSplash] = useState(() => {
-    try {
-      // Do not interrupt transaction / deep-link flows (checkout, cart, auth, direct orders)
-      const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
-      if (
-        pathname === '/checkout' ||
-        pathname === '/cart' ||
-        pathname === '/login' ||
-        pathname.startsWith('/auth') ||
-        pathname.startsWith('/orders/')
-      ) {
-        return false;
-      }
-      return !sessionStorage.getItem('wex_splash_shown');
-    } catch {
-      return false;
-    }
-  });
-
-  const [shopLoading, setShopLoading] = useState(true);
   const [activeOrderCount, setActiveOrderCount] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
   const [shopInfo, setShopInfo] = useState(null);
   const [announcements, setAnnouncements] = useState([]);
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
+  // the drawer's code loads the first time it is opened, then it stays mounted (open/close animation intact)
+  const [drawerUsed, setDrawerUsed] = useState(false);
+  useEffect(() => { if (isCartDrawerOpen) setDrawerUsed(true); }, [isCartDrawerOpen]);
   const [, setCustomTitle] = useState(null);
   const viewportRef = useRef(null);
   const scrollPositions = useRef({});
@@ -167,12 +152,7 @@ export default function StoreLayout() {
           setShopInfo(normalizeShopInfo(res.data));
         }
       })
-      .catch(() => {})
-      .finally(() => {
-        if (isMounted) {
-          setShopLoading(false);
-        }
-      });
+      .catch(() => {});
 
     api.get('/announcements')
       .then((res) => {
@@ -189,7 +169,6 @@ export default function StoreLayout() {
 
   useEffect(() => setJsonLd('ld-store', organizationLd(shopInfo)), [shopInfo]);
 
-  const isAppReady = !authLoading && !shopLoading;
 
   // Scroll Restoration / Keep-Alive Scroll Position
   useEffect(() => {
@@ -220,46 +199,40 @@ export default function StoreLayout() {
     return (
       <div className={styles.desktopShell}>
         <a href="#main-content" className={styles.skipLink}>انتقل إلى المحتوى الرئيسي</a>
-        {showSplash && (
-          <SplashScreen
-            isReady={isAppReady}
-            onFinish={() => setShowSplash(false)}
-          />
-        )}
 
-        <DesktopHeader onOpenCart={() => setIsCartDrawerOpen(true)} shopInfo={shopInfo} />
+        <Suspense fallback={<div className={styles.desktopHeaderSlot} />}><DesktopHeader onOpenCart={() => setIsCartDrawerOpen(true)} shopInfo={shopInfo} /></Suspense>
         <NetLine layout="store" onViewSaved={viewSaved} />
         {shopInfo && shopInfo.orders_enabled === false && (
           <div style={{ maxWidth: '1200px', marginInline: 'auto', paddingInline: 'var(--space-4)', width: '100%' }}>
-            <OrdersDisabledBanner message={shopInfo.orders_disabled_message} />
+            <Later><OrdersDisabledBanner message={shopInfo.orders_disabled_message} /></Later>
           </div>
         )}
         <div style={{ maxWidth: '1200px', marginInline: 'auto', paddingInline: 'var(--space-4)', width: '100%' }}>
-          <AnnouncementBanner announcements={announcements} />
+          {announcements.length > 0 && <Later><AnnouncementBanner announcements={announcements} /></Later>}
         </div>
-        <PendingOrderBanner />
+        <Later><PendingOrderBanner /></Later>
 
         <main id="main-content" className={styles.desktopMain} tabIndex={-1}>
           <Outlet context={{ shopInfo }} />
         </main>
 
-        <StoreFooter shopInfo={shopInfo} />
+        <Later><StoreFooter shopInfo={shopInfo} /></Later>
 
-        <CartDrawer
+        {drawerUsed && <Later><CartDrawer
           isOpen={isCartDrawerOpen}
           onClose={() => setIsCartDrawerOpen(false)}
           shopInfo={shopInfo}
-        />
+        /></Later>}
 
-        <AnnouncementToast announcements={announcements} />
-        <RecentPurchasesToast
+        <Later><AnnouncementToast announcements={announcements} /></Later>
+        <Later><RecentPurchasesToast
           tickerEnabled={shopInfo?.ticker_enabled !== false}
           isCartDrawerOpen={isCartDrawerOpen}
-        />
-        <CompareTray />
+        /></Later>
+        <Later><CompareTray /></Later>
 
         <ScrollToTop />
-        <PwaPrompt />
+        <Later><PwaPrompt /></Later>
       </div>
     );
   }
@@ -274,24 +247,18 @@ export default function StoreLayout() {
   return (
     <div className={styles.desktopViewport}>
       <a href="#main-content" className={styles.skipLink}>انتقل إلى المحتوى الرئيسي</a>
-      {showSplash && (
-        <SplashScreen
-          isReady={isAppReady}
-          onFinish={() => setShowSplash(false)}
-        />
-      )}
 
       <div className={styles.appShell} style={{ '--bottom-offset': bottomOffset }}>
         <NetLine layout="store" onViewSaved={viewSaved} />
         {shopInfo && shopInfo.orders_enabled === false && (
           <div style={{ paddingInline: 'var(--space-4)' }}>
-            <OrdersDisabledBanner message={shopInfo.orders_disabled_message} />
+            <Later><OrdersDisabledBanner message={shopInfo.orders_disabled_message} /></Later>
           </div>
         )}
         <div style={{ paddingInline: 'var(--space-4)' }}>
-          <AnnouncementBanner announcements={announcements} />
+          {announcements.length > 0 && <Later><AnnouncementBanner announcements={announcements} /></Later>}
         </div>
-        <PendingOrderBanner />
+        <Later><PendingOrderBanner /></Later>
 
         <main
           id="main-content"
@@ -315,19 +282,19 @@ export default function StoreLayout() {
           <BottomTabBar activeOrderCount={activeOrderCount} unreadCount={unreadCount} />
         )}
 
-        <CompareTray />
-        <AnnouncementToast announcements={announcements} />
-        <RecentPurchasesToast
+        <Later><CompareTray /></Later>
+        <Later><AnnouncementToast announcements={announcements} /></Later>
+        <Later><RecentPurchasesToast
           tickerEnabled={shopInfo?.ticker_enabled !== false}
           isCartDrawerOpen={isCartDrawerOpen}
-        />
+        /></Later>
 
-        <CartDrawer
+        {drawerUsed && <Later><CartDrawer
           isOpen={isCartDrawerOpen}
           onClose={() => setIsCartDrawerOpen(false)}
-        />
+        /></Later>}
 
-        <PwaPrompt />
+        <Later><PwaPrompt /></Later>
       </div>
     </div>
   );

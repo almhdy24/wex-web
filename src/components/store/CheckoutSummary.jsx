@@ -6,6 +6,7 @@ import Skeleton from '../common/Skeleton';
 import NoticeLine from '../common/NoticeLine';
 import { formatHoursAr } from '../../utils/arabicDuration';
 import styles from './CheckoutSummary.module.css';
+import { plural } from '../../utils/plural';
 
 /**
  * Order summary for checkout. Always on screen: a sticky aside on desktop, a collapsible panel on mobile
@@ -35,9 +36,8 @@ export default function CheckoutSummary({ items, totals, loading, deliveryChosen
         onClick={() => setOpen((o) => !o)}
       >
         <span id={`${panelId}-title`} className={styles.title}>ملخص الطلب</span>
-        <span className={styles.toggleTotal}>
-          <Money value={totals.total} size="md" tone="primary" />
-        </span>
+        {/* the total is shown once, in the total row below (and in the sticky bar) */}
+        <span className={styles.toggleCount}>{plural('قطعة', items.reduce((n, i) => n + (Number(i.quantity) || 0), 0))}</span>
         <ChevronDown size={18} aria-hidden="true" className={`${styles.chevron} ${expanded ? styles.chevronOpen : ''}`} />
       </button>
 

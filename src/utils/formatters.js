@@ -280,7 +280,9 @@ export function normalizeSudanPhone(input) {
   if (!input) return '';
   const ascii = toAsciiDigits(input);
   let cleaned = ascii.replace(/[^\d+]/g, '');
-  if (cleaned.startsWith('+249')) {
+  if (cleaned.startsWith('00249')) {
+    cleaned = '0' + cleaned.substring(5);
+  } else if (cleaned.startsWith('+249')) {
     cleaned = '0' + cleaned.substring(4);
   } else if (cleaned.startsWith('249')) {
     cleaned = '0' + cleaned.substring(3);

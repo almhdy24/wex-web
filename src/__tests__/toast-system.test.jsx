@@ -82,7 +82,10 @@ describe('shared toast system', () => {
     act(() => { api.apiError(err, 'تعذر'); });
     expect(screen.getByText('خطأ في الخادم')).toBeTruthy();
     expect(screen.queryByText(/req_5/)).toBeNull();
+    // the dialog's code is preloaded in idle time in the browser (Round C.7); here: load it, then open
+    await import('../components/common/ErrorDetailsDialog');
     await act(async () => { fireEvent.click(screen.getByText('التفاصيل')); });
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
     expect(screen.getByText('req_5')).toBeTruthy();
     expect(screen.queryByText('خطأ في الخادم')).toBeNull();
     await act(async () => { fireEvent.click(screen.getByText('انسخ الرقم')); });

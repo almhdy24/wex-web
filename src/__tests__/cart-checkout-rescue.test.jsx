@@ -135,7 +135,7 @@ describe('Phase 4: Cart, Checkout & Auth Sheet Rescue', () => {
       expect(html).toContain('رقم الهاتف');
       expect(html).toContain('يتواصل المتجر معك على هذا الرقم بشأن طلبك.');
       expect(html).toContain('0912345678');
-      expect(html).toContain('ملاحظات (اختياري)');
+      expect(html).toContain('أضف ملاحظة'); // notes collapsed behind one link (Round C.7)
 
       // Summary Card
       expect(html).toContain('ملخص الطلب');

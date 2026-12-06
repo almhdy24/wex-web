@@ -8,7 +8,9 @@ import { useFavorites } from '../../context/FavoritesContext';
 import { useToast } from '../../context/ToastContext';
 import { t } from '../../content/ar';
 import { t as copy } from '../../utils/strings';
-import { ProductImage, Price } from '../common';
+import ProductImage from '../common/ProductImage';
+import { imageSources } from '../../utils/imageVariants';
+import Price from '../common/Price';
 import LatinText from '../common/LatinText';
 import { triggerHaptic } from '../../utils/haptics';
 import styles from './ProductCard.module.css';
@@ -52,7 +54,8 @@ export default function ProductCard({ product, index, style = {} }) {
   const isOutOfStock =
     product.stock_status === 'out_of_stock' ||
     (product.stock_quantity !== undefined && product.stock_quantity <= 0);
-  const imageUrl = getProductImageUrl(
+  // the 480 px WebP variant (about 23 KB) before the JPEG thumbnail (about 36 KB): same size on a card
+  const imageUrl = (product.image ? imageSources(product.image).thumb : null) || getProductImageUrl(
     product.thumb_url ||
     product.image?.thumb_path ||
     product.primary_image ||

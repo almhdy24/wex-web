@@ -23,7 +23,7 @@ import {
   parseCatalogQuery, serializeCatalogQuery, toListParams, catalogKey, activeFilterChips,
   countActiveFilters, clearFilters, SORTS,
 } from '../../utils/catalogQuery';
-import { Stagger } from '../../motion';
+import Stagger from '../../motion/Stagger';
 import { pluralAr } from '../../utils/pluralAr';
 import styles from './CatalogPage.module.css';
 

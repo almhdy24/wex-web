@@ -5,6 +5,7 @@ import { isAdminDetailRoute } from '../app/adminRoutes';
 import AdminShell from '../components/admin/AdminShell';
 import UndoBar from '../features/undo/UndoBar';
 import UpdateToast from '../components/admin/UpdateToast';
+import '../admin/adminErrors.js'; // registers the admin error wording for the API client (errorHook.js)
 import '../styles/admin.css';
 
 /**

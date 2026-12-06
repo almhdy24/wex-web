@@ -1,6 +1,14 @@
-import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef, lazy, Suspense } from 'react';
 import { ToastContainer } from '../components/common/Toast';
-import ErrorDetailsDialog from '../components/common/ErrorDetailsDialog';
+// the details dialog (and its Dialog/Sheet/Modal code) loads only when someone opens it (Round C.7 perf)
+const loadDetailsDialog = () => import('../components/common/ErrorDetailsDialog');
+const ErrorDetailsDialog = lazy(loadDetailsDialog);
+// Fetched in idle time right after the page loads: the dialog is needed most when the network fails, which is
+// exactly when an on-demand chunk could not download.
+if (typeof window !== 'undefined') {
+  const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 2000));
+  idle(() => { loadDetailsDialog().catch(() => {}); });
+}
 import { buildApiErrorToast } from '../utils/apiToast';
 
 export const ToastContext = createContext(null);
@@ -175,7 +183,7 @@ export function ToastProvider({ children }) {
     >
       {children}
       <ToastContainer toasts={toasts} onDismiss={removeToast} onDetails={setDetailsId} />
-      {detailsId ? <ErrorDetailsDialog requestId={detailsId} onClose={() => setDetailsId(null)} /> : null}
+      {detailsId ? <Suspense fallback={null}><ErrorDetailsDialog requestId={detailsId} onClose={() => setDetailsId(null)} /></Suspense> : null}
     </ToastContext.Provider>
   );
 }

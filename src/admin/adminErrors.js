@@ -2,6 +2,7 @@
 // Says what happened and what to do, in plain Arabic, and always carries the reference id (X-Request-Id) and a
 // details line (method, path, status). Storefront phrases (store homepage, browse, WhatsApp order) never reach the admin:
 // a server message that contains one is replaced, whatever the status.
+import { registerAdminErrors } from './errorHook.js';
 
 /** Phrases that belong to the storefront only. Any server text containing one is never shown in the admin. */
 export const STOREFRONT_PHRASES = ['الصفحة الرئيسية للمتجر', 'عد إلى الصفحة الرئيسية', 'تابع التصفح', 'اطلب عبر واتساب', 'تصفّح البيانات المحفوظة'];
@@ -120,3 +121,6 @@ export function errorDetails(e) {
   const st = status ? String(status) : e.code === 'TIMEOUT' ? 'انتهت المهلة' : 'بلا رد';
   return `${e.method || 'GET'} ${e.path || ''} · ${st}`.trim();
 }
+
+// the API client and the shared mapper use this wording on admin screens (see errorHook.js)
+registerAdminErrors({ isAdminContext, describeAdminError });

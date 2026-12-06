@@ -1,9 +1,11 @@
 @import './tokens.css';
-/* Self-hosted IBM Plex Sans Arabic (OFL). Regular + SemiBold are preloaded in index.html. */
-@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/IBMPlexSansArabic-Regular.ttf') format('truetype'); }
-@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 500; font-style: normal; font-display: swap; src: url('/fonts/IBMPlexSansArabic-Medium.ttf') format('truetype'); }
-@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 600; font-style: normal; font-display: swap; src: url('/fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype'); }
-@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 700; font-style: normal; font-display: swap; src: url('/fonts/IBMPlexSansArabic-Bold.ttf') format('truetype'); }
+/* Self-hosted IBM Plex Sans Arabic (OFL), WOFF2 subsets (Latin-1, Arabic, presentation forms, punctuation; all
+   layout features kept): about 57-61 KB instead of 236-245 KB TTF. Regular + SemiBold are preloaded in index.html.
+   Regenerate: see docs/PERFORMANCE-BASELINE.md (pyftsubset command). TTF stays as the fallback source. */
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/IBMPlexSansArabic-Regular.woff2') format('woff2'), url('/fonts/IBMPlexSansArabic-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 500; font-style: normal; font-display: swap; src: url('/fonts/IBMPlexSansArabic-Medium.woff2') format('woff2'), url('/fonts/IBMPlexSansArabic-Medium.ttf') format('truetype'); }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 600; font-style: normal; font-display: swap; src: url('/fonts/IBMPlexSansArabic-SemiBold.woff2') format('woff2'), url('/fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype'); }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 700; font-style: normal; font-display: swap; src: url('/fonts/IBMPlexSansArabic-Bold.woff2') format('woff2'), url('/fonts/IBMPlexSansArabic-Bold.ttf') format('truetype'); }
 
 /* CSS Reset & Box Sizing */
 *, *::before, *::after {

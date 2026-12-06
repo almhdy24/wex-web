@@ -3,7 +3,8 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 // Layouts
 import StoreLayout from '../layouts/StoreLayout';
-import AdminLayout from '../layouts/AdminLayout';
+// Admin shell is lazy: shoppers never download AdminShell, admin copy or the admin API client (Round C.7 perf).
+const AdminLayout = lazy(() => import('../layouts/AdminLayout'));
 
 // Common guards & errors
 import { ADMIN_ROUTES } from './adminRoutes';
@@ -212,7 +213,7 @@ export const router = createBrowserRouter([
     path: '/admin',
     element: (
       <RoleGuard allowedRoles={['staff', 'admin']}>
-        <AdminLayout />
+        <Suspense fallback={<PageFallback />}><AdminLayout /></Suspense>
       </RoleGuard>
     ),
     errorElement: <RouteErrorPage homePath="/admin" />,

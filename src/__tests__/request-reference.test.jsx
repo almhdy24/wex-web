@@ -85,6 +85,7 @@ describe('error details dialog', () => {
     render(<ToastProvider><Probe /></ToastProvider>);
     act(() => { toastApi.apiError(new ApiError('خطأ في الخادم', 500, null, null, { code: 'SERVER_ERROR', requestId: ID }), 'تعذر'); });
     await act(async () => { fireEvent.click(screen.getByText('التفاصيل')); });
+    await screen.findByText('انسخ الرقم'); // the dialog's code loads on demand (Round C.7), then renders
   };
 
   it('shows the failed request id and copies it', async () => {

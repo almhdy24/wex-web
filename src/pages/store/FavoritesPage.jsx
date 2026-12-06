@@ -14,7 +14,7 @@ import { useToast } from '../../context/ToastContext';
 import { formatSdg, getProductImageUrl, getConditionLabel } from '../../utils/formatters';
 import { getProductUrl } from '../../utils/productUrl';
 import { pluralAr } from '../../utils/pluralAr';
-import { ProductImage } from '../../components/common';
+import ProductImage from '../../components/common/ProductImage';
 import LatinText from '../../components/common/LatinText';
 import { ProductCardSkeleton } from '../../components/common/Skeleton';
 import SpecValue from '../../utils/formatSpecValue';

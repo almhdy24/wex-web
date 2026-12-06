@@ -106,8 +106,9 @@ export default function ProductDetailPage({
 
   const schema = useSpecSchema(product ? (product.subcategory || product.type) : null);
 
-  // Related devices: one cached request per product, skipped in Data Saver. Keyed on the slug only.
-  const productSlug = product?.slug ?? null;
+  // Related devices: one cached request per product, skipped in Data Saver. Asked by the URL slug right away, in
+  // parallel with the product itself (it used to wait for the product response: one extra round trip).
+  const productSlug = slug || product?.slug || null;
   useEffect(() => {
     if (initialRelated !== null || !productSlug || isDataSaver()) return undefined;
     const controller = new AbortController();

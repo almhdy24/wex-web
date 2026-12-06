@@ -24,9 +24,14 @@ import Page from '../../components/common/Page';
 import BrandRibbons from '../../components/common/BrandRibbons';
 import TrustPoints from '../../components/common/TrustPoints';
 import { PromoCarousel, PromoStrip } from '../../components/promo/PromoCarousel';
-import { Reveal, Stagger } from '../../motion';
+import Reveal from '../../motion/Reveal';
+import Stagger from '../../motion/Stagger';
 import { formatPriceUpdateCaption } from '../../utils/formatters';
 import { getRecentlyViewed } from '../../utils/localList';
+import { swrCache } from '../../utils/swrCache';
+
+/** The last home data, shown first on the next visit while the page refreshes it (Round C.7). */
+const HOME_KEY = 'home_v1';
 import { t as copy } from '../../utils/strings';
 import { normalizeShopInfo, buildWhatsAppLink } from '../../utils/shopSettings';
 import styles from './HomePage.module.css';
@@ -63,15 +68,17 @@ export default function HomePage({
   const { totalItems } = useCart();
   const { favoriteCount } = useFavorites();
 
-  const [shopInfo, setShopInfo] = useState(() => (initialShopInfo ? normalizeShopInfo(initialShopInfo) : null));
-  const [products, setProducts] = useState(initialProducts);
-  const [brands, setBrands] = useState([]);
-  const [loading, setLoading] = useState(initialLoading);
+  // a saved copy renders at once (no skeleton); the effect below refreshes it in the background
+  const [saved] = useState(() => (initialProducts.length || !initialLoading ? null : swrCache.get(HOME_KEY)?.data || null));
+  const [shopInfo, setShopInfo] = useState(() => (initialShopInfo ? normalizeShopInfo(initialShopInfo) : saved?.shopInfo || null));
+  const [products, setProducts] = useState(() => saved?.products || initialProducts);
+  const [brands, setBrands] = useState(() => saved?.brands || []);
+  const [loading, setLoading] = useState(saved ? false : initialLoading);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [homeSections, setHomeSections] = useState([]);
+  const [homeSections, setHomeSections] = useState(() => saved?.homeSections || []);
   // Categories that really have products (a tile for an empty category is a dead end).
-  const [liveTypes, setLiveTypes] = useState(() => CATEGORY_TILES.map((c) => c.type).filter((tp) => initialProducts.some((p) => p?.type === tp)));
+  const [liveTypes, setLiveTypes] = useState(() => saved?.liveTypes || CATEGORY_TILES.map((c) => c.type).filter((tp) => initialProducts.some((p) => p?.type === tp)));
   const [recent] = useState(() => getRecentlyViewed().slice(0, 8));
   const [attempt, setAttempt] = useState(0);
   const needsLoad = useRef(false);
@@ -82,8 +89,10 @@ export default function HomePage({
   useEffect(() => {
     let isMounted = true;
     async function loadData() {
+      // with a copy on screen the refresh is silent: no skeleton, and a failure keeps the copy
+      const quiet = needsLoad.current === false;
       try {
-        setLoading(true);
+        if (!quiet) setLoading(true);
         setError(null);
         const typeProbes = CATEGORY_TILES.map((c) => productsApi.getProducts({ type: c.type, per_page: 1 })
           .then((r) => (Array.isArray(r?.data) && r.data.length > 0 ? c.type : null))
@@ -106,14 +115,22 @@ export default function HomePage({
           })
         );
         if (isMounted) {
-          setShopInfo(shopRes?.data ? normalizeShopInfo(shopRes.data) : null);
-          setProducts(prodsRes?.data || []);
-          setBrands(Array.isArray(brandsRes?.data) ? brandsRes.data : []);
-          setLiveTypes(probed.filter(Boolean));
-          setHomeSections(sectionsWithProducts.filter((sec) => sec.products.length > 0));
+          const fresh = {
+            shopInfo: shopRes?.data ? normalizeShopInfo(shopRes.data) : null,
+            products: prodsRes?.data || [],
+            brands: Array.isArray(brandsRes?.data) ? brandsRes.data : [],
+            liveTypes: probed.filter(Boolean),
+            homeSections: sectionsWithProducts.filter((sec) => sec.products.length > 0),
+          };
+          setShopInfo(fresh.shopInfo);
+          setProducts(fresh.products);
+          setBrands(fresh.brands);
+          setLiveTypes(fresh.liveTypes);
+          setHomeSections(fresh.homeSections);
+          if (fresh.products.length) swrCache.set(HOME_KEY, fresh);
         }
       } catch (err) {
-        if (isMounted) setError(err.message || 'تعذر تحميل بيانات المتجر');
+        if (isMounted && !quiet) setError(err.message || 'تعذر تحميل بيانات المتجر');
       } finally {
         if (isMounted) setLoading(false);
       }

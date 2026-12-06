@@ -16,12 +16,15 @@ const TTL = { facets: 60_000, config: 300_000, schema: 300_000, related: 120_000
  * @param {() => Promise<T>} load
  * @returns {Promise<T>} the response envelope ({data, meta, ...}) as returned by the client
  */
+const pending = new Map();
 async function cached(key, ttl, load) {
   const hit = swrCache.get(key);
   if (hit && hit.expiresAt > Date.now()) return /** @type {T} */ (hit.data);
-  const data = await load();
-  swrCache.set(key, data, ttl);
-  return data;
+  // callers that ask at the same moment share one request (the layout and the page both need app-config)
+  if (pending.has(key)) return pending.get(key);
+  const p = load().then((data) => { swrCache.set(key, data, ttl); return data; }).finally(() => pending.delete(key));
+  pending.set(key, p);
+  return p;
 }
 
 /** @param {Record<string, string|number|boolean|null|undefined>} params */

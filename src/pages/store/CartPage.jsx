@@ -10,8 +10,7 @@ import DiscountLabel from '../../components/store/DiscountLabel';
 import { normalizeShopInfo, appDiscountPercent, appDiscountAmount } from '../../utils/shopSettings';
 import { productsApi } from '../../api/products';
 import { swrCache } from '../../utils/swrCache';
-import { useCountUp } from '../../motion';
-import { ProductTypeSvg } from '../../components/common';
+import ProductTypeSvg from '../../components/common/ProductTypeSvg';
 import AppBar from '../../components/common/AppBar';
 import BrandRibbons from '../../components/common/BrandRibbons';
 import Button from '../../components/common/Button';
@@ -56,7 +55,6 @@ export default function CartPage() {
   const discountPercent = appDiscountPercent(shopInfo);
   const discount = appDiscountAmount(estimatedSubtotalSdg, shopInfo);
   const total = Math.max(0, estimatedSubtotalSdg - discount);
-  const [animatedTotal, countUpRef] = useCountUp(total, 600);
 
   useEffect(() => {
     refreshCartPrices();
@@ -272,8 +270,8 @@ export default function CartPage() {
 
           <div className={styles.totalRow}>
             <span className={styles.totalLabel}>الإجمالي</span>
-            <div className={styles.totalValueCol} ref={countUpRef}>
-              <Price value={animatedTotal} size="lg" tone="primary" />
+            <div className={styles.totalValueCol}>
+              <Price value={total} size="lg" tone="primary" />
             </div>
           </div>
         </div>

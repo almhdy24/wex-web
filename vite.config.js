@@ -56,7 +56,11 @@ export default defineConfig({
       // The plugin must not generate its own, which would shadow it in dist.
       manifest: false,
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        // Round C.7: shoppers no longer download every admin page and splash image in the background after the first
+        // visit (production precached 209 files, 56 of them admin). Admin chunks load on demand; fonts are cached
+        // when first used (runtime route in src/sw.js).
+        globIgnores: ['**/assets/Admin*', '**/assets/admin*', 'admin/**', 'splash/**', 'og-share-*'],
       }
     })
   ],
@@ -89,6 +93,8 @@ export default defineConfig({
     },
   },
   build: {
+    // read by scripts/check-bundle-budget.mjs (route JS budget), then deleted from dist
+    manifest: true,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -99,9 +105,8 @@ export default defineConfig({
           ) {
             return 'vendor-react';
           }
-          if (id.includes('node_modules/lucide-react/')) {
-            return 'vendor-icons';
-          }
+          // lucide icons are NOT forced into one chunk: each route gets only the icons it uses (the shared chunk carried
+          // every admin icon into the storefront first load).
         },
       },
     },

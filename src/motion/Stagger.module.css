@@ -6,9 +6,9 @@
   opacity: 0;
   transform: translateY(12px);
   animation-name: staggerEntrance;
-  animation-duration: var(--motion-base, 250ms);
+  animation-duration: var(--motion-fast, 150ms);
   animation-timing-function: var(--ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
-  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+  animation-delay: 0ms; /* Round C.7: no staggered reveal on the critical path */
   animation-fill-mode: forwards;
   will-change: opacity, transform;
 }
@@ -40,6 +40,6 @@
 
 :global(html[data-motion="lite"]) .stagger > * {
   animation-duration: var(--motion-fast, 150ms);
-  animation-delay: calc(min(var(--i, 0), 8) * 20ms);
+  animation-delay: 0ms;
   transform: translateY(6px);
 }
