@@ -3,6 +3,7 @@
 import { hasArabic } from './formLogic';
 import { calmServerMessage } from '../../../utils/formValidation';
 import { cleanSpecs, validateSpecs, isEmptyValue } from './specModel';
+import { canonicalGraphics } from '../../../data/laptopCatalog';
 
 export const TYPE_SLUG = { laptop: 'laptops', phone: 'phones', accessory: 'accessories' };
 export const CONDITIONS = [
@@ -84,12 +85,19 @@ const intOrNull = (v) => (v === '' || v == null ? null : Number(v));
  * form -> POST/PATCH body. `status` overrides the form's visibility (save as draft / publish).
  * spec_data arrays stay arrays (multiselect) and `<key>_other` is only sent when "other" is chosen.
  */
+/** Typed graphics names become the catalog's one spelling ("Intel(R) Iris(R)Xe Graphics" -> "Iris Xe"). */
+export function canonicalSpecText(spec) {
+  if (!spec || typeof spec.gpu_model !== 'string') return spec;
+  const g = canonicalGraphics(spec.gpu_model);
+  return g && g.m !== spec.gpu_model ? { ...spec, gpu_model: g.m } : spec;
+}
+
 export function buildProductPayload(form, { fields = [], categoryId = null, status, editing = false } = {}) {
   const accessory = form.type === 'accessory';
   const price = intOrNull(form.price_aed);
   const compare = intOrNull(form.compare_at_price);
   const warranty = intOrNull(form.warranty_days);
-  const spec_data = cleanSpecs(fields, form.specs);
+  const spec_data = canonicalSpecText(cleanSpecs(fields, form.specs));
   return {
     name: form.name.trim(),
     type: form.type,
@@ -231,7 +239,7 @@ export function mapApiFieldErrors(fields, specFields = []) {
  * kind: schema_outdated | conflict | validation | server | other
  */
 export function classifySaveError(err, describe, specFields = []) {
-  const info = describe(err, 'تعذر حفظ الجهاز');
+  const info = describe(err, 'تعذر حفظ الجهاز', { labels: (k) => fieldLabel(k, specFields) });
   const fieldErrs = mapApiFieldErrors(err?.fields ?? err?.errors, specFields);
   let kind = 'other';
   if (info.code === 'SCHEMA_OUTDATED') kind = 'schema_outdated';
@@ -243,7 +251,9 @@ export function classifySaveError(err, describe, specFields = []) {
   }
   // never raw JSON or English: one calm Arabic line, the reference id travels separately
   const message = calmServerMessage(info.message);
-  return { kind, message, requestId: info.requestId, code: info.code, status: info.status, fieldErrors: fieldErrs };
+  // network/timeout failures keep the form on this device and retry (useProductSave); the bar says so calmly
+  if (info.status === 0 || err?.code === 'TIMEOUT' || err?.code === 'NETWORK_ERROR') kind = 'network';
+  return { kind, message, requestId: info.requestId, code: info.code, status: info.status, fieldErrors: fieldErrs, details: info.details || '' };
 }
 
 export const hasContent = (form) =>

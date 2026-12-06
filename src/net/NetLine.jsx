@@ -29,10 +29,12 @@ export default function NetLine({ layout = 'store', onViewSaved }) {
   const { monitor, whatsapp } = useNetContext();
   const { kind, snapshotAt, dismissed } = useNetState();
   // The live region stays mounted so screen readers announce the text when it appears.
-  const text = kind ? t(TEXT[kind]) : '';
+  const admin = layout === 'admin';
+  // the admin gets admin wording and no storefront actions (WhatsApp order, saved catalog)
+  const text = kind ? t(admin && kind === 'server_down' ? 'net.admin_server_down' : TEXT[kind]) : '';
   const problem = isProblem(kind);
   const showAge = snapshotAt !== null && (kind === 'no_internet' || kind === 'device_offline' || kind === 'server_down');
-  const wa = whatsapp ? `https://wa.me/${String(whatsapp).replace(/\D/g, '')}` : '';
+  const wa = whatsapp && !admin ? `https://wa.me/${String(whatsapp).replace(/\D/g, '')}` : '';
 
   return (
     <div

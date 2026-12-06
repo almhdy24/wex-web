@@ -138,7 +138,9 @@ describe('publish and draft', () => {
   it('Save draft never blocks on validation: an unnamed draft is stored with a placeholder name', async () => {
     mount('/admin/products/new?type=laptop');
     await ready();
-    fireEvent.click(screen.getByRole('button', { name: 'حفظ كمسودة' }));
+    // the secondary action lives in the bar's "more" menu (one compact row)
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات أخرى' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'حفظ كمسودة' }));
     await waitFor(() => expect(api.createProduct).toHaveBeenCalled());
     const body = api.createProduct.mock.calls[0][0];
     expect(body.status).toBe('draft');
@@ -147,8 +149,9 @@ describe('publish and draft', () => {
 
   it('Save draft without a category stays on the device and says so', async () => {
     mount('/admin/products/new');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'حفظ كمسودة' })).toBeTruthy());
-    fireEvent.click(screen.getByRole('button', { name: 'حفظ كمسودة' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'إجراءات أخرى' })).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'إجراءات أخرى' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'حفظ كمسودة' }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith(expect.stringMatching(/على هذا الجهاز/)));
     expect(api.createProduct).not.toHaveBeenCalled();
   });

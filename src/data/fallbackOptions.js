@@ -322,8 +322,24 @@ export const FALLBACK_OPTIONS = {
      "label": "Windows 11"
     },
     {
+     "value": "win11_home",
+     "label": "Windows 11 Home"
+    },
+    {
+     "value": "win11_pro",
+     "label": "Windows 11 Pro"
+    },
+    {
      "value": "win10",
      "label": "Windows 10"
+    },
+    {
+     "value": "win10_home",
+     "label": "Windows 10 Home"
+    },
+    {
+     "value": "win10_pro",
+     "label": "Windows 10 Pro"
     },
     {
      "value": "macos",

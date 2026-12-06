@@ -1,5 +1,6 @@
-import { t } from '../../../utils/strings';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNetState, useNetRetry } from '../../../net/NetProvider.jsx';
+import { isProblem } from '../../../net/monitor.js';
 import { adminApi } from '../../../api/admin';
 import { describeApiError } from '../../../api/errorMapper';
 import { useToast } from '../../../context/ToastContext';
@@ -8,6 +9,13 @@ import { buildProductPayload, validateProduct, validateOne, classifySaveError, f
 import { missingSummary } from '../../../utils/formValidation';
 
 const AUTOSAVE_MS = 25000;
+/** Waits before each automatic retry of a save that failed on the network (then every 2 minutes). */
+export const RETRY_DELAYS_MS = [5000, 15000, 30000, 60000, 120000];
+export const retryDelay = (attempt) => RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)];
+const NET_TEXT = {
+  offline: 'لم يُحفظ بعد: الهاتف غير متصل بالإنترنت. البيانات محفوظة على هذا الجهاز، ويُعاد الحفظ تلقائياً عند عودة الاتصال.',
+  network: 'لم يُحفظ بعد: تعذر الوصول إلى الخادم. البيانات محفوظة على هذا الجهاز، ويُعاد الحفظ تلقائياً.',
+};
 const clock = () => new Date().toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
 
 /**
@@ -25,6 +33,30 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
   const busy = useRef(false);
   const queued = useRef(null);
   const [autoBusy, setAutoBusy] = useState(false);
+  // automatic retry of a save that failed on the network: same status, backoff, and at once when the device is online
+  const retry = useRef({ status: null, attempt: 0, timer: null });
+  const saveLater = useRef(null);
+  const cancelRetry = () => {
+    if (retry.current.timer) window.clearTimeout(retry.current.timer);
+    retry.current = { status: null, attempt: 0, timer: null };
+  };
+  const scheduleRetry = (status) => {
+    if (retry.current.timer) window.clearTimeout(retry.current.timer);
+    const attempt = retry.current.status === status ? retry.current.attempt : 0;
+    const timer = window.setTimeout(() => saveLater.current?.(status, true), retryDelay(attempt));
+    retry.current = { status, attempt: attempt + 1, timer };
+  };
+  useEffect(() => () => { if (retry.current.timer) window.clearTimeout(retry.current.timer); }, []);
+  // Network State v3 decides when the connection is back (src/net); the pending save then runs at once,
+  // and the retry button on the network line also retries it.
+  const { kind: netKind } = useNetState();
+  const prevNet = useRef(netKind);
+  useEffect(() => {
+    const was = prevNet.current;
+    prevNet.current = netKind;
+    if (isProblem(was) && !isProblem(netKind) && retry.current.status) saveLater.current?.(retry.current.status, true);
+  }, [netKind]);
+  useNetRetry(() => { if (retry.current.status) saveLater.current?.(retry.current.status, true); });
 
   const persist = useCallback(async (status) => {
     // a draft never needs a finished name: an empty or too short one gets a dated placeholder
@@ -39,11 +71,13 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
     return id;
   }, [form, fields, categoryId, pid, setPid, serverStatus, onStatus]);
 
-  const save = useCallback(async (status) => {
+  const save = useCallback(async (status, automatic = false) => {
     if (busy.current) { queued.current = status; return; } // an autosave is in flight: run this save right after it
+    if (!automatic) cancelRetry();
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      // The shared network line (src/net) explains the state; the form only keeps what the user typed.
-      setSaveError({ message: t('net.device_offline'), kind: 'offline' });
+      // nothing is lost: the local draft keeps the form, the 'online' event (or the timer) saves it again
+      setSaveError({ message: NET_TEXT.offline, kind: 'offline' });
+      scheduleRetry(status);
       return;
     }
     const draft = status === 'draft';
@@ -68,6 +102,7 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
     setErrors({});
     try {
       const id = await persist(status);
+      cancelRetry();
       const failed = await imgs.sync(id);
       markClean();
       setSavedAt(clock());
@@ -81,6 +116,12 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
       }
     } catch (err) {
       const info = classifySaveError(err, describeApiError, fields);
+      if (info.kind === 'network') {
+        setSaveError({ ...info, message: navigator.onLine === false ? NET_TEXT.offline : NET_TEXT.network });
+        scheduleRetry(status);
+        return;
+      }
+      cancelRetry();
       setSaveError(info);
       if (Object.keys(info.fieldErrors).length) {
         setErrors(info.fieldErrors);
@@ -105,6 +146,7 @@ export default function useProductSave({ form, fields, categoryId, privateKeys, 
 
   const saveRef = useRef(save);
   saveRef.current = save;
+  saveLater.current = (st, auto) => saveRef.current?.(st, auto);
 
   // Silent server autosave as draft.
   const canAuto = shouldAutosave({ dirty, saving, type: form.type, name: form.name, formStatus: form.status, pid, serverStatus: serverStatus.current });

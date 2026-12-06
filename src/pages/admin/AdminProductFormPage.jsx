@@ -9,7 +9,9 @@ import Page from '../../components/common/Page';
 import { Skeleton } from '../../components/common/Skeleton';
 import Button from '../../components/common/Button';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
-import { localError } from '../../utils/uiError';
+import { resolveCustom, rememberCustom, queueSharedSave, flushQueue } from './productForm/customOptions';
+import { useCapabilities, canSaveSharedOption, missingFeatures, mismatchLine, FORM_FEATURES } from '../../admin/capabilities';
+import AdminErrorNote from '../../admin/AdminErrorNote';
 import { describeApiError } from '../../api/errorMapper';
 import SectionNav from '../../components/admin/SectionNav';
 import FormSection from './productForm/FormSection';
@@ -179,13 +181,17 @@ export default function AdminProductFormPage() {
   const similar = useSimilarNames(form.name, nameTouched || editing);
   const nameWarn = useMemo(() => typoWarning(form.name) || duplicateWarning(form.name, similar, editing ? form.name : ''), [form.name, similar, editing]);
 
-  const addOption = async (field, label) => {
-    const res = await adminApi.addFieldOption(field.id, label);
-    const o = res.data || {};
-    if (o.value === undefined || o.value === null || o.value === '') throw localError('تعذر قراءة الخيار الجديد، أعد المحاولة');
-    await data.reloadSchema();
-    return { value: o.value, label: o.label_ar || o.label || label };
+  // Custom option: applied to the product locally at once, remembered for this category in this browser, and saved to
+  // the shared list in the background only when the server can take it (never blocks, never a red error).
+  const caps = useCapabilities();
+  const addOption = (field, label) => {
+    const r = resolveCustom(field, label);
+    rememberCustom(form.type, field.key, r.label);
+    if (r.kind !== 'option' && canSaveSharedOption(caps, field)) queueSharedSave(field.id, r.label, { onSaved: () => data.reloadSchema?.() });
+    return r;
   };
+  useEffect(() => { if (caps?.known && caps.specEngine) flushQueue({ onSaved: () => data.reloadSchema?.() }); }, [caps]); // eslint-disable-line react-hooks/exhaustive-deps
+  const capsLine = mismatchLine(missingFeatures(caps, FORM_FEATURES.product));
   const createType = async (label) => {
     const accessories = data.categories.find((c) => c.slug === 'accessories');
     const res = await adminApi.createProductType({ category_id: accessories?.id, key: `type_${Date.now().toString(36)}`, label_ar: label });
@@ -223,10 +229,9 @@ export default function AdminProductFormPage() {
       <Page className={styles.page}>
         <h1 className={styles.title}>تعذر تحميل الجهاز</h1>
         <div className={styles.banner} role="alert">
-          <span>{loadError.message}{loadError.requestId ? ` · رقم المرجع: ${loadError.requestId}` : ''}</span>
+          <AdminErrorNote error={loadError} onCopy={copyText} />
           <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Button size="sm" onClick={() => setReloadTick((n) => n + 1)}>أعد المحاولة</Button>
-            {loadError.requestId ? <Button size="sm" variant="secondary" onClick={() => copyText(loadError.requestId)}>نسخ رقم المرجع</Button> : null}
             <Button size="sm" variant="ghost" onClick={() => navigate('/admin/products')}>العودة إلى المنتجات</Button>
           </span>
         </div>
@@ -274,6 +279,7 @@ export default function AdminProductFormPage() {
         <Link to="/admin/products" className={styles.back}><ArrowRight size={14} aria-hidden="true" /> العودة إلى المنتجات</Link>
         <h1 className={styles.title}>{editing && form.name ? `تعديل: ${form.name}` : 'إضافة جهاز جديد'}</h1>
       </div>
+      {capsLine ? <p className={styles.capsLine} role="status" data-testid="caps-line">{capsLine}</p> : null}
       {data.lookupFailed ? (
         <div className={styles.banner} role="alert">
           <span>تعذر تحميل بعض القوائم (الفئات أو الماركات أو سعر الصرف).</span>
@@ -310,7 +316,8 @@ export default function AdminProductFormPage() {
         error={S.saveError}
         onCopyRef={copyText}
         onDismissError={() => S.setSaveError(null)}
-        draftLabel={isPublished ? 'إخفاء عن المتجر' : 'حفظ كمسودة'}
+        state={!pid ? 'new' : serverStatus.current === 'published' ? 'published' : serverStatus.current === 'archived' ? 'hidden' : 'draft'}
+        draftLabel={isPublished ? 'إخفاء عن المتجر…' : 'حفظ كمسودة'}
         onDraft={() => (isPublished ? setConfirmHide(true) : S.save('draft'))}
         missing={S.attempted ? missing : []}
         onMissing={(list) => { const errs = validateProduct(form, fields); setErrors(errs); window.setTimeout(() => focusInvalidField(list[0]?.key) || focusError(list[0]?.key), 60); }}

@@ -442,3 +442,10 @@
 }
 .quickChip:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 .suggest { align-self: flex-start; }
+
+/* version guard: the live API lacks a feature this admin build uses (one calm line, not a banner) */
+.capsLine {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--wex-text-secondary);
+}

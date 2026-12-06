@@ -52,7 +52,8 @@ describe('Phase 4: Products List & Multi-Section Product Form Unit Tests', () =>
     expect(html).toContain('إضافة جهاز جديد');
     ['نوع المنتج', 'المعلومات الأساسية', 'الصور', 'المواصفات', 'إضافات', 'كما سيظهر للعميل'].forEach((l) => expect(html).toContain(l));
     ['حواسيب', 'هواتف', 'ملحقات'].forEach((l) => expect(html).toContain(l));
-    expect(html).toContain('حفظ كمسودة');
+    expect(html).toContain('إجراءات أخرى'); // save as draft sits in the bar's more menu
+    expect(html).toContain('جهاز جديد');
     expect(html).toContain('لا تظهر للعملاء');
   });
 });

@@ -59,6 +59,9 @@
 
 .inlineAdd input {
   flex: 1 1 160px;
+  text-align: start;
+  unicode-bidi: plaintext;
+  text-overflow: clip;
   min-inline-size: 0;
   min-block-size: 44px;
   padding-inline: var(--space-3);
@@ -74,9 +77,9 @@
   outline-offset: var(--focus-ring-offset);
 }
 
-.addError {
+.addNote {
   inline-size: 100%;
   margin: 0;
-  color: var(--wex-danger);
+  color: var(--wex-text-secondary);
   font-size: var(--text-caption);
 }

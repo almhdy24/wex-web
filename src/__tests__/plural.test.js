@@ -40,7 +40,7 @@ describe('t() strings', () => {
     expect(() => t('nope')).toThrow();
     expect(() => t('notify.paid')).toThrow();
   });
-  it('seeded with 142 keys', () => {
-    expect(Object.keys(STRINGS)).toHaveLength(142);
+  it('seeded with 143 keys', () => {
+    expect(Object.keys(STRINGS)).toHaveLength(143); // +net.admin_server_down (round C.7)
   });
 });

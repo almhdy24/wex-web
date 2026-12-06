@@ -16,6 +16,7 @@
 }
 .close { border: 0; background: transparent; }
 .otherInput {
+  text-align: start; unicode-bidi: plaintext;
   inline-size: 100%; box-sizing: border-box; min-block-size: 48px; padding-inline: var(--space-3);
   border: 1px solid var(--wex-border); border-radius: var(--radius-input); background: var(--wex-white); color: var(--wex-navy); font: inherit; font-size: var(--text-body);
 }

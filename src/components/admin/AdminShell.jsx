@@ -1,4 +1,5 @@
 import NetLine from '../../net/NetLine.jsx';
+import BuildInfo from '../../admin/BuildInfo';
 import { useViewSaved } from '../../net/NetProvider.jsx';
 import { dashboardCache } from '../../features/dashboard/sharedDashboard';
 import { visibleExchangeRate } from '../../features/dashboard/dashboardLogic';
@@ -883,6 +884,7 @@ export default function AdminShell({ children }) {
             <LogOut size={20} />
             <span>{adminAr.brand.logout}</span>
           </button>
+          <BuildInfo />
         </div>
       </Sheet>
 

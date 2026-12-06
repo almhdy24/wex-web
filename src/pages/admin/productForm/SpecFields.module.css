@@ -89,6 +89,24 @@
 
 .addRow {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* a value added earlier for this category (remembered in this browser): one tap applies it again */
+.customChip {
+  min-block-size: 36px;
+  max-inline-size: 100%;
+  padding-inline: var(--space-3);
+  border: 1px dashed var(--wex-border);
+  border-radius: var(--radius-pill, 999px);
+  background: transparent;
+  color: var(--wex-navy);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
 .help {

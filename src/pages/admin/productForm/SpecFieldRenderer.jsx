@@ -8,10 +8,10 @@ import { normalizeNumberInput } from './numberInput';
 import { normalizeField } from './schemaShape';
 import { CATALOG_KEYS, catalogOptions, catalogPatch, catalogSummary } from '../../../data/laptopCatalog';
 import { OTHER, OTHER_SUFFIX, selectableOptions, selectsOther, normalizerHint } from './specModel';
+import { customChips, patchFor } from './customOptions';
 import styles from './SpecFields.module.css';
 
 export const fieldDomId = (key) => `f-${String(key).replace(/[.]/g, '-')}`;
-const norm = (t) => String(t || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
 function NumberInput({ field, value, onChange, id, invalid, required, describedBy }) {
   const step = (d) => {
@@ -106,16 +106,23 @@ export default function SpecFieldRenderer({ field: rawField, specs = {}, onChang
   const catalogKind = CATALOG_KEYS[field.key] && field.type === 'text' ? CATALOG_KEYS[field.key] : null;
   const other = selectsOther(field, value);
   const set = (v) => onChange(field.key, v);
-  const addOption = onAddOption
-    ? async (label) => {
-        // an option with the same label already exists: select it instead of creating a duplicate
-        const dup = (field.options || []).find((x) => norm(x.label) === norm(label));
-        const o = dup || (await onAddOption(field, label));
-        if (!o || o.value === undefined) return;
-        if (field.type === 'multiselect') set((cur) => [...new Set([...(Array.isArray(cur) ? cur : []), String(o.value)])]);
-        else set(String(o.value));
-      }
-    : null;
+  // custom value: applied locally at once (customOptions.js); the page decides about the optional shared save
+  const applyCustom = (label) => {
+    const r = onAddOption(field, label);
+    if (!r || r.value === null || r.value === undefined) return r;
+    const patch = patchFor(field, r, value);
+    Object.entries(patch).forEach(([k, v]) => (k === field.key ? onChange(k, v) : onOther?.(field.key, v)));
+    return r;
+  };
+  const addOption = onAddOption ? applyCustom : null;
+  const remembered = addOption ? customChips(productType, field) : [];
+  const rememberedChips = remembered.length ? (
+    <span className={styles.addRow} data-testid={`custom-chips-${field.key}`}>
+      {remembered.map((l) => (
+        <button key={l} type="button" dir="auto" className={styles.customChip} onClick={() => applyCustom(l)}>{l}</button>
+      ))}
+    </span>
+  ) : null;
   const optionsWithOther = field.allow_other ? [...opts, { value: OTHER, label: 'أخرى' }] : opts;
 
   let control;
@@ -127,9 +134,12 @@ export default function SpecFieldRenderer({ field: rawField, specs = {}, onChang
   } else switch (field.type) {
     case 'multiselect':
       control = (
-        <ChipMultiSelect id={id} options={optionsWithOther} value={value} onChange={set} ariaLabel={field.label} invalid={invalid}>
-          {addOption ? <InlineAddOption onAdd={addOption} label="خيار آخر" /> : null}
-        </ChipMultiSelect>
+        <>
+          <ChipMultiSelect id={id} options={optionsWithOther} value={value} onChange={set} ariaLabel={field.label} invalid={invalid}>
+            {addOption ? <InlineAddOption onAdd={addOption} label="خيار آخر" /> : null}
+          </ChipMultiSelect>
+          {rememberedChips}
+        </>
       );
       break;
     case 'select':
@@ -149,6 +159,7 @@ export default function SpecFieldRenderer({ field: rawField, specs = {}, onChang
             otherText={specs[field.key + OTHER_SUFFIX] ?? ''}
             onOtherText={(t) => onOther?.(field.key, t)}
           />
+          {rememberedChips}
           {addOption ? <div className={styles.addRow}><InlineAddOption onAdd={addOption} label="خيار آخر" /></div> : null}
         </>
       );

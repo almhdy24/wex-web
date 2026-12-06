@@ -102,6 +102,7 @@ export default function Picker({
       id={otherId || (id ? `${id}-other` : undefined)}
       aria-invalid={otherInvalid || undefined}
       className={styles.otherInput}
+      dir="auto"
       maxLength={80}
       autoComplete="off"
       enterKeyHint="done"

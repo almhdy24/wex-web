@@ -1,3 +1,5 @@
+/* One compact row (~64px + safe area): state text | more menu | primary Save. An error shows above the row only
+   while there is one. Never hidden: the keyboard rules in admin.css move it above the keyboard or inline. */
 .stickyBottomBar {
   position: fixed;
   bottom: calc(var(--admin-tab-bar-height, 56px) + 0px); /* tab bar already includes the bottom safe area */
@@ -16,38 +18,33 @@
 
 .row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
+  min-block-size: 48px;
 }
 
-.actions {
-  display: flex;
-  gap: var(--space-2);
-  flex: 1;
-  justify-content: flex-end;
+.status,
+.missing {
+  flex: 1 1 auto;
   min-inline-size: 0;
-}
-
-.actions {
-  flex-wrap: wrap;
-}
-
-.actions > * {
-  flex: 1 1 140px;
-  min-inline-size: 0;
-  max-inline-size: 200px;
 }
 
 .status {
-  display: inline-flex;
-  flex: 0 1 auto;
-  min-inline-size: 0;
-  align-items: center;
-  gap: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  position: relative;
+  padding-inline-start: 14px;
   font-size: var(--text-sm);
   color: var(--wex-text-secondary);
+}
+
+.stateText {
+  font-weight: var(--weight-bold);
+  color: var(--wex-navy);
+  overflow-wrap: anywhere;
 }
 
 .note {
@@ -55,47 +52,111 @@
 }
 
 .dot {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(50% - 4px);
   inline-size: 8px;
   block-size: 8px;
   border-radius: 50%;
   background: var(--wex-warning);
 }
 
-.error {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--wex-danger);
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.primary {
+  min-inline-size: 112px;
+  max-inline-size: 200px;
+}
+
+.menuWrap {
+  position: relative;
+}
+
+.moreBtn {
+  inline-size: 48px;
+  block-size: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--wex-border);
   border-radius: var(--radius-control);
-  background: var(--wex-danger-bg);
-  color: var(--wex-danger-text);
+  background: var(--wex-white);
+  color: var(--wex-navy);
+  cursor: pointer;
+}
+
+.moreBtn:focus-visible,
+.menuItem:focus-visible,
+.missing:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.menu {
+  position: absolute;
+  inset-block-end: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  min-inline-size: 180px;
+  padding: var(--space-1);
+  border: 1px solid var(--wex-border);
+  border-radius: var(--radius-control);
+  background: var(--wex-white);
+  box-shadow: var(--shadow-md, 0 6px 20px rgba(10, 20, 40, 0.15));
+}
+
+.menuItem {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--wex-navy);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.menuItem:hover {
+  background: var(--wex-surface-2, var(--wex-border));
+}
+
+.errorWrap {
   max-block-size: 35dvh;
   overflow-y: auto;
 }
 
-.errMsg {
-  margin: 0;
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
-}
-
-.errActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-block-start: var(--space-1);
-}
-
 .errBtn {
-  min-block-size: 44px;
+  min-block-size: 32px;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  padding-inline: var(--space-3);
-  border: 1px solid var(--wex-danger);
+  padding-inline: var(--space-2);
+  border: 1px solid currentColor;
   border-radius: var(--radius-control);
-  background: var(--wex-white);
-  color: var(--wex-danger-text);
+  background: transparent;
+  color: inherit;
   font: inherit;
   font-size: var(--text-caption);
+  cursor: pointer;
+}
+
+.missing {
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--wex-warning-bg);
+  color: var(--wex-warning);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-align: start;
   cursor: pointer;
 }
 
@@ -112,9 +173,3 @@
     padding-inline: var(--space-6);
   }
 }
-
-.missing {
-  inline-size: 100%; min-block-size: 44px; padding-inline: var(--space-3); border: 0; border-radius: var(--radius-control);
-  background: var(--wex-warning-bg); color: var(--wex-warning); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-bold); text-align: start; cursor: pointer;
-}
-.missing:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }

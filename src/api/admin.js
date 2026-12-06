@@ -167,8 +167,8 @@ export const adminApi = {
     return api.get(`/admin/spec-fields/${fieldId}/options`);
   },
   /** Inline custom option; idempotent by label (200 = already existed, 201 = created). */
-  addFieldOption(fieldId, labelAr) {
-    return api.post(`/admin/spec-fields/${fieldId}/options`, { label_ar: labelAr });
+  addFieldOption(fieldId, labelAr, options) {
+    return api.post(`/admin/spec-fields/${fieldId}/options`, { label_ar: labelAr }, options);
   },
   updateSpecOption(id, payload) {
     return api.patch(`/admin/spec-options/${id}`, payload);

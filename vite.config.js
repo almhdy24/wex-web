@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { REQUIRED_FEATURES } from './src/admin/requiredFeatures.js';
 
 // Build id for versioned runtime caches in src/sw.js: <package version>-<short commit>.
 function resolveBuildId() {
@@ -18,13 +19,29 @@ function resolveBuildId() {
   return `${version}-${commit}`;
 }
 const BUILD_ID = resolveBuildId();
+const BUILD_DATE = new Date().toISOString();
+
+// /admin/version.json: which admin build is live and which API features it needs (compare with GET /api/v1/version).
+// Not precached by the service worker (json is outside its glob) and served no-store by the deploy .htaccess.
+const adminVersionJson = () => ({
+  name: 'wex-admin-version-json',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'admin/version.json',
+      source: `${JSON.stringify({ build: BUILD_ID, commit: BUILD_ID.split('-').pop(), built_at: BUILD_DATE, requires: Object.keys(REQUIRED_FEATURES) }, null, 2)}\n`,
+    });
+  },
+});
 
 export default defineConfig({
   define: {
     __WEX_BUILD_ID__: JSON.stringify(BUILD_ID),
+    __WEX_BUILD_DATE__: JSON.stringify(BUILD_DATE),
   },
   plugins: [
     react(),
+    adminVersionJson(),
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',

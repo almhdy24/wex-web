@@ -1,0 +1,3 @@
+.info { padding: var(--space-3) var(--space-2) 0; border-block-start: 1px solid var(--wex-border); margin-block-start: var(--space-2); }
+.meta { margin: 0 0 var(--space-1); font-size: var(--text-caption); color: var(--wex-text-secondary); }
+.warn { margin: 0 0 var(--space-2); font-size: var(--text-sm); color: var(--wex-navy); }

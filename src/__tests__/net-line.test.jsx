@@ -52,7 +52,9 @@ describe.each(['store', 'admin'])('NetLine (%s layout)', (layout) => {
     mount(monitor, { layout });
     const region = screen.getByRole('status');
     expect(region.getAttribute('aria-live')).toBe('polite');
-    expect(region.textContent).toContain(STRINGS[`net.${kind}`]);
+    // the admin has its own server_down wording (no storefront "order on WhatsApp")
+    const key = layout === 'admin' && kind === 'server_down' ? 'net.admin_server_down' : `net.${kind}`;
+    expect(region.textContent).toContain(STRINGS[key]);
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
     const retry = within(region).getByRole('button', { name: STRINGS['net.retry'] });
@@ -79,11 +81,16 @@ describe.each(['store', 'admin'])('NetLine (%s layout)', (layout) => {
     expect(screen.queryByText(/آخر تحديث/)).toBeNull();
   });
 
-  it('server_down also offers shop WhatsApp and view saved data', () => {
+  it('server_down offers view saved data, and shop WhatsApp in the store only', () => {
     const onViewSaved = vi.fn();
     mount(stubMonitor({ kind: 'server_down', since: 1, snapshotAt: Date.now() - 60000 }), { layout, onViewSaved });
-    const wa = screen.getByRole('link', { name: STRINGS['net.whatsapp'] });
-    expect(wa.getAttribute('href')).toBe('https://wa.me/249912345678');
+    if (layout === 'store') {
+      const wa = screen.getByRole('link', { name: STRINGS['net.whatsapp'] });
+      expect(wa.getAttribute('href')).toBe('https://wa.me/249912345678');
+    } else {
+      expect(screen.queryByRole('link', { name: STRINGS['net.whatsapp'] })).toBeNull();
+      expect(screen.getByRole('status').textContent).not.toMatch(/اطلب عبر واتساب/);
+    }
     fireEvent.click(screen.getByRole('button', { name: STRINGS['net.viewSaved'] }));
     expect(onViewSaved).toHaveBeenCalled();
   });

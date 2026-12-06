@@ -8,6 +8,7 @@
 import { parseErrorBody, TERMINAL_AUTH_CODES } from './errorMapper';
 import { newRequestId, clientHeaders } from '../utils/requestMeta';
 import { reportRequestFailure } from '../net/evidence.js';
+import { isAdminContext, describeAdminError } from '../admin/adminErrors.js';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
 
@@ -98,7 +99,29 @@ export class ApiError extends Error {
     this.requestId = meta.requestId || null;
     this.retryAfter = meta.retryAfter ?? null;
     this.data = data;
+    // request facts for the admin details line (method, path without query) and the raw server wording
+    this.method = meta.method || null;
+    this.path = meta.path || null;
+    this.serverMessage = meta.serverMessage ?? null;
   }
+}
+
+const pathOf = (url) => {
+  try {
+    return new URL(url, 'http://x').pathname.replace(/^\/api\/v1/, '');
+  } catch {
+    return String(url || '').split('?')[0];
+  }
+};
+
+/** Request facts on any ApiError, and in the admin the admin wording (never the storefront one) as its message. */
+function finishError(err, method, url) {
+  if (!(err instanceof ApiError)) return err;
+  if (!err.method) err.method = String(method || 'GET').toUpperCase();
+  if (!err.path) err.path = pathOf(url);
+  if (err.serverMessage === null) err.serverMessage = err.message;
+  if (isAdminContext()) err.message = describeAdminError(err, { fallback: err.message }).message;
+  return err;
 }
 
 /** Builds an ApiError from a failed response body, supporting the {error:{...}} contract and legacy keys. */
@@ -242,6 +265,15 @@ export async function performTokenRefresh(optionalRefreshToken = null) {
  * @param {boolean} retryOn401 whether this request can retry once on 401
  */
 export async function apiClient(endpoint, options = {}, retryOn401 = true) {
+  const method = options.method || 'GET';
+  try {
+    return await apiClientInner(endpoint, options, retryOn401);
+  } catch (error) {
+    throw finishError(error, method, endpoint);
+  }
+}
+
+async function apiClientInner(endpoint, options = {}, retryOn401 = true) {
   const isAbsolute = endpoint.startsWith('http://') || endpoint.startsWith('https://');
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const url = isAbsolute ? endpoint : `${API_BASE_URL}${cleanEndpoint}`;
@@ -273,9 +305,22 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
     ? (options.withCredentials ? 'include' : 'same-origin')
     : (options.credentials || 'include');
 
+  // Optional per-call time limit (timeoutMs): the request is aborted and reported as a timeout, never as offline.
+  const { timeoutMs, ...fetchOptions } = options;
+  let timer = null;
+  let timedOut = false;
+  let signal = fetchOptions.signal;
+  if (timeoutMs > 0 && typeof AbortController !== 'undefined') {
+    const ctl = new AbortController();
+    timer = setTimeout(() => { timedOut = true; ctl.abort(); }, timeoutMs);
+    if (signal) signal.addEventListener?.('abort', () => ctl.abort(), { once: true });
+    signal = ctl.signal;
+  }
+
   try {
     const response = await fetch(url, {
-      ...options,
+      ...fetchOptions,
+      ...(signal ? { signal } : {}),
       credentials: credentialsMode,
       headers,
     });
@@ -364,6 +409,7 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
     return json;
   } catch (error) {
     if (error?.name === 'AbortError') {
+      if (timedOut) throw new ApiError('لم يرد الخادم في الوقت المحدد', 0, null, null, { requestId, code: 'TIMEOUT' });
       throw error;
     }
     if (error instanceof ApiError) {
@@ -371,7 +417,9 @@ export async function apiClient(endpoint, options = {}, retryOn401 = true) {
     }
     // Network failure: only evidence for the network monitor, which probes on its own.
     reportRequestFailure();
-    throw new ApiError('تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.', 0, null, null, { requestId });
+    throw new ApiError('تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.', 0, null, null, { requestId, code: 'NETWORK_ERROR' });
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 

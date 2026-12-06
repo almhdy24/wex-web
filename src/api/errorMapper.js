@@ -7,6 +7,8 @@
  * RATE_LIMITED SERVER_ERROR SCHEMA_OUTDATED ACCOUNT_INACTIVE.
  */
 
+import { isAdminContext, describeAdminError } from '../admin/adminErrors.js';
+
 export const TERMINAL_AUTH_CODES = ['ACCOUNT_INACTIVE'];
 const REFERENCE_CODES = ['SERVER_ERROR', 'SCHEMA_OUTDATED'];
 
@@ -56,6 +58,22 @@ export function fieldErrors(error) {
  * Structured view for UI: message, whether a copyable reference id should be offered, terminal auth failure.
  */
 export function describeApiError(error, defaultMessage = 'تعذر إتمام العملية المطلوبة', options = {}) {
+  if (isAdminContext()) {
+    // admin screens: the admin wording (src/admin/adminErrors.js), reference id always offered, never storefront copy
+    const a = describeAdminError(error, { fallback: defaultMessage, labels: options.labels });
+    return {
+      code: error?.code || null,
+      status: error?.status ?? error?.response?.status ?? null,
+      message: error && !(error instanceof Error) && typeof error === 'string' ? defaultMessage : a.message,
+      fields: fieldErrors(error),
+      requestId: a.requestId,
+      retryAfter: error?.retryAfter ?? null,
+      showReference: Boolean(a.requestId),
+      details: a.details,
+      kind: a.kind,
+      terminal: TERMINAL_AUTH_CODES.includes(error?.code),
+    };
+  }
   const code = error?.code || null;
   const status = error?.status ?? error?.response?.status ?? null;
   const requestId = error?.requestId || null;
@@ -80,6 +98,9 @@ export function mapApiError(error, defaultMessage = 'تعذر إتمام الع�
   const context = options?.context || null;
   if (!error) {
     return defaultMessage;
+  }
+  if (isAdminContext() && typeof error === 'object') {
+    return describeAdminError(error, { fallback: defaultMessage }).message;
   }
 
   // Non-ApiError (native TypeError, ReferenceError, etc.)
