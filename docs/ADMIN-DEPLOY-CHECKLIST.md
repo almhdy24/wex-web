@@ -69,7 +69,9 @@ Must print `Windows 11 Pro` (legacy schema updated).
 
 ## 4. Upload the admin/web build (wex-web `dist/`)
 
-Upload the whole `dist/` (it contains the admin). It now includes `admin/version.json`.
+Upload the whole `dist/` (it contains the admin) EXCEPT `dist/.htaccess`: the root `.htaccess` comes from the API
+package (it routes `/api` to PHP; the web one does not). `dist/` now includes `admin/version.json` and
+`.well-known/assetlinks.json` (turn on "Show Hidden Files" in cPanel, see `UPDATE-GUIDE.md`).
 
 ## 5. Verify the admin
 
