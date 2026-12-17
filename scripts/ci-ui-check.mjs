@@ -55,7 +55,9 @@ const ROUTES = [
   { path: '/catalog', name: 'store-catalog' },
   { path: '/products/lenovo-thinkpad-t480', name: 'store-product-detail' },
   { path: '/cart', name: 'store-cart' },
-  { path: '/checkout', name: 'store-checkout' },
+  { path: '/checkout?step=1', name: 'store-checkout' },
+  { path: '/checkout?step=2', name: 'store-checkout-method' },
+  { path: '/checkout?step=3', name: 'store-checkout-review' },
   { path: '/orders', name: 'store-orders' },
   { path: '/orders/WEX-101', name: 'store-order-detail' },
   { path: '/account', name: 'store-account' },
@@ -173,7 +175,18 @@ async function main() {
       }
     }
 
+    // An empty cart redirects checkout back to /cart. Use the CI catalog and
+    // check the actual step before accepting its screenshot.
+    const catalog = await context.request.get(`${apiBase}/products?per_page=20`);
+    const line = (await catalog.json()).data.find((p) => p.stock_status === 'in_stock');
+    if (!line) throw new Error('No in-stock item in the UI test catalog');
     const page = await context.newPage();
+    await page.addInitScript((product) => {
+      if (location.pathname === '/cart' || location.pathname === '/checkout') {
+        localStorage.setItem('wex_cart_items', JSON.stringify([{ ...product, quantity: 1 }]));
+        sessionStorage.setItem('wex_checkout_draft_v2', JSON.stringify({ phone: '0912345678', orderType: 'pickup' }));
+      }
+    }, line);
 
     // Listeners are attached once per page; adding them inside the route loop stacked
     // one more copy per route (each failure printed N times by the Nth route).
@@ -216,6 +229,15 @@ async function main() {
 
       try {
         await page.goto(url, { waitUntil: 'networkidle', timeout: 15000 });
+
+        if (route.name === 'store-cart') {
+          await page.getByLabel('زيادة الكمية').first().waitFor({ timeout: 5000 });
+        }
+        if (route.path.startsWith('/checkout')) {
+          const step = Number(new URL(url).searchParams.get('step'));
+          const heading = ['التواصل', 'طريقة الاستلام', 'الدفع بالتحويل البنكي'][step - 1];
+          await page.getByRole('heading', { level: 2, name: heading, exact: true }).waitFor({ timeout: 5000 });
+        }
 
         // Apply Android font scale 1.3 when specified
         if (vp.fontScale && vp.fontScale !== 1.0) {

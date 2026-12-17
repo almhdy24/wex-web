@@ -109,13 +109,20 @@ export default function AdminProductFormPage() {
   useEffect(() => { if (pid && !id) clearDraftKey(null); }, [pid, id]);
   const clearDraft = draft.clear;
   const markClean = useCallback(() => { setDirty(false); clearDraft(); }, [clearDraft]);
-  const onDone = useCallback(({ id: savedId, stay }) => {
-    // delay so the leave guard sees the cleaned (not dirty) state
-    window.setTimeout(() => {
-      if (stay) { if (!id && savedId) { createdRef.current = savedId; navigate(`/admin/products/${savedId}/edit`, { replace: true }); } return; }
+  // Navigate once the save and leave guard have committed. A delayed redirect
+  // could otherwise override the "add another" action from the success toast.
+  const [savedDestination, onDone] = useState(null);
+  useEffect(() => {
+    if (!savedDestination) return;
+    const { id: savedId, stay } = savedDestination;
+    onDone(null);
+    if (!stay) {
       navigate('/admin/products');
-    }, 60);
-  }, [id, navigate]);
+    } else if (!id && savedId) {
+      createdRef.current = savedId;
+      navigate(`/admin/products/${savedId}/edit`, { replace: true });
+    }
+  }, [savedDestination, id, navigate]);
 
   const focusError = useCallback((key) => {
     if (!key) return;

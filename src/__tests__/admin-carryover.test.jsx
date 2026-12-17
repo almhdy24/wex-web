@@ -57,6 +57,8 @@ describe('AdminPaymentsPage: Queue index clamp', () => {
       .mockRejectedValueOnce(new Error('offline'));
     render(<MemoryRouter><ToastContext.Provider value={mockToast}><AdminPaymentsPage /></ToastContext.Provider></MemoryRouter>);
     await screen.findByText('REF-1001');
+    fireEvent.load(await screen.findByAltText('إشعار الطلب #1001'));
+    expect(screen.getByRole('button', { name: 'قبول التحويل وتأكيد الطلب' }).disabled).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'الإشعار التالي' }));
     await screen.findByText('تعذر تحميل صورة الإشعار.');
     expect(screen.queryByText('REF-1001')).toBeNull();
@@ -104,8 +106,14 @@ describe('AdminPaymentsPage: Queue index clamp', () => {
     });
 
     // Approve button (desktop)
-    const approveBtn = screen.getByRole('button', { name: 'قبول التحويل وتأكيد الطلب' });
-    fireEvent.click(approveBtn);
+    const approveBtn = () => screen.getByRole('button', { name: 'قبول التحويل وتأكيد الطلب' });
+    expect(approveBtn().disabled).toBe(true);
+    fireEvent.error(await screen.findByAltText('إشعار الطلب #1001'));
+    expect(approveBtn().disabled).toBe(true);
+    fireEvent.click(await screen.findByText('إعادة تحميل الصورة'));
+    fireEvent.load(await screen.findByAltText('إشعار الطلب #1001'));
+    expect(approveBtn().disabled).toBe(false);
+    fireEvent.click(approveBtn());
 
     // Confirm dialog appears
     await waitFor(() => {

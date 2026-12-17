@@ -29,6 +29,8 @@ export default function ImageViewer({
   alt = 'صورة الإشعار',
   loading: externalLoading = false,
   onClose,
+  onImageLoad,
+  onImageError,
 }) {
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -258,6 +260,7 @@ export default function ImageViewer({
   const finalRenderScale = scale * rotationFitScale;
 
   const handleImageLoad = (e) => {
+    onImageLoad?.();
     setImgLoaded(true);
     setImgError(false);
     setImgNaturalDimensions({
@@ -268,6 +271,7 @@ export default function ImageViewer({
 
   const handleImageError = () => {
     setImgLoaded(false);
+    onImageError?.();
     setImgError(true);
   };
 

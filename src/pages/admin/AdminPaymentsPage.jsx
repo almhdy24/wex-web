@@ -1,3 +1,4 @@
+import { copyText } from '../../utils/apiToast';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   RefreshCw,
@@ -37,6 +38,7 @@ export default function AdminPaymentsPage() {
   // Active Order & Proof Details
   const [loadedOrder, setCurrentOrder] = useState(null);
   const [loadedProof, setCurrentProof] = useState(null);
+  const [visibleReceipt, setVisibleReceipt] = useState(null);
   const [loadedImage, setImageBlobUrl] = useState(null);
   const [loadingProof, setLoadingProof] = useState(false);
   const [copiedAmount, setCopiedAmount] = useState(false);
@@ -99,11 +101,12 @@ export default function AdminPaymentsPage() {
   const currentProof = currentOrder ? loadedProof : null;
   const imageBlobUrl = currentProof ? loadedImage : null;
   const canReview = Boolean(currentProof && !loadingQueue && !loadingProof && !approving && !rejecting);
-  const canApprove = canReview && Boolean(imageBlobUrl);
+  const canApprove = canReview && Boolean(imageBlobUrl) && visibleReceipt === imageBlobUrl;
 
   useEffect(() => {
     if (prevBlobUrlRef.current) URL.revokeObjectURL(prevBlobUrlRef.current);
     prevBlobUrlRef.current = null;
+    setVisibleReceipt(null);
     setCurrentOrder(null);
     setCurrentProof(null);
     setImageBlobUrl(null);
@@ -169,6 +172,12 @@ export default function AdminPaymentsPage() {
     };
   }, [activeQueueItem, reloadProof]);
 
+  const removeCurrentOrder = () => {
+    const remaining = queue.filter((o) => o.order_number !== currentOrder.order_number);
+    setQueue(remaining);
+    setCurrentIndex((i) => Math.max(0, Math.min(i, remaining.length - 1)));
+  };
+
   // Handle decisions & queue advance
   const handleApproveConfirm = async () => {
     if (!canApprove) return;
@@ -179,12 +188,7 @@ export default function AdminPaymentsPage() {
       });
       success(`اعتُمد تحويل الطلب #${currentOrder.order_number} بنجاح`);
       setApproveModalOpen(false);
-      // Remove approved order from local queue and clamp current index
-      setQueue((prev) => {
-        const next = prev.filter((o) => o.order_number !== currentOrder.order_number);
-        setCurrentIndex((curr) => (next.length === 0 ? 0 : Math.min(curr, next.length - 1)));
-        return next;
-      });
+      removeCurrentOrder();
     } catch (err) {
       toastError(err.message || 'فشل اعتماد الإشعار');
     } finally {
@@ -212,12 +216,7 @@ export default function AdminPaymentsPage() {
       setRejectModalOpen(false);
       setSelectedRejectReason('');
       setCustomRejectNote('');
-      // Remove rejected order from local queue and clamp current index
-      setQueue((prev) => {
-        const next = prev.filter((o) => o.order_number !== currentOrder.order_number);
-        setCurrentIndex((curr) => (next.length === 0 ? 0 : Math.min(curr, next.length - 1)));
-        return next;
-      });
+      removeCurrentOrder();
     } catch (err) {
       toastError(err.message || 'فشل رفض الإشعار');
     } finally {
@@ -231,12 +230,7 @@ export default function AdminPaymentsPage() {
     try {
       const res = await adminApi.resetOrphanOrder(currentOrder.order_number);
       success(res.message || 'تمت إعادة الطلب وإزالته من طابور المراجعة');
-      // Remove reset order from local queue and clamp current index
-      setQueue((prev) => {
-        const next = prev.filter((o) => o.order_number !== currentOrder.order_number);
-        setCurrentIndex((curr) => (next.length === 0 ? 0 : Math.min(curr, next.length - 1)));
-        return next;
-      });
+      removeCurrentOrder();
     } catch (err) {
       toastError(err.message || 'فشلت معالجة الطلب');
     } finally {
@@ -278,9 +272,12 @@ export default function AdminPaymentsPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [approveModalOpen, rejectModalOpen, approving, rejecting, loadingQueue, canReview, canApprove, currentIndex, queue.length]);
 
-  const handleCopyAmount = () => {
+  const handleCopyAmount = async () => {
     if (!currentOrder) return;
-    navigator.clipboard.writeText(String(currentOrder.total_sdg));
+    if (!await copyText(String(currentOrder.total_sdg))) {
+      toastError('تعذر النسخ. انسخ المبلغ يدويًا.');
+      return;
+    }
     setCopiedAmount(true);
     setTimeout(() => setCopiedAmount(false), 2000);
   };
@@ -360,7 +357,7 @@ export default function AdminPaymentsPage() {
           <Button
             variant="outline"
             size="sm"
-            disabled={currentIndex <= 0}
+            disabled={approving || rejecting || currentIndex <= 0}
             onClick={() => setCurrentIndex((i) => i - 1)}
             aria-label="الإشعار السابق"
           >
@@ -370,14 +367,14 @@ export default function AdminPaymentsPage() {
           <Button
             variant="outline"
             size="sm"
-            disabled={currentIndex >= queue.length - 1}
+            disabled={approving || rejecting || currentIndex >= queue.length - 1}
             onClick={() => setCurrentIndex((i) => i + 1)}
             aria-label="الإشعار التالي"
           >
             <span>التالي</span>
             <ChevronLeft size={16} />
           </Button>
-          <Button variant="outline" size="sm" onClick={fetchQueue} aria-label="تحديث الطابور" title="تحديث الطابور">
+          <Button variant="outline" size="sm" onClick={fetchQueue} disabled={approving || rejecting} aria-label="تحديث الطابور" title="تحديث الطابور">
             <RefreshCw size={14} />
           </Button>
         </div>
@@ -397,7 +394,13 @@ export default function AdminPaymentsPage() {
           ) : proofError ? (
             <ErrorState message="تعذر تحميل الطلب أو تغيّرت حالته. حدّث الطابور." onRetry={fetchQueue} />
           ) : imageBlobUrl ? (
-            <ImageViewer src={imageBlobUrl} alt={`إشعار الطلب #${currentOrder?.order_number}`} />
+            <ImageViewer
+              key={imageBlobUrl}
+              src={imageBlobUrl}
+              alt={`إشعار الطلب #${currentOrder.order_number}`}
+              onImageLoad={() => setVisibleReceipt(imageBlobUrl)}
+              onImageError={() => setImageBlobUrl(null)}
+            />
           ) : currentProof ? (
             <div className={styles.noImageBox}>
               <AlertTriangle size={32} className={styles.noImageIcon} />
