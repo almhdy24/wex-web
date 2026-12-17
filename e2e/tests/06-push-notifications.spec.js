@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { routeForPush } from '../../src/utils/swPushHelpers.js';
 import { loginAs } from './helpers.js';
 
 async function getAuthToken(request, email) {
@@ -71,7 +72,10 @@ test.describe('06: Push Notifications E2E & Mobile Screenshots (360x800)', () =>
     expect(custSends.length).toBe(1);
     expect(custSends[0].payload.body).toContain(orderNumber);
     expect(custSends[0].payload.body).not.toContain('0912345678');
-    expect(custSends[0].payload.data.url).toBe(`/orders/${orderNumber}`);
+    const event = custSends[0].payload.data;
+    expect(event).toMatchObject({ type: 'order_created', order_number: orderNumber });
+    expect(event).not.toHaveProperty('url');
+    expect(routeForPush(event)).toBe(`/orders/${orderNumber}`);
 
     // Test kill switch OFF -> 0 new sends
     await page.request.put('/api/v1/admin/push/settings', {

@@ -248,6 +248,18 @@ async function main() {
 
         await page.waitForTimeout(500);
 
+        if (vp.width < 1024 && (route.path === '/cart' || route.path.startsWith('/checkout'))) {
+          const primary = route.path === '/cart'
+            ? page.getByRole('button', { name: /^متابعة/ })
+            : page.locator('button[form="checkout-step-form"]');
+          const reachable = await primary.evaluate((button) => {
+            const r = button.getBoundingClientRect();
+            return r.top >= 0 && r.bottom <= innerHeight && r.height >= 44 &&
+              button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+          });
+          if (!reachable) throw new Error('Primary purchase button outside viewport or obstructed');
+        }
+
         // Check for console errors
         if (consoleErrors.length > 0) {
           console.error(`  ❌ [${vp.name}] ${route.path}: Console error(s) detected:`);

@@ -67,6 +67,8 @@ test.describe('Admin Route Crawler (P0 Gate)', () => {
     }
 
     // 3. Verify navigation clicks (mobile More sheet at 360px, desktop sidebar at 1280px)
+    // Detail pages hide the tab bar. Open the admin hub before testing navigation.
+    await page.goto('/admin');
     if (width <= 768) {
       const moreBtn = page.getByRole('button', { name: 'المزيد' });
       await expect(moreBtn).toBeVisible();

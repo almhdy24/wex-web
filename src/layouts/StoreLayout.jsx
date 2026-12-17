@@ -39,7 +39,10 @@ export default function StoreLayout() {
   const [activeOrderCount, setActiveOrderCount] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
   const [shopInfo, setShopInfo] = useState(null);
-  const [announcements, setAnnouncements] = useState([]);
+  const [storeAnnouncements, setAnnouncements] = useState([]);
+  const announcements = ['/cart', '/checkout'].includes(location.pathname)
+    ? storeAnnouncements.filter((a) => a.kind === 'critical' || a.kind === 'warning')
+    : storeAnnouncements;
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   // the drawer's code loads the first time it is opened, then it stays mounted (open/close animation intact)
   const [drawerUsed, setDrawerUsed] = useState(false);

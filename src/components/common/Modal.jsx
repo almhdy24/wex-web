@@ -12,12 +12,15 @@ export default function Modal({
   onClose,
   title,
   ariaLabel,
+  role = 'dialog',
+  'aria-describedby': describedBy,
   children,
   footer,
   maxWidth = '540px',
   className = '',
   variant = 'default', // 'default' | 'image'
 }) {
+  const titleId = React.useId();
   const dialogRef = useRef(null);
   const triggerRef = useRef(null);
   const onCloseRef = useRef(onClose);
@@ -98,7 +101,7 @@ export default function Modal({
   if (!isOpen) return null;
 
   const isImage = variant === 'image';
-  const labelId = title ? 'modal-title' : undefined;
+  const labelId = title ? titleId : undefined;
 
   const modalNode = (
     <div
@@ -112,7 +115,8 @@ export default function Modal({
         className={`${styles.dialog} ${isImage ? styles.imageDialog : ''} ${className}`}
         style={!isImage && maxWidth !== '540px' ? { maxWidth } : undefined}
         onClick={(e) => e.stopPropagation()}
-        role="dialog"
+        role={role}
+        aria-describedby={describedBy}
         aria-modal="true"
         aria-labelledby={labelId}
         aria-label={!title ? (ariaLabel || 'نافذة منبثقة') : undefined}
@@ -133,7 +137,7 @@ export default function Modal({
           <>
             {title && (
               <div className={styles.header}>
-                <h2 id="modal-title" className={styles.title}>
+                <h2 id={titleId} className={styles.title}>
                   {title}
                 </h2>
                 <button

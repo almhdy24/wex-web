@@ -188,7 +188,7 @@ describe('page editor', () => {
     await openEditor('offers-info', 'صفحة إضافية');
     expect(screen.getByRole('switch').disabled).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: /^حذف$/ }));
-    const dialog = await screen.findByRole('dialog', { name: 'حذف الصفحة' });
+    const dialog = await screen.findByRole('alertdialog', { name: 'حذف الصفحة' });
     expect(within(dialog).getByText(/«صفحة إضافية»/)).toBeTruthy();
     expect(calls.find((c) => c.m === 'DELETE')).toBeUndefined();
     fireEvent.click(within(dialog).getByRole('button', { name: 'حذف الصفحة' }));
@@ -237,11 +237,11 @@ describe('page editor', () => {
     await openEditor('about', 'عن المحل');
     fireEvent.change(screen.getByLabelText('عنوان الصفحة'), { target: { value: 'غيّرت' } });
     fireEvent.click(screen.getByRole('button', { name: 'العودة إلى قائمة الصفحات' }));
-    const dialog = await screen.findByRole('dialog', { name: 'مغادرة الصفحة' });
+    const dialog = await screen.findByRole('alertdialog', { name: 'مغادرة الصفحة' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'البقاء' }));
     expect(screen.getByLabelText('عنوان الصفحة').value).toBe('غيّرت');
     fireEvent.click(screen.getByRole('button', { name: 'العودة إلى قائمة الصفحات' }));
-    fireEvent.click(within(await screen.findByRole('dialog', { name: 'مغادرة الصفحة' })).getByRole('button', { name: 'مغادرة' }));
+    fireEvent.click(within(await screen.findByRole('alertdialog', { name: 'مغادرة الصفحة' })).getByRole('button', { name: 'مغادرة' }));
     expect(await screen.findByText('إدارة الصفحات التعريفية والسياسات')).toBeTruthy();
   });
 
@@ -249,7 +249,7 @@ describe('page editor', () => {
     await openEditor('about', 'عن المحل');
     fireEvent.click(screen.getByRole('button', { name: 'العودة إلى قائمة الصفحات' }));
     expect(await screen.findByText('إدارة الصفحات التعريفية والسياسات')).toBeTruthy();
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
   it('staff sees a read-only editor: one note, every field disabled, no save, restore, delete or create control', async () => {
@@ -290,7 +290,7 @@ describe('revisions drawer', () => {
     fireEvent.click(within(drawer).getAllByRole('button', { name: 'معاينة' })[0]);
     expect(within(drawer).getByTestId('revision-preview').textContent).toContain('نص نسخة 1.');
     fireEvent.click(within(drawer).getAllByRole('button', { name: 'استعادة هذه النسخة' })[0]);
-    const confirm = await screen.findByRole('dialog', { name: 'استعادة هذه النسخة' });
+    const confirm = await screen.findByRole('alertdialog', { name: 'استعادة هذه النسخة' });
     expect(calls.find((c) => c.m === 'RESTORE')).toBeUndefined();
     fireEvent.click(within(confirm).getByRole('button', { name: 'استعادة' }));
     await waitFor(() => expect(calls.find((c) => c.m === 'RESTORE')).toMatchObject({ id: '1', rev: '100' }));

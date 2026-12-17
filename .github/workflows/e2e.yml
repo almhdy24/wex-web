@@ -75,6 +75,7 @@ jobs:
           EOF
           php spark migrate --all
           php spark db:seed DatabaseSeeder
+          php spark pages:seed-policies
           # Both viewport projects place real orders against ONE database; give every
           # seeded product enough stock that later specs do not hit 'out of stock'.
           php -r '$db = new PDO("sqlite:writable/database/wex_ci.sqlite"); $n = $db->exec("UPDATE products SET stock_quantity = 200 WHERE is_active = 1"); echo "stock reset for $n products\n";'

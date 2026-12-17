@@ -94,7 +94,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  animation: slideInForward var(--motion-fast, 150ms) var(--ease-standard) forwards;
+  animation: slideInForward var(--motion-fast, 150ms) var(--ease-standard) backwards;
 }
 
 .screenContentBackward {
@@ -102,7 +102,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  animation: slideInBackward var(--motion-fast, 150ms) var(--ease-standard) forwards;
+  animation: slideInBackward var(--motion-fast, 150ms) var(--ease-standard) backwards;
 }
 
 @keyframes slideInForward {

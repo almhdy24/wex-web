@@ -61,6 +61,7 @@ export default function ConfirmDialog({
   const finalLoading = Boolean(loading || isLoading);
   const handleCancelAction = onCancel || onClose;
 
+  const descriptionId = React.useId();
   const cancelBtnRef = useRef(null);
 
   useEffect(() => {
@@ -83,7 +84,7 @@ export default function ConfirmDialog({
       onClose={handleModalClose}
       title={title}
       role={variant === 'danger' || variant === 'warning' ? 'alertdialog' : 'dialog'}
-      aria-describedby="confirm-dialog-description"
+      aria-describedby={descriptionId}
     >
       <div className={styles.container}>
         <div className={`${styles.iconWrapper} ${styles[variant]}`} aria-hidden="true">
@@ -91,7 +92,7 @@ export default function ConfirmDialog({
         </div>
 
         <div className={styles.content}>
-          <p id="confirm-dialog-description" className={styles.description}>
+          <p id={descriptionId} className={styles.description}>
             {finalDescription}
           </p>
         </div>

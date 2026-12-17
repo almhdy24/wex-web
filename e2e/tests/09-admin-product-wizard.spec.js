@@ -7,7 +7,7 @@ const publishButton = (page) => page.getByRole('button', { name: 'نشر', exact
 const group = (page, label) => page.getByRole('radiogroup', { name: label, exact: true });
 
 test.describe('09: Admin product form', () => {
-  test('invalid publish shows Arabic field errors and the review-red-fields panel', async ({ page }) => {
+  test('invalid publish shows Arabic field errors and the missing-field count', async ({ page }) => {
     await loginAs(page, ADMIN_EMAIL);
     await page.goto('/admin/products/new?type=laptop');
     await expect(page.getByRole('heading', { level: 1, name: 'إضافة جهاز جديد' })).toBeVisible();
@@ -17,10 +17,10 @@ test.describe('09: Admin product form', () => {
     await publishButton(page).click();
 
     const bar = page.getByRole('region', { name: 'إجراءات الحفظ' });
-    await expect(bar.getByRole('alert')).toContainText('راجع الحقول المحددة بالأحمر');
-    await expect(page.getByRole('alert').filter({ hasText: 'اسم الجهاز مطلوب' })).toBeVisible();
-    await expect(page.getByRole('alert').filter({ hasText: 'أدخل السعر' })).toBeVisible();
-    await expect(page.getByRole('alert').filter({ hasText: 'هذا الحقل مطلوب' }).first()).toBeVisible();
+    await expect(bar.getByRole('button', { name: /^ينقص/ })).toBeVisible();
+    await expect(page.locator('[data-field="name"] [role="alert"]')).toContainText('اكتب اسم الجهاز');
+    await expect(page.locator('[data-field="price_aed"] [role="alert"]')).toContainText('اكتب السعر');
+    await expect(page.locator('[data-field^="spec_data."] [role="alert"]').first()).toHaveText(/اكتب|اختر/);
     await expect(page.getByText(/Validation failed/i)).toHaveCount(0);
     await expect(page).toHaveURL(/\/admin\/products\/new/);
   });
@@ -41,16 +41,15 @@ test.describe('09: Admin product form', () => {
     await page.locator('#f-price_aed').fill('1500');
 
     // 4. specs (required for laptops)
-    await page.getByRole('button', { name: /^المعالج/ }).click();
-    await page.getByRole('dialog').getByRole('option', { name: 'Core i5', exact: true }).click();
+    await page.getByRole('combobox', { name: 'المعالج', exact: true }).selectOption('i5');
     await group(page, 'حجم الرام').getByRole('radio', { name: '8 GB', exact: true }).click();
-    await group(page, 'سعة التخزين').getByRole('radio', { name: '256 GB', exact: true }).click();
-    // storage type is a multi-choice chip group (aria-pressed buttons), not a radio group
-    const ssd = page.getByRole('group', { name: 'نوع التخزين', exact: true }).getByRole('button', { name: 'SSD (SATA)', exact: true });
+    await group(page, 'نوع الرام').getByRole('radio').nth(1).click();
+    const ssd = page.getByRole('group', { name: 'نوع التخزين', exact: true }).getByRole('button', { name: /NVMe/ });
     await ssd.click();
     await expect(ssd).toHaveAttribute('aria-pressed', 'true');
-    await group(page, 'حجم الشاشة').getByRole('radio', { name: '14 بوصة', exact: true }).click();
-    await group(page, 'بطاقة الرسوميات').getByRole('radio', { name: 'مدمج', exact: true }).click();
+    await group(page, 'سعة التخزين').getByRole('radio', { name: '256 GB', exact: true }).click();
+    await group(page, 'حجم الشاشة').getByRole('radio', { name: /15.6/ }).click();
+    await group(page, 'بطاقة الرسوميات').getByRole('radio').first().click();
 
     await publishButton(page).click();
     await expect(page.getByRole('status').filter({ hasText: 'نُشر الجهاز' }).first()).toBeVisible({ timeout: 15000 });

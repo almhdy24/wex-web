@@ -295,12 +295,14 @@ export default function CartPage() {
             </span>
           </div>
 
-          <div className={styles.summaryRow}>
-            <span className={styles.summaryLabel}><DiscountLabel percent={discountPercent} /></span>
-            <span className={styles.discountPill}>
-              - <Price value={discount} size="md" tone="success" />
-            </span>
-          </div>
+          {discount > 0 && (
+            <div className={styles.summaryRow}>
+              <span className={styles.summaryLabel}><DiscountLabel percent={discountPercent} /></span>
+              <span className={styles.discountPill}>
+                - <Price value={discount} size="md" tone="success" />
+              </span>
+            </div>
+          )}
 
           <div className={styles.summaryRow}>
             <span className={styles.summaryLabel}>رسوم التوصيل</span>

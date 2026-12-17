@@ -25,6 +25,7 @@ it('uses a matching server quote and ignores a slower response after a quantity 
   await waitFor(() => expect(ordersApi.quote).toHaveBeenCalledTimes(1));
   fireEvent.click(screen.getByLabelText('زيادة الكمية'));
   await screen.findByText('الإجمالي');
+  expect(screen.queryByText(/خصم المتجر/)).toBeNull();
   await act(async () => first.resolve(response(false, 10)));
   expect(JSON.parse(localStorage.getItem('wex_cart_items'))[0]).toMatchObject({ quantity: 2, price_sdg: 200 });
   expect(screen.queryByText('الكمية المطلوبة غير متوفرة')).toBeNull();
@@ -61,6 +62,7 @@ it('keeps keyboard and tap confirmation blocked until the current pickup price a
     subtotal_sdg: 100, discount_sdg: 0, total_sdg: 100, delivery_fee_sdg: 0,
   } }));
   await waitFor(() => expect(confirm.disabled).toBe(false));
+  expect(container.textContent).not.toContain('خصم المتجر');
 });
 
 it('retries page two without losing or repeating the first order', async () => {

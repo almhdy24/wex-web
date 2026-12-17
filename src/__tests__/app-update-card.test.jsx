@@ -87,10 +87,10 @@ describe('AppUpdateCard', () => {
     mount();
     type(min(), '1.3.0');
     fireEvent.click(save());
-    const dlg = await screen.findByRole('dialog');
+    const dlg = await screen.findByRole('alertdialog');
     expect(dlg.textContent).toContain('1.3.0');
     fireEvent.click(within(dlg).getByRole('button', { name: 'إلغاء' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(patches).toHaveLength(0);
     expect(min().value).toBe('1.2.0');
   });
@@ -99,7 +99,7 @@ describe('AppUpdateCard', () => {
     mount();
     type(min(), '1.3.0');
     fireEvent.click(save());
-    const dlg = await screen.findByRole('dialog');
+    const dlg = await screen.findByRole('alertdialog');
     fireEvent.click(within(dlg).getByRole('button', { name: /رفع الحد الأدنى/ }));
     await waitFor(() => expect(patches).toHaveLength(1));
     expect(patches[0]).toEqual({ min_supported_version: '1.3.0' });
@@ -113,7 +113,7 @@ describe('AppUpdateCard', () => {
     expect(save().disabled).toBe(false);
     fireEvent.click(save());
     await waitFor(() => expect(patches).toHaveLength(1));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(patches[0]).toEqual({ latest_version: '1.4.0', store_url: '' });
   });
 

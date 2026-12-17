@@ -109,10 +109,12 @@ export default function CheckoutSummary({ items, totals, loading, deliveryChosen
             <dt>المجموع</dt>
             <dd><Money value={totals.subtotal} size="md" tone="navy" /></dd>
           </div>
-          <div className={styles.row}>
-            <dt><DiscountLabel percent={totals.appDiscountPercent} /></dt>
-            <dd className={styles.discount}>- <Money value={totals.appDiscount} size="md" tone="success" /></dd>
-          </div>
+          {totals.appDiscount > 0 && (
+            <div className={styles.row}>
+              <dt><DiscountLabel percent={totals.appDiscountPercent} /></dt>
+              <dd className={styles.discount}>- <Money value={totals.appDiscount} size="md" tone="success" /></dd>
+            </div>
+          )}
           {totals.couponDiscount > 0 && (
             <div className={styles.row}>
               <dt>رمز الخصم <bdi dir="ltr">{totals.couponCode}</bdi></dt>
