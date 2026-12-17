@@ -6,9 +6,15 @@ on:
   pull_request:
     branches: [ stabilize, main ]
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Run all journeys or the checkout regression suite
+        type: choice
+        options: [all, checkout]
+        default: all
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ github.ref }}-${{ inputs.suite || 'all' }}
   cancel-in-progress: true
 
 jobs:
@@ -125,7 +131,14 @@ jobs:
 
       - name: Run E2E Test Suite
         working-directory: wex-web/e2e
-        run: npx playwright test
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          if [ "$SUITE" = checkout ]; then
+            npx playwright test 02-cart-checkout-order.spec.js 05-regression-bugs.spec.js --grep 'FEAT-005|FEAT-006|BUG 4:|BUG 5:'
+          else
+            npx playwright test
+          fi
 
       - name: Upload Test Results & Screenshots Artifacts
         if: always()

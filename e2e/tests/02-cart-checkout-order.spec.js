@@ -24,6 +24,12 @@ test.describe('02: Cart, Checkout & Order Lifecycle (FEAT-005 - FEAT-013)', () =
     await cartContinue.click();
     await page.waitForURL(/\/checkout/);
 
+    // A saved number can take this account straight to pickup. Exercise editing it too.
+    const heading = page.locator('#checkout-step-heading');
+    await expect(heading).toBeVisible();
+    if ((await heading.textContent()) === 'طريقة الاستلام') {
+      await page.getByRole('button', { name: 'تعديل', exact: true }).click();
+    }
     // Step 1: contact
     await expect(page.getByRole('heading', { level: 2, name: 'التواصل', exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(CUSTOMER_EMAIL).first()).toBeVisible({ timeout: 15000 });
@@ -38,6 +44,7 @@ test.describe('02: Cart, Checkout & Order Lifecycle (FEAT-005 - FEAT-013)', () =
 
     const zone = page.getByLabel('المنطقة', { exact: true });
     await expect(zone).toBeVisible();
+    await expect(zone.locator('option').nth(1)).toBeAttached();
     const zoneOptions = await zone.locator('option').allTextContents();
     expect(zoneOptions.length).toBeGreaterThan(1);
     expect(zoneOptions[1], 'zone option shows the zone name, not only a price').not.toMatch(/^[\s-]*[\d,]+\s*ج\.س$/);

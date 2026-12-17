@@ -30,7 +30,8 @@ export const VALID_PHONE = '0912345678';
 /** Open the catalog, open the first product and add it to the cart from the product page bar. */
 export async function addFirstProductToCart(page) {
   await page.goto('/products');
-  const firstProduct = page.locator('a[href^="/products/"]').first();
+  const buyable = page.locator('article').filter({ has: page.getByRole('button', { name: /^أضف إلى السلة/ }) });
+  const firstProduct = buyable.locator('a[href^="/products/"]:not([aria-hidden])').first();
   await expect(firstProduct).toBeVisible({ timeout: 15000 });
   await firstProduct.click();
   await page.waitForURL(/\/products\/[^/]+$/);
@@ -47,7 +48,7 @@ export function checkoutSubmit(page) {
 
 /** Open /checkout as the signed-in customer and wait until the contact step (step 1) shows the account. */
 export async function openCheckoutStep1(page) {
-  await page.goto('/checkout');
+  await page.goto('/checkout?step=1');
   await expect(page.getByRole('heading', { level: 2, name: 'التواصل', exact: true })).toBeVisible({ timeout: 15000 });
   await expect(page.getByText(CUSTOMER_EMAIL).first()).toBeVisible({ timeout: 15000 });
 }
