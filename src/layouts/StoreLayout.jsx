@@ -79,7 +79,7 @@ export default function StoreLayout() {
   // Route title mapping for AppBar
   const getRouteInfo = (pathname) => {
     if (pathname === '/') return { isHome: true, title: ar.common.appName, titleText: 'الرئيسية' };
-    if (pathname === '/products') return { title: ar.catalog.title, titleText: 'المتجر', showBack: true, backTo: '/' };
+    if (pathname === '/products' || pathname === '/catalog') return { title: ar.catalog.title, titleText: 'المتجر', showBack: true, backTo: '/' };
     if (pathname.startsWith('/products/')) return { title: ar.product.specifications, titleText: 'تفاصيل الجهاز', showBack: true, backTo: '/products' };
     if (pathname === '/cart') return { title: ar.cart.title, titleText: 'السلة', showBack: true, backTo: '/products' };
     if (pathname === '/checkout') return { title: ar.checkout.title, titleText: 'إتمام الطلب', showBack: true, backTo: '/cart' };
@@ -97,12 +97,24 @@ export default function StoreLayout() {
 
   const routeInfo = getRouteInfo(location.pathname);
 
-  // Arabic-first Document Title: "ويكس تكنولوجي | {اسم الصفحة}"
+  const pageName = routeInfo.titleText || routeInfo.title || 'المتجر';
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const pageName = routeInfo.titleText || routeInfo.title || 'المتجر';
-    document.title = `ويكس تكنولوجي | ${pageName}`;
-  }, [location.pathname, routeInfo]);
+    const path = location.pathname;
+    const catalog = path === '/products' || path === '/catalog';
+    const detail = /^\/products\/[^/]+\/?$/.test(path);
+    if (!detail || !document.getElementById('ld-product')) {
+      document.title = catalog ? 'أسعار اللابتوبات والهواتف في السودان | ويكس تكنولوجي' : `ويكس تكنولوجي | ${pageName}`;
+    }
+    const existing = document.querySelector('link[rel="canonical"]');
+    if (catalog || detail || path === '/') {
+      const link = existing || document.createElement('link');
+      link.rel = 'canonical';
+      link.href = new URL(catalog ? '/products' : path, window.location.origin).href;
+      if (!existing) document.head.appendChild(link);
+      return () => link.remove();
+    }
+    return undefined;
+  }, [location.pathname, pageName]);
 
   // Hide bottom tab bar on screens where sticky bottom action takes over
   const hideBottomNav =

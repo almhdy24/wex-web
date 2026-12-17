@@ -14,6 +14,7 @@ import { ToastContext } from '../context/ToastContext';
 import { FavoritesContext } from '../context/FavoritesContext';
 import { CompareContext } from '../context/CompareContext';
 import { AuthContext } from '../context/AuthContext';
+import { earlyRequests } from '../app/prefetch';
 import { swrCache } from '../utils/swrCache';
 
 vi.mock('../api/products', () => ({
@@ -76,6 +77,9 @@ describe('ProductDetailPage data loading', () => {
     // Let any re-render/effect cycles play out.
     await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
 
+    expect(document.title).toContain(product.name);
+    expect(document.querySelectorAll('#ld-product')).toHaveLength(1);
+    expect(JSON.parse(document.getElementById('ld-breadcrumbs').textContent).itemListElement[2].name).toBe(product.name);
     expect(productsApi.getProductDetail).toHaveBeenCalledTimes(1);
     // Similar devices: one /related request, current product excluded, no loop.
     expect(catalogApi.getRelated).toHaveBeenCalledTimes(1);
@@ -109,6 +113,7 @@ describe('ProductDetailPage data loading', () => {
       await screen.findAllByText(/Dell Latitude 7490/);
       await act(async () => { await new Promise((r) => setTimeout(r, 100)); });
       expect(productsApi.getProductDetail).toHaveBeenCalledTimes(1);
+      expect(earlyRequests('/products/dell-7490')).not.toContain('/products/dell-7490/related');
       expect(catalogApi.getRelated).not.toHaveBeenCalled();
     } finally {
       if (original) Object.defineProperty(navigator, 'connection', original);

@@ -35,9 +35,9 @@ export default function AdminPaymentsPage() {
   const [error, setError] = useState(null);
 
   // Active Order & Proof Details
-  const [currentOrder, setCurrentOrder] = useState(null);
-  const [currentProof, setCurrentProof] = useState(null);
-  const [imageBlobUrl, setImageBlobUrl] = useState(null);
+  const [loadedOrder, setCurrentOrder] = useState(null);
+  const [loadedProof, setCurrentProof] = useState(null);
+  const [loadedImage, setImageBlobUrl] = useState(null);
   const [loadingProof, setLoadingProof] = useState(false);
   const [copiedAmount, setCopiedAmount] = useState(false);
 
@@ -53,36 +53,38 @@ export default function AdminPaymentsPage() {
 
   const prevBlobUrlRef = useRef(null);
 
-  // Clean up blob URL on unmount
-  useEffect(() => {
-    return () => {
-      if (prevBlobUrlRef.current) {
-        URL.revokeObjectURL(prevBlobUrlRef.current);
-      }
-    };
-  }, []);
+  const [proofError, setProofError] = useState(false);
+  const [reloadProof, setReloadProof] = useState(0);
+  const [moreWaiting, setMoreWaiting] = useState(0);
+  const queueRequest = useRef(null);
 
   // Fetch pending review orders queue
   const fetchQueue = useCallback(async () => {
+    const request = Symbol();
+    queueRequest.current = request;
     setLoadingQueue(true);
     setError(null);
     try {
-      const res = await adminApi.getOrders({ status: 'payment_review', per_page: 50 });
-      const orders = res.data || [];
+      const res = await adminApi.getOrders({ status: 'payment_review', sort: 'oldest', per_page: 50 });
+      if (request !== queueRequest.current) return;
+      const orders = [...(res.data || [])];
+      setMoreWaiting(Math.max(0, (res.meta?.total ?? orders.length) - orders.length));
       // Sort oldest first
       orders.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
       setQueue(orders);
       setCurrentIndex(0);
     } catch (err) {
+      if (request !== queueRequest.current) return;
       setError(err.message || 'الاتصال ضعيف. حاول مجدداً.');
     } finally {
-      setLoadingQueue(false);
+      if (request === queueRequest.current) setLoadingQueue(false);
     }
   }, []);
 
   useEffect(() => {
     fetchQueue();
     return () => {
+      queueRequest.current = null;
       if (prevBlobUrlRef.current) {
         URL.revokeObjectURL(prevBlobUrlRef.current);
         prevBlobUrlRef.current = null;
@@ -93,18 +95,25 @@ export default function AdminPaymentsPage() {
   // Load details and receipt image for the active item
   const activeQueueItem = queue[currentIndex];
 
-  useEffect(() => {
-    if (!activeQueueItem) {
-      setCurrentOrder(null);
-      setCurrentProof(null);
-      if (prevBlobUrlRef.current) {
-        URL.revokeObjectURL(prevBlobUrlRef.current);
-        prevBlobUrlRef.current = null;
-      }
-      setImageBlobUrl(null);
-      return;
-    }
+  const currentOrder = activeQueueItem && loadedOrder?.order_number === activeQueueItem.order_number ? loadedOrder : null;
+  const currentProof = currentOrder ? loadedProof : null;
+  const imageBlobUrl = currentProof ? loadedImage : null;
+  const canReview = Boolean(currentProof && !loadingQueue && !loadingProof && !approving && !rejecting);
+  const canApprove = canReview && Boolean(imageBlobUrl);
 
+  useEffect(() => {
+    if (prevBlobUrlRef.current) URL.revokeObjectURL(prevBlobUrlRef.current);
+    prevBlobUrlRef.current = null;
+    setCurrentOrder(null);
+    setCurrentProof(null);
+    setImageBlobUrl(null);
+    setProofError(false);
+    setApproveModalOpen(false);
+    setRejectModalOpen(false);
+    setSelectedRejectReason('');
+    setCustomRejectNote('');
+    setCopiedAmount(false);
+    if (!activeQueueItem) return undefined;
     let isSubscribed = true;
     setLoadingProof(true);
 
@@ -114,10 +123,15 @@ export default function AdminPaymentsPage() {
         if (!isSubscribed) return;
 
         const orderData = orderRes.data;
+        if (orderData?.order_number !== activeQueueItem.order_number ||
+            (orderData.status && orderData.status !== 'payment_review')) {
+          setProofError(true);
+          return;
+        }
         setCurrentOrder(orderData);
 
         const proofs = orderData?.proofs || orderData?.payment_proofs || [];
-        const pendingProof = proofs.find((p) => p.status === 'pending') || orderData?.payment?.latest_proof || proofs[0];
+        const pendingProof = [...proofs, orderData?.payment?.latest_proof].find((p) => p?.status === 'pending' && p.id);
 
         if (pendingProof) {
           setCurrentProof(pendingProof);
@@ -141,7 +155,7 @@ export default function AdminPaymentsPage() {
         }
       } catch {
         if (isSubscribed) {
-          toastError('تعذر تحميل بيانات الطلب');
+          setProofError(true);
         }
       } finally {
         if (isSubscribed) setLoadingProof(false);
@@ -153,11 +167,11 @@ export default function AdminPaymentsPage() {
     return () => {
       isSubscribed = false;
     };
-  }, [activeQueueItem, toastError]);
+  }, [activeQueueItem, reloadProof]);
 
   // Handle decisions & queue advance
   const handleApproveConfirm = async () => {
-    if (!currentOrder || !currentProof) return;
+    if (!canApprove) return;
     setApproving(true);
     try {
       await adminApi.reviewPaymentProof(currentOrder.order_number, currentProof.id, {
@@ -180,7 +194,7 @@ export default function AdminPaymentsPage() {
 
   const handleRejectConfirm = async (e) => {
     if (e) e.preventDefault();
-    if (!currentOrder || !currentProof) return;
+    if (!canReview) return;
 
     const finalReason = [selectedRejectReason, customRejectNote.trim()].filter(Boolean).join(' - ');
     if (!finalReason) {
@@ -238,7 +252,8 @@ export default function AdminPaymentsPage() {
       if (
         document.activeElement?.tagName === 'INPUT' ||
         document.activeElement?.tagName === 'TEXTAREA' ||
-        approveModalOpen ||
+        e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target?.isContentEditable ||
+        approving || rejecting || loadingQueue || approveModalOpen ||
         rejectModalOpen
       ) {
         return;
@@ -246,10 +261,10 @@ export default function AdminPaymentsPage() {
 
       if (e.key === 'a' || e.key === 'A') {
         e.preventDefault();
-        if (currentProof) setApproveModalOpen(true);
+        if (canApprove) setApproveModalOpen(true);
       } else if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
-        if (currentProof) setRejectModalOpen(true);
+        if (canReview) setRejectModalOpen(true);
       } else if (e.key === 'j' || e.key === 'J') {
         e.preventDefault();
         if (currentIndex < queue.length - 1) setCurrentIndex((i) => i + 1);
@@ -261,7 +276,7 @@ export default function AdminPaymentsPage() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [approveModalOpen, rejectModalOpen, currentProof, currentIndex, queue.length]);
+  }, [approveModalOpen, rejectModalOpen, approving, rejecting, loadingQueue, canReview, canApprove, currentIndex, queue.length]);
 
   const handleCopyAmount = () => {
     if (!currentOrder) return;
@@ -306,8 +321,8 @@ export default function AdminPaymentsPage() {
 
         <div className={styles.emptyCard}>
           <EmptyState
-            title={adminAr.payments.emptyTitle}
-            description={adminAr.payments.emptyDesc}
+            title={moreWaiting ? 'انتهت هذه الدفعة، توجد طلبات أخرى' : adminAr.payments.emptyTitle}
+            description={moreWaiting ? 'حدّث الطابور لمراجعة الدفعة التالية.' : adminAr.payments.emptyDesc}
             action={
               <Button variant="outline" size="sm" onClick={fetchQueue}>
                 <RefreshCw size={14} />
@@ -321,7 +336,7 @@ export default function AdminPaymentsPage() {
   }
 
   // Calculate remaining lock time
-  const lockExpiresAt = currentOrder?.price_locked_until;
+  const lockExpiresAt = currentOrder?.lock_expires_at ?? currentOrder?.price_locked_until;
 
   return (
     <Page className={styles.container}>
@@ -329,7 +344,8 @@ export default function AdminPaymentsPage() {
       <header className={styles.header}>
         <div className={styles.titleInfo}>
           <h1 className={styles.title}>{adminAr.payments.title}</h1>
-          <div className={styles.queueCounter}>
+          <div className={styles.queueCounter} role="status">
+            {moreWaiting > 0 && <span>طلبات إضافية بانتظار المراجعة: {moreWaiting}</span>}
             <span>{adminAr.payments.queueProgress.replace('{current}', currentIndex + 1).replace('{total}', queue.length)}</span>
             {lockExpiresAt && (
               <span className={styles.lockBadge}>
@@ -361,7 +377,7 @@ export default function AdminPaymentsPage() {
             <span>التالي</span>
             <ChevronLeft size={16} />
           </Button>
-          <Button variant="outline" size="sm" onClick={fetchQueue} title="تحديث الطابور">
+          <Button variant="outline" size="sm" onClick={fetchQueue} aria-label="تحديث الطابور" title="تحديث الطابور">
             <RefreshCw size={14} />
           </Button>
         </div>
@@ -378,14 +394,17 @@ export default function AdminPaymentsPage() {
             <div className={styles.imageSkeletonBox}>
               <Skeleton height="100%" width="100%" borderRadius="var(--radius-lg)" />
             </div>
+          ) : proofError ? (
+            <ErrorState message="تعذر تحميل الطلب أو تغيّرت حالته. حدّث الطابور." onRetry={fetchQueue} />
           ) : imageBlobUrl ? (
             <ImageViewer src={imageBlobUrl} alt={`إشعار الطلب #${currentOrder?.order_number}`} />
           ) : currentProof ? (
             <div className={styles.noImageBox}>
               <AlertTriangle size={32} className={styles.noImageIcon} />
-              <span>ملف صورة الإشعار مفقود أو غير قابل للقراءة على الخادم.</span>
+              <span role="alert">تعذر تحميل صورة الإشعار.</span>
+              <Button variant="outline" size="sm" onClick={() => setReloadProof((v) => v + 1)}>إعادة تحميل الصورة</Button>
               <p style={{ fontSize: '13px', color: 'var(--color-slate-600)', marginTop: '8px', textAlign: 'center', padding: '0 16px' }}>
-                يمكنك رفض الإشعار مع كتابة سبب الرفض ليقوم العميل برفع إشعار جديد.
+                تحقق من صورة الإشعار قبل اعتماد التحويل.
               </p>
             </div>
           ) : (
@@ -504,7 +523,7 @@ export default function AdminPaymentsPage() {
                   variant="primary"
                   size="lg"
                   onClick={() => setApproveModalOpen(true)}
-                  disabled={!currentProof || approving}
+                  disabled={!canApprove}
                   className={styles.approveBtn}
                 >
                   <ShieldCheck size={18} />
@@ -514,7 +533,7 @@ export default function AdminPaymentsPage() {
                   variant="danger"
                   size="lg"
                   onClick={() => setRejectModalOpen(true)}
-                  disabled={!currentProof || rejecting}
+                  disabled={!canReview}
                   className={styles.rejectBtn}
                 >
                   <span>{adminAr.payments.rejectAction}</span>
@@ -537,7 +556,7 @@ export default function AdminPaymentsPage() {
           variant="primary"
           size="lg"
           onClick={() => setApproveModalOpen(true)}
-          disabled={!currentProof || approving}
+          disabled={!canApprove}
           className={styles.mobileApproveBtn}
         >
           <ShieldCheck size={18} />
@@ -547,7 +566,7 @@ export default function AdminPaymentsPage() {
           variant="danger"
           size="lg"
           onClick={() => setRejectModalOpen(true)}
-          disabled={!currentProof || rejecting}
+          disabled={!canReview}
           className={styles.mobileRejectBtn}
         >
           <span>رفض</span>

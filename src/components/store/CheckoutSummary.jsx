@@ -17,11 +17,12 @@ import { plural } from '../../utils/plural';
  * @param {{subtotal: number, appDiscount: number, appDiscountPercent: number, couponDiscount: number, couponCode: string|null, fee: number, total: number, exact: boolean}} props.totals
  * @param {boolean} props.loading true while the server quote is being fetched
  * @param {boolean} props.deliveryChosen
+ * @param {boolean} [props.zoneMissing]
  * @param {number} props.lockHours
  * @param {{value: string, onChange: (v: string) => void, onApply: () => void, onRemove: () => void, busy: boolean, error: string, applied: boolean, enabled: boolean}} props.coupon
  * @param {boolean} [props.forceOpen] expands the panel (a coupon error must be visible)
  */
-export default function CheckoutSummary({ items, totals, loading, deliveryChosen, lockHours, coupon, forceOpen = false, quoteFailed = false, onRetryQuote }) {
+export default function CheckoutSummary({ items, totals, loading, deliveryChosen, zoneMissing = false, lockHours, coupon, forceOpen = false, quoteFailed = false, onRetryQuote }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const expanded = open || forceOpen;
@@ -58,7 +59,7 @@ export default function CheckoutSummary({ items, totals, loading, deliveryChosen
               <div className={styles.couponApplied}>
                 <TagIcon size={16} aria-hidden="true" />
                 <span>رمز الخصم <bdi dir="ltr">{totals.couponCode}</bdi></span>
-                <button type="button" className={styles.couponRemove} onClick={coupon.onRemove} aria-label="إزالة رمز الخصم">
+                <button type="button" className={styles.couponRemove} onClick={coupon.onRemove} disabled={coupon.busy} aria-label="إزالة رمز الخصم">
                   <X size={16} aria-hidden="true" />
                 </button>
               </div>
@@ -75,6 +76,7 @@ export default function CheckoutSummary({ items, totals, loading, deliveryChosen
                     type="text"
                     name="coupon"
                     value={coupon.value}
+                    disabled={coupon.busy}
                     onChange={(e) => coupon.onChange(e.target.value)}
                     className={styles.couponInput}
                     dir="ltr"
@@ -119,13 +121,13 @@ export default function CheckoutSummary({ items, totals, loading, deliveryChosen
           )}
           <div className={styles.row}>
             <dt>رسوم التوصيل</dt>
-            <dd>{!deliveryChosen || totals.fee === 0 ? 'مجانًا' : <Money value={totals.fee} size="md" tone="navy" />}</dd>
+            <dd>{zoneMissing ? 'حسب المنطقة' : !deliveryChosen || totals.fee === 0 ? 'مجانًا' : <Money value={totals.fee} size="md" tone="navy" />}</dd>
           </div>
         </dl>
       </div>
 
       <div className={styles.totalRow} aria-live="polite">
-        <span className={styles.totalLabel}>الإجمالي</span>
+        <span className={styles.totalLabel}>{zoneMissing || quoteFailed ? 'الإجمالي التقديري' : 'الإجمالي'}</span>
         {loading ? (
           <Skeleton width="96px" height="24px" />
         ) : (

@@ -3,6 +3,7 @@
 // The pages ask for the very same endpoints a moment later and get these answers (client.js prefetchGet/takeWarm).
 // Only public catalog GETs: never cart, orders, price locks or anything per user.
 // Keep these strings equal to what the pages request: src/__tests__/perf-waterfall.test.jsx checks it.
+import { isDataSaver } from '../utils/dataSaver';
 import { prefetchGet } from '../api/client';
 
 /** @returns {string[]} endpoints the page at `pathname` (+ `search`) requests first */
@@ -17,7 +18,8 @@ export function earlyRequests(pathname, search = '') {
     );
   } else if (/^\/products\/[^/]+\/?$/.test(pathname)) {
     const slug = encodeURIComponent(decodeURIComponent(pathname.split('/')[2]));
-    out.push(`/products/${slug}`, '/shipping-zones', `/products/${slug}/related`);
+    out.push(`/products/${slug}`, '/shipping-zones');
+    if (!isDataSaver()) out.push(`/products/${slug}/related`);
   } else if (pathname === '/products' || pathname === '/catalog') {
     out.push('/brands');
     if (!search || search === '?') out.push('/products?sort=newest&limit=12', '/products/facets');

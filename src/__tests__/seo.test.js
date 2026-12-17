@@ -18,6 +18,21 @@ describe('seo JSON-LD', () => {
     expect(ld.offers.itemCondition).toContain('UsedCondition');
   });
 
+  it('maps low stock and refurbished condition and encodes the slug', () => {
+    const { offers } = productLd({ name: 'Laptop', slug: 'abc 1', price_sdg: 10,
+      stock_status: 'low_stock', condition: 'refurbished' });
+    expect(offers.availability).toBe('https://schema.org/LimitedAvailability');
+    expect(offers.itemCondition).toBe('https://schema.org/RefurbishedCondition');
+    expect(offers.url).toMatch(/products\/abc%201$/);
+  });
+
+  it('omits unknown facts and invalid prices', () => {
+    const p = { name: 'Laptop', slug: 'abc', price_sdg: 10 };
+    expect(productLd(p).offers.availability).toBeUndefined();
+    expect(productLd(p).offers.itemCondition).toBeUndefined();
+    expect(productLd({ ...p, price_sdg: Infinity })).toBeNull();
+  });
+
   it('refuses a product without a price', () => {
     expect(productLd({ name: 'x', price_sdg: 0 }, null)).toBeNull();
   });

@@ -8,6 +8,8 @@ import { getProductUrl } from '../../utils/productUrl';
 import { pluralAr } from '../../utils/pluralAr';
 import DiscountLabel from '../../components/store/DiscountLabel';
 import { normalizeShopInfo, appDiscountPercent, appDiscountAmount } from '../../utils/shopSettings';
+import { ordersApi } from '../../api/orders';
+import { cartSignature } from '../../utils/idempotency';
 import { productsApi } from '../../api/products';
 import { swrCache } from '../../utils/swrCache';
 import ProductTypeSvg from '../../components/common/ProductTypeSvg';
@@ -39,7 +41,8 @@ export default function CartPage() {
     removeItem,
     totalItems,
     estimatedSubtotalSdg,
-    refreshCartPrices,
+    applyQuotedPrices,
+    priceChanges,
     hasUnconfirmedPriceChanges,
     confirmAllPriceChanges,
   } = useCart();
@@ -51,13 +54,40 @@ export default function CartPage() {
     return cached?.data ? normalizeShopInfo(cached.data) : null;
   });
 
-  // Admin-set app discount (was a fixed 3%).
-  const discountPercent = appDiscountPercent(shopInfo);
-  const discount = appDiscountAmount(estimatedSubtotalSdg, shopInfo);
-  const total = Math.max(0, estimatedSubtotalSdg - discount);
+  const [failedSignature, setFailedSignature] = useState(null);
+  const [result, setResult] = useState(null);
+  const signature = cartSignature(items);
+  const quote = result?.signature === signature ? result.data : null;
+  useEffect(() => {
+    if (!items.length || quote || failedSignature === signature) return undefined;
+    const controller = new AbortController();
+    ordersApi.quote({ items, orderType: 'pickup' }, { signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(data?.items) || !Number.isSafeInteger(data.total_sdg)) {
+          setFailedSignature(signature);
+          return;
+        }
+        setFailedSignature(null);
+        setResult({ signature, data });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailedSignature(signature);
+      });
+    return () => controller.abort();
+  }, [items, signature, quote, failedSignature]);
 
   useEffect(() => {
-    refreshCartPrices();
+    if (quote) applyQuotedPrices?.(quote.items);
+  }, [quote, applyQuotedPrices]);
+
+  const unavailable = new Set(quote?.items.filter((line) => line.available === false)
+    .map((line) => String(line.product_id)));
+  const discountPercent = quote?.discount_percent ?? appDiscountPercent(shopInfo);
+  const discount = quote?.discount_sdg ?? appDiscountAmount(estimatedSubtotalSdg, shopInfo);
+  const total = quote?.total_sdg ?? Math.max(0, estimatedSubtotalSdg - discount);
+
+  useEffect(() => {
     let isMounted = true;
     productsApi.getShopInfo()
       .then((res) => {
@@ -69,7 +99,7 @@ export default function CartPage() {
       })
       .catch(() => {});
     return () => { isMounted = false; };
-  }, [refreshCartPrices]);
+  }, []);
 
   if (items.length === 0) {
     return (
@@ -134,6 +164,8 @@ export default function CartPage() {
               item.image_url
             );
             const hasRealImage = rawImgUrl && !rawImgUrl.includes('favicon.svg');
+            const change = priceChanges?.[item.id];
+            const unavailableLine = unavailable.has(String(item.id));
             const lineTotal = (item.price_sdg || 0) * item.quantity;
             const maxStock = item.stock_quantity !== undefined && item.stock_quantity !== null
               ? Math.min(10, Math.max(1, Number(item.stock_quantity)))
@@ -141,7 +173,7 @@ export default function CartPage() {
             const isMaxReached = item.quantity >= maxStock;
 
             return (
-              <div key={item.id} className={styles.itemCard}>
+              <div key={item.id} className={styles.itemCard} data-unavailable={unavailableLine || undefined}>
                 {/* 92x92 Thumbnail */}
                 <div className={styles.thumbnailStage}>
                   <BrandRibbons variant="tile" />
@@ -178,7 +210,14 @@ export default function CartPage() {
                     {item.quantity > 1 && (
                       <span className={styles.unitPrice}>{formatSdg(item.price_sdg)}</span>
                     )}
-                    {item.stock_quantity !== undefined && item.stock_quantity !== null && item.stock_quantity <= 3 && item.stock_quantity > 0 && (
+                    {change && !change.confirmed && (
+                      <span role="status" className={styles.changedPrice}>
+                        سعر الوحدة سابقًا <del>{formatSdg(change.old_price_sdg)}</del>
+                      </span>
+                    )}
+                    {unavailableLine ? (
+                      <span role="status" className={styles.stockNotice}>الكمية المطلوبة غير متوفرة</span>
+                    ) : !quote && item.stock_quantity !== undefined && item.stock_quantity !== null && item.stock_quantity <= 3 && item.stock_quantity > 0 && (
                       <span className={styles.stockNotice}> (متبقي {item.stock_quantity} فقط)</span>
                     )}
                   </div>
@@ -199,7 +238,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         className={styles.stepperPlusBtn}
-                        disabled={isMaxReached}
+                        disabled={isMaxReached || unavailableLine}
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
                         aria-label="زيادة الكمية"
                         title={isMaxReached ? `أقصى كمية متوفرة (${maxStock})` : 'زيادة الكمية'}
@@ -252,7 +291,7 @@ export default function CartPage() {
               المجموع ({formatCartDevicesCount(totalItems)})
             </span>
             <span className={styles.summaryValue}>
-              <Price value={estimatedSubtotalSdg} size="md" tone="navy" />
+              <Price value={quote?.subtotal_sdg ?? estimatedSubtotalSdg} size="md" tone="navy" />
             </span>
           </div>
 
@@ -269,7 +308,7 @@ export default function CartPage() {
           </div>
 
           <div className={styles.totalRow}>
-            <span className={styles.totalLabel}>الإجمالي</span>
+            <span className={styles.totalLabel}>{quote ? 'الإجمالي' : 'الإجمالي التقديري'}</span>
             <div className={styles.totalValueCol}>
               <Price value={total} size="lg" tone="primary" />
             </div>
@@ -278,7 +317,10 @@ export default function CartPage() {
 
         {/* Price notice */}
         <NoticeLine variant="secondary" className={styles.priceNoticeRow}>
-          قد يتغير السعر قبل إتمام الطلب.
+          {failedSignature === signature ? (
+            <span role="alert">تعذر تحديث السعر والكميات. <button type="button" className={styles.retryQuote}
+              onClick={() => setFailedSignature(null)}>إعادة المحاولة</button></span>
+          ) : 'قد يتغير السعر قبل إتمام الطلب.'}
         </NoticeLine>
 
         {shopInfo?.orders_enabled === false && (
@@ -291,7 +333,7 @@ export default function CartPage() {
         <StickyBar>
           <button
             type="button"
-            disabled={shopInfo?.orders_enabled === false}
+            disabled={shopInfo?.orders_enabled === false || unavailable.size > 0}
             onClick={() => {
               if (shopInfo?.orders_enabled === false) return;
               navigate('/checkout');
@@ -300,9 +342,11 @@ export default function CartPage() {
           >
             {shopInfo?.orders_enabled === false ? (
               <span>استقبال الطلبات متوقف مؤقتاً</span>
+            ) : unavailable.size > 0 ? (
+              <span>راجع الكميات غير المتوفرة</span>
             ) : (
               <>
-                <span>متابعة</span>
+                <span>متابعة{!quote && ' · تقديري'}</span>
                 <span className={styles.stickyTotal}>(<Price value={total} tone="inherit" size="sm" />)</span>
               </>
             )}

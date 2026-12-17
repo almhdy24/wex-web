@@ -12,6 +12,7 @@ import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import Skeleton from '../../components/common/Skeleton';
+import EmptyState from '../../components/common/EmptyState';
 import ErrorState from '../../components/common/ErrorState';
 import Page from '../../components/common/Page';
 import FieldError from '../../components/admin/FieldError';
@@ -169,12 +170,14 @@ export default function AdminHomeSectionsPage() {
       <div className={styles.titleDivider} aria-hidden="true" />
 
       {loading ? (
-        <div className={styles.loadingGrid}>
+        <div className={styles.loadingGrid} aria-busy="true">
           <Skeleton height="80px" borderRadius="var(--radius-lg)" />
           <Skeleton height="80px" borderRadius="var(--radius-lg)" />
         </div>
       ) : error ? (
         <ErrorState message={error} onRetry={fetchSections} />
+      ) : sections.length === 0 ? (
+        <EmptyState title="لا توجد أقسام في الصفحة الرئيسية" description="اختر إضافة قسم جديد لعرض مجموعة منتجات في المتجر." />
       ) : (
         <div className={styles.sectionsList}>
           {sections.map((sec, idx) => (
@@ -184,6 +187,8 @@ export default function AdminHomeSectionsPage() {
                   <h3 className={styles.secTitle}>{sec.title}</h3>
                   <button
                     type="button"
+                    aria-pressed={Boolean(sec.is_active)}
+                    aria-label={`عرض قسم ${sec.title}`}
                     onClick={() => handleToggleActive(sec)}
                     className={`${styles.togglePill} ${sec.is_active ? styles.toggleActive : styles.toggleInactive}`}
                   >

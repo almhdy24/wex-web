@@ -20,8 +20,14 @@ export function organizationLd(shop) {
 }
 
 export function productLd(product, imageUrl) {
-  if (!product || !product.name || !(Number(product.price_sdg) > 0)) return null;
-  const inStock = product.stock_status !== 'out_of_stock' && product.stock_quantity !== 0;
+  const price = Math.round(Number(product?.price_sdg));
+  if (!product?.name || !product.slug || !Number.isSafeInteger(price) || price <= 0) return null;
+  const availability = product.stock_quantity === 0 ? 'OutOfStock' : new Map([
+    ['in_stock', 'InStock'], ['low_stock', 'LimitedAvailability'], ['out_of_stock', 'OutOfStock'],
+  ]).get(product.stock_status);
+  const condition = new Map([
+    ['new', 'NewCondition'], ['used_imported', 'UsedCondition'], ['refurbished', 'RefurbishedCondition'],
+  ]).get(product.condition);
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -31,11 +37,10 @@ export function productLd(product, imageUrl) {
     offers: {
       '@type': 'Offer',
       priceCurrency: 'SDG',
-      price: String(Math.round(Number(product.price_sdg))),
-      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      itemCondition:
-        product.condition === 'new' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
-      url: `${ORIGIN()}/products/${product.slug}`,
+      price: String(price),
+      ...(availability ? { availability: `https://schema.org/${availability}` } : {}),
+      ...(condition ? { itemCondition: `https://schema.org/${condition}` } : {}),
+      url: `${ORIGIN()}/products/${encodeURIComponent(product.slug)}`,
     },
   };
 }

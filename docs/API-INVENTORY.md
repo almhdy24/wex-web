@@ -47,7 +47,7 @@ Conventions
 | Method | Path | Request | Response data | Clients |
 |---|---|---|---|---|
 | GET | `/orders` | `page, per_page` | paginated customer order list | web, app |
-| POST | `/orders` (throttle 10/60) | `order_type` (pickup/delivery), `items[{product_id,quantity}]`, `contact_phone`, `shipping_zone_id` + `delivery_address` (delivery), `customer_notes?` (<=500), header `Idempotency-Key` | created order (201) | web, app |
+| POST | `/orders` (throttle 10/60) | `order_type` (pickup/delivery), `items[{product_id,quantity}]`, `contact_phone`, `shipping_zone_id` + `delivery_address` (delivery), `customer_notes?` (<=500), `coupon_code?`, header `Idempotency-Key` | created order (201) | web, app |
 | GET | `/orders/{orderNumber}` | - | order detail with items, proofs, events | web, app |
 | POST | `/orders/{n}/cancel` (10/60) | - | order | web, app |
 | POST | `/orders/{n}/reorder` (10/60) | - | cart-ready items / result | web, app |
@@ -89,7 +89,7 @@ Conventions
 | GET | `/categories` | - | list | web, app |
 | GET | `/brands` | - | list | web, app |
 | GET | `/spec-schema` | - | spec field schema | admin only (product form) |
-| POST | `/cart/quote` (60/60) | `items[{product_id,quantity}], delivery_type?, shipping_zone_id?` | quote totals | app only (web computes in CartContext, no call) |
+| POST | `/cart/quote` (60/60) | `items[{product_id,quantity}], delivery_type?, shipping_zone_id?, coupon_code?` | availability, unit prices and SDG totals, 10 units maximum per product across lines | web, app |
 | GET | `/promotions` | `placement, platform` | list | web, app |
 | POST | `/promotions/{id}/events` (60/60) | `type` (view/click) | `null` | web, app |
 | GET | `/products` | filters via query (`category, brand, q, type, condition, sort, page, per_page...`) | paginated products | web, app |
@@ -118,7 +118,7 @@ Conventions
 | GET | `/admin/activity` | admin+staff | `since, limit<=50` | feed + cursor (bell polling 30s) | admin |
 | GET | `/admin/alerts` | admin+staff | `limit<=50, cursor, type` | demand per product: product_id/name/slug, type, waiting_count, oldest_at (no PII); meta next_cursor | admin |
 | GET | `/admin/customers` | admin+staff | `limit<=50, cursor, q, is_active` | customers: id,name,email,phone,orders_count,last_order_at,is_active,created_at; excludes purged; meta total | admin |
-| GET | `/admin/orders` | admin+staff | `status, delivery_type, q (number/phone/name), date_from, date_to (Khartoum days), lock_before (UTC), sla_hours, has_coupon, page/per_page OR cursor/limit<=50` | orders (customer, proofs[].uploaded_at, lock_expires_at); meta.total always, next_cursor/has_more in cursor mode | admin |
+| GET | `/admin/orders` | admin+staff | `status, delivery_type, q (number/phone/name), date_from, date_to (Khartoum days), lock_before (UTC), sla_hours, has_coupon, sort=oldest (page mode), page/per_page OR cursor/limit<=50` | orders (customer, proofs[].uploaded_at, lock_expires_at); meta.total always, next_cursor/has_more in cursor mode | admin |
 | GET | `/admin/orders/{n}` | admin+staff | - | full order, items, proofs, events | admin |
 | PATCH | `/admin/orders/{n}/status` | admin+staff | `status, note?` | order | admin |
 | POST | `/admin/orders/{n}/notes` (30/60) | admin+staff | `note` | event | admin |
@@ -251,7 +251,7 @@ Client column = who calls it today (wex-web `src`, wex-app `lib`) or the phase t
 | GET | `/alerts` | auth, throttle 60/60 | - | own product alerts | - (Phase 2/4) |
 | POST | `/alerts` | auth, throttle 60/60 | `product_id, type, target_price?` | alert | - (Phase 2/4) |
 | DELETE | `/alerts/{id}` | auth, throttle 60/60 | - | null | - (Phase 2/4) |
-| POST | `/coupons/validate` | auth, throttle 20/60 | `code, items, order_type, shipping_zone_id?` | discount preview or rejection reason | - (Phase 2/4) |
+| POST | `/coupons/validate` | auth, throttle 20/60 | `code, items, order_type, shipping_zone_id?` | discount preview or rejection reason | web, app |
 | GET | `/products/facets` | public, throttle 120/60 | catalog filters | facet counts | - (Phase 2) |
 | GET | `/products/compare` | public, throttle 120/60 | `ids` | spec comparison | - (Phase 2) |
 | GET | `/products/{slug}/related` | public | - | related products | - (Phase 2) |
@@ -292,6 +292,7 @@ SEO meta HTML for crawlers/WhatsApp previews; used by crawlers/browsers, not by 
 | Method | Path | Auth | Request | Response | Clients |
 |---|---|---|---|---|---|
 | GET | `/` | public | - | HTML with meta | - (crawlers) |
+| GET | `/products` | public | - | Canonical catalog HTML with meta | - (crawlers) |
 | GET | `/catalog` | public | - | HTML with meta | - (crawlers) |
 | GET | `/privacy` | public | - | static HTML of the admin-edited page (`?lang=en`) | - (crawlers, Play) |
 | GET | `/terms` | public | - | static HTML of the admin-edited page (`?lang=en`) | - (crawlers, Play) |
@@ -311,6 +312,6 @@ SEO meta HTML for crawlers/WhatsApp previews; used by crawlers/browsers, not by 
 - Route registrations in Routes.php: **223** after Phase 1 (was 175 at Phase 0; section 8b lists the additions; `php wex-api/tools/check_openapi_routes.php` fails if a route is missing here or in openapi.yaml). Phase 0 count: **175** (1 installer + 5 ops/ping + 7 auth (1 non-prod) + 6 me + 7 orders + 9 notifications + 8 push + 21 public catalog/content + admin block incl. 2 non-prod fake-log + 7 SEO + 404 override).
 - Routes with **no client** (excluding ops and SEO): `POST /auth/testing-login` (CI/e2e only), `GET/DELETE /admin/push/fake-log` (e2e only), `POST /notifications/{id}/read` and `POST /notifications/read-all` (aliases), `GET /pages` (alias; web uses `/content/pages`), and admin GET-by-id for announcements, home-sections, faq, pages, payment-accounts (6 routes; admin SPA lists then edits from list data). Ops-only: `/api/install`, `/ping`, `/internal/cron|install|upgrade`.
 - Web-only: logout-all, link/unlink google, DELETE /me, push config/subscriptions list/delete-by-id, announcements, recent-purchases, `/content/*` aliases, all `/admin/*`, `/spec-schema`.
-- App-only: `/cart/quote`, `/home-sections`, `/faq`, `/pages/{slug}` (non-content aliases).
+- App-only: `/home-sections`, `/faq`, `/pages/{slug}` (non-content aliases).
 - **Gap: app has no account deletion call** although API `DELETE /me` exists (Google Play policy requires in-app deletion path for apps with account creation).
 - Alias pairs exist for content (`/x` and `/content/x`) and for notification read-all; web and app each use a different alias, so neither alias can be removed without changing a client.

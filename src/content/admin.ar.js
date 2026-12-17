@@ -195,7 +195,7 @@ export const adminAr = {
     previewInStore: 'عرض في المتجر',
     stockAll: 'كافة حالات المخزون',
     stockInStock: 'متوفر بالمخزون',
-    stockLow: 'مخزون منخفض (2 فأقل)',
+    stockLow: 'مخزون منخفض',
     stockOut: 'نفد المخزون',
     allCategories: 'كافة الأقسام',
     allBrands: 'كافة الماركات',

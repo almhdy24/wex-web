@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
-import { productsApi } from '../api/products';
 
 export const CartContext = createContext(null);
 const CART_STORAGE_KEY = 'wex_cart_items';
@@ -125,76 +124,27 @@ export function CartProvider({ children }) {
     setPriceChanges({});
   };
 
-  /**
-   * Re-fetches latest product data from API.
-   * If any item's price_sdg changed, records an unconfirmed price change
-   * and updates item price.
-   */
-  const refreshCartPrices = useCallback(async () => {
-    if (items.length === 0) return [];
-
-    try {
-      // Fetch fresh catalog data
-      const res = await productsApi.getProducts({ per_page: 50 });
-      const freshProducts = res?.data || [];
-      const prodMap = new Map();
-      freshProducts.forEach((p) => {
-        prodMap.set(p.id, p);
-        if (p.slug) prodMap.set(p.slug, p);
-      });
-
-      const detectedChanges = {};
-      let hasUpdates = false;
-
-      const updatedItems = items.map((item) => {
-        const fresh = prodMap.get(item.id) || (item.slug ? prodMap.get(item.slug) : null);
-        let nextItem = item;
-
-        if (fresh) {
-          const freshPrice = fresh.price_sdg !== undefined ? Number(fresh.price_sdg) : Number(item.price_sdg);
-          const currentPrice = Number(item.price_sdg);
-          const freshStock = fresh.stock_quantity !== undefined && fresh.stock_quantity !== null
-            ? Number(fresh.stock_quantity)
-            : item.stock_quantity;
-
-          if (freshPrice !== currentPrice) {
-            detectedChanges[item.id] = {
-              old_price_sdg: currentPrice,
-              new_price_sdg: freshPrice,
-              confirmed: false,
-            };
-            hasUpdates = true;
-          }
-
-          const maxAllowed = freshStock !== undefined ? Math.max(1, Math.min(10, freshStock)) : 10;
-          const adjustedQty = Math.min(maxAllowed, item.quantity);
-
-          if (freshPrice !== currentPrice || freshStock !== item.stock_quantity || adjustedQty !== item.quantity) {
-            hasUpdates = true;
-            nextItem = {
-              ...item,
-              price_sdg: freshPrice,
-              stock_quantity: freshStock,
-              quantity: adjustedQty,
-            };
-          }
-        }
-        return nextItem;
-      });
-
-      if (hasUpdates) {
-        setItems(updatedItems);
-        setPriceChanges((prev) => ({
-          ...prev,
-          ...detectedChanges,
-        }));
+  // Apply the matching server quote without replacing quantities or restoring deleted rows.
+  const applyQuotedPrices = useCallback((lines) => {
+    if (!Array.isArray(lines)) return;
+    const prices = new Map(lines
+      .filter((line) => line.available && Number.isSafeInteger(line.unit_price_sdg) && line.unit_price_sdg > 0)
+      .map((line) => [String(line.product_id), line.unit_price_sdg]));
+    const changes = {};
+    for (const item of items) {
+      const price = prices.get(String(item.id));
+      if (price && price !== item.price_sdg) {
+        changes[item.id] = { old_price_sdg: item.price_sdg, new_price_sdg: price, confirmed: false };
       }
-
-      return detectedChanges;
-    } catch {
-      // Network or API error during background refresh - keep current prices
-      return {};
     }
+    if (!Object.keys(changes).length) return;
+    setItems((current) => current.map((item) => {
+      const change = changes[item.id];
+      return change && item.price_sdg === change.old_price_sdg
+        ? { ...item, price_sdg: change.new_price_sdg }
+        : item;
+    }));
+    setPriceChanges((prev) => ({ ...prev, ...changes }));
   }, [items]);
 
   const confirmPriceChange = useCallback((productId) => {
@@ -252,7 +202,7 @@ export function CartProvider({ children }) {
         totalItems,
         estimatedSubtotalSdg,
         priceChanges,
-        refreshCartPrices,
+        applyQuotedPrices,
         confirmPriceChange,
         confirmAllPriceChanges,
         hasUnconfirmedPriceChanges,

@@ -35,6 +35,8 @@ describe('AdminPaymentsPage: Queue index clamp', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    URL.createObjectURL = vi.fn(() => 'blob:receipt');
+    URL.revokeObjectURL = vi.fn();
     window.matchMedia = window.matchMedia || function() {
       return {
         matches: false,
@@ -42,6 +44,26 @@ describe('AdminPaymentsPage: Queue index clamp', () => {
         removeListener: function() {},
       };
     };
+  });
+
+  it('never approves the previous proof when the next image fails', async () => {
+    const data = ['1001', '1002'].map((order_number) => ({ order_number }));
+    adminApi.getOrders.mockResolvedValue({ data });
+    adminApi.getOrderDetail.mockImplementation(async (number) => ({ data: {
+      order_number: number, status: 'payment_review', total_sdg: 100,
+      proofs: [{ id: Number(number), status: 'pending', reference_number: 'REF-' + number }],
+    } }));
+    adminApi.getPaymentProofImage.mockResolvedValueOnce(new Blob(['receipt']))
+      .mockRejectedValueOnce(new Error('offline'));
+    render(<MemoryRouter><ToastContext.Provider value={mockToast}><AdminPaymentsPage /></ToastContext.Provider></MemoryRouter>);
+    await screen.findByText('REF-1001');
+    fireEvent.click(screen.getByRole('button', { name: 'الإشعار التالي' }));
+    await screen.findByText('تعذر تحميل صورة الإشعار.');
+    expect(screen.queryByText('REF-1001')).toBeNull();
+    expect(screen.getByRole('button', { name: 'قبول التحويل وتأكيد الطلب' }).disabled).toBe(true);
+    fireEvent.keyDown(window, { key: 'a' });
+    expect(screen.queryByText(/نعم، اعتماد التحويل/)).toBeNull();
+    expect(adminApi.reviewPaymentProof).not.toHaveBeenCalled();
   });
 
   it('clamps currentIndex and points to the next item when the first item is approved without skipping', async () => {

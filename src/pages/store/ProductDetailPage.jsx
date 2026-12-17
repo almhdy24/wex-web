@@ -72,7 +72,13 @@ function RelatedRow({ id, title, items }) {
   );
 }
 
-export default function ProductDetailPage({
+// Each slug owns its own cache, selection and in-flight responses.
+export default function ProductDetailPage(props) {
+  const { slug } = useParams();
+  return <ProductDetail key={slug} {...props} />;
+}
+
+function ProductDetail({
   initialProduct = null,
   initialShopInfo = null,
   initialShippingZones = null,
@@ -134,7 +140,20 @@ export default function ProductDetailPage({
   useEffect(() => {
     if (!product) return undefined;
     const src = imageSources(product.images?.[0] || product.image);
-    return setJsonLd('ld-product', productLd(product, src.full));
+    const data = productLd(product, src.full);
+    const clearProduct = setJsonLd('ld-product', data);
+    const origin = window.location.origin;
+    const clearCrumbs = setJsonLd('ld-breadcrumbs', data && {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${origin}/` },
+        { '@type': 'ListItem', position: 2, name: 'المتجر', item: `${origin}/products` },
+        { '@type': 'ListItem', position: 3, name: product.name, item: data.offers.url },
+      ],
+    });
+    if (product.name) document.title = `${product.name} | ويكس تكنولوجي`;
+    return () => { clearProduct(); clearCrumbs(); };
   }, [product]);
 
   const loadData = useCallback(() => {
@@ -149,6 +168,7 @@ export default function ProductDetailPage({
       productsApi.getShippingZones({ signal: controller.signal }).catch(() => ({ data: [] })),
     ])
       .then(([prodRes, shopRes, zonesRes]) => {
+        if (controller.signal.aborted) return;
         const freshProduct = prodRes?.data || null;
         const freshShop = shopRes?.data ? normalizeShopInfo(shopRes.data) : null;
         const freshZones = zonesRes?.data || [];
@@ -158,7 +178,7 @@ export default function ProductDetailPage({
         if (cacheKey) swrCache.set(cacheKey, { product: freshProduct, shopInfo: freshShop, shippingZones: freshZones });
       })
       .catch((err) => {
-        if (err?.name === 'AbortError') return;
+        if (controller.signal.aborted || err?.name === 'AbortError') return;
         if (!hasCached) setError(err);
       })
       .finally(() => {

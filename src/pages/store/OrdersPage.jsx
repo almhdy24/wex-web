@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { ordersApi } from '../../api/orders';
@@ -37,6 +37,33 @@ export default function OrdersPage({
   );
   const [error, setError] = useState(null);
   const navigate = useNavigate();
+  const [nextPage, setNextPage] = useState(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [retryMore, setRetryMore] = useState(false);
+  const pendingPage = useRef(null);
+
+  const loadOlder = async () => {
+    if (!nextPage || pendingPage.current) return;
+    const controller = new AbortController();
+    pendingPage.current = controller;
+    setLoadingMore(true);
+    setRetryMore(false);
+    try {
+      const res = await ordersApi.getOrders({ page: nextPage, per_page: 20 }, { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      const rows = res.data || [];
+      setOrders((prev) => {
+        const seen = new Set(prev.map((o) => o.order_number));
+        return [...prev, ...rows.filter((o) => !seen.has(o.order_number))];
+      });
+      setNextPage(rows.length && nextPage < res.meta?.total_pages ? nextPage + 1 : null);
+    } catch {
+      if (!controller.signal.aborted) setRetryMore(true);
+    } finally {
+      pendingPage.current = null;
+      if (!controller.signal.aborted) setLoadingMore(false);
+    }
+  };
 
   // Stable fetcher: reads the cache at call time. Depending on `cachedOrders` (a new entry
   // after every swrCache.set) would re-run the effect after each fetch, forever.
@@ -48,7 +75,9 @@ export default function OrdersPage({
     setError(null);
     try {
       const res = await ordersApi.getOrders({ per_page: 20 }, { signal });
+      if (signal?.aborted) return;
       const fresh = res?.data || [];
+      setNextPage(res.meta?.total_pages > 1 ? 2 : null);
       setOrders(fresh);
       swrCache.set('my_orders', fresh);
     } catch (err) {
@@ -65,7 +94,7 @@ export default function OrdersPage({
     if (initialOrders !== null) return;
     const controller = new AbortController();
     fetchOrders(controller.signal);
-    return () => controller.abort();
+    return () => { controller.abort(); pendingPage.current?.abort(); };
   }, [initialOrders, fetchOrders]);
 
   const filteredOrders = useMemo(() => {
@@ -148,7 +177,7 @@ export default function OrdersPage({
                   const chipClass = getChipStyle(order.status, uiState.stage);
 
                   return (
-                    <div key={order.id} className={styles.orderCard}>
+                    <div key={order.order_number || order.id} className={styles.orderCard}>
                       {/* Accessible stretched link for whole card */}
                       <Link
                         to={`/orders/${order.order_number || order.id}`}
@@ -221,6 +250,11 @@ export default function OrdersPage({
                   );
                 })}
               </div>
+            )}
+            {nextPage && (
+              <Button variant="outline" onClick={loadOlder} loading={loadingMore}>
+                {retryMore ? 'إعادة تحميل الطلبات السابقة' : 'عرض طلبات أقدم'}
+              </Button>
             )}
           </>
         )}

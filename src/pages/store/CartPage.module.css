@@ -192,8 +192,27 @@
   color: var(--wex-text-secondary);
 }
 
+.itemCard[data-unavailable] {
+  border-color: var(--wex-danger);
+}
+
+.changedPrice {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.retryQuote {
+  background: transparent;
+  color: var(--wex-primary);
+  border: 0;
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+  min-block-size: 44px;
+}
+
 .stockNotice {
-  color: var(--wex-warning);
+  color: var(--wex-danger-text);
   font-weight: 700;
   font-size: var(--text-xs);
 }
@@ -473,7 +492,8 @@
 
 .checkoutBtn {
   width: 100%;
-  height: 56px;
+  min-height: 56px;
+  flex-wrap: wrap;
   border-radius: var(--radius-card);
   background: var(--grad-cta-hot);
   color: var(--wex-white);
@@ -490,7 +510,14 @@
   transition: transform 120ms ease;
 }
 
-.checkoutBtn:active {
+.checkoutBtn:disabled {
+  background: var(--wex-ice);
+  color: var(--wex-navy);
+  border: 1px solid var(--wex-border);
+  cursor: not-allowed;
+}
+
+.checkoutBtn:enabled:active {
   transform: scale(0.98);
 }
 

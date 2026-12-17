@@ -1,5 +1,5 @@
 import { plural } from '../../utils/plural';
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Plus,
@@ -149,52 +149,14 @@ export default function AdminProductsPage() {
     };
   }, []);
 
+  const requestNumber = useRef(0);
   // Fetch Products
-  const fetchProducts = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const params = {
-        page: currentPage,
-        per_page: 20,
-      };
-      if (searchQuery.trim()) params.q = searchQuery.trim();
-      if (categoryFilter) params.category_id = categoryFilter;
-      if (typeFilter) params.type = typeFilter;
-      if (activeFilter !== '') params.is_active = activeFilter;
-      if (brandFilter) params.brand_id = brandFilter;
-      if (conditionFilter) params.condition = conditionFilter;
-      if (sortFilter) params.sort = sortFilter;
-      if (statusFilter === 'review') params.needs_review = 1;
-      else if (statusFilter) params.status = statusFilter;
-      if (stockFilter === 'out_of_stock') params.out_of_stock = 1;
-
-      const res = await adminApi.getProducts(params);
-      let items = res.data || [];
-
-      // Remaining stock filters are applied to the loaded page only.
-      if (stockFilter === 'in_stock') {
-        items = items.filter((p) => p.stock_quantity > 0);
-      } else if (stockFilter === 'low_stock') {
-        items = items.filter((p) => p.stock_quantity === 1 || p.stock_quantity === 2);
-      }
-
-      setProducts(items);
-      if (res.meta) {
-        setMeta(res.meta);
-        const sc = readStatusCounts(res.meta);
-        if (sc) setStatusCounts(sc);
-      }
-    } catch (err) {
-      setError(describeApiError(err, 'تعذر تحميل المنتجات. حاول مجدداً.').message);
-    } finally {
-      setLoading(false);
-    }
-  }, [searchQuery, categoryFilter, typeFilter, activeFilter, conditionFilter, brandFilter, stockFilter, statusFilter, sortFilter, currentPage]);
-
-  // Same filters as the list, 50 per page, used only by the explicit export flow.
-  const fetchExportPage = async (page) => {
-    const params = { page, per_page: 50 };
+  // Use the same server-side filters for the list, totals and CSV export.
+  const queryFor = useCallback((page, perPage) => {
+    const params = {
+      page,
+      per_page: perPage,
+    };
     if (searchQuery.trim()) params.q = searchQuery.trim();
     if (categoryFilter) params.category_id = categoryFilter;
     if (typeFilter) params.type = typeFilter;
@@ -204,7 +166,35 @@ export default function AdminProductsPage() {
     if (sortFilter) params.sort = sortFilter;
     if (statusFilter === 'review') params.needs_review = 1;
     else if (statusFilter) params.status = statusFilter;
-    if (stockFilter === 'out_of_stock') params.out_of_stock = 1;
+    if (stockFilter) params.stock = stockFilter;
+
+    return params;
+  }, [searchQuery, categoryFilter, typeFilter, activeFilter, conditionFilter, brandFilter, stockFilter, statusFilter, sortFilter]);
+
+  const fetchProducts = useCallback(async () => {
+    const id = ++requestNumber.current;
+    try {
+      setLoading(true);
+      setError(null);
+      const res = await adminApi.getProducts(queryFor(currentPage, 20));
+      if (id !== requestNumber.current) return;
+      const items = res.data || [];
+      setProducts(items);
+      if (res.meta) {
+        setMeta(res.meta);
+        const sc = readStatusCounts(res.meta);
+        if (sc) setStatusCounts(sc);
+      }
+    } catch (err) {
+      if (id !== requestNumber.current) return;
+      setError(describeApiError(err, 'تعذر تحميل المنتجات. حاول مجدداً.').message);
+    } finally {
+      if (id === requestNumber.current) setLoading(false);
+    }
+  }, [currentPage, queryFor]);
+
+  const fetchExportPage = async (page) => {
+    const params = queryFor(page, 50);
     const res = await adminApi.getProducts(params);
     return { rows: res.data || [], hasMore: (res.meta?.page || page) < (res.meta?.total_pages || 0) };
   };
@@ -568,7 +558,7 @@ export default function AdminProductsPage() {
           />
           {p.stock_quantity <= 0 ? (
             <span className={styles.outOfStockAlert}>نفد</span>
-          ) : p.stock_quantity <= 2 ? (
+          ) : p.stock_quantity <= (meta.low_stock_threshold ?? 2) ? (
             <span className={styles.lowStockAlert}>منخفض</span>
           ) : null}
         </div>
@@ -730,7 +720,7 @@ export default function AdminProductsPage() {
               />
               {p.stock_quantity <= 0 ? (
                 <span className={styles.outOfStockAlert}>نفد</span>
-              ) : p.stock_quantity <= 2 ? (
+              ) : p.stock_quantity <= (meta.low_stock_threshold ?? 2) ? (
                 <span className={styles.lowStockAlert}>
                   <AlertTriangle size={12} className={styles.lowStockIcon} aria-hidden="true" />
                   <span>منخفض ({p.stock_quantity})</span>
@@ -877,11 +867,11 @@ export default function AdminProductsPage() {
             columns={PRODUCT_CSV_COLUMNS}
             filename="wex-products"
             loadedRows={products}
-            total={stockFilter === 'in_stock' || stockFilter === 'low_stock' ? null : meta.total}
+            total={meta.total}
             pageSize={50}
             keyOf={(p) => p.id}
             onExported={(n) => reportExport(adminApi.logExport, 'products', n, exportAudit, (e) => apiError(e, 'صُدّر الملف لكن تعذر تسجيله في سجل العمليات.'))}
-            fetchPage={stockFilter === 'in_stock' || stockFilter === 'low_stock' ? undefined : fetchExportPage}
+            fetchPage={fetchExportPage}
           />
           <Link to="/admin/products/new">
             <Button variant="primary" size="md" fullWidth>

@@ -80,7 +80,7 @@ function FieldError({ id, children }) {
 }
 
 export default function CheckoutPage({ initialShippingZones = null, initialShopInfo = null } = {}) {
-  const { items, clearCart, estimatedSubtotalSdg, refreshCartPrices } = useCart();
+  const { items, clearCart, estimatedSubtotalSdg, applyQuotedPrices } = useCart();
   const { user, isAuthenticated } = useAuth();
   const { success } = useToast();
   const [refCopied, setRefCopied] = useState(false);
@@ -134,7 +134,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
 
   // Step comes from the URL so the browser Back button walks the steps; clamped by validation.
   const reachable = maxReachableStep(draft);
-  const stepParam = Number(searchParams.get('step')) || 1;
+  const stepParam = Math.trunc(Number(searchParams.get('step'))) || 1;
   const step = Math.min(Math.max(stepParam, 1), reachable);
   const goToStep = useCallback((n, replace = false) => {
     setSearchParams(n === 1 ? {} : { step: String(n) }, { replace });
@@ -154,13 +154,6 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
     const t = setTimeout(() => saveDraft({ ...draft, step, couponCode: appliedCode || '' }), 400);
     return () => clearTimeout(t);
   }, [draft, step, appliedCode]);
-
-  // Prices are refreshed once when the page opens, never again by re-renders or retries.
-  const refreshRef = useRef(refreshCartPrices);
-  refreshRef.current = refreshCartPrices;
-  useEffect(() => {
-    if (initialShippingZones === null || initialShopInfo === null) refreshRef.current?.();
-  }, [initialShippingZones, initialShopInfo]);
 
   // Zones (a retry refetches only these)
   useEffect(() => {
@@ -214,23 +207,29 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
       setQuote((q) => ({ ...q, loading: true }));
       ordersApi.quote({ items: itemsRef.current, orderType, zoneId: quoteZone, couponCode: appliedCode }, { signal: controller.signal })
         .then((res) => {
+          if (controller.signal.aborted) return;
           const data = res?.data || null;
-          if (appliedCode && data?.coupon && data.coupon.valid === false) {
+          if (!Array.isArray(data?.items) || !Number.isSafeInteger(data.total_sdg)) throw new Error('Invalid quote');
+          if (appliedCode && !data.coupon?.valid) {
             setAppliedCode(null);
-            setCouponError(data.coupon.message || 'رمز الخصم غير صالح');
+            setCouponError(data?.coupon?.message || 'رمز الخصم غير صالح');
             setQuote({ loading: false, data: null, key: '', failed: false });
             return;
           }
           setQuote({ loading: false, data, key: quoteKey, failed: false });
         })
         .catch((err) => {
-          if (err?.name === 'AbortError') return;
+          if (controller.signal.aborted || err?.name === 'AbortError') return;
           // Not marked done: the totals below are an estimate and the customer can retry.
           setQuote({ loading: false, data: null, key: '', failed: true, failedKey: quoteKey, failedAttempt: quoteAttempt });
         });
     }, 350);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [quoteKey, quote.key, quote.failed, quote.failedKey, quote.failedAttempt, quoteAttempt, orderType, quoteZone, appliedCode]);
+
+  useEffect(() => {
+    if (quote.key === quoteKey) applyQuotedPrices?.(quote.data?.items);
+  }, [quote.key, quoteKey, quote.data, applyQuotedPrices]);
 
   // Totals: server quote when available, otherwise a labelled estimate.
   const selectedZone = zones.list.find((z) => String(z.id) === String(zoneId));
@@ -249,6 +248,9 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
       couponDiscount: 0, couponCode: appliedCode, fee, total: Math.max(0, estimatedSubtotalSdg - discount + fee), exact: false,
     };
   }, [quote, quoteKey, appliedCode, estimatedSubtotalSdg, shopInfo, orderType, selectedZone]);
+  const quoteFailed = quote.failed && quote.failedKey === quoteKey && quoteAttempt === quote.failedAttempt;
+  const waitingForPrice = !totals.exact && !quoteFailed;
+  const zoneMissing = orderType === 'delivery' && !selectedZone;
   const unavailable = quote.data?.items?.some((l) => l.available === false) && quote.key === quoteKey;
 
   // The period comes from the server only (app-config or the shop payload); unknown means no number is shown.
@@ -294,7 +296,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
 
   const applyCoupon = async () => {
     const code = couponInput.trim().toUpperCase();
-    if (!code || couponBusy) return;
+    if (!code || couponBusy || submittingRef.current) return;
     setCouponBusy(true);
     setCouponError('');
     try {
@@ -303,8 +305,8 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
         ? await ordersApi.validateCoupon({ code, ...args })
         : await ordersApi.quote({ ...args, couponCode: code });
       const data = res?.data || null;
-      if (data?.coupon && data.coupon.valid === false) {
-        setCouponError(data.coupon.message || 'رمز الخصم غير صالح');
+      if (!data?.coupon?.valid) {
+        setCouponError(data?.coupon?.message || 'رمز الخصم غير صالح');
         return;
       }
       setCouponInput(code);
@@ -340,7 +342,11 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
   };
 
   const confirmOrder = () => {
-    if (submittingRef.current || blocked) return;
+    if (submittingRef.current || blocked || unavailable || waitingForPrice || couponBusy || (quoteFailed && appliedCode)) return;
+    if (zoneMissing) {
+      showErrors({ shipping_zone_id: 'اختر منطقة توصيل متاحة.' }, 3);
+      return;
+    }
     const errs = { ...validateContact({ phone, notes }), ...validateDelivery(draft) };
     if (Object.keys(errs).length > 0) { showErrors(errs, 3); return; }
     if (!isAuthenticated) { setAuthOpen(true); return; }
@@ -411,7 +417,11 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
   };
 
   const disabledReason = step === 3 && !submitting
-    ? (blocked ? 'تأكيد الطلب متوقف الآن، راجع الرسالة أعلاه.' : unavailable ? 'راجع السلة: بعض الأجهزة غير متوفرة.' : '')
+    ? (blocked ? 'تأكيد الطلب متوقف الآن، راجع الرسالة أعلاه.'
+      : unavailable ? 'راجع السلة: بعض الأجهزة غير متوفرة.'
+      : couponBusy ? 'جارٍ التحقق من رمز الخصم…'
+      : quoteFailed && appliedCode ? 'أعد التحقق من السعر أو أزل رمز الخصم.'
+      : waitingForPrice ? 'جارٍ التحقق من الإجمالي…' : '')
     : '';
   const zoneLabel = (z) => z.zone_name || z.name || z.state_name_ar || 'منطقة التوصيل';
   const zoneFee = (z) => Number(z.delivery_fee_sdg || z.fee_sdg || 0);
@@ -659,15 +669,16 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
             <CheckoutSummary
               items={items}
               totals={totals}
-              loading={quote.loading}
-              quoteFailed={quote.failed}
+              loading={waitingForPrice}
+              quoteFailed={quoteFailed}
               onRetryQuote={() => setQuoteAttempt((n) => n + 1)}
               deliveryChosen={orderType === 'delivery'}
+              zoneMissing={zoneMissing}
               lockHours={lockHours}
-              forceOpen={Boolean(couponError)}
+              forceOpen={Boolean(couponError || (quoteFailed && appliedCode))}
               coupon={{
                 value: couponInput, onChange: setCouponInput, onApply: applyCoupon, onRemove: removeCoupon,
-                busy: couponBusy, error: couponError, applied: Boolean(appliedCode), enabled: flagOn(config, 'coupons'),
+                busy: couponBusy || submitting, error: couponError, applied: Boolean(appliedCode), enabled: flagOn(config, 'coupons'),
               }}
             />
           </aside>
@@ -679,8 +690,8 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
           {disabledReason && <p id="checkout-disabled-reason" className={styles.reason}>{disabledReason}</p>}
           <div className={styles.actions}>
             <span className={styles.barTotal} aria-live="polite">
-              <span className={styles.barTotalLabel}>الإجمالي</span>
-              {quote.loading ? <span className={styles.barTotalPending}>…</span> : <Money value={totals.total} size="md" tone="primary" />}
+              <span className={styles.barTotalLabel}>{quoteFailed || zoneMissing ? 'الإجمالي التقديري' : 'الإجمالي'}</span>
+              {waitingForPrice ? <span className={styles.barTotalPending}>…</span> : <Money value={totals.total} size="md" tone="primary" />}
             </span>
             <Button
               type="submit"
@@ -689,7 +700,7 @@ export default function CheckoutPage({ initialShippingZones = null, initialShopI
               loading={submitting}
               aria-busy={submitting}
               aria-describedby={disabledReason ? 'checkout-disabled-reason' : undefined}
-              disabled={submitting || items.length === 0 || (step === 3 && (blocked || unavailable))}
+              disabled={submitting || items.length === 0 || Boolean(disabledReason)}
               className={styles.primaryAction}
             >
               {submitting ? 'جارٍ إنشاء الطلب...' : STEPS[step - 1].action}
