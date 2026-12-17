@@ -4,7 +4,7 @@ import { prefetchRoute } from '../../utils/prefetch';
 import { ar } from '../../content/ar';
 import styles from './BottomTabBar.module.css';
 
-export default function BottomTabBar({ activeOrderCount = 0, unreadCount = 0 }) {
+export default function BottomTabBar({ activeOrderCount = 0 }) {
   const location = useLocation();
   const path = location.pathname;
 

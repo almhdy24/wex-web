@@ -18,6 +18,7 @@ import SearchBox from '../store/SearchBox';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../context/FavoritesContext';
+import { usePush } from '../../context/PushContext';
 import { notificationsApi } from '../../api/notifications';
 import { formatDate } from '../../utils/formatters';
 import { prefetchRoute } from '../../utils/prefetch';
@@ -35,7 +36,8 @@ export default function DesktopHeader({ onOpenCart, shopInfo = null }) {
   const { user, isAuthenticated, loading: authLoading, logout } = useAuth();
 
   const [isScrolled, setIsScrolled] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const { unreadCount = 0, refreshUnreadCount } = usePush() ?? {};
+  const previousPath = useRef(location.pathname);
 
   // Popover states
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -55,21 +57,12 @@ export default function DesktopHeader({ onOpenCart, shopInfo = null }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Fetch unread notifications count
+  // The provider owns the initial fetch and badge. Refresh on subsequent navigation.
   useEffect(() => {
-    if (authLoading) return; // wait for the session token (see StoreLayout)
-    if (!isAuthenticated) {
-      setUnreadCount(0);
-      return;
-    }
-    let isMounted = true;
-    notificationsApi.getUnreadCount()
-      .then((res) => {
-        if (isMounted) setUnreadCount(res?.data?.unread_count || 0);
-      })
-      .catch(() => {});
-    return () => { isMounted = false; };
-  }, [isAuthenticated, authLoading, location.pathname]);
+    const changed = previousPath.current !== location.pathname;
+    previousPath.current = location.pathname;
+    if (changed && isAuthenticated && !authLoading) refreshUnreadCount?.();
+  }, [isAuthenticated, authLoading, location.pathname, refreshUnreadCount]);
 
   // Load recent notifications on popover open
   useEffect(() => {

@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { pushApi } from '../api/push';
 import { notificationsApi } from '../api/notifications';
 import { useAuth } from './AuthContext';
@@ -27,23 +27,32 @@ export function PushProvider({ children }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [busy, setBusy] = useState(false);
 
+  // The auth effect depends on this callback. The badge value must not trigger
+  // another round of config, preferences and subscription requests.
+  const lastCount = useRef(0);
+  const countRequest = useRef(null);
   const refreshUnreadCount = useCallback(async () => {
+    const request = Symbol();
+    countRequest.current = request;
     if (!isAuthenticated) {
+      lastCount.current = 0;
       setUnreadCount(0);
       return 0;
     }
     try {
       const res = await notificationsApi.getUnreadCount();
       const count = Number(res?.data?.unread_count || 0);
+      if (countRequest.current !== request) return lastCount.current;
+      lastCount.current = count;
       setUnreadCount(count);
       if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
         navigator.serviceWorker.controller.postMessage({ type: 'SET_APP_BADGE', count });
       }
       return count;
     } catch {
-      return unreadCount;
+      return lastCount.current;
     }
-  }, [isAuthenticated, unreadCount]);
+  }, [isAuthenticated]);
 
   const refreshSubscriptions = useCallback(async () => {
     if (!isAuthenticated) return;
@@ -78,10 +87,12 @@ export function PushProvider({ children }) {
       setIsSubscribed(false);
       setPreferences(null);
       setSubscriptions([]);
+      lastCount.current = 0;
       setUnreadCount(0);
       return;
     }
 
+    refreshUnreadCount();
     (async () => {
       try {
         const cfgRes = await pushApi.getConfig();
@@ -96,13 +107,13 @@ export function PushProvider({ children }) {
         // ignore
       }
       if (active) {
-        refreshUnreadCount();
         refreshPreferences();
         refreshSubscriptions();
       }
     })();
 
     return () => {
+      countRequest.current = null;
       active = false;
     };
   }, [authLoading, isAuthenticated, user?.id, refreshUnreadCount, refreshPreferences, refreshSubscriptions]);

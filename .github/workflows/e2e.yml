@@ -57,6 +57,7 @@ jobs:
           chmod -R 777 writable
           cat << 'EOF' > .env
           CI_ENVIRONMENT = development
+          logger.threshold = 4
           app.baseURL = 'http://127.0.0.1:8080/'
           database.default.DBDriver = SQLite3
           database.default.database = wex_ci.sqlite
@@ -89,7 +90,7 @@ jobs:
       - name: Start wex-api Background Server
         working-directory: wex-api
         run: |
-          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t public/ > /tmp/php-server.log 2>&1 &
+          PHP_CLI_SERVER_WORKERS=8 php -S 127.0.0.1:8080 -t public/ > /tmp/php-server.log 2>&1 &
           for i in {1..30}; do
             if curl -s http://127.0.0.1:8080/api/v1/ping | grep -q "pong"; then
               echo "wex-api is up and healthy!"
@@ -151,10 +152,7 @@ jobs:
             wex-web/e2e/test-results
           retention-days: 14
 
-      - name: Dump PHP logs on failure
+      - name: Summarize PHP responses on failure
         if: failure()
         run: |
-          echo "=== PHP Server Log ==="
-          cat /tmp/php-server.log || true
-          echo "=== CodeIgniter Log ==="
-          cat wex-api/writable/logs/*.log || true
+          grep -Eo '\[[1-5][0-9]{2}\]: [A-Z]+' /tmp/php-server.log | sort | uniq -c || true

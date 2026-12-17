@@ -18,7 +18,7 @@ import {
 } from '../utils/push';
 import { pushApi } from '../api/push';
 import { notificationsApi } from '../api/notifications';
-import { PushContext } from '../context/PushContext';
+import { PushContext, PushProvider } from '../context/PushContext';
 import { AuthContext } from '../context/AuthContext';
 import { ToastContext } from '../context/ToastContext';
 import PushPermissionSheet from '../components/common/PushPermissionSheet';
@@ -95,6 +95,7 @@ describe('Push State Machine & Subscription Lifecycle', () => {
     Object.defineProperty(navigator, 'userAgent', { value: origUA, configurable: true });
     delete window.PushManager;
     delete window.Notification;
+    delete navigator.serviceWorker;
   });
 
   it('detects unsupported, iOS needs-install, default, granted, and denied states', () => {
@@ -312,4 +313,25 @@ describe('routeForPush (the payload never carries a route)', () => {
     expect(routeForPush({ type: 'order_status', order_number: '../admin' })).toBe('/notifications');
     expect(routeForPush({ type: 'admin_new_order', order_number: 'a/b' })).toBe('/admin');
   });
+});
+
+it('loads push settings only once when the signed-in account has unread notifications', async () => {
+  vi.clearAllMocks();
+  pushApi.getConfig.mockResolvedValue({ data: { enabled: false } });
+  pushApi.getPreferences.mockResolvedValue({ data: {} });
+  pushApi.getSubscriptions.mockResolvedValue({ data: [] });
+  notificationsApi.getUnreadCount.mockResolvedValue({ data: { unread_count: 3 } });
+
+  render(
+    <AuthContext.Provider value={{ isAuthenticated: true, user: { id: 9 }, loading: false }}>
+      <ToastContext.Provider value={{ info: vi.fn() }}>
+        <PushProvider><PushContext.Consumer>{({ unreadCount }) => <span>{unreadCount} unread</span>}</PushContext.Consumer></PushProvider>
+      </ToastContext.Provider>
+    </AuthContext.Provider>
+  );
+  await screen.findByText('3 unread');
+  expect(pushApi.getConfig).toHaveBeenCalledTimes(1);
+  expect(pushApi.getPreferences).toHaveBeenCalledTimes(1);
+  expect(pushApi.getSubscriptions).toHaveBeenCalledTimes(1);
+  expect(notificationsApi.getUnreadCount).toHaveBeenCalledTimes(1);
 });

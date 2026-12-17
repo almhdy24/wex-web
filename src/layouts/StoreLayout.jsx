@@ -24,7 +24,6 @@ import { organizationLd, setJsonLd } from '../utils/seo';
 import { ordersApi } from '../api/orders';
 import { productsApi } from '../api/products';
 import { api } from '../api/client';
-import { notificationsApi } from '../api/notifications';
 import { useAuth } from '../context/AuthContext';
 import { useViewport } from '../hooks/useViewport';
 import { ar } from '../content/ar';
@@ -37,7 +36,6 @@ export default function StoreLayout() {
   const { isDesktop } = useViewport();
 
   const [activeOrderCount, setActiveOrderCount] = useState(0);
-  const [unreadCount, setUnreadCount] = useState(0);
   const [shopInfo, setShopInfo] = useState(null);
   const [storeAnnouncements, setAnnouncements] = useState([]);
   const announcements = ['/cart', '/checkout'].includes(location.pathname)
@@ -130,10 +128,9 @@ export default function StoreLayout() {
   useEffect(() => {
     // isAuthenticated comes from the cached profile at once; until the session bootstrap has
     // a token these calls went out unauthenticated (401, refresh, retry) on every page load.
-    if (authLoading) return;
+    if (authLoading || isDesktop || hideBottomNav) return;
     if (!isAuthenticated) {
       setActiveOrderCount(0);
-      setUnreadCount(0);
       return;
     }
 
@@ -147,16 +144,8 @@ export default function StoreLayout() {
       })
       .catch(() => {});
 
-    notificationsApi.getUnreadCount()
-      .then((res) => {
-        if (isMounted) {
-          setUnreadCount(res?.data?.unread_count || 0);
-        }
-      })
-      .catch(() => {});
-
     return () => { isMounted = false; };
-  }, [isAuthenticated, authLoading, location.pathname]);
+  }, [isAuthenticated, authLoading, isDesktop, hideBottomNav, location.pathname]);
 
   // Load shop public settings and active announcements
   useEffect(() => {
@@ -294,7 +283,7 @@ export default function StoreLayout() {
         </main>
 
         {!hideBottomNav && !isKeyboardOpen && (
-          <BottomTabBar activeOrderCount={activeOrderCount} unreadCount={unreadCount} />
+          <BottomTabBar activeOrderCount={activeOrderCount} />
         )}
 
         <Later><CompareTray /></Later>
