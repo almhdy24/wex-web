@@ -12,7 +12,6 @@ export function earlyRequests(pathname, search = '') {
   if (pathname === '/') {
     out.push(
       '/products?per_page=24',
-      '/products?type=laptop&per_page=1', '/products?type=phone&per_page=1', '/products?type=accessory&per_page=1',
       '/brands', '/content/home-sections',
       '/promotions?placement=home_hero&platform=web', '/promotions?placement=home_strip&platform=web',
     );

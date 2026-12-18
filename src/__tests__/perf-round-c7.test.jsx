@@ -62,6 +62,8 @@ describe('request waterfall (fake 300 ms network)', () => {
     const starts = Object.fromEntries(log.map((x) => [x.u, x.at]));
     if (process.env.WF_DEBUG) process.stdout.write(JSON.stringify(log) + '\n');
     for (const e of earlyRequests('/')) expect(starts[e], e).toBeLessThan(150); // before: products +300, banners +930
+    expect(earlyRequests('/')).toHaveLength(7);
+    expect(log.filter(({ u }) => /[?&]per_page=1(?:&|$)/.test(u))).toEqual([]);
     const counts = log.reduce((m, x) => ({ ...m, [x.u]: (m[x.u] || 0) + 1 }), {});
     const dup = Object.entries(counts).filter(([u, n]) => n > 1 && !u.includes('/auth/'));
     expect(dup).toEqual([]); // before: /shop and /app-config twice

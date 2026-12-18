@@ -94,32 +94,64 @@ export default function HomePage({
       try {
         if (!quiet) setLoading(true);
         setError(null);
-        const typeProbes = CATEGORY_TILES.map((c) => productsApi.getProducts({ type: c.type, per_page: 1 })
-          .then((r) => (Array.isArray(r?.data) && r.data.length > 0 ? c.type : null))
-          .catch(() => null));
-        const [shopRes, prodsRes, brandsRes, sectionsRes, probed] = await Promise.all([
+        const [shopRes, prodsRes, brandsRes, sectionsRes] = await Promise.all([
           shopApi.getShop().catch(() => null),
-          productsApi.getProducts({ per_page: 24 }).catch(() => ({ data: [] })),
+          productsApi.getProducts({ per_page: 24 }),
           productsApi.getBrands().catch(() => ({ data: [] })),
           productsApi.getHomeSections().catch(() => ({ data: [] })),
-          Promise.all(typeProbes),
         ]);
+        if (!isMounted) return;
+        const newest = Array.isArray(prodsRes?.data) ? prodsRes.data : [];
+        const counts = shopRes?.data?.type_counts;
+        const types = CATEGORY_TILES.map((tile) => tile.type);
+        const liveTypes = types.filter((type) =>
+          Number.isInteger(counts?.[type]) ? counts[type] > 0 : newest.some((item) => item.type === type)
+        );
+        // Older shop snapshots may lack totals. Only probe types missing from a partial page.
+        if (shopRes?.data && !counts && prodsRes?.meta?.total > newest.length) {
+          for (const type of types) {
+            if (!isMounted) return;
+            if (liveTypes.includes(type)) continue;
+            const probe = await productsApi.getProducts({ type, per_page: 1 }).catch(() => null);
+            if (probe?.data?.length) liveTypes.push(type);
+          }
+        }
+        if (!isMounted) return;
         const activeSections = (Array.isArray(sectionsRes?.data) ? sectionsRes.data : [])
           .filter((sec) => sec && sec.is_active !== false && sec.is_active !== 0)
           .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-        const sectionsWithProducts = await Promise.all(
-          activeSections.map(async (sec) => {
-            const query = homeSectionQuery(sec);
-            const res = await productsApi.getProducts({ ...query, per_page: sec.limit || 8 }).catch(() => ({ data: [] }));
-            return { ...sec, query, products: Array.isArray(res?.data) ? res.data : [] };
-          })
-        );
+        // Several admin sections can share a source. Fetch it once at the largest requested size.
+        const sections = activeSections.map((sec) => ({ ...sec, query: homeSectionQuery(sec) }));
+        const sources = new Map();
+        for (const { query, limit } of sections) {
+          const key = JSON.stringify(query);
+          const size = Math.max(sources.get(key)?.size || 0, limit || 8);
+          sources.set(key, { query, size });
+        }
+        const pending = [...sources.values()];
+        async function loadSections() {
+          while (isMounted && pending.length) {
+            const source = pending.shift();
+            if (source.query.sort === 'newest' && source.size <= 24) {
+              source.items = newest;
+            } else {
+              const res = await productsApi.getProducts({ ...source.query, per_page: source.size }).catch(() => null);
+              source.items = Array.isArray(res?.data) ? res.data : [];
+            }
+          }
+        }
+        await Promise.all([loadSections(), loadSections()]);
+        if (!isMounted) return;
+        const sectionsWithProducts = sections.map((sec) => ({
+          ...sec,
+          products: sources.get(JSON.stringify(sec.query)).items.slice(0, sec.limit || 8),
+        }));
         if (isMounted) {
           const fresh = {
             shopInfo: shopRes?.data ? normalizeShopInfo(shopRes.data) : null,
-            products: prodsRes?.data || [],
+            products: newest,
             brands: Array.isArray(brandsRes?.data) ? brandsRes.data : [],
-            liveTypes: probed.filter(Boolean),
+            liveTypes,
             homeSections: sectionsWithProducts.filter((sec) => sec.products.length > 0),
           };
           setShopInfo(fresh.shopInfo);

@@ -27,6 +27,7 @@ vi.mock('../api/products', () => ({
   },
 }));
 
+import { shopApi } from '../api/shop';
 import { productsApi } from '../api/products';
 import HomePage from '../pages/store/HomePage';
 
@@ -59,6 +60,23 @@ beforeEach(() => {
 });
 
 describe('home page uses admin sections', () => {
+  it('uses shop totals even for types off page one and reuses identical section lists', async () => {
+    shopApi.getShop.mockResolvedValueOnce({ data: { type_counts: { laptop: 25, phone: 1, accessory: 0 } } });
+    productsApi.getProducts.mockResolvedValue({ data: [laptop], meta: { total: 26 } });
+    productsApi.getHomeSections.mockResolvedValue({ data: [
+      { id: 1, key: 'new', title: 'أحدث الأجهزة', source: 'newest', limit: 8 },
+      { id: 2, key: 'lap', title: 'أحدث الحواسيب', source: 'type', source_value: 'laptop', limit: 4 },
+      { id: 3, key: 'lap2', title: 'كل الحواسيب', source: 'type', source_value: 'laptop', limit: 8 },
+    ] });
+    renderHome();
+    await screen.findByText('كل الحواسيب');
+    expect(screen.getAllByText('الهواتف').length).toBeGreaterThan(0);
+    expect(screen.queryByText('الملحقات')).toBeNull();
+    expect(productsApi.getProducts.mock.calls).toEqual([
+      [{ per_page: 24 }], [{ type: 'laptop', per_page: 8 }],
+    ]);
+  });
+
   it('renders admin sections in admin order with their products', async () => {
     productsApi.getHomeSections.mockResolvedValue({
       data: [
